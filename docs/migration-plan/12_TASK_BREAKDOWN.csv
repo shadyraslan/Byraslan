@@ -1,0 +1,143 @@
+ID,Module,Task,DevelopmentDays,TestingDays,ReviewDays,IntegrationDays,TotalDays,Priority,Complexity,Dependencies,Role,Deliverable,Phase
+W1,Discovery,Project structure scan,3,0,0,0,3,High,Medium,-,Architect,Scan report,1
+W2,Discovery,Database inventory,2,0,0,0,2,High,Medium,W1,Architect,DB inventory,1
+W3,Discovery,Routes/Server Actions inventory,2,0,0,0,2,High,Medium,W1,Architect,Routes inventory,1
+W4,Discovery,Write technical audit report,1,0,0,0,1,High,Low,"W2,W3",Architect,Audit report,1
+F1,Foundation,Laravel scaffold,2,0,0,0,2,High,Low,-,Backend,Scaffold,2
+F2,Foundation,Config and environment,1,0,0,0,1,Medium,Low,F1,Backend,Config,2
+F3,Foundation,DB connection + JWT claims passthrough,2.5,0.5,0,0,3,Critical,Very High,F1,Backend,RLS session,2
+F4,Foundation,Base exceptions and logging,2,0,0,0,2,Medium,Medium,F1,Backend,Base classes,2
+F5,Foundation,CI pipeline,2,0,0,0,2,High,Medium,F1,DevOps,CI,2
+F6,Foundation,Shared contracts/Base classes,2,0,0,0,2,Medium,Medium,F1,Backend,Contracts,2
+F7,Foundation,Idempotency infrastructure,2.5,0.5,0,0,3,Critical,High,"F3,F6",Backend,Idempotency core,2
+G1,Auth,JWT verification (JWKS),4.5,0.5,0,0,5,Critical,High,F3,Backend,JWKS verifier,3
+G2,Auth,Web login flow,3.5,0.5,0,0,4,Critical,High,G1,Backend,Login,3
+G3,Auth,Mobile OTP flow,2.5,0.5,0,0,3,High,High,G1,Backend,OTP,3
+G4,Auth,Session and cookie handling,2.5,0.5,0,0,3,High,High,G1,Backend,Session,3
+G5,Auth,Logout and token revocation,2,0,0,0,2,Medium,Medium,G4,Backend,Logout,3
+G6,Auth,Gates and permissions mirror,3.5,0.5,0,0,4,Critical,High,"G1,F6",Backend,Gates,3
+G7,Auth,secure_grant mirror,2,0,0,0,2,Critical,High,G6,Backend,Anti-escalation,3
+G8,Auth,Auth tests,1.5,0.5,0,0,2,High,Medium,"G2,G6,G7",QA,Auth tests,3
+C1,Catalog,Schema review + Models,2,1,0.5,0.5,4,High,High,Foundation,Backend,Models+relations,4
+C2,Catalog,Migrations/Relationships/casts,1,0.5,0.5,0,2,High,Medium,C1,Backend,Migrations+casts,4
+C3,Catalog,Item CRUD + Validation,3,1.5,0.5,1,6,High,High,"C1,C2",Backend,Service+FormRequest+API,4
+C4,Catalog,Family CRUD,1,0.5,0.25,0.25,2,Medium,Low,C1,Backend,API+Service,4
+C5,Catalog,Barcodes + scale PLU + parse_scale_label,2,1,0.5,0.5,4,High,High,C1,Backend,Scale service,4
+C6,Catalog,Prices grid + save + price_log,3,1.5,0.5,1,6,High,High,"C1,C3",Backend,API+audit,4
+C7,Catalog,List/search/pagination + FE integration,3,1.5,0.5,1,6,Medium,Medium,"C3,C6",Full,API+page,4
+I1,Inventory,Schema/Models (Box StockMove),2,1,0.5,0.5,4,Critical,High,Catalog,Backend,Models,5
+I2,Inventory,Box lookup and history,2,1,0.5,0.5,4,High,High,I1,Backend,API+history,5
+I3,Inventory,Stock balance views (read),2,1,0.5,0.5,4,High,Medium,I1,Backend,Read layer,5
+I4,Inventory,Stock adjust (perm),3,1.5,0.5,1,6,High,High,"I1,I3",Backend,Service+audit,5
+I5,Inventory,Waste/Donate/Dispose flows,3,1.5,0.5,1,6,Medium,High,I4,Backend,Services+API,5
+I6,Inventory,resolveMissing + double-read guard,2,1,0.5,0.5,4,Medium,Medium,I1,Backend,Service,5
+I7,Inventory,Stock count [GAP],2,1,0,1,4,Medium,Medium,I1,Backend,New flow,5
+T1,Transfers,Schema/Models,1,0.5,0.25,0.25,2,High,Medium,Inventory,Backend,Models,5
+T2,Transfers,transfer_boxes + authorization,2,1,0.5,0.5,4,High,High,T1,Backend,Service+Policy,5
+T3,Transfers,receive_transfer + locks,2,1,0.5,0.5,4,High,High,T2,Backend,Service(tx),5
+T4,Transfers,checkBox + states + trip link,2,1,0.5,0.5,4,High,High,T2,Backend,Service+API,5
+T5,Transfers,Frontend integration (3 pages),1.5,0.5,0,0,2,Medium,Low,"T2,T3,T4",Full,Pages,5
+R1,Trips,Schema/Models (Crate Trip TripCrate TripBox),2,0.5,0.25,0.25,3,High,High,Transfers,Backend,Models,5
+R2,Trips,crate_open / crate_busy,2.5,1,0.5,0,4,High,High,R1,Backend,Service+API,5
+R3,Trips,load_box / unload_box,3,1.5,0.5,0,5,High,High,R1,Backend,Service(tx)+API,5
+R4,Trips,trip_depart (auto-transfers + locks),4,1.5,0.5,0,6,Critical,Very High,"R3,T2",Backend,Service(tx),5
+R5,Trips,tripState + crate status views,2.5,1,0.5,0,4,Medium,High,"R1,R2,R3,R4",Backend,API+read,5
+R6,Trips,Frontend (2 pages 6 actions),2.5,1,0.5,0,4,Medium,Medium,"R4,R5",Full,Pages,5
+P1,POS,Schema/Models (Shift Sale SaleLine),2,0.5,0.5,0,3,Critical,High,"Catalog,Inventory",Backend,Models,6
+P2,POS,open/close shift + one_open_shift,3,1.5,0.5,0,5,Critical,High,P1,Backend,Service+unique,6
+P3,POS,pos_lookup + pos_price,2.5,1,0.5,0,4,High,Medium,"P1,C6",Backend,API+Service,6
+P4,POS,pos_sale (lock + discount perm + stock deduct),5,2,1,0,8,Critical,Very High,"P1,P2,P3,I1",Backend,Service(tx+lock),6
+P5,POS,Sales list + daily_summary integration,3.5,1,0.5,0,5,High,High,"P4,Accounts",Backend,API+read,6
+P6,POS,Rate limit / hardening port,3,0.5,0.5,0,4,High,Medium,Foundation,Backend,Middleware+DB,6
+P7,POS,Frontend POS integration,3.5,1,0.5,0,5,High,High,P4,Full,Page,6
+U1,Purchasing,Schema/Models (PO Receipts Lots Specs),3,1,0.5,0.5,5,Critical,Very High,Catalog,Backend,Models,6
+U2,Purchasing,Suppliers CRUD + item_suppliers + alt brands,3,1.5,0.5,0,5,High,Medium,U1,Backend,API+Service,6
+U3,Purchasing,Specs save/approve + versions,4,1.5,0.5,0,6,High,High,U1,Backend,Service+API,6
+U4,Purchasing,createPo / cancelPo,4,1.5,0.5,0,6,High,High,U1,Backend,Service(tx),6
+U5,Purchasing,receive_po (QA + Lots + Override + locks),7,2,1,0,10,Critical,Very High,"U3,U4,I1",Backend,Service(tx+lock),6
+U6,Purchasing,Overrides request/decide,3,0.5,0.5,0,4,High,High,Foundation,Backend,Service+API,6
+U7,Purchasing,Labels/receipt docs/storage,3,0.5,0.5,0,4,Medium,Medium,U5,Backend,Filestore+API,6
+U8,Purchasing,Frontend (6 pages 13 actions),3,0.5,0.5,0,4,High,High,"U2,U4,U5",Full,Pages,6
+A1,Accounts,Schema/Models + views,2,0.5,0.5,0,3,High,Medium,Foundation,Backend,Models+read,7
+A2,Accounts,addExpense + approval (max_amount),4,0.5,0.5,0,5,High,High,A1,Backend,Service+Policy,7
+A3,Accounts,decide_expense,2.5,0.5,0,0,3,High,Medium,A2,Backend,Service,7
+A4,Accounts,pay_supplier + ledger/balances,4,0.5,0.5,0,5,High,High,A1,Backend,Service(tx),7
+A5,Accounts,daily_summary integration,2.5,0.5,0,0,3,Medium,Medium,"A1,P5",Backend,Read,7
+A6,Accounts,Frontend (3 pages),2.5,0.5,0,0,3,Medium,Medium,"A2,A4",Full,Pages,7
+A7,Accounts [GAP],COA foundation (optional),2,0,0,0,2,Medium,High,A1,Backend,COA design,7
+M1,Production,Schema/Models (ItemRoute ProdOrder ProdStep),2,0.5,0.5,0,3,High,High,Catalog,Backend,Models,8
+M2,Production,set_route,3,0.5,0.5,0,4,High,High,M1,Backend,Service+API,8
+M3,Production,prod_create,3,0.5,0.5,0,4,High,High,M1,Backend,Service(tx),8
+M4,Production,prod_start / prod_finish,4,0.5,0.5,0,5,High,Very High,M3,Backend,Services(tx),8
+M5,Production,current_routes + step tracking,4,0.5,0.5,0,5,Medium,High,M4,Backend,Read+API,8
+M6,Production,Frontend (2 pages),4,0.5,0.5,0,5,Medium,Medium,"M2,M4",Full,Pages,8
+K1,Packing,Schema check + pack_box,2,0.5,0.5,0,3,High,High,"Inventory,Production",Backend,Service(tx),8
+K2,Packing,pack_ready + packFinish,3,0.5,0.5,0,4,High,High,K1,Backend,Service+read,8
+K3,Packing,Frontend packing station,1.5,0.5,0,0,2,Medium,Low,K1,Full,Page,8
+K4,Packing,Tests (double-pack wrong-route),1.5,1,0.5,0,3,High,Medium,K2,QA,Edge tests,8
+O1,Orders,Schema/Models (Customer OnlineOrder lines boxes),2,0.5,0.5,0,3,High,High,"Catalog,Inventory",Backend,Models,9
+O2,Orders,public_menu / public_branches,2.5,0.5,0,0,3,Medium,Medium,O1,Backend,Public API,9
+O3,Orders,place_order + rate_limit + oob_active,4,0.5,0.5,0,5,High,High,O1,Backend,Service+unique,9
+O4,Orders,order_status / order_scan / order_unscan,4,0.5,0.5,0,5,High,High,"O3,I1",Backend,Services(tx),9
+O5,Orders,order_deliver (sale + stock move),5,0.5,0.5,0,6,Critical,Very High,"O4,P4",Backend,Service(tx+lock),9
+O6,Orders,app_* RPCs (customer app),2.5,0.5,0,0,3,High,Medium,O1,Backend,Services+API,9
+O7,Orders [GAP-18],notify_order_status -> Job + Retry,2.5,0.5,0,0,3,High,Medium,Foundation,Backend,Job+Outbox,9
+D1,Dashboard,Dashboard page API,3.5,0.5,0,0,4,Medium,Medium,P4..P9,Backend,API,10
+D2,Reports,Statistics API,5.5,0.5,0,0,6,High,High,P4..P9,Backend,API,10
+D3,Reports,Reports and Export,5.5,0.5,0,0,6,High,High,P4..P9,Backend,Export,10
+D4,Settings,Settings API,3.5,0.5,0,0,4,Medium,Medium,P2,Backend,API,10
+D5,Audit,Audit log integration,4.5,0.5,0,0,5,High,High,P3,Backend,Audit,10
+D6,Security,RLS hardening (remove using(true)),4.5,0.5,0,0,5,High,High,P3,Backend,RLS,10
+D7,Reports,View integrations,5.5,0.5,0,0,6,High,High,P4..P9,Backend,Read,10
+D8,Dashboard,Global search and navigation,4,0,0,0,4,Medium,Medium,P4..P9,Full,Search,10
+N1,Frontend,API client,4,0,0,0,4,Critical,High,P10,Frontend,Client,11
+N2,Frontend,Authentication flow,3.5,0.5,0,0,4,Critical,High,N1,Frontend,Auth flow,11
+N3,Frontend,Error and validation handling,3,0,0,0,3,High,Medium,N1,Frontend,Errors,11
+N4,Frontend,Loading states,2,0,0,0,2,Medium,Low,N1,Frontend,Loading,11
+N5,Frontend,Permissions handling,3,0,0,0,3,High,Medium,N1,Frontend,Permissions,11
+N6,Frontend,Pagination,2,0,0,0,2,Medium,Low,N1,Frontend,Pagination,11
+N7,Frontend,File uploads,2.5,0.5,0,0,3,High,Medium,N1,Frontend,Uploads,11
+N8,Frontend,Realtime/refetch,2.5,0.5,0,0,3,Medium,Medium,N1,Frontend,Refetch,11
+N9,Frontend,Forms,3.5,0.5,0,0,4,High,Medium,N1,Frontend,Forms,11
+N10,Frontend,Replace 53 Server Actions,10,0,0,0,10,Critical,Very High,N1..N9,Full,Server actions,11
+N11,Frontend,Replace 164 Supabase calls,5,0,0,0,5,Critical,High,N10,Full,Supabase calls,11
+N12,Frontend,Per-page QA,2,0,0,0,2,High,Medium,N11,QA,QA report,11
+B1,DB Migration,Inventory and snapshot,4,0,0,0,4,Critical,High,P11,Backend,Snapshot,12
+B2,DB Migration,Integrity checks,4,0,0,0,4,Critical,High,B1,Backend,Integrity report,12
+B3,DB Migration,Idempotency schema,2.5,0.5,0,0,3,High,Medium,B1,Backend,Schema,12
+B4,DB Migration,New tables (returns/count/COA),5.5,0.5,0,0,6,Medium,High,B2,Backend,Schema,12
+B5,DB Migration,VALIDATE constraints,2.5,0.5,0,0,3,High,Medium,B2,Backend,Constraints,12
+B6,DB Migration,Rollback strategy,2,0,0,0,2,High,Medium,B1,Architect,Rollback plan,12
+B7,DB Migration,Backup and recovery test,2.5,0.5,0,0,3,Critical,High,B1,DevOps,Backup test,12
+S1,Security,Authentication bypass review,0.5,0,0,0,0.5,Low,Low,P10,Backend,Review,13
+S2,Security,Open RLS policies fix,4,1,0,0,5,High,High,P10,Backend,RLS fix,13
+S3,Security,Broken access control,3,1,0,0,4,Medium,High,P10,Backend,Review,13
+S4,Security,IDOR,2,1,0,0,3,Medium,High,P10,Backend,Tests,13
+S5,Security,SQL injection review,0.5,0,0,0,0.5,Low,Low,P10,Backend,Review,13
+S6,Security,XSS and CSP,1,0.5,0,0,1.5,Medium,Medium,P10,Backend,Headers,13
+S7,Security,CSRF,1,0.5,0,0,1.5,Medium,Medium,P10,Backend,Review,13
+S8,Security,Rate limit fail-closed,2,1,0,0,3,Medium,High,P10,Backend,Fix,13
+S9,Security,Sensitive data exposure,1,0.5,0,0,1.5,Medium,Medium,P10,Backend,Review,13
+S10,Security,API security (grants),2,1,0,0,3,Medium,High,P10,Backend,Grants,13
+S11,Security,Session security,1.5,0.5,0,0,2,Medium,High,P10,Backend,Fix,13
+S12,Security,Token security,1,0,0,0,1,Low,Medium,P10,Backend,Review,13
+S13,Security,Mass assignment,0.5,0,0,0,0.5,Low,Low,P10,Backend,Review,13
+S14,Security,Financial manipulation,1.5,0.5,0,0,2,High,High,P10,Backend,Idempotency,13
+S15,Security,Race conditions,1,0.5,0,0,1.5,High,High,P10,Backend,Locks,13
+S16,Security,Duplicate transactions,0.5,0.5,0,0,1,High,High,P10,Backend,Idempotency,13
+S17,Security,Insecure file uploads,0.5,0.5,0,0,1,Medium,Medium,P10,Backend,Validation,13
+Q1,Testing,Unit suite,8,0,0,0,8,High,High,P11,QA,Unit tests,13
+Q2,Testing,Feature suite,8,0,0,0,8,High,High,P11,QA,Feature tests,13
+Q3,Testing,Integration suite,6,0,0,0,6,High,High,P11,QA,Integration tests,13
+Q4,Testing,UAT sessions,4,0,0,0,4,High,Medium,P11,QA/Business,UAT report,13
+Q5,Testing,Regression,4,0,0,0,4,High,High,P11,QA,Regression suite,13
+E1,Deployment,Environments,3,0,0,0,3,High,Medium,P13,DevOps,Environments,14
+E2,Deployment,Staging deploy,3,0,0,0,3,High,Medium,E1,DevOps,Staging,14
+E3,Deployment,Cutover plan,2,0,0,0,2,High,High,E1,Architect,Cutover plan,14
+E4,Deployment,Production deploy,4,0,0,0,4,Critical,High,"E2,E3",DevOps,Production,14
+E5,Deployment,Stabilization,4,0,0,0,4,High,High,E4,Full,Stabilization,14
+E6,Deployment,Training,2,0,0,0,2,Medium,Low,E4,PM,Training,14
+X1,Docs,API documentation,4,0,0,0,4,High,Medium,P11,Architect,API docs,14
+X2,Docs,Runbook and Operations,3,0,0,0,3,Medium,Medium,P11,DevOps,Runbook,14
+X3,Docs,Architecture docs and ADR,3,0,0,0,3,Medium,Medium,P11,Architect,ADRs,14
+X4,Docs,User and training guides,2,0,0,0,2,Medium,Low,P11,PM,Guides,14

@@ -9,7 +9,7 @@ export async function addExpense(loc: string, cat: number, amount: number, from:
   if (!can(me, "acc.post")) throw new Error("ليس لديك صلاحية إضافة مصروفات");
   const sb = await supabaseServer();
   if (!loc || !cat) return { ok: false, error: "اختار المكان والبند" };
-  if (!(amount > 0)) return { ok: false, error: "اكتب المبلغ" };
+  if (!Number.isFinite(amount) || !(amount > 0)) return { ok: false, error: "اكتب المبلغ" };
   const { data, error } = await sb.rpc("add_expense", { p_loc: loc, p_cat: cat, p_amount: amount, p_from: from, p_note: note, p_photo: photo, p_day: day || null });
   if (error) return { ok: false, error: dbMsg(error.message) };
   const r = (Array.isArray(data) ? data[0] : data) as { expense_no: number; exp_status: string };
@@ -21,7 +21,8 @@ export async function decideExpense(fd: FormData) {
   const me = await getMe();
   if (!can(me, "acc.approve")) throw new Error("ليس لديك صلاحية الموافقة على المصروفات");
   const sb = await supabaseServer();
-  await sb.rpc("decide_expense", { p_id: Number(fd.get("id")), p_approve: fd.get("approve") === "1", p_note: String(fd.get("note") || "") });
+  const { error } = await sb.rpc("decide_expense", { p_id: Number(fd.get("id")), p_approve: fd.get("approve") === "1", p_note: String(fd.get("note") || "") });
+  if (error) throw new Error(dbMsg(error.message));
   revalidatePath("/accounts/expenses");
 }
 

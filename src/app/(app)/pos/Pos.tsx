@@ -1,5 +1,5 @@
 "use client";
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import ScanInput from "@/components/ScanInput";
 import { posLookup, posSale, closeShift, type PosLine, type Receipt } from "./actions";
@@ -15,9 +15,10 @@ export default function Pos({ shift, loc, locName, cashier, canDiscount }: { shi
   const [card, setCard] = useState("");
   const [rec, setRec] = useState<(Receipt & { lines: PosLine[]; disc: number; cash: number; card: number; at: string }) | null>(null);
   const [pending, start] = useTransition();
+  const saleRequest = useRef<{ key: string; fingerprint: string } | null>(null);
 
   const sub = lines.reduce((a, l) => a + Math.round(l.qty * l.unit_price * 100) / 100, 0);
-  const d = Math.min(Number(disc) || 0, sub);
+  const d = Number(disc) || 0;
   const total = Math.max(sub - d, 0);
   const paid = (Number(cash) || 0) + (Number(card) || 0);
   const bad = (t: string) => { setMsg({ ok: false, t }); try { navigator.vibrate?.(200); } catch {} };
@@ -41,11 +42,18 @@ export default function Pos({ shift, loc, locName, cashier, canDiscount }: { shi
   const pay = () =>
     start(async () => {
       if (!lines.length) return bad("الفاتورة فاضية");
-      const c = Number(cash) || (card ? 0 : total);
-      const k = Number(card) || 0;
-      const r = await posSale(shift, lines, d, c, k);
+      const c = cash.trim() === "" ? (card.trim() === "" ? total : 0) : Number(cash);
+      const k = card.trim() === "" ? 0 : Number(card);
+      if (!Number.isFinite(d) || !Number.isFinite(c) || !Number.isFinite(k)) return bad("راجع قيم الخصم والمدفوع");
+      const payload = lines.map((l) => l.box_sn ? { box_sn: l.box_sn } : { item_id: l.item_id, qty: l.qty });
+      const fingerprint = JSON.stringify({ shift, payload, discount: d, cash: c, card: k });
+      if (!saleRequest.current || saleRequest.current.fingerprint !== fingerprint) {
+        saleRequest.current = { key: crypto.randomUUID(), fingerprint };
+      }
+      const r = await posSale(shift, lines, d, c, k, saleRequest.current.key);
       if (!r.ok) return bad(r.error);
-      setRec({ ...r.r, lines, disc: d, cash: c, card: k, at: new Date().toLocaleString("en-GB") });
+      saleRequest.current = null;
+      setRec({ ...r.r, disc: d, cash: c, card: k, at: new Date().toLocaleString("en-GB") });
       setLines([]); setDisc(""); setCash(""); setCard(""); setMsg(null);
       setTimeout(() => window.print(), 80);
     });
@@ -54,7 +62,9 @@ export default function Pos({ shift, loc, locName, cashier, canDiscount }: { shi
     start(async () => {
       const v = prompt("الكاش اللي في الدرج كام؟");
       if (v == null) return;
-      const r = await closeShift(shift, Number(v) || 0);
+      const counted = Number(v);
+      if (v.trim() === "" || !Number.isFinite(counted)) return bad("اكتب مبلغ الكاش الفعلي بشكل صحيح");
+      const r = await closeShift(shift, counted);
       if (!r.ok) return bad(r.error);
       alert(r.diff === 0 ? "الوردية اتقفلت — الدرج مظبوط" : `الوردية اتقفلت — ${r.diff > 0 ? "زيادة" : "عجز"} ${f2(Math.abs(r.diff))} ج`);
       router.refresh();

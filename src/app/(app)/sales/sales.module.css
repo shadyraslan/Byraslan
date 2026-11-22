@@ -1,0 +1,420 @@
+/* Page title */
+.pageTitle {
+  text-align: center;
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--ink);
+  margin-bottom: 16px;
+  padding: 8px 0;
+}
+
+/* Filter card */
+.filterCard {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  margin-bottom: 14px;
+  overflow: hidden;
+}
+
+/* Tabs */
+.tabs {
+  display: flex;
+  border-bottom: 1px solid var(--line);
+  padding: 0 16px;
+  gap: 0;
+}
+
+.tab,
+.tabActive {
+  padding: 12px 20px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.tab:hover {
+  color: var(--ink);
+}
+
+.tabActive {
+  color: var(--ink);
+  border-bottom-color: var(--y);
+}
+
+/* Filter bar */
+.filterBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  flex-wrap: wrap;
+}
+
+.filterInputs {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  flex: 1;
+}
+
+/* Add shift button */
+.addShiftBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 8px;
+  background: #2563eb;
+  color: #fff;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s;
+  flex-shrink: 0;
+}
+
+.addShiftBtn:hover {
+  background: #1d4ed8;
+}
+
+/* Search group */
+.searchGroup {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.searchWrapper {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--sunk);
+  min-width: 220px;
+}
+
+.searchWrapper > svg {
+  color: var(--muted);
+  flex-shrink: 0;
+}
+
+.searchWrapper input {
+  height: auto;
+  border: none;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  color: var(--ink);
+  outline: none;
+  flex: 1;
+  padding: 0;
+}
+
+.searchClear {
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  cursor: pointer;
+  text-decoration: none;
+  flex-shrink: 0;
+  transition: color 0.15s;
+}
+
+.searchClear:hover {
+  color: var(--bad);
+}
+
+/* Filter selects */
+.filterSelect {
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--sunk);
+  color: var(--ink);
+  padding: 0 10px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  min-width: 130px;
+}
+
+.filterSelect:focus {
+  outline: none;
+  border-color: var(--y);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--y) 22%, transparent);
+}
+
+/* Date group */
+.dateGroup {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dateInput {
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--sunk);
+  color: var(--ink);
+  padding: 0 8px;
+  font: inherit;
+  font-size: 13px;
+  width: 140px;
+}
+
+.dateInput:focus {
+  outline: none;
+  border-color: var(--y);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--y) 22%, transparent);
+}
+
+.dateSep {
+  font-size: 12px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+/* Refresh button */
+.refreshBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--sunk);
+  color: var(--muted);
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+  flex-shrink: 0;
+}
+
+.refreshBtn:hover {
+  background: color-mix(in srgb, var(--y) 12%, var(--panel));
+  color: var(--ink);
+}
+
+/* Shift table */
+.shiftTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.shiftTable th,
+.shiftTable td {
+  text-align: center;
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--line);
+  white-space: nowrap;
+}
+
+.shiftTable th {
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 12.5px;
+  background: var(--sunk);
+  position: sticky;
+  top: 0;
+}
+
+.shiftTable th small {
+  font-weight: 400;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.shiftTable tbody tr:hover td {
+  background: color-mix(in srgb, var(--y) 5%, transparent);
+}
+
+.thNum {
+  width: 50px;
+}
+
+.thReconcile {
+  min-width: 120px;
+}
+
+.thActions {
+  width: 160px;
+}
+
+/* Status pill */
+.statusPill {
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.statusPill[data-status="open"] {
+  background: color-mix(in srgb, var(--good) 15%, transparent);
+  color: var(--good);
+}
+
+.statusPill[data-status="closed"] {
+  background: var(--sunk);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+/* Action buttons */
+.actionBtns {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+
+.actionBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 6px;
+  color: #fff;
+  cursor: pointer;
+  text-decoration: none;
+  transition: opacity 0.15s, transform 0.1s;
+}
+
+.actionBtn:hover {
+  opacity: 0.85;
+  transform: scale(1.05);
+}
+
+.actionBtn:active {
+  transform: scale(0.95);
+}
+
+/* Print styles */
+@media print {
+  .printArea,
+  .printArea * {
+    visibility: visible !important;
+  }
+
+  .printArea {
+    position: fixed;
+    inset: 0 auto auto 0;
+    z-index: 9999;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background: #fff !important;
+    box-shadow: none !important;
+    color: #111 !important;
+    page: a4;
+  }
+
+  .printArea :global(.noprint) {
+    display: none !important;
+  }
+
+  .printArea :global(.card),
+  .printArea :global(.note),
+  .printArea :global(.kpi) {
+    break-inside: avoid;
+    background: #fff !important;
+    box-shadow: none !important;
+    color: #111 !important;
+  }
+
+  .printArea :global(table) {
+    font-size: 9pt;
+  }
+
+  .printArea :global(th),
+  .printArea :global(td),
+  .printArea :global(.muted) {
+    color: #222 !important;
+    background: #fff !important;
+  }
+
+  .pageTitle,
+  .filterCard,
+  .actionBtns {
+    display: none !important;
+  }
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+  .filterBar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .filterInputs {
+    flex-wrap: wrap;
+  }
+
+  .searchWrapper {
+    min-width: 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  .pageTitle {
+    font-size: 18px;
+  }
+
+  .tabs {
+    padding: 0 8px;
+  }
+
+  .tab,
+  .tabActive {
+    padding: 10px 12px;
+    font-size: 12px;
+  }
+
+  .filterBar {
+    padding: 10px 8px;
+  }
+
+  .filterInputs {
+    gap: 6px;
+  }
+
+  .filterSelect,
+  .dateInput {
+    min-width: 100px;
+    width: 100px;
+  }
+
+  .shiftTable {
+    font-size: 12px;
+  }
+
+  .shiftTable th,
+  .shiftTable td {
+    padding: 8px 4px;
+  }
+
+  .actionBtn {
+    width: 24px;
+    height: 24px;
+  }
+}

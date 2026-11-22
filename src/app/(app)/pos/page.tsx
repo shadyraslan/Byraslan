@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
 import { getMe, can } from "@/lib/perms";
-import { openShift } from "./actions";
+import OpenShift from "./OpenShift";
 import Pos from "./Pos";
 
 export default async function PosPage() {
@@ -16,11 +16,7 @@ export default async function PosPage() {
     return (
       <>
         <div className="top"><h1>الكاشير</h1></div>
-        <form action={openShift} className="card row">
-          <label className="fld">الفرع<select name="loc" defaultValue={me.home ?? ""}>{(locs ?? []).map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
-          <label className="fld">الكاش في الدرج أول الوردية<input name="cash" inputMode="decimal" dir="ltr" defaultValue="0" /></label>
-          <button className="btn pri" style={{ height: 48 }}>افتح الوردية</button>
-        </form>
+        <OpenShift locations={locs ?? []} home={me.home} />
       </>
     );
   const locName = (locs ?? []).find((l) => l.id === sh.location_id)?.name ?? sh.location_id;
