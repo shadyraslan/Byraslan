@@ -54,6 +54,7 @@ export default function Board() {
       if (show === "zero" && !bs.some((b) => !(it.own[b.id] > 0))) return false;
       if (show === "partner" && !bs.some((b) => b.ploc && it.sells.includes(b.ploc))) return false;
       if (show === "nofam" && it.fam) return false;
+      if (show === "nosub" && it.fam && d.fams.find((f) => f.id === it.fam)?.parent) return false;
       return true;
     });
   }, [d, q, grp, show, branches]);
@@ -78,7 +79,7 @@ export default function Board() {
         <label className="fld" style={{ flex: 2 }}>بحث (اسم أو كود)<input value={q} onChange={(e) => setQ(e.target.value)} placeholder="اكتب أي جزء من الاسم" autoFocus /></label>
         <label className="fld">القسم<select value={grp} onChange={(e) => setGrp(e.target.value)}><option value="">الكل</option>{groups.map((g) => <optgroup key={g.id} label={g.name}><option value={g.id}>{g.name} (كله)</option>{fams.filter((f) => f.parent === g.id).map((f) => <option key={f.id} value={f.id}>— {f.name}</option>)}</optgroup>)}</select></label>
         <label className="fld">الفرع<select value={br} onChange={(e) => setBr(e.target.value)}><option value="">كل الفروع</option>{d.branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select></label>
-        <label className="fld">اعرض<select value={show} onChange={(e) => setShow(e.target.value)}><option value="">كل الأصناف</option><option value="noapp">مش ظاهر في التطبيق</option><option value="zero">رصيدنا صفر</option><option value="partner">بيتباع عند الشريك</option><option value="nofam">من غير قسم</option></select></label>
+        <label className="fld">اعرض<select value={show} onChange={(e) => setShow(e.target.value)}><option value="">كل الأصناف</option><option value="noapp">مش ظاهر في التطبيق</option><option value="zero">رصيدنا صفر</option><option value="partner">بيتباع عند الشريك</option><option value="nofam">من غير قسم</option><option value="nosub">من غير قسم فرعي</option></select></label>
         <div className="muted" style={{ fontSize: 12 }}>{rows.length} صنف · بيتحدّث كل {EVERY} ثانية · آخر تحديث {new Date(d.at).toLocaleTimeString("ar-EG", { timeZone: "Africa/Cairo" })}</div>
       </div>
       {msg && <div className={msg.startsWith("❌") ? "badmsg" : "okmsg"} style={{ marginBottom: 8 }}>{msg}</div>}
