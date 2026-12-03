@@ -102,8 +102,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const branch = district?.branch ?? null;
   const loadMenu = useCallback(async () => {
     if (!branch) { setMenu(null); return; }
-    const { data } = await sb.rpc("app_catalog2", { p_loc: branch });
-    setMenu(((data ?? []) as MenuItem[]).map((m) => ({ ...m, price: Number(m.price), old_price: m.old_price == null ? null : Number(m.old_price), pct: Number(m.pct), available: Number(m.available) })));
+    // السيرفر بيرجّع 1000 صف بس في المرة — بنجيب الكتالوج كله على صفحات
+    const data: MenuItem[] = [];
+    for (let from = 0; from < 50000; from += 1000) {
+      const { data: page, error } = await sb.rpc("app_catalog2", { p_loc: branch }).range(from, from + 999);
+      if (error || !page) break;
+      data.push(...(page as MenuItem[]));
+      if (page.length < 1000) break;
+    }
+    setMenu((data as MenuItem[]).map((m) => ({ ...m, price: Number(m.price), old_price: m.old_price == null ? null : Number(m.old_price), pct: Number(m.pct), available: Number(m.available) })));
   }, [branch]);
   useEffect(() => { setMenu(null); loadMenu(); }, [loadMenu]);
   // صنف اتشال من القايمة (خلص أو اتقفل) بيتشال من السلة كمان — عشان سعره مايفضلش محسوب
