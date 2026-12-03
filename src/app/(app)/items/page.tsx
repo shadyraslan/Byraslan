@@ -2,7 +2,7 @@ import Link from "next/link";
 import SuggestInput from "@/components/SuggestInput";
 import { supabaseServer } from "@/lib/supabase/server";
 import { getMe, can } from "@/lib/perms";
-import { addFamily, addItem, updateFamily, updateItem } from "./actions";
+import { addFamily, addItem, updateFamily, updateItem, deleteFamily, moveFamily } from "./actions";
 
 const KIND: Record<string, string> = { product: "منتج نهائي", semi: "نص مصنع", raw: "خامة", mix: "خلطة", pack: "تغليف" };
 
@@ -10,11 +10,11 @@ const ARM: Record<string, string> = { rostos: "روستو", market: "رسلان 
 
 const TABS: [string, string][] = [["", "الكل"], ["products", "منتجات"], ["raw", "خامات"], ["market", "منتجات سوبر ماركت"]];
 
-export default async function Items({ searchParams }: { searchParams: Promise<{ q?: string; arm?: string; t?: string }> }) {
-  const { q = "", arm = "", t = "" } = await searchParams;
+export default async function Items({ searchParams }: { searchParams: Promise<{ q?: string; arm?: string; t?: string; msg?: string }> }) {
+  const { q = "", arm = "", t = "", msg = "" } = await searchParams;
   const me = await getMe();
   const sb = await supabaseServer();
-  let iq = sb.from("items").select("id,name,arm,unit,family_id,tags,active,kind,scale_plu,shelf_days,icon,code,photo,item_barcodes(code)").order("name").limit(300);
+  let iq = sb.from("items").select("id,name,arm,unit,family_id,tags,active,kind,scale_plu,shelf_days,icon,code,photo,item_barcodes(code)").is("deleted_at", null).order("name").limit(300);
   if (arm) iq = iq.eq("arm", arm);
   // التقسيم: منتجات (روستوز) / خامات (خامة، نص مصنع، خلطة، تغليف) / سوبر ماركت
   if (t === "products") iq = iq.eq("kind", "product").neq("arm", "market");
@@ -31,8 +31,13 @@ export default async function Items({ searchParams }: { searchParams: Promise<{ 
     return p ? `${p.name} ← ${f.name}` : f.name;
   };
   const edit = can(me, "items.edit");
+  const del = can(me, "items.delete");
+  const tops = (fams ?? []).filter((f) => !f.parent_id);
+  // ترتيب العائلات: كل قسم رئيسي وتحته الأقسام الفرعية بتاعته
+  const ordered = [...tops.flatMap((g) => [g, ...(fams ?? []).filter((f) => f.parent_id === g.id)]), ...(fams ?? []).filter((f) => f.parent_id && !tops.some((g) => g.id === f.parent_id))];
   return (
     <>
+      {msg && <div className={msg.startsWith("❌") ? "badmsg" : "okmsg"} style={{ marginBottom: 8 }}>{msg}</div>}
       <div className="top"><h1>الأصناف والعائلات</h1><a className="btn pri" href="/items/import" style={{ display: "inline-grid", placeItems: "center" }}>⬆⬇ إكسل: نزّل / ارفع الأصناف والأسعار</a></div>
       <div className="row" style={{ marginBottom: 10 }}>{TABS.map(([k, l]) => <Link key={k} href={`/items?t=${k}${q ? `&q=${encodeURIComponent(q)}` : ""}`} className={t === k ? "btn pri" : "btn"} style={{ display: "inline-grid", placeItems: "center" }}>{l}</Link>)}<Link className="btn" href="/stock/low" style={{ display: "inline-grid", placeItems: "center", marginInlineStart: "auto" }}>النواقص</Link><Link className="btn" href="/stock/expiry" style={{ display: "inline-grid", placeItems: "center" }}>الصلاحية</Link></div>
       <form className="card row">
@@ -45,22 +50,42 @@ export default async function Items({ searchParams }: { searchParams: Promise<{ 
         <h2>العائلات في التطبيق</h2>
         <div className="muted" style={{ fontSize: 13 }}>العائلة الرئيسية بتظهر قسم في التطبيق بالأيقونة واللون دول وبالترتيب ده. الصنف بيظهر للعميل بس لو ليه <a href="/prices?ch=app"><b>سعر أونلاين</b></a> في الفرع.</div>
         <table>
-          <thead><tr><th>العائلة</th><th>الذراع</th><th>أيقونة · لون · ترتيب</th></tr></thead>
+          <thead><tr><th>القسم (الرئيسي بالخط التقيل، والفرعي تحته)</th></tr></thead>
           <tbody>
-            {(fams ?? []).map((f) => (
+            {ordered.map((f) => (
               <tr key={f.id}>
-                <td colSpan={3} style={{ padding: 0 }}>
+                <td style={{ padding: 0 }}>
                   {edit ? (
-                    <form action={updateFamily} className="row" style={{ gap: 6, padding: "6px 8px", flexWrap: "nowrap" }}>
-                      <input type="hidden" name="id" value={f.id} />
-                      <input name="name" defaultValue={f.name} style={{ width: 170, height: 34, fontWeight: f.parent_id ? 400 : 700 }} />
-                      <span className="muted" style={{ width: 90 }}>{ARM[f.arm] ?? f.arm}{f.parent_id ? " · فرعية" : ""}{f.tag === "demo" ? " · تجربة" : ""}</span>
-                      <input name="icon" defaultValue={f.icon ?? ""} style={{ width: 46, height: 34, textAlign: "center" }} />
-                      <input name="color" type="color" defaultValue={f.color ?? "#FFF5F0"} style={{ width: 46, height: 34, padding: 2 }} />
-                      <input name="sort" defaultValue={f.sort} dir="ltr" style={{ width: 56, height: 34 }} />
-                      <button className="btn" style={{ height: 34 }}>حفظ</button>
-                    </form>
-                  ) : <div style={{ padding: 8 }}>{f.icon} {f.name}</div>}
+                    <div className="row" style={{ gap: 6, padding: "6px 8px", paddingInlineStart: f.parent_id ? 28 : 8, flexWrap: "wrap", alignItems: "center" }}>
+                      <form action={updateFamily} className="row" style={{ gap: 6, flexWrap: "nowrap" }}>
+                        <input type="hidden" name="id" value={f.id} />
+                        <input name="name" defaultValue={f.name} style={{ width: 190, height: 34, fontWeight: f.parent_id ? 400 : 700 }} />
+                        <span className="muted" style={{ width: 90 }}>{ARM[f.arm] ?? f.arm}{f.tag === "demo" ? " · تجربة" : ""}</span>
+                        <input name="icon" defaultValue={f.icon ?? ""} style={{ width: 46, height: 34, textAlign: "center" }} />
+                        <input name="color" type="color" defaultValue={f.color ?? "#FFF5F0"} style={{ width: 46, height: 34, padding: 2 }} />
+                        <input name="sort" defaultValue={f.sort} dir="ltr" style={{ width: 56, height: 34 }} />
+                        <button className="btn" style={{ height: 34 }}>حفظ</button>
+                      </form>
+                      <form action={moveFamily} className="row" style={{ gap: 4, flexWrap: "nowrap" }}>
+                        <input type="hidden" name="id" value={f.id} />
+                        <select name="parent" defaultValue={f.parent_id ?? ""} style={{ height: 34, width: 160 }} title="تحت أي قسم">
+                          <option value="">قسم رئيسي</option>
+                          {tops.filter((g) => g.id !== f.id && g.arm === f.arm).map((g) => <option key={g.id} value={g.id}>تحت: {g.name}</option>)}
+                        </select>
+                        <button className="btn" style={{ height: 34 }}>انقل</button>
+                      </form>
+                      {del && (
+                        <details>
+                          <summary className="muted" style={{ cursor: "pointer", fontSize: 13 }}>🗑 حذف</summary>
+                          <form action={deleteFamily} className="row" style={{ gap: 4, marginTop: 4 }}>
+                            <input type="hidden" name="id" value={f.id} /><input type="hidden" name="name" value={f.name} />
+                            <select name="to" style={{ height: 34, width: 190 }}><option value="">أصنافها تبقى من غير قسم</option>{(fams ?? []).filter((g) => g.id !== f.id && g.arm === f.arm).map((g) => <option key={g.id} value={g.id}>انقل أصنافها لـ {g.name}</option>)}</select>
+                            <button className="btn" style={{ height: 34, color: "var(--bad)" }}>احذف «{f.name}»</button>
+                          </form>
+                        </details>
+                      )}
+                    </div>
+                  ) : <div style={{ padding: 8, paddingInlineStart: f.parent_id ? 28 : 8 }}>{f.icon} {f.name}</div>}
                 </td>
               </tr>
             ))}

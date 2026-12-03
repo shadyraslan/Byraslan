@@ -1,6 +1,7 @@
 "use server";
 import { need } from "@/lib/perms";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
 
 const pluOf = (v: FormDataEntryValue | null) => { const d = String(v ?? "").replace(/\D/g, ""); return d ? d.padStart(5, "0") : null; };
@@ -65,5 +66,26 @@ export async function updateFamily(fd: FormData) {
     color: String(fd.get("color") || "").trim() || null,
     sort: Number(fd.get("sort") || 100),
   }).eq("id", Number(fd.get("id")));
+  revalidatePath("/items");
+}
+
+/** حذف عائلة: أصنافها والعائلات اللي تحتها بيتنقلوا للعائلة المختارة (أو من غير عائلة) */
+export async function deleteFamily(fd: FormData) {
+  await need("items.delete");
+  const sb = await supabaseServer();
+  const to = String(fd.get("to") || "");
+  const { data, error } = await sb.rpc("family_delete", { p_fam: Number(fd.get("id")), p_to: to ? Number(to) : null });
+  revalidatePath("/items");
+  const r = data as { items: number; families: number } | null;
+  redirect(`/items?msg=${encodeURIComponent(error ? `❌ ${error.message.replace(/^.*?ERROR:\s*/, "")}` : `العائلة «${fd.get("name")}» اتمسحت${r?.items ? ` — ${r.items} صنف اتنقلوا` : ""}${r?.families ? ` و${r.families} قسم فرعي` : ""}`)}`);
+}
+
+/** القسم الفرعي يتنقل تحت قسم رئيسي تاني (أو يبقى رئيسي) */
+export async function moveFamily(fd: FormData) {
+  await need("items.edit");
+  const sb = await supabaseServer();
+  const id = Number(fd.get("id")); const p = String(fd.get("parent") || "");
+  if (p && Number(p) === id) return;
+  await sb.from("families").update({ parent_id: p ? Number(p) : null }).eq("id", id);
   revalidatePath("/items");
 }

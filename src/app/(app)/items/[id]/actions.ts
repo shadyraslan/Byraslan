@@ -48,3 +48,14 @@ export async function saveReorder(fd: FormData) {
   revalidatePath(`/items/${item}`);
   redirect(`/items/${item}?ok=1`);
 }
+
+/** حذف صنف: لو مالوش أي حركة بيتمسح، لو ليه تاريخ بيتأرشف (يختفي والكود والباركود يتفكّوا) */
+export async function deleteItem(fd: FormData) {
+  await need("items.delete");
+  const sb = await supabaseServer();
+  const id = Number(fd.get("id"));
+  const { data, error } = await sb.rpc("item_delete", { p_item: id });
+  if (error) redirect(`/items/${id}?err=${encodeURIComponent(error.message.replace(/^.*?ERROR:\s*/, ""))}`);
+  revalidatePath("/items");
+  redirect(`/items?msg=${encodeURIComponent(data === "deleted" ? `الصنف «${fd.get("name")}» اتمسح` : `الصنف «${fd.get("name")}» ليه حركات قديمة فاتأرشف: اختفى من كل حتة والكود والباركود بتوعه بقوا متاحين، وتاريخه في التقارير زي ما هو`)}`);
+}

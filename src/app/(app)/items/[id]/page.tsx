@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
 import { getMe, can } from "@/lib/perms";
-import { saveMins, setStock, saveReorder } from "./actions";
+import { saveMins, setStock, saveReorder, deleteItem } from "./actions";
 import Photo from "./Photo";
 
 type S = { location_id: string; qty: number; boxes: number };
@@ -46,6 +46,16 @@ export default async function Item({ params, searchParams }: { params: Promise<{
   return (
     <>
       <div className="top"><h1>{it.name}</h1>{(can(me, "acc.view") || can(me, "acc.pnl")) && <Link className="btn" href={`/statistics/items?item=${iid}`} style={{ display: "inline-grid", placeItems: "center" }}>📈 منحنى السنة ونصيبه</Link>}<Link className="btn" href="/items" style={{ display: "inline-grid", placeItems: "center" }}>→ الأصناف</Link></div>
+      {can(me, "items.delete") && (
+        <details className="card" style={{ marginBottom: 8 }}>
+          <summary style={{ cursor: "pointer", color: "var(--bad)", fontWeight: 700 }}>🗑 حذف الصنف</summary>
+          <form action={deleteItem} className="row" style={{ marginTop: 8, alignItems: "center" }}>
+            <input type="hidden" name="id" value={iid} /><input type="hidden" name="name" value={it.name as string} />
+            <span className="muted">لو الصنف مالوش أي حركة هيتمسح خالص. لو اتباع أو دخل مخزن قبل كده هيتأرشف: يختفي من الكاشير والتطبيق والقوايم، والكود والباركود يتفكّوا، وتاريخه في التقارير يفضل.</span>
+            <button className="btn" style={{ color: "var(--bad)" }}>أيوه، احذف «{it.name as string}»</button>
+          </form>
+        </details>
+      )}
       {sp.ok && <div className="okmsg">{sp.ok === "1" ? "اتحفظ" : sp.ok}</div>}
       {sp.err && <div className="badmsg">{sp.err}</div>}
       <div className="card row" style={{ gap: 18, alignItems: "center" }}>
