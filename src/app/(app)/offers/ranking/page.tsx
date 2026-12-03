@@ -14,7 +14,7 @@ async function addBoost(fd: FormData) {
   const sb = await supabaseServer();
   const [what, id] = String(fd.get("what") || "").split(":");
   const { error } = await sb.rpc("save_boost", { p: {
-    item_id: what === "i" ? id : null, brand_id: what === "b" ? id : null, family_id: String(fd.get("family") || ""), kind: String(fd.get("kind") || "pin"),
+    item_id: what === "i" ? id : null, brand_id: what === "b" ? id : null, owner: what === "c" ? decodeURIComponent(id) : null, family_id: String(fd.get("family") || ""), kind: String(fd.get("kind") || "pin"),
     company: String(fd.get("company") || ""), amount: String(fd.get("amount") || ""), show_badge: fd.get("badge") === "on", rank: String(fd.get("rank") || "1"),
     starts_at: fd.get("from") ? `${fd.get("from")}T00:00:00+02:00` : "", ends_at: fd.get("to") ? `${fd.get("to")}T23:59:59+02:00` : "", note: String(fd.get("note") || "") } });
   revalidatePath("/offers/ranking");
@@ -25,6 +25,13 @@ async function toggleBoost(fd: FormData) {
   await need("app.ranking");
   const sb = await supabaseServer();
   await sb.rpc("save_boost", { p: { id: String(fd.get("id")), active: fd.get("active") === "1" } });
+  revalidatePath("/offers/ranking");
+}
+async function saveCompany(fd: FormData) {
+  "use server";
+  await need("app.ranking");
+  const sb = await supabaseServer();
+  await sb.rpc("save_brand_company", { p_brand: Number(fd.get("id")), p_company: String(fd.get("company") || "") });
   revalidatePath("/offers/ranking");
 }
 async function saveSort(fd: FormData) {
@@ -45,7 +52,7 @@ export default async function Ranking({ searchParams }: { searchParams: Promise<
   const [{ data: boosts }, { data: items }, { data: brands }, { data: fams }, { data: rank }] = await Promise.all([
     sb.from("item_boosts").select("*").order("active", { ascending: false }).order("id", { ascending: false }).limit(200),
     sb.from("items").select("id,name,code,arm,brand_id,line_key,size_q,size_u,sort_manual,family_id").eq("active", true).is("deleted_at", null).order("name").limit(3000),
-    sb.from("brands").select("id,name,generic").order("name"),
+    sb.from("brands").select("id,name,generic,company").order("name"),
     sb.from("families").select("id,name,parent_id").order("sort"),
     sb.from("item_sales_rank").select("item_id,net"),
   ]);
@@ -81,6 +88,7 @@ export default async function Ranking({ searchParams }: { searchParams: Promise<
               <label className="fld">النوع<select name="kind" defaultValue="pin">{Object.entries(KIND).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
               <label className="fld" style={{ minWidth: 280 }}>الصنف أو الماركة<select name="what" required defaultValue="">
                 <option value="" disabled>اختار…</option>
+                <optgroup label="شركة كاملة (كل ماركاتها بكل منتجاتها)">{[...new Set(B.filter((b) => !b.generic).map((b) => (b.company as string | null) || (b.name as string)))].sort().map((c) => <option key={`c${c}`} value={`c:${encodeURIComponent(c)}`}>شركة: {c}</option>)}</optgroup>
                 <optgroup label="ماركة كاملة">{B.filter((b) => !b.generic).map((b) => <option key={`b${b.id}`} value={`b:${b.id}`}>ماركة: {b.name}</option>)}</optgroup>
                 <optgroup label="صنف">{I.map((i) => <option key={`i${i.id}`} value={`i:${i.id}`}>{i.name}{i.code ? ` (${i.code})` : ""}</option>)}</optgroup>
               </select></label>
@@ -102,7 +110,7 @@ export default async function Ranking({ searchParams }: { searchParams: Promise<
             <table><thead><tr><th>الصنف / الماركة</th><th>النوع</th><th>فين</th><th>الترتيب</th><th>المدة</th><th>الشركة · المبلغ</th><th>الحالة</th><th></th></tr></thead>
               <tbody>{(boosts ?? []).map((b) => (
                 <tr key={b.id} style={!live(b) ? { opacity: 0.55 } : undefined}>
-                  <td><b>{b.item_id ? IN.get(b.item_id) ?? `#${b.item_id}` : `ماركة: ${BN.get(b.brand_id) ?? ""}`}</b>{b.note && <div className="muted">{b.note}</div>}</td>
+                  <td><b>{b.item_id ? IN.get(b.item_id) ?? `#${b.item_id}` : b.owner ? `شركة: ${b.owner}` : `ماركة: ${BN.get(b.brand_id) ?? ""}`}</b>{b.note && <div className="muted">{b.note}</div>}</td>
                   <td>{KIND[b.kind]}{b.kind === "sponsor" && b.show_badge ? " · «مميّز»" : ""}</td>
                   <td>{b.family_id ? FN.get(b.family_id) : "كل حتة"}</td>
                   <td className="num">{b.rank}</td>
@@ -118,6 +126,15 @@ export default async function Ranking({ searchParams }: { searchParams: Promise<
             <div className="row" style={{ gap: 6 }}>{[...brandNet.entries()].filter(([id]) => !B.find((b) => b.id === id)?.generic).sort((a, b) => b[1] - a[1]).map(([id, v], k) => <span key={id} className="btn" style={{ height: 30, display: "inline-grid", placeItems: "center" }}>{k + 1}. {BN.get(id)} <span className="muted num">&nbsp;{Math.round(v).toLocaleString("en")} ج</span></span>)}</div>
             <div className="muted" style={{ fontSize: 12.5, marginTop: 6 }}>لسه مفيش مبيعات كفاية؟ الماركات اللي مالهاش مبيعات بتتساوى وبتترتب بالاسم.</div>
           </div>
+          <details className="card">
+            <summary><b>الماركات والشركات</b> <span className="muted">— كل ماركة تابعة لأنهي شركة (عشان «رفع شركة كاملة»)</span></summary>
+            <table><tbody>{B.filter((b) => !b.generic).map((b) => (
+              <tr key={b.id}><td style={{ padding: 0 }}><form action={saveCompany} className="row" style={{ gap: 6, padding: "4px 8px", flexWrap: "nowrap" }}>
+                <input type="hidden" name="id" value={b.id} /><b style={{ width: 140 }}>{b.name}</b>
+                <input name="company" defaultValue={(b.company as string | null) ?? ""} placeholder={`الشركة (فاضي = ${b.name})`} style={{ width: 220, height: 32 }} />
+                <button className="btn" style={{ height: 32 }}>حفظ</button>
+              </form></td></tr>))}</tbody></table>
+          </details>
         </>
       ) : (
         <>

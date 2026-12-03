@@ -20,7 +20,8 @@ export async function saveMins(fd: FormData) {
 export async function setPhoto(item: number, url: string) {
   await need("items.edit");
   const sb = await supabaseServer();
-  await sb.from("items").update({ photo: url }).eq("id", item);
+  // الصورة اتظبطت في المتصفح قبل الرفع (مربع أبيض والمنتج في النص)
+  await sb.from("items").update({ photo: url, photo_normalized_at: new Date().toISOString() }).eq("id", item);
   revalidatePath(`/items/${item}`);
 }
 
