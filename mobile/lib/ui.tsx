@@ -31,10 +31,10 @@ export const IconBtn = ({ name, onPress, dark = true, dot }: { name: IconName; o
 );
 
 /** الهيدر الأسود (black-header) */
-export function BlackHead({ title, back = true, right, children, sub }: { title?: string; back?: boolean; right?: React.ReactNode; children?: React.ReactNode; sub?: string }) {
+export function BlackHead({ title, back = true, right, children, sub, compact }: { title?: string; back?: boolean; right?: React.ReactNode; children?: React.ReactNode; sub?: string; compact?: boolean }) {
   const ins = useSafeAreaInsets();
   return (
-    <View style={{ backgroundColor: C.black, paddingTop: ins.top + 10, paddingHorizontal: 18, paddingBottom: 14, gap: 10 }}>
+    <View style={{ backgroundColor: C.black, paddingTop: ins.top + (compact ? 8 : 10), paddingHorizontal: 18, paddingBottom: compact ? 10 : 14, gap: 10 }}>
       {(title || back) && (
         <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
           {back && router.canGoBack() ? <IconBtn name="chevron-forward" onPress={() => router.back()} /> : null}

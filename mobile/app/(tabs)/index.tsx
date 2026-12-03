@@ -45,6 +45,9 @@ export default function Home() {
   const [fam, setFam] = useState<string | null>(null);
   const [slide, setSlide] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
+  // لما العميل ينزل لتحت: الجزء اللي فوق (السلة والقايمة والتوصيل) بيختفي، والبحث وشريط الأقسام بيفضلوا ثابتين
+  const [compact, setCompact] = useState(false);
+  const onScroll = (y: number) => { if (!compact && y > 110) setCompact(true); else if (compact && y < 40) setCompact(false); };
   const fams = useMemo(() => [...new Set((menu ?? []).map((m) => m.family ?? "أصناف"))], [menu]);
   const shown = (menu ?? []).filter((m) => !fam || (m.family ?? "أصناف") === fam);
   const best = (menu ?? []).filter((m) => m.available > 0).slice(0, 8);
@@ -56,8 +59,8 @@ export default function Home() {
   return (
     <View style={{ flex: 1 }}>
       <Welcome />
-      <BlackHead back={false}>
-        <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
+      <BlackHead back={false} compact={compact}>
+        {!compact && <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
           <View style={{ flexDirection: "row", gap: 8 }}>
             <IconBtn name="menu" onPress={() => router.push("/account")} />
             <IconBtn name="notifications-outline" dot={unread} onPress={() => router.push("/notices")} />
@@ -67,12 +70,20 @@ export default function Home() {
             <T w="x" style={{ fontSize: 13 }}>السلة</T>
             <View style={{ backgroundColor: C.black, borderRadius: 10, paddingHorizontal: 6 }}><T w="b" style={{ color: C.white, fontSize: 11 }}>{n}</T></View>
           </Pressable>
-        </View>
-        <LocBar />
+        </View>}
+        {!compact && <LocBar />}
         <SearchBar />
       </BlackHead>
+      {compact && !!fams.length && (
+        <View style={{ backgroundColor: C.off, borderBottomWidth: 1, borderBottomColor: C.border }}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 18, paddingVertical: 10 }}>
+            <Chip label="الكل" on={!fam} onPress={() => setFam(null)} />
+            {fams.map((f) => <Chip key={f} label={f} on={fam === f} onPress={() => setFam(f)} />)}
+          </ScrollView>
+        </View>
+      )}
 
-      <ScrollView contentContainerStyle={{ paddingBottom: 120 + ins.bottom }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await loadMenu(); setRefreshing(false); }} />}>
+      <ScrollView scrollEventThrottle={32} onScroll={(e) => onScroll(e.nativeEvent.contentOffset.y)} contentContainerStyle={{ paddingBottom: 120 + ins.bottom }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await loadMenu(); setRefreshing(false); }} />}>
         {(!district || geo?.general) && (
           <View style={{ marginHorizontal: 18, marginTop: 14, backgroundColor: C.white, borderRadius: 16, padding: 14, gap: 10, flexDirection: "row", alignItems: "center" }}>
             <T style={{ fontSize: 22 }}>📍</T>
@@ -89,7 +100,7 @@ export default function Home() {
         {config && !config.open && <View style={{ marginHorizontal: 18, marginTop: 14, backgroundColor: "#FFF3CD", borderRadius: 14, padding: 12 }}><T w="b" style={{ color: "#7A5B00" }}>الطلبات مقفولة دلوقتي</T></View>}
 
         {!!fams.length && (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 18, paddingTop: 14 }}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 18, paddingTop: 14 }}>
             <Chip label="الكل" on={!fam} onPress={() => setFam(null)} />
             {fams.map((f) => <Chip key={f} label={f} on={fam === f} onPress={() => setFam(f)} />)}
           </ScrollView>
