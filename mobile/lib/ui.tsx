@@ -176,7 +176,7 @@ export function ProductCard({ m, width }: { m: MenuItem; width?: number }) {
         <T w="x" style={{ fontSize: 13, lineHeight: 19, minHeight: 38 }} numberOfLines={2}>{m.name}</T>
         <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 6 }}>
           <View>
-            <T w="x" style={{ fontSize: 15 }}>{money(m.price)}{!isPiece(m) && <T style={{ fontSize: 10.5, color: C.mid }}> / كجم</T>}</T>
+            <T w="x" style={{ fontSize: 15 }}>{money(m.price)}</T>
             {m.old_price ? <T style={{ fontSize: 10.5, color: C.mid, textDecorationLine: "line-through" }}>{money(m.old_price)}</T> : null}
           </View>
           <Qty m={m} />
