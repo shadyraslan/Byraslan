@@ -1,8 +1,7 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { Image, Pressable, ScrollView, Text, View } from "react-native";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Ionicons } from "@expo/vector-icons";
 import { useApp } from "@/lib/store";
 import { BlackHead, IconBtn, Input, LocBar, T } from "@/lib/ui";
 import { BRAND_ICON, C, tint } from "@/lib/theme";
@@ -24,7 +23,6 @@ export default function Cats() {
     return [...m.values()].map((x) => ({ ...x, cat: !!config?.fam_images?.[x.f], img: config?.fam_images?.[x.f] ?? x.photo ?? x.photo2 }));
   }, [menu, config]);
   const fams = all.filter((x) => !q.trim() || x.f.includes(q.trim()));
-  const top = [...all].sort((a, b) => b.n - a.n)[0];
   const loading = !!district?.branch && menu == null;
   return (
     <View style={{ flex: 1 }}>
@@ -40,22 +38,20 @@ export default function Cats() {
         {!district?.branch && <T style={{ color: C.mid }}>اختار منطقتك الأول من «التوصيل إلى»</T>}
         {loading && <Loading />}
         {!loading && !!district?.branch && !all.length && <T style={{ color: C.mid, textAlign: "center", marginTop: 30 }}>مفيش أقسام دلوقتي — اسحب لتحت أو جرّب تاني بعد شوية</T>}
-        {top && !q && (
-          <Pressable onPress={() => router.push({ pathname: "/cat/[name]", params: { name: top.f } })} style={{ borderRadius: 22, overflow: "hidden", aspectRatio: 16 / 10, backgroundColor: top.img ? C.white : "#2A2000" }}>
-            {top.img ? <Image source={{ uri: top.img }} style={{ position: "absolute", width: "100%", height: "100%" }} resizeMode={top.cat ? "cover" : "contain"} /> : null}
-            <View style={{ position: "absolute", top: 12, right: 12, backgroundColor: C.y, borderRadius: 10, paddingHorizontal: 9, paddingVertical: 2 }}><T w="x" style={{ fontSize: 11 }}>⭐ الأكثر طلباً</T></View>
-            <Strip name={top.f} n={top.n} big />
-          </Pressable>
-        )}
-        {!!all.length && <T w="x" style={{ fontSize: 16 }}>كل الأقسام</T>}
-        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12 }}>
-          {fams.map(({ f, n, one, img: im, cat }) => (
-            // الصورة واخدة المربع كله، وعليها شريط شفاف فيه اسم القسم والسهم
-            <Pressable key={f} onPress={() => router.push({ pathname: "/cat/[name]", params: { name: f } })} style={{ width: "47.5%", aspectRatio: 1, borderRadius: 20, overflow: "hidden", backgroundColor: im ? C.white : tint(f, one?.color), alignItems: "center", justifyContent: "center" }}>
-              {im ? <Image source={{ uri: im }} style={cat ? { position: "absolute", width: "100%", height: "100%" } : { position: "absolute", top: 12, left: 12, right: 12, bottom: 52 }} resizeMode={cat ? "cover" : "contain"} />
-                : <Text style={{ fontSize: 56, marginBottom: 40 }}>{one?.icon || BRAND_ICON[one?.brand ?? ""] || "🛒"}</Text>}
-              <Strip name={f} n={n} />
-            </Pressable>
+        {/* ٣ أقسام في الصف زي بيت الجملة: صورة مربعة صغيرة والاسم تحتها، فالعميل بيشوف أقسام كتير مرة واحدة */}
+        <View style={{ flexDirection: "row", flexWrap: "wrap", columnGap: "3.5%", rowGap: 16 }}>
+          {!q && !!all.length && (
+            <Tile name="العروض" onPress={() => router.push("/offers")}>
+              <View style={{ flex: 1, backgroundColor: C.y, alignItems: "center", justifyContent: "center" }}><T w="x" style={{ fontSize: 44, color: C.black }}>%</T></View>
+            </Tile>
+          )}
+          {fams.map(({ f, one, img: im, cat }) => (
+            <Tile key={f} name={f} onPress={() => router.push({ pathname: "/cat/[name]", params: { name: f } })}>
+              <View style={{ flex: 1, backgroundColor: im ? C.white : tint(f, one?.color), alignItems: "center", justifyContent: "center", padding: im && !cat ? 8 : 0 }}>
+                {im ? <Image source={{ uri: im }} style={{ width: "100%", height: "100%" }} resizeMode={cat ? "cover" : "contain"} />
+                  : <Text style={{ fontSize: 38 }}>{one?.icon || BRAND_ICON[one?.brand ?? ""] || "🛒"}</Text>}
+              </View>
+            </Tile>
           ))}
         </View>
       </ScrollView>
@@ -67,23 +63,19 @@ export default function Cats() {
 function Loading() {
   return (
     <View style={{ gap: 12 }}>
-      <View style={{ aspectRatio: 16 / 10, borderRadius: 22, backgroundColor: "#ECECEC" }} />
-      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12 }}>
-        {Array.from({ length: 6 }).map((_, i) => <View key={i} style={{ width: "47.5%", aspectRatio: 1, borderRadius: 20, backgroundColor: "#ECECEC" }} />)}
+      <View style={{ flexDirection: "row", flexWrap: "wrap", columnGap: "3.5%", rowGap: 16 }}>
+        {Array.from({ length: 9 }).map((_, i) => <View key={i} style={{ width: "31%", aspectRatio: 1, borderRadius: 16, backgroundColor: "#ECECEC" }} />)}
       </View>
       <T style={{ color: C.mid, textAlign: "center", fontSize: 12.5 }}>بنجهّز الأقسام…</T>
     </View>
   );
 }
 
-function Strip({ name, n, big }: { name: string; n: number; big?: boolean }) {
+function Tile({ name, onPress, children }: { name: string; onPress: () => void; children: ReactNode }) {
   return (
-    <View style={{ position: "absolute", left: 0, right: 0, bottom: 0, backgroundColor: "rgba(18,18,18,0.55)", flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: big ? 16 : 11, paddingVertical: big ? 12 : 9 }}>
-      <View style={{ flex: 1 }}>
-        <T w="x" style={{ color: C.white, fontSize: big ? 18 : 13.5 }} numberOfLines={1}>{name}</T>
-        <T style={{ color: "#DDD", fontSize: big ? 12 : 10.5 }}>{n} منتج</T>
-      </View>
-      <View style={{ width: big ? 34 : 26, height: big ? 34 : 26, borderRadius: big ? 11 : 9, backgroundColor: C.y, alignItems: "center", justifyContent: "center" }}><Ionicons name="chevron-back" size={big ? 18 : 15} color={C.black} /></View>
-    </View>
+    <Pressable onPress={onPress} style={{ width: "31%", gap: 6 }}>
+      <View style={{ aspectRatio: 1, borderRadius: 16, overflow: "hidden", borderWidth: 1, borderColor: C.border, backgroundColor: C.white }}>{children}</View>
+      <T w="b" style={{ fontSize: 12.5, textAlign: "center", lineHeight: 17 }} numberOfLines={2}>{name}</T>
+    </Pressable>
   );
 }
