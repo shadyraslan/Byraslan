@@ -118,7 +118,7 @@ export const Err = ({ t }: { t: string | null }) => (t ? <T w="b" style={{ color
 export function Art({ m, h, size, radius = 0 }: { m: Pick<MenuItem, "photo" | "icon" | "brand" | "family" | "color">; h: number; size: number; radius?: number }) {
   // الصورة كاملة في النص على خلفية بيضا — مفيش أي جزء من العلبة بيتقص مهما كان شكل الصورة
   if (m.photo) return (
-    <View style={{ width: "100%", height: h, borderRadius: radius, backgroundColor: C.white, alignItems: "center", justifyContent: "center", overflow: "hidden", padding: Math.round(h * 0.06) }}>
+    <View style={{ width: "100%", height: h, borderRadius: radius, backgroundColor: C.white, alignItems: "center", justifyContent: "center", overflow: "hidden", padding: Math.max(10, Math.round(h * 0.1)) }}>
       <Image source={{ uri: m.photo }} style={{ width: "100%", height: "100%" }} resizeMode="contain" />
     </View>
   );
