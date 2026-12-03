@@ -8,8 +8,9 @@ import { C } from "@/lib/theme";
 // شاشة البداية زي التصميم — "ابدأ دلوقتي" و"تخطي" الاتنين بيدخلوا التطبيق على طول
 export default function Welcome() {
   const ins = useSafeAreaInsets();
-  const { markSeen, district } = useApp();
-  const go = () => { markSeen(); router.replace(district ? "/" : "/loc"); };
+  const { markSeen, locate } = useApp();
+  // ابدأ: بنسأل على المكان ونختار أقرب فرع لوحده — ولو رفض بيتفرّج على الأسعار العامة
+  const go = () => { markSeen(); router.replace("/"); locate(); };
   return (
     <View style={{ flex: 1, backgroundColor: C.black, overflow: "hidden" }}>
       <View style={{ position: "absolute", width: 300, height: 300, borderRadius: 150, backgroundColor: "#1A1A1A", top: -120, left: -110 }} />

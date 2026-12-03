@@ -16,7 +16,7 @@ const PAY: [string, string, string][] = [["cash", "💵", "كاش عند الا�
 export default function Checkout() {
   const ins = useSafeAreaInsets();
   const { code } = useLocalSearchParams<{ code?: string }>();
-  const { profile, saveProfile, saveAddress, district, menu, cart, clearCart, addToken, config, tokens } = useApp();
+  const { profile, saveProfile, saveAddress, district, menu, cart, clearCart, addToken, config, tokens, geo } = useApp();
   const [pts, setPts] = useState<Points | null>(null);
   const [usePts, setUsePts] = useState(false);
   const [subPref, setSubPref] = useState<"replace" | "ask" | "remove">("ask");
@@ -63,7 +63,7 @@ export default function Checkout() {
     if (mode === "book" && (!bdate || !bslot)) return setErr("اختار يوم وميعاد الحجز");
     setBusy(true);
     const { data, error } = await sb.rpc("app_order", {
-      p_district: a.district_id, p_phone: d, p_name: nm, p_address: a.address, p_note: note, p_pay: pay,
+      p_district: a.district_id, p_phone: d, p_name: nm, p_address: a.address, p_note: note, p_pay: pay, p_lat: a.lat ?? (geo && !geo.general ? geo.lat : null) ?? null, p_lng: a.lng ?? (geo && !geo.general ? geo.lng : null) ?? null,
       p_lines: lines.map((m) => ({ item_id: m.item_id, qty: cart[m.item_id] })), p_code: code || null,
       p_points: usePts && canRedeem ? pts?.balance ?? 0 : 0, p_tokens: tokens, p_sub_pref: subPref,
     });
@@ -90,10 +90,10 @@ export default function Checkout() {
           {addr ? (
             <View style={{ flexDirection: "row", gap: 10, alignItems: "center" }}>
               <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: C.y, alignItems: "center", justifyContent: "center" }}><Ionicons name={addr.label === "الشغل" ? "briefcase" : "home"} size={18} color={C.black} /></View>
-              <View style={{ flex: 1 }}><T w="x">{addr.label} — {district?.name}</T><T style={{ color: C.mid, fontSize: 12 }} numberOfLines={2}>{addr.address}{addr.floor ? ` · الدور ${addr.floor}` : ""}{addr.apt ? ` · شقة ${addr.apt}` : ""}{addr.landmark ? ` · ${addr.landmark}` : ""}</T></View>
+              <View style={{ flex: 1 }}><T w="x">{addr.label}{district?.branch_name ? ` — فرع ${district.branch_name}` : ""}</T><T style={{ color: C.mid, fontSize: 12 }} numberOfLines={2}>{addr.address}{addr.floor ? ` · الدور ${addr.floor}` : ""}{addr.apt ? ` · شقة ${addr.apt}` : ""}{addr.landmark ? ` · ${addr.landmark}` : ""}</T></View>
             </View>
           ) : (
-            <Pressable onPress={() => router.push("/address")} style={{ borderWidth: 1.5, borderStyle: "dashed", borderColor: C.border, borderRadius: 14, padding: 14, alignItems: "center" }}><T w="x">+ ضيف عنوانك في {district?.name ?? "منطقتك"}</T></Pressable>
+            <Pressable onPress={() => router.push("/address")} style={{ borderWidth: 1.5, borderStyle: "dashed", borderColor: C.border, borderRadius: 14, padding: 14, alignItems: "center" }}><T w="x">+ ضيف عنوانك (وحدد مكانك)</T></Pressable>
           )}
         </Card>
         <Card title="بياناتك" icon="👤" right={config?.test_mode ? <T style={{ color: C.mid, fontSize: 11 }}>تجربة: مش إجباري</T> : undefined}>

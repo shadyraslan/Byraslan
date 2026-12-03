@@ -52,14 +52,15 @@ export function BlackHead({ title, back = true, right, children, sub }: { title?
 
 /** شريط "التوصيل إلى" */
 export function LocBar() {
-  const { district, profile } = useApp();
+  const { district, profile, geo } = useApp();
   const a = profile.addresses.find((x) => x.district_id === district?.id && x.is_default) ?? profile.addresses.find((x) => x.district_id === district?.id);
+  const where = !district ? "حدد مكانك" : a ? `${a.label} — ${a.address}` : geo?.general ? `الأسعار العامة · ${district.branch_name ?? ""}` : geo?.km != null ? `مكانك · فرع ${district.branch_name ?? ""} · ${geo.km} كم` : district.name;
   return (
     <Pressable onPress={() => router.push("/loc")} style={{ flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: C.hb2, borderWidth: 1, borderColor: "rgba(255,255,255,.07)", borderRadius: 11, paddingVertical: 8, paddingHorizontal: 12 }}>
       <Ionicons name="location" size={16} color={C.y} />
       <View style={{ flex: 1 }}>
         <T style={{ color: "rgba(255,255,255,.38)", fontSize: 10 }}>التوصيل إلى</T>
-        <T w="b" style={{ color: C.white, fontSize: 12 }} numberOfLines={1}>{district ? `${district.name}${a ? ` — ${a.address}` : ""}` : "اختار منطقتك"}</T>
+        <T w="b" style={{ color: C.white, fontSize: 12 }} numberOfLines={1}>{where}</T>
       </View>
       <T w="b" style={{ color: C.y, fontSize: 10.5 }}>تغيير ▾</T>
     </Pressable>

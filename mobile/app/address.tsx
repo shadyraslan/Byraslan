@@ -1,5 +1,5 @@
 import { useState } from "react";
-import * as Location from "expo-location";
+import { myPosition, spotOf, whyNot, type Spot } from "@/lib/geo";
 import { ScrollView, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -10,7 +10,7 @@ import { C, money } from "@/lib/theme";
 export default function AddressForm() {
   const ins = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id?: string }>();
-  const { profile, config, district, saveAddress } = useApp();
+  const { profile, config, district, saveAddress, geo } = useApp();
   const old = profile.addresses.find((a) => a.id === id);
   const [label, setLabel] = useState(old?.label ?? "البيت");
   const [address, setAddress] = useState(old?.address ?? "");
@@ -19,21 +19,20 @@ export default function AddressForm() {
   const [landmark, setLandmark] = useState(old?.landmark ?? "");
   const [dId, setDId] = useState<number | null>(old?.district_id ?? district?.id ?? null);
   const d = config?.districts.find((x) => x.id === dId);
-  const cities = [...new Set((config?.districts ?? []).map((x) => x.city))];
-  const [city, setCity] = useState<string | null>(d?.city ?? null);
-  const cur = city ?? cities[0];
+  const [spot, setSpot] = useState<Spot | null>(null);
+  const [pick, setPick] = useState(false);
   const [def, setDef] = useState(old?.is_default ?? true);
-  const [pin, setPin] = useState<{ lat: number; lng: number } | null>(old?.lat != null && old?.lng != null ? { lat: old.lat, lng: old.lng } : null);
+  const [pin, setPin] = useState<{ lat: number; lng: number } | null>(old?.lat != null && old?.lng != null ? { lat: old.lat, lng: old.lng } : !old && geo && !geo.general && geo.lat != null && geo.lng != null ? { lat: geo.lat, lng: geo.lng } : null);
   const [pinMsg, setPinMsg] = useState(pin ? "📍 مكانك متحدد" : "");
-  // دبوس المكان: الطيار بيوصل أسرع، ولو بعيد عن الفرع خدمة العملاء بتتنبّه
+  // المكان: بيحدد الفرع وسعر التوصيل بالمسافة، والطيار بيوصل بالظبط
   const locate = async () => {
-    try {
-      setPinMsg("بنحدد مكانك…");
-      const { status } = await Location.requestForegroundPermissionsAsync();
-      if (status !== "granted") return setPinMsg("محتاجين إذن المكان عشان نحدده");
-      const p = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
-      setPin({ lat: p.coords.latitude, lng: p.coords.longitude }); setPinMsg("📍 اتحدد مكانك");
-    } catch { setPinMsg("ماقدرناش نحدد المكان — اكتب العنوان بالتفصيل"); }
+    setPinMsg("بنحدد مكانك…");
+    const p = await myPosition();
+    if (!p) { setPinMsg("مقدرناش نحدد مكانك — اسمح للتطبيق بالمكان، أو اختار الفرع الأقرب ليك تحت"); setPick(true); return; }
+    setPin(p);
+    const s = await spotOf(p.lat, p.lng); setSpot(s);
+    if (s.ok && s.district) { setDId(s.district); setPinMsg(`📍 اتحدد مكانك · فرع ${s.branch_name} · ${s.km} كم · التوصيل ${s.fee ? money(s.fee) : "مجاني"}`); }
+    else { setDId(null); setPinMsg(whyNot(s)); }
   };
   const save = () => { if (!dId) return; saveAddress({ id: old?.id, label, district_id: dId, address: address.trim(), floor: floor.trim(), apt: apt.trim(), landmark: landmark.trim(), is_default: def, lat: pin?.lat, lng: pin?.lng }); router.back(); };
   return (
@@ -43,12 +42,16 @@ export default function AddressForm() {
         <Card title="نوع العنوان">
           <View style={{ flexDirection: "row", gap: 8 }}>{["البيت", "الشغل", "تاني"].map((l) => <Chip key={l} label={l} on={label === l} onPress={() => setLabel(l)} />)}</View>
         </Card>
-        <Card title="المنطقة">
-          <View style={{ flexDirection: "row", gap: 8 }}>{cities.map((c) => <Chip key={c} label={c} on={cur === c} onPress={() => setCity(c)} />)}</View>
-          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
-            {(config?.districts ?? []).filter((x) => x.city === cur).map((x) => <Chip key={x.id} label={x.name} on={dId === x.id} onPress={() => setDId(x.id)} />)}
-          </View>
-          {d && <T style={{ color: d.branch ? C.mid : C.red, fontSize: 12 }}>{d.branch ? `هيوصلك من فرع ${d.branch_name} · التوصيل ${d.fee ? money(d.fee) : "مجاني"}` : `منطقة ${d.name} لسه مش متغطية`}</T>}
+        <Card title="مكانك">
+          <Btn y title={pin ? "📍 حدّد مكاني تاني" : "📍 حدّد مكاني"} onPress={locate} />
+          {!!pinMsg && <T style={{ color: spot && !spot.ok ? C.red : C.mid, fontSize: 12 }}>{pinMsg}</T>}
+          {!pinMsg && d?.branch && <T style={{ color: C.mid, fontSize: 12 }}>هيوصلك من فرع {d.branch_name}</T>}
+          {(pick || (!pin && !dId)) && !!config?.auto_districts?.length && (
+            <View style={{ gap: 6 }}>
+              <T w="b" style={{ fontSize: 12 }}>أو اختار الفرع الأقرب ليك:</T>
+              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>{config.auto_districts.map((x) => <Chip key={x.id} label={`فرع ${x.branch_name}`} on={dId === x.id} onPress={() => setDId(x.id)} />)}</View>
+            </View>
+          )}
         </Card>
         <Card title="العنوان بالتفصيل">
           <Input value={address} onChangeText={setAddress} placeholder="الشارع ورقم العمارة" />
@@ -57,8 +60,6 @@ export default function AddressForm() {
             <Input value={apt} onChangeText={setApt} placeholder="الشقة" style={{ flex: 1 }} />
           </View>
           <Input value={landmark} onChangeText={setLandmark} placeholder="علامة مميزة (جنب إيه / قصاد إيه)" />
-          <Btn title={pin ? "📍 حدّد مكاني تاني" : "📍 حدّد مكاني بالظبط"} onPress={locate} />
-          {!!pinMsg && <T style={{ color: C.mid, fontSize: 12 }}>{pinMsg}</T>}
           <Radio on={def} onPress={() => setDef(!def)}><T w="b">خليه العنوان الأساسي</T></Radio>
         </Card>
       </ScrollView>

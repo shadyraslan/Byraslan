@@ -32,7 +32,7 @@ function HCard({ m }: { m: MenuItem }) {
 
 export default function Home() {
   const ins = useSafeAreaInsets();
-  const { config, district, menu, loadMenu, cart, profile } = useApp();
+  const { config, district, menu, loadMenu, cart, profile, geo, locate, locating } = useApp();
   // نقطة حمرا على الجرس لو فيه إشعار جديد
   const [unread, setUnread] = useState(false);
   useFocusEffect(useCallback(() => {
@@ -73,11 +73,14 @@ export default function Home() {
       </BlackHead>
 
       <ScrollView contentContainerStyle={{ paddingBottom: 120 + ins.bottom }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await loadMenu(); setRefreshing(false); }} />}>
-        {!district && (
-          <View style={{ margin: 18, backgroundColor: C.white, borderRadius: 18, padding: 18, gap: 12 }}>
-            <T w="x" style={{ fontSize: 17 }}>ساكن فين؟ 📍</T>
-            <T style={{ color: C.muted }}>اختار منطقتك عشان نوريك المتاح في أقرب فرع ليك وسعر التوصيل.</T>
-            <Pressable onPress={() => router.push("/loc")} style={{ backgroundColor: C.y, borderRadius: 14, height: 48, alignItems: "center", justifyContent: "center" }}><T w="x">اختار منطقتك</T></Pressable>
+        {(!district || geo?.general) && (
+          <View style={{ marginHorizontal: 18, marginTop: 14, backgroundColor: C.white, borderRadius: 16, padding: 14, gap: 10, flexDirection: "row", alignItems: "center" }}>
+            <T style={{ fontSize: 22 }}>📍</T>
+            <View style={{ flex: 1 }}>
+              <T w="x" style={{ fontSize: 13.5 }}>{district ? "بتتفرّج على الأسعار العامة" : "ساكن فين؟"}</T>
+              <T style={{ color: C.muted, fontSize: 12 }}>{geo?.msg || "حدد مكانك عشان تشوف المتاح عندك وسعر التوصيل"}</T>
+            </View>
+            <Pressable onPress={() => locate()} disabled={locating} style={{ backgroundColor: C.y, borderRadius: 12, paddingHorizontal: 12, height: 40, alignItems: "center", justifyContent: "center" }}><T w="x" style={{ fontSize: 12.5 }}>{locating ? "…" : "حدد مكاني"}</T></Pressable>
           </View>
         )}
         {district && !district.branch && (

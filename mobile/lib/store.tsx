@@ -1,7 +1,8 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { sb } from "./supabase";
-import type { Address, Config, District, MenuItem, Profile } from "./types";
+import type { Address, Config, District, Geo, MenuItem, Profile } from "./types";
+import { myPosition, spotOf, whyNot } from "./geo";
 import { registerPush } from "./push";
 
 // التطبيق شغال كزائر: البيانات والعناوين وأرقام الطلبات محفوظة على الموبايل، والطلب بيتبعت بالحي والاسم والموبايل
@@ -13,6 +14,7 @@ type Ctx = {
   profile: Profile; saveProfile: (p: Partial<Profile>) => void;
   saveAddress: (a: Omit<Address, "id"> & { id?: string }) => void; removeAddress: (id: string) => void;
   district: District | null; setDistrict: (id: number) => void; branch: string | null;
+  geo: Geo | null; locate: () => Promise<Geo>; goGeneral: (msg?: string, district?: number) => void; locating: boolean;
   menu: MenuItem[] | null; loadMenu: () => Promise<void>;
   cart: Cart; add: (m: MenuItem, dir: 1 | -1) => void; setQty: (id: number, q: number) => void; clearCart: () => void;
   tokens: string[]; addToken: (t: string) => void;
@@ -33,11 +35,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [cart, setCart] = useState<Cart>({});
   const [tokens, setTokens] = useState<string[]>([]);
   const [favs, setFavs] = useState<number[]>([]);
+  const [geo, setGeoS] = useState<Geo | null>(null);
+  const [locating, setLocating] = useState(false);
 
   useEffect(() => {
     (async () => {
       try {
-        const v = await AsyncStorage.multiGet(["seen", "district", "cart", "profile", "tokens", "favs"]);
+        const v = await AsyncStorage.multiGet(["seen", "district", "cart", "profile", "tokens", "favs", "geo"]);
         const g = Object.fromEntries(v.map(([k, x]) => [k, x ? JSON.parse(x) : null]));
         if (g.seen) setSeen(true);
         if (g.district) setDistId(Number(g.district));
@@ -45,6 +49,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         if (g.profile) setProfile(g.profile);
         if (g.tokens) setTokens(g.tokens);
         if (g.favs) setFavs(g.favs);
+        if (g.geo) setGeoS(g.geo);
       } catch {}
       setReady(true);
     })();
@@ -53,6 +58,32 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const markSeen = () => { setSeen(true); put("seen", true); };
   const setDistrict = useCallback((id: number) => { setDistId(id); put("district", id); }, []);
+  const setGeo = useCallback((g: Geo) => { setGeoS(g); put("geo", g); }, []);
+  // الأسعار العامة: الفرع الافتراضي من غير مكان (العميل يتفرّج، والمكان بيتطلب عند الطلب)
+  const goGeneral = useCallback((msg?: string, d?: number) => {
+    const id = d ?? config?.default?.district;
+    if (id) setDistrict(id);
+    setGeo({ general: true, msg });
+  }, [config, setDistrict, setGeo]);
+  // مكان العميل → أقرب فرع وسعر التوصيل بالمسافة
+  const locate = useCallback(async (): Promise<Geo> => {
+    setLocating(true);
+    try {
+      const p = await myPosition();
+      if (!p) { const g = { general: true, msg: "حدد مكانك عشان تشوف المتاح عندك وسعر التوصيل" }; goGeneral(g.msg); return g; }
+      const s = await spotOf(p.lat, p.lng);
+      if (!s.ok || !s.district) { const g = { general: true, msg: whyNot(s) }; goGeneral(g.msg); return g; }
+      setDistrict(s.district);
+      const g: Geo = { lat: p.lat, lng: p.lng, km: s.km, fee: s.fee, general: false };
+      setGeo(g); return g;
+    } finally { setLocating(false); }
+  }, [goGeneral, setDistrict, setGeo]);
+  // أول مرة (أو المنطقة القديمة اتشالت): المنيو يفتح بالأسعار العامة لحد ما العميل يحدد مكانه
+  useEffect(() => {
+    if (!ready || !config) return;
+    const ok = distId != null && config.districts.some((d) => d.id === distId && d.branch);
+    if (!ok && config.default?.district) goGeneral(geo?.msg ?? "حدد مكانك عشان تشوف المتاح عندك وسعر التوصيل");
+  }, [ready, config]); // eslint-disable-line react-hooks/exhaustive-deps
   const saveProfile = (p: Partial<Profile>) => setProfile((o) => { const n = { ...o, ...p }; put("profile", n); return n; });
   const saveAddress = (a: Omit<Address, "id"> & { id?: string }) => setProfile((o) => {
     const id = a.id ?? String(Date.now());
@@ -93,8 +124,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const addToken = (t: string) => setTokens((o) => { const n = [t, ...o.filter((x) => x !== t)].slice(0, 50); put("tokens", n); return n; });
   const toggleFav = (id: number) => setFavs((o) => { const n = o.includes(id) ? o.filter((x) => x !== id) : [...o, id]; put("favs", n); return n; });
 
-  const v = useMemo(() => ({ ready, seen, markSeen, config, profile, saveProfile, saveAddress, removeAddress, district, setDistrict, branch, menu, loadMenu, cart, add, setQty, clearCart, tokens, addToken, favs, toggleFav }),
+  const v = useMemo(() => ({ ready, seen, markSeen, config, profile, saveProfile, saveAddress, removeAddress, district, setDistrict, branch, geo, locate, goGeneral, locating, menu, loadMenu, cart, add, setQty, clearCart, tokens, addToken, favs, toggleFav }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [ready, seen, config, profile, district, setDistrict, branch, menu, loadMenu, cart, tokens, favs]);
+    [ready, seen, config, profile, district, setDistrict, branch, geo, locate, goGeneral, locating, menu, loadMenu, cart, tokens, favs]);
   return <C.Provider value={v}>{children}</C.Provider>;
 }

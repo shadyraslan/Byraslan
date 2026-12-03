@@ -4,7 +4,12 @@ export type Config = {
   brands: Record<string, string>; note: string | null; test_mode: boolean; open: boolean; min_order: number; first_free: boolean;
   support: { whatsapp?: string; phone?: string; faq?: [string, string][] }; banners: Banner[]; districts: District[]; campaigns?: { id: number; name: string; subtitle: string | null; color: string; ends_at: string }[];
   welcome: { on: boolean; ver: number; title: string; body: string } | null;
+  delivery?: { on: boolean; base_fee: number; base_km: number; per_km: number; max_km: number };
+  auto_districts?: { id: number; branch: string; branch_name: string; city: string | null; located: boolean }[];
+  default?: { branch: string; branch_name: string; district: number; fee: number } | null;
 };
+/** مكان التوصيل الحالي: من الموبايل (بالمسافة) أو عام (الفرع الافتراضي، من غير مكان) */
+export type Geo = { lat?: number; lng?: number; km?: number; fee?: number; general: boolean; msg?: string };
 export type MenuItem = { item_id: number; name: string; unit: string; sold_by: string; price: number; old_price: number | null; pct: number; family: string | null; brand: string; available: number; photo: string | null; icon: string | null; color: string | null; sub?: string | null };
 export type Address = { id: string; label: string; district_id: number; address: string; floor?: string; apt?: string; landmark?: string; is_default: boolean; lat?: number; lng?: number };
 export type Profile = { name: string; phone: string; addresses: Address[] };
