@@ -20,7 +20,7 @@ function HCard({ m }: { m: MenuItem }) {
       <View><Art m={m} h={112} size={50} /><Fav id={m.item_id} /></View>
       <View style={{ padding: 10, gap: 1 }}>
         <T w="b" style={{ fontSize: 10, color: C.mid }}>{m.family}</T>
-        <T w="x" style={{ fontSize: 12.5 }} numberOfLines={1}>{m.name}</T>
+        <T w="x" style={{ fontSize: 12.5, lineHeight: 18, minHeight: 36 }} numberOfLines={2}>{m.name}</T>
         <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginTop: 6 }}>
           <T w="x" style={{ fontSize: 14 }}>{money(m.price)}</T>
           <Qty m={m} />
