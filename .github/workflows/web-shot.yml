@@ -1,0 +1,45 @@
+name: Web screenshot (QA)
+
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "اللينك"
+        default: https://byraslan-app.vercel.app/
+
+permissions:
+  contents: write
+
+jobs:
+  shot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm i playwright@1.49.1 && npx playwright install --with-deps chromium
+      - name: Screenshot
+        run: |
+          cat > s.js <<'JS'
+          const { chromium, devices } = require('playwright');
+          (async () => {
+            const b = await chromium.launch(); const ctx = await b.newContext({ ...devices['iPhone 13'], locale: 'ar-EG' });
+            const p = await ctx.newPage(); const log = [];
+            p.on('console', m => { if (['error','warning'].includes(m.type())) log.push(m.type() + ': ' + m.text()); });
+            p.on('pageerror', e => log.push('PAGEERROR: ' + e.message));
+            await p.goto(process.env.URL, { waitUntil: 'networkidle', timeout: 60000 });
+            await p.waitForTimeout(6000);
+            await p.screenshot({ path: 'shots/phone.png' });
+            log.push('TEXT: ' + (await p.innerText('body')).slice(0, 600));
+            const d = await (await b.newContext({ viewport: { width: 1280, height: 800 }, locale: 'ar-EG' })).newPage();
+            await d.goto(process.env.URL, { waitUntil: 'networkidle', timeout: 60000 }); await d.waitForTimeout(5000);
+            await d.screenshot({ path: 'shots/desktop.png' });
+            require('fs').writeFileSync('shots/log.txt', log.join('\n'));
+            await b.close();
+          })();
+          JS
+          mkdir -p shots && URL="${{ inputs.url }}" node s.js
+      - name: Push to qa-shots branch
+        run: |
+          cd shots && git init -q && git checkout -q -b qa-shots && git add . && git -c user.name=qa -c user.email=qa@local commit -qm "shots ${{ github.run_id }}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" qa-shots
