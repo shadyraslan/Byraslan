@@ -28,13 +28,13 @@ export default function Cat() {
       <BlackHead title={name} right={<IconBtn name="cart-outline" onPress={() => router.push("/cart")} />}>
         <Input dark value={q} onChangeText={setQ} placeholder={`ابحث في ${name}...`} style={{ minHeight: 42 }} />
       </BlackHead>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 18, paddingVertical: 12 }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 18, paddingVertical: 12 }}>
         <Chip label={`⇅ ${SORTS[sort][1]}`} on={false} onPress={() => setSort((sort + 1) % SORTS.length)} />
         <Chip label="الكل" on={!onlyOffers} onPress={() => setOnlyOffers(false)} />
         <Chip label="عروض" yellow on={false} onPress={() => setOnlyOffers(true)} />
       </ScrollView>
       {subs.length > 1 && (
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 18, paddingBottom: 10 }}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 18, paddingBottom: 10 }}>
           <Chip label={`كل ${name}`} on={!sub} onPress={() => setSub(null)} />
           {subs.map((x) => <Chip key={x} label={x} on={sub === x} onPress={() => setSub(x)} />)}
         </ScrollView>
