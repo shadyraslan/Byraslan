@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useApp } from "@/lib/store";
 import { BlackHead, IconBtn, Input, LocBar, T } from "@/lib/ui";
 import { BRAND_ICON, C, tint } from "@/lib/theme";
+import { healthyOf } from "@/lib/healthy";
 
 export default function Cats() {
   const ins = useSafeAreaInsets();
@@ -20,7 +21,16 @@ export default function Cats() {
       x.n++;
       if (it.photo) { if (!x.photo && it.available > 0) x.photo = it.photo; if (!x.photo2) x.photo2 = it.photo; }
     }
-    return [...m.values()].map((x) => ({ ...x, cat: !!config?.fam_images?.[x.f], img: config?.fam_images?.[x.f] ?? x.photo ?? x.photo2 }));
+    const list: { f: string; n: number; one?: NonNullable<typeof menu>[number]; photo?: string; photo2?: string; soon?: boolean; sort: number }[] = [];
+    const order = new Map((config?.fam_order ?? []).map((x) => [x.name, x.sort]));
+    for (const x of m.values()) list.push({ ...x, sort: order.get(x.f) ?? 500 });
+    // أقسام بتظهر حتى لو لسه فاضية (مكتوب عليها «قريبًا»)
+    for (const x of config?.fam_order ?? []) if (x.always && !m.has(x.name)) list.push({ f: x.name, n: 0, soon: true, sort: x.sort });
+    // «أكل صحي ورجيم»: من كل الأقسام بكلمات في الاسم
+    const hl = healthyOf(config);
+    if (hl) { const hs = (menu ?? []).filter(hl.test); if (hs.length) list.push({ f: hl.name, n: hs.length, one: hs[0], photo: hl.image ?? hs.find((h) => h.photo)?.photo ?? undefined, sort: hl.sort }); }
+    list.sort((a, b) => a.sort - b.sort);
+    return list.map((x) => ({ ...x, cat: !!config?.fam_images?.[x.f] || (!!hl && x.f === hl.name && !!hl.image), img: config?.fam_images?.[x.f] ?? x.photo ?? x.photo2 }));
   }, [menu, config]);
   const fams = all.filter((x) => !q.trim() || x.f.includes(q.trim()));
   const loading = !!district?.branch && menu == null;
@@ -45,8 +55,8 @@ export default function Cats() {
               <View style={{ flex: 1, backgroundColor: C.y, alignItems: "center", justifyContent: "center" }}><T w="x" style={{ fontSize: 44, color: C.black }}>%</T></View>
             </Tile>
           )}
-          {fams.map(({ f, one, img: im, cat }) => (
-            <Tile key={f} name={f} onPress={() => router.push({ pathname: "/cat/[name]", params: { name: f } })}>
+          {fams.map(({ f, one, img: im, cat, soon }) => (
+            <Tile key={f} name={f} soon={soon} onPress={() => router.push({ pathname: "/cat/[name]", params: { name: f } })}>
               <View style={{ flex: 1, backgroundColor: im ? C.white : tint(f, one?.color), alignItems: "center", justifyContent: "center", padding: im && !cat ? 8 : 0 }}>
                 {im ? <Image source={{ uri: im }} style={{ width: "100%", height: "100%" }} resizeMode={cat ? "cover" : "contain"} />
                   : <Text style={{ fontSize: 38 }}>{one?.icon || BRAND_ICON[one?.brand ?? ""] || "🛒"}</Text>}
@@ -71,10 +81,13 @@ function Loading() {
   );
 }
 
-function Tile({ name, onPress, children }: { name: string; onPress: () => void; children: ReactNode }) {
+function Tile({ name, onPress, children, soon }: { name: string; onPress: () => void; children: ReactNode; soon?: boolean }) {
   return (
     <Pressable onPress={onPress} style={{ width: "31%", gap: 6 }}>
-      <View style={{ aspectRatio: 1, borderRadius: 16, overflow: "hidden", borderWidth: 1, borderColor: C.border, backgroundColor: C.white }}>{children}</View>
+      <View style={{ aspectRatio: 1, borderRadius: 16, overflow: "hidden", borderWidth: 1, borderColor: C.border, backgroundColor: C.white }}>
+        {children}
+        {soon && <View style={{ position: "absolute", top: 6, right: 6, backgroundColor: C.black, borderRadius: 8, paddingHorizontal: 7, paddingVertical: 1 }}><T w="x" style={{ color: C.y, fontSize: 10 }}>قريبًا</T></View>}
+      </View>
       <T w="b" style={{ fontSize: 12.5, textAlign: "center", lineHeight: 17 }} numberOfLines={2}>{name}</T>
     </Pressable>
   );

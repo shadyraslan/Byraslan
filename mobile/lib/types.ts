@@ -8,6 +8,8 @@ export type Config = {
   auto_districts?: { id: number; branch: string; branch_name: string; city: string | null; located: boolean }[];
   default?: { branch: string; branch_name: string; district: number; fee: number } | null;
   fam_images?: Record<string, string>;
+  fam_order?: { name: string; sort: number; always: boolean }[];
+  healthy?: { on: boolean; name: string; sort: number; image: string | null; words: string[] } | null;
 };
 /** مكان التوصيل الحالي: من الموبايل (بالمسافة) أو عام (الفرع الافتراضي، من غير مكان) */
 export type Geo = { lat?: number; lng?: number; km?: number; fee?: number; general: boolean; msg?: string };
