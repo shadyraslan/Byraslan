@@ -4,6 +4,7 @@ import * as XLSX from "xlsx";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { downloadXlsx } from "@/lib/xlsxTemplate";
 import { setPhoto } from "../[id]/actions";
+import { enqueue, type Job } from "@/lib/uploadQueue";
 
 type Loc = { id: string; name: string };
 type Item = { id?: number; photo?: string | null; code: string | null; name: string; arm: string; unit: string | null; sold_by: string | null; kind: string | null; scale_plu: string | null; cost: number | null; shelf_days: number | null; active: boolean; family: string | null; group: string | null; barcodes: string; prices: Record<string, Record<string, number>>; maker?: string | null; size?: string | null; reorder_min?: number | null; reorder_qty?: number | null };
@@ -21,6 +22,18 @@ const COLS: [string, string][] = [
 
 /** رفع الأصناف والعائلات والباركود والأسعار من ملف إكسل واحد — ونفس الملف بيتنزّل بالموجود عشان تعدّل عليه */
 type Lists = { groups: string[]; families: string[]; suppliers: string[] };
+type Issue = { err: string; fix: string };
+
+/** اقتراح تعديل لكل غلط بيرجع من السيستم */
+const suggest = (e: string): string =>
+  /موجود قبل كده/.test(e) ? "الصنف موجود: لو عايز تحدّثه اكتب كوده في عمود «الكود» (اللي ظاهر في الرسالة)، أو علّم «حدّث» قبل الرفع. لو صنف تاني فعلًا غيّر اسمه أو الباركود"
+  : /الباركود .* متسجّل على/.test(e) ? "الباركود ده على صنف تاني: اتأكد منه، أو امسحه من السطر ده"
+  : /الاسم فاضي/.test(e) ? "اكتب اسم الصنف"
+  : /duplicate key|unique/i.test(e) ? "الكود ده متسجّل على صنف تاني: غيّر الكود أو اكتب كود الصنف الصح"
+  : /invalid input syntax for type (numeric|integer)|numeric/i.test(e) ? "فيه خانة أرقام (السعر / التكلفة / الرصيد / الصلاحية / حد الطلب) مكتوب فيها كلام: اكتب رقم بس"
+  : /invalid input syntax for type boolean/i.test(e) ? "عمود «شغال» لازم يبقى «أيوه» أو «لا»"
+  : /violates foreign key|location/i.test(e) ? "اسم الفرع في عنوان العمود مش مظبوط: نزّل القالب تاني وانسخ العناوين منه"
+  : "راجع السطر ده وصحّحه وارفعه تاني";
 
 export default function Importer({ items, locs, lists }: { items: Item[]; locs: Loc[]; lists: Lists }) {
   const [rows, setRows] = useState<Record<string, unknown>[] | null>(null);
@@ -32,6 +45,9 @@ export default function Importer({ items, locs, lists }: { items: Item[]; locs: 
   const [err, setErr] = useState<string | null>(null);
   const [warn, setWarn] = useState<string[]>([]);
   const [block, setBlock] = useState<string[]>([]);
+  // نسخة من الشيت زي ما هو + أخطاء كل سطر، عشان تنزل نفس الشيت وجنب كل سطر غلط سببه واقتراح التعديل
+  const [sheet, setSheet] = useState<{ headers: string[]; raw: Record<string, unknown>[]; src: number[]; pre: Map<number, Issue> } | null>(null);
+  const [rowErr, setRowErr] = useState<Map<number, Issue> | null>(null);
 
   // القوايم المنسدلة: أي خانة ليها اختيارات محددة بتتختار من القايمة بدل الكتابة باليد
   const dd: Record<string, string[]> = {
@@ -40,22 +56,26 @@ export default function Importer({ items, locs, lists }: { items: Item[]; locs: 
   };
   // صور المنتجات بالجملة: اسم كل صورة = الباركود (أو كود الصنف)
   const [imgMsg, setImgMsg] = useState<string | null>(null);
-  const bulkImages = async (files: FileList | null) => {
+  const bulkImages = (files: FileList | null) => {
     if (!files?.length) return;
-    const sb = supabaseBrowser(); let ok = 0; const miss: string[] = []; const fail: string[] = [];
+    const sb = supabaseBrowser(); const miss: string[] = []; const jobs: Job[] = [];
     for (const f of Array.from(files)) {
       if (!f.type.startsWith("image/")) { miss.push(f.name); continue; }
       const key = f.name.replace(/\.[^.]+$/, "").trim();
       // الاسم = باركود الصنف، أو كوده، أو كود الميزان (PLU) بتاعه
       const it = items.find((i) => i.barcodes.split(/[,\s]+/).includes(key) || (i.code ?? "") === key || (i.scale_plu ?? "") === key);
       if (!it?.id) { miss.push(f.name); continue; }
-      setImgMsg(`بيرفع ${ok + miss.length + 1} من ${files.length}…`);
-      const path = `item-${it.id}-${Date.now()}.${(f.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg"}`;
-      const { error } = await sb.storage.from("items").upload(path, f, { contentType: f.type, upsert: true });
-      if (error) { fail.push(`${f.name} (${error.message})`); continue; }
-      await setPhoto(it.id, sb.storage.from("items").getPublicUrl(path).data.publicUrl); ok++;
+      const id = it.id;
+      jobs.push({ name: f.name, run: async () => {
+        const path = `item-${id}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}.${(f.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg"}`;
+        const { error } = await sb.storage.from("items").upload(path, f, { contentType: f.type, upsert: true });
+        if (error) return error.message;
+        await setPhoto(id, sb.storage.from("items").getPublicUrl(path).data.publicUrl);
+        return null;
+      } });
     }
-    setImgMsg(`اترفع ${ok} صورة${miss.length ? ` — ماتربطش ${miss.length}: ${miss.slice(0, 8).join("، ")}${miss.length > 8 ? "…" : ""} (اسم الصورة لازم يبقى الباركود أو كود الصنف أو كود الميزان)` : ""}${fail.length ? ` — ماترفعتش ${fail.length}: ${fail.slice(0, 4).join("، ")}` : ""}`);
+    enqueue("رفع الصور", jobs);
+    setImgMsg(`${jobs.length ? `بيترفع ${jobs.length} صورة في الخلفية — تقدر تكمّل شغلك في أي شاشة، والتقدّم ظاهر تحت` : "مفيش صور اتربطت بأصناف"}${miss.length ? ` — ماتربطش ${miss.length}: ${miss.slice(0, 8).join("، ")}${miss.length > 8 ? "…" : ""} (اسم الصورة لازم يبقى الباركود أو كود الصنف أو كود الميزان)` : ""}`);
   };
   const headers = [...COLS.map((c) => c[0]), ...locs.flatMap((l) => [`مباشر: ${l.name}`, `تطبيق: ${l.name}`, `رصيد: ${l.name}`])];
   // قالب السوبرماركت: الأعمدة اللي محتاجها بس، والباركود نص عشان الإكسل مايبوّظش الأرقام الطويلة
@@ -89,8 +109,9 @@ export default function Importer({ items, locs, lists }: { items: Item[]; locs: 
       const wb = XLSX.read(await f.arrayBuffer());
       const sh = wb.Sheets[wb.SheetNames[0]];
       const raw = XLSX.utils.sheet_to_json<Record<string, unknown>>(sh, { defval: "" });
+      const hdr = ((XLSX.utils.sheet_to_json<unknown[]>(sh, { header: 1 })[0] ?? []) as unknown[]).map((h) => String(h ?? "").trim()).filter(Boolean);
       const byName = new Map(locs.map((l) => [l.name.trim(), l.id]));
-      const out = raw.map((r) => {
+      const all = raw.map((r) => {
         const o: Record<string, unknown> = {};
         const prices: Record<string, Record<string, string>> = {};
         for (const [h, v] of Object.entries(r)) {
@@ -106,7 +127,8 @@ export default function Importer({ items, locs, lists }: { items: Item[]; locs: 
         }
         if (Object.keys(prices).length) o.prices = prices;
         return o;
-      }).filter((o) => String(o.name ?? "").trim() !== "");
+      });
+      const src: number[] = []; const out = all.filter((o, i) => { const ok = String(o.name ?? "").trim() !== ""; if (ok) src.push(i); return ok; });
       if (!out.length) throw new Error("مفيش صفوف فيها اسم صنف — اتأكد إن أول سطر هو عناوين الأعمدة زي القالب");
       // مراجعة قبل الرفع: باركود متكرر في الملف أو رقمه غلط
       const seen = new Map<string, string>(); const w: string[] = [];
@@ -117,30 +139,52 @@ export default function Importer({ items, locs, lists }: { items: Item[]; locs: 
       }
       setWarn(w);
       // الكود: إجباري لأصناف الماركت، ومينفعش يتكرر في الملف — عليه بتترتبط صورة الصنف
-      const bl: string[] = []; const codes = new Map<string, string>(); let noCode = 0;
-      for (const o of out) {
+      // غلط في سطر مايوقفش الملف كله: السطر ده بس مش بيترفع، وسببه بيتكتب جنبه في الشيت
+      const pre = new Map<number, Issue>(); const codes = new Map<string, number>();
+      const flag = (k: number, err: string, fix: string) => { if (!pre.has(k)) pre.set(k, { err, fix }); };
+      out.forEach((o, k) => {
         const c = String(o.code ?? "").trim(); const arm = String(o.arm ?? "").trim();
-        const isMarket = !arm || /ماركت|market/i.test(arm);
-        if (!c) { if (isMarket) noCode++; continue; }
-        if (codes.has(c)) bl.push(`الكود ${c} متكرر في الملف: "${codes.get(c)}" و"${o.name}"`); else codes.set(c, String(o.name));
-      }
-      // سطور المثال اللي في النموذج: لازم تتمسح قبل الرفع (اترفعت قبل كده بالغلط وعملت أوامر شراء لـ «اسم المورد»)
-      for (const o of out) if (["زيت عباد الشمس 1 لتر", "طماطم (سايب)", "صدور فراخ متبلة"].includes(String(o.name).trim()) && ["1001", "1002", "M-001", "R-010"].includes(String(o.code ?? "").trim()))
-        bl.push(`"${o.name}" ده سطر المثال اللي في النموذج — امسحه من الملف`);
-      for (const o of out) if (String(o.supplier ?? "").trim() === "اسم المورد") bl.push(`"${o.name}": اكتب اسم المورد الحقيقي بدل «اسم المورد»`);
-      if (noCode) bl.unshift(`فيه ${noCode} صنف سوبر ماركت من غير كود — الكود إجباري (أي رقم مش متكرر)`);
-      setBlock(bl);
+        if (["زيت عباد الشمس 1 لتر", "طماطم (سايب)", "صدور فراخ متبلة"].includes(String(o.name).trim()) && ["1001", "1002", "M-001", "R-010"].includes(c))
+          flag(k, "ده سطر المثال اللي في النموذج", "امسح السطر ده من الملف");
+        if (String(o.supplier ?? "").trim() === "اسم المورد") flag(k, "المورد مكتوب «اسم المورد»", "اكتب اسم المورد الحقيقي");
+        if (!c) { if (!arm || /ماركت|market/i.test(arm)) flag(k, "صنف سوبر ماركت من غير كود", "اكتب كود (أي رقم مش متكرر)"); return; }
+        if (codes.has(c)) { const j = codes.get(c)!; flag(k, `الكود ${c} متكرر في الملف (سطر ${src[j] + 2})`, "غيّر الكود في واحد من السطرين"); flag(j, `الكود ${c} متكرر في الملف (سطر ${src[k] + 2})`, "غيّر الكود في واحد من السطرين"); }
+        else codes.set(c, k);
+      });
+      setBlock(pre.size ? [`${pre.size} سطر فيهم غلط مش هيترفعوا، والباقي هيترفع عادي — بعد الرفع نزّل الشيت هتلاقي جنب كل سطر سببه واقتراح التعديل`] : []);
+      setSheet({ headers: hdr, raw, src, pre }); setRowErr(null);
       setRows(out); setFname(f.name);
     } catch (e) { setErr((e as Error).message); }
   };
 
+  // نفس الشيت اللي اترفع + 3 أعمدة: الحالة، سبب الخطأ، اقتراح التعديل (السطور الغلط بس لو onlyBad)
+  const downloadChecked = (onlyBad: boolean) => {
+    if (!sheet || !rowErr) return;
+    const byRaw = new Map<number, Issue>(); for (const [k, v] of rowErr) byRaw.set(sheet.src[k], v);
+    const txt = (h: string, v: unknown) => (typeof v === "number" && /باركود|الكود|كود الميزان/.test(h) ? BigInt(Math.round(v)).toString() : v);
+    const out = sheet.raw.map((r, i) => ({ r, i })).filter(({ r, i }) => (onlyBad ? byRaw.has(i) : String(Object.values(r).join("")).trim() !== "")).map(({ r, i }) => {
+      const o: Record<string, unknown> = {}; for (const h of sheet.headers) o[h] = txt(h, r[h]);
+      const e = byRaw.get(i);
+      o["الحالة"] = e ? "❌ ماترفعش" : String(r["الاسم"] ?? "").trim() ? "✓ اترفع" : "";
+      o["سبب الخطأ"] = e?.err ?? ""; o["اقتراح التعديل"] = e?.fix ?? "";
+      return o;
+    });
+    downloadXlsx({ file: `${fname.replace(/\.[^.]+$/, "")}-${onlyBad ? "الأخطاء" : "بعد-الرفع"}.xlsx`, sheet: "الأصناف", headers: [...sheet.headers, "الحالة", "سبب الخطأ", "اقتراح التعديل"], rows: out, textCols: ["الكود", "الباركود", "كود الميزان"], lists: dd });
+  };
+
   const upload = async () => {
-    if (!rows) return;
+    if (!rows || !sheet) return;
     setBusy(true); setErr(null);
-    const { data, error } = await supabaseBrowser().rpc("items_import", { p_rows: rows, p_hide_demo: hideDemo, p_update: upd });
+    const send = rows.map((r, k) => ({ r, k })).filter((x) => !sheet.pre.has(x.k));
+    const { data, error } = await supabaseBrowser().rpc("items_import", { p_rows: send.map((x) => x.r), p_hide_demo: hideDemo, p_update: upd });
     setBusy(false);
     if (error) return setErr(error.message.replace(/^.*?ERROR:\s*/, ""));
-    setRes(data as Res); setRows(null);
+    const d = data as Res;
+    // رقم السطر اللي راجع = ترتيبه في اللي اتبعت + 1 → نرجّعه لسطره في الشيت الأصلي
+    const m = new Map(sheet.pre);
+    for (const e of d.errors) { const x = send[e.row - 2]; if (x) m.set(x.k, { err: e.error, fix: suggest(e.error) }); }
+    d.errors = [...m.entries()].sort((a, b) => a[0] - b[0]).map(([k, v]) => ({ row: sheet.src[k] + 2, name: String(rows[k].name ?? ""), error: v.err }));
+    setRowErr(m); setRes(d); setRows(null);
   };
 
   return (
@@ -176,8 +220,8 @@ export default function Importer({ items, locs, lists }: { items: Item[]; locs: 
             {!!warn.length && <div className="badmsg" style={{ marginTop: 8, maxHeight: 160, overflow: "auto" }}><b>راجع قبل الرفع:</b>{warn.map((x, i) => <div key={i}>{x}</div>)}</div>}
             <label className="row" style={{ gap: 6, margin: "8px 0" }}><input type="checkbox" checked={upd} onChange={(e) => setUpd(e.target.checked)} style={{ width: 20, height: 20 }} /> حدّث كمان الأصناف اللي مالهاش كود في الشيت (السطر اللي فيه <b>كود موجود</b> بيحدّث بيانات الصنف وسعره لوحده دايمًا؛ والسطر اللي من غير كود وباركوده أو اسمه موجود بيترفض إلا لو علّمت هنا)</label>
             <label className="row" style={{ gap: 6, margin: "8px 0" }}><input type="checkbox" checked={hideDemo} onChange={(e) => setHideDemo(e.target.checked)} style={{ width: 20, height: 20 }} /> وقّف الأصناف التجريبية (بتختفي من التطبيق والكاشير، مش بتتمسح)</label>
-            {!!block.length && <div className="badmsg" style={{ marginTop: 8, maxHeight: 160, overflow: "auto" }}><b>لازم يتصلّح قبل الرفع:</b>{block.map((x, i) => <div key={i}>{x}</div>)}</div>}
-            <button className="btn pri" onClick={upload} disabled={busy || !!block.length}>{busy ? "بيترفع…" : `ارفع ${rows.length} صنف`}</button>
+            {!!block.length && <div className="badmsg" style={{ marginTop: 8, maxHeight: 160, overflow: "auto" }}>{block.map((x, i) => <div key={i}>{x}</div>)}{[...(sheet?.pre.entries() ?? [])].slice(0, 30).map(([k, v]) => <div key={k}>سطر {(sheet?.src[k] ?? 0) + 2} ({String(rows[k]?.name ?? "")}): {v.err} ← {v.fix}</div>)}</div>}
+            <button className="btn pri" onClick={upload} disabled={busy || rows.length === (sheet?.pre.size ?? 0)}>{busy ? "بيترفع…" : `ارفع ${rows.length - (sheet?.pre.size ?? 0)} صنف`}</button>
           </div>
         )}
         {err && <div className="badmsg" style={{ marginTop: 8 }}>{err}</div>}
@@ -188,7 +232,9 @@ export default function Importer({ items, locs, lists }: { items: Item[]; locs: 
             {res.prices_skipped && <div>الأسعار ماتسجلتش — محتاج صلاحية الأسعار.</div>}
           </div>
         )}
-        {!!res?.errors.length && <div className="badmsg" style={{ marginTop: 8 }}>{res.errors.map((e) => <div key={e.row}>سطر {e.row} ({e.name || "من غير اسم"}): {e.error}</div>)}</div>}
+        {!!res?.errors.length && <div className="badmsg" style={{ marginTop: 8 }}>
+          <div className="row" style={{ justifyContent: "space-between" }}><b>{res.errors.length} سطر ماترفعش — الباقي اترفع</b><button className="btn" onClick={() => downloadChecked(false)}>⬇ نزّل الشيت وجنب كل سطر سبب الخطأ</button><button className="btn" onClick={() => downloadChecked(true)}>⬇ السطور الغلط بس</button></div>
+          <div style={{ maxHeight: 220, overflow: "auto" }}>{res.errors.map((e) => <div key={e.row}>سطر {e.row} ({e.name || "من غير اسم"}): {e.error}</div>)}</div></div>}
       </div>
     </>
   );

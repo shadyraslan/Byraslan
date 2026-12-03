@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getMe, can } from "@/lib/perms";
 import { NAV } from "@/lib/nav";
 import SideNav from "./SideNav";
+import UploadDock from "@/components/UploadDock";
 import { signOut } from "./actions";
 import { cookies } from "next/headers";
 import { backToMe } from "./users/staff";
@@ -24,6 +25,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       )}
       <SideNav groups={groups} name={me.name} signOut={signOut} />
       <main className="main">{children}</main>
+      <UploadDock />
     </div>
   );
 }
