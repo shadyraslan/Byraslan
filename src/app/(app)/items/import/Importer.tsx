@@ -5,6 +5,7 @@ import { supabaseBrowser } from "@/lib/supabase/client";
 import { downloadXlsx } from "@/lib/xlsxTemplate";
 import { setPhoto } from "../[id]/actions";
 import { enqueue, type Job } from "@/lib/uploadQueue";
+import { squareImage } from "@/lib/squareImage";
 
 type Loc = { id: string; name: string };
 type Item = { id?: number; photo?: string | null; code: string | null; name: string; arm: string; unit: string | null; sold_by: string | null; kind: string | null; scale_plu: string | null; cost: number | null; shelf_days: number | null; active: boolean; family: string | null; group: string | null; barcodes: string; prices: Record<string, Record<string, number>>; maker?: string | null; size?: string | null; reorder_min?: number | null; reorder_qty?: number | null };
@@ -69,8 +70,10 @@ export default function Importer({ items, locs, lists }: { items: Item[]; locs: 
       if (!it?.id) { miss.push(f.name); continue; }
       const id = it.id;
       jobs.push({ name: f.name, run: async () => {
-        const path = `item-${id}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}.${(f.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg"}`;
-        const { error } = await sb.storage.from("items").upload(path, f, { contentType: f.type, upsert: true });
+        // كل الصور بمقاس واحد: المنتج في نص مربع أبيض
+        const sq = await squareImage(f).catch(() => null);
+        const path = sq ? `item-${id}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}.jpg` : `item-${id}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}.${(f.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg"}`;
+        const { error } = await sb.storage.from("items").upload(path, sq ?? f, { contentType: sq ? "image/jpeg" : f.type, upsert: true });
         if (error) return error.message;
         await setPhoto(id, sb.storage.from("items").getPublicUrl(path).data.publicUrl);
         return null;
@@ -78,6 +81,22 @@ export default function Importer({ items, locs, lists }: { items: Item[]; locs: 
     }
     enqueue("رفع الصور", jobs);
     setImgMsg(`${jobs.length ? `بيترفع ${jobs.length} صورة في الخلفية — تقدر تكمّل شغلك في أي شاشة، والتقدّم ظاهر تحت` : "مفيش صور اتربطت بأصناف"}${miss.length ? ` — ماتربطش ${miss.length}: ${miss.slice(0, 8).join("، ")}${miss.length > 8 ? "…" : ""} (اسم الصورة لازم يبقى الباركود أو كود الصنف أو كود الميزان)` : ""}`);
+  };
+  // الصور اللي اترفعت قبل كده: نفس الظبط (بيشتغل في الخلفية)
+  const fixAll = () => {
+    const sb = supabaseBrowser();
+    const L = items.filter((i) => i.id && i.photo);
+    enqueue("ظبط مقاس الصور", L.map((it) => ({ name: it.name, run: async () => {
+      const r = await fetch(it.photo!, { cache: "no-store" });
+      if (!r.ok) return `مقدرتش أفتح الصورة (${r.status})`;
+      const sq = await squareImage(await r.blob());
+      const path = `item-${it.id}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}.jpg`;
+      const { error } = await sb.storage.from("items").upload(path, sq, { contentType: "image/jpeg", upsert: true });
+      if (error) return error.message;
+      await setPhoto(it.id!, sb.storage.from("items").getPublicUrl(path).data.publicUrl);
+      return null;
+    } })));
+    setImgMsg(`بيتظبط ${L.length} صورة في الخلفية — التقدّم ظاهر تحت`);
   };
   const headers = [...COLS.map((c) => c[0]), ...locs.flatMap((l) => [`مباشر: ${l.name}`, `تطبيق: ${l.name}`, `رصيد: ${l.name}`])];
   // قالب السوبرماركت: الأعمدة اللي محتاجها بس، والباركود نص عشان الإكسل مايبوّظش الأرقام الطويلة
@@ -210,6 +229,8 @@ export default function Importer({ items, locs, lists }: { items: Item[]; locs: 
         <h2>📷 صور المنتجات بالجملة</h2>
         <div className="muted">اختار كل الصور مرة واحدة — اسم كل صورة لازم يبقى <b>الباركود</b> بتاع الصنف، أو كود الصنف، أو كود الميزان (PLU)، مثلاً <span dir="ltr">6221234567890.jpg</span>. الصورة بتظهر في التطبيق على طول.</div>
         <label className="btn pri" style={{ marginTop: 8, display: "inline-grid", placeItems: "center", cursor: "pointer" }}>اختار الصور<input type="file" accept="image/*" multiple hidden onChange={(e) => bulkImages(e.target.files)} /></label>
+        <button className="btn" style={{ marginTop: 8, marginInlineStart: 8 }} onClick={fixAll}>⤢ ظبّط مقاس كل الصور الموجودة ({items.filter((i) => i.photo).length})</button>
+        <div className="muted" style={{ fontSize: 12.5, marginTop: 4 }}>أي صورة بتترفع بتتظبط لوحدها: الحواف البيضا الزيادة بتتشال، والمنتج بيتحط في نص مربع أبيض بهامش ثابت، عشان كل المنتجات تظهر بنفس الحجم في التطبيق. الخلفية نفسها مابتتشالش.</div>
         {imgMsg && <div className="okmsg" style={{ marginTop: 8 }}>{imgMsg}</div>}
       </div>
       <div className="card">
