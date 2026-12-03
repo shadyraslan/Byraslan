@@ -33,7 +33,9 @@ jobs:
             await p.goto(process.env.URL, { waitUntil: 'networkidle', timeout: 60000 });
             await p.waitForTimeout(6000);
             await p.screenshot({ path: 'shots/phone.png' });
-            if (process.env.CLICK) { await p.getByText(process.env.CLICK, { exact: true }).first().click(); await p.waitForTimeout(7000); await p.screenshot({ path: 'shots/phone2.png' }); log.push('AFTER: ' + (await p.innerText('body')).slice(0, 800)); }
+            let k = 2;
+            for (const c of (process.env.CLICK || '').split('|').filter(Boolean)) { await p.getByText(c, { exact: true }).first().click(); await p.waitForTimeout(6000); await p.screenshot({ path: `shots/phone${k++}.png` }); }
+            await p.evaluate(() => { const s = [...document.querySelectorAll('div')].find((d) => d.scrollHeight > d.clientHeight + 200 && getComputedStyle(d).overflowY !== 'visible'); if (s) s.scrollTop = 900; }); await p.waitForTimeout(1500); await p.screenshot({ path: `shots/phone${k}.png` });
             log.push('TEXT: ' + (await p.innerText('body')).slice(0, 600));
             const d = await (await b.newContext({ viewport: { width: 1280, height: 800 }, locale: 'ar-EG' })).newPage();
             await d.goto(process.env.URL, { waitUntil: 'networkidle', timeout: 60000 }); await d.waitForTimeout(5000);
