@@ -1,5 +1,6 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import * as SecureStore from "expo-secure-store";
+import { Platform } from "react-native";
 
 /** تخزين الدخول في مكان مشفّر على الموبايل. أندرويد بيحدد كل خانة بحوالي 2 كيلو، فبنقسّم القيمة لأجزاء.
  *  لو فيه دخول قديم متخزّن بالطريقة القديمة بننقله مرة واحدة ونمسحه — فمحدش هيضطر يدخل من الأول. */
@@ -26,7 +27,10 @@ async function removeSecure(key: string) {
   await SecureStore.deleteItemAsync(nKey(key));
 }
 
-export const secureStorage = {
+// نسخة الويب: المتصفح مفيهوش تخزين مشفّر — الدخول بيتحفظ في تخزين المتصفح العادي
+const webStorage = { getItem: (k: string) => AsyncStorage.getItem(k), setItem: (k: string, v: string) => AsyncStorage.setItem(k, v), removeItem: (k: string) => AsyncStorage.removeItem(k) };
+
+export const secureStorage = Platform.OS === "web" ? webStorage : {
   async getItem(key: string): Promise<string | null> {
     try {
       const v = await readSecure(key);

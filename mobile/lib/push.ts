@@ -4,14 +4,14 @@ import Constants from "expo-constants";
 import { Platform } from "react-native";
 import { sb } from "./supabase";
 
-Notifications.setNotificationHandler({
+if (Platform.OS !== "web") Notifications.setNotificationHandler({
   handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: true, shouldSetBadge: false }),
 });
 
 /** تسجيل الموبايل للإشعارات — بيشتغل بس لما التطبيق يتبني بحساب Expo (projectId) */
 export async function registerPush(phone: string, district: number | null) {
   try {
-    if (!Device.isDevice) return;
+    if (Platform.OS === "web" || !Device.isDevice) return;
     const projectId = (Constants.expoConfig?.extra as { eas?: { projectId?: string } } | undefined)?.eas?.projectId ?? Constants.easConfig?.projectId;
     if (!projectId) return;
     if (Platform.OS === "android") await Notifications.setNotificationChannelAsync("default", { name: "الإشعارات", importance: Notifications.AndroidImportance.HIGH });
