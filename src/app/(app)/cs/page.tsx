@@ -10,7 +10,7 @@ export default async function Cs({ searchParams }: { searchParams: Promise<{ t?:
   if (!can(me, "cs.agent") && !can(me, "cs.manage")) redirect("/dashboard");
   const sb = await supabaseServer();
   const [{ data: S }, { data: agents }] = await Promise.all([
-    sb.from("settings").select("key,value").in("key", ["cs.canned", "cs.sla_minutes", "app.support"]),
+    sb.from("settings").select("key,value").in("key", ["cs.canned", "cs.sla_minutes", "app.support", "cs.bot_open", "cs.bot_close"]),
     sb.from("profiles").select("id,name").eq("active", true).order("name"),
   ]);
   const g = (k: string) => (S ?? []).find((s) => s.key === k)?.value;
@@ -27,6 +27,9 @@ export default async function Cs({ searchParams }: { searchParams: Promise<{ t?:
           <h2>إعدادات خدمة العملاء</h2>
           <label className="fld">التذكرة تبقى متأخرة لو مااترددش عليها خلال (دقيقة)<input name="sla" defaultValue={sla} dir="ltr" style={{ width: 90 }} /></label>
           <label className="fld" style={{ display: "grid" }}>الردود الجاهزة — كل سطر رد<textarea name="canned" rows={6} defaultValue={canned.join("\n")} /></label>
+          <label className="fld" style={{ display: "grid" }}>الرسالة الأوتوماتيك لما تذكرة تتفتح<textarea name="bot_open" rows={3} defaultValue={String(g("cs.bot_open") ?? "")} /></label>
+          <label className="fld" style={{ display: "grid" }}>الرسالة الأوتوماتيك لما تذكرة تتقفل<textarea name="bot_close" rows={3} defaultValue={String(g("cs.bot_close") ?? "")} /></label>
+          <div className="muted" style={{ fontSize: 12.5 }}>تقدر تكتب جوه الرسالة: <b>{"{تحية}"}</b> = «صباح الخير» من ٤ الفجر لـ ١١:٥٩ الضهر و«مساء الخير» بعد كده · <b>{"{رقم}"}</b> = رقم التذكرة · <b>{"{الاسم}"}</b> = الاسم الأول للعميل (ولو مالوش اسم «يا {"{الاسم}"}» بتتشال لوحدها).</div>
           <button className="btn pri">احفظ</button>
           <h2 style={{ marginTop: 16 }}>رسالة الترحيب في واتساب بيزنس (مجاني)</h2>
           <div className="muted">في تطبيق واتساب بيزنس: الإعدادات ← أدوات الأعمال ← رسالة الترحيب، والصق دي:</div>

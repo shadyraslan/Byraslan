@@ -1,4 +1,5 @@
 import Link from "next/link";
+import SuggestInput from "@/components/SuggestInput";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
 import { getMe, can } from "@/lib/perms";
@@ -23,7 +24,7 @@ export default async function CsCustomers({ searchParams }: { searchParams: Prom
       {sp.err && <div className="badmsg">{sp.err}</div>}
       {sp.ok && <div className="okmsg">اتحفظ</div>}
       <form className="card row" style={{ alignItems: "end" }}>
-        <label className="fld" style={{ flex: 1, minWidth: 200 }}>دوّر بالموبايل أو الاسم<input name="q" defaultValue={sp.q ?? ""} /></label>
+        <label className="fld" style={{ flex: 1, minWidth: 200 }}>دوّر بالموبايل أو الاسم<SuggestInput name="q" kind="customer" defaultValue={sp.q ?? ""} /></label>
         <button className="btn pri">دوّر</button>
       </form>
       <details className="card" open={!!sp.q && !R.length && sp.q.replace(/\D/g, "").length >= 10}>

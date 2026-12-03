@@ -1,4 +1,5 @@
 import Link from "next/link";
+import SuggestInput from "@/components/SuggestInput";
 import { supabaseServer } from "@/lib/supabase/server";
 import { getMe, can } from "@/lib/perms";
 import { addFamily, addItem, updateFamily, updateItem } from "./actions";
@@ -36,7 +37,7 @@ export default async function Items({ searchParams }: { searchParams: Promise<{ 
       <div className="row" style={{ marginBottom: 10 }}>{TABS.map(([k, l]) => <Link key={k} href={`/items?t=${k}${q ? `&q=${encodeURIComponent(q)}` : ""}`} className={t === k ? "btn pri" : "btn"} style={{ display: "inline-grid", placeItems: "center" }}>{l}</Link>)}<Link className="btn" href="/stock/low" style={{ display: "inline-grid", placeItems: "center", marginInlineStart: "auto" }}>النواقص</Link><Link className="btn" href="/stock/expiry" style={{ display: "inline-grid", placeItems: "center" }}>الصلاحية</Link></div>
       <form className="card row">
         <input type="hidden" name="t" value={t} />
-        <label className="fld">بحث (اسم أو #هاشتاج)<input name="q" defaultValue={q} /></label>
+        <label className="fld">بحث (اسم أو كود أو #هاشتاج)<SuggestInput name="q" kind="item" defaultValue={q} /></label>
         <label className="fld">الذراع<select name="arm" defaultValue={arm}><option value="">الكل</option>{Object.entries(ARM).map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select></label>
         <button className="btn">اعرض</button>
       </form>

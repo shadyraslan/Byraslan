@@ -1,4 +1,5 @@
 import Link from "next/link";
+import SuggestInput from "@/components/SuggestInput";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { supabaseServer } from "@/lib/supabase/server";
@@ -70,7 +71,7 @@ export default async function Loyalty({ searchParams }: { searchParams: Promise<
         {cfg.on === false ? "النقاط مقفولة دلوقتي." : <>كل <b>{cfg.earn_per}</b> ج = نقطة · النقطة بـ <b>{pv}</b> ج · أقل استبدال <b>{cfg.min_redeem}</b> نقطة · أقصى استبدال <b>{cfg.max_pct}%</b> من الطلب · بتنتهي بعد <b>{cfg.expire_months}</b> شهور · VIP × {cfg.vip_mult} · الجملة {cfg.wholesale ? "بتاخد نقاط" : "مابتاخدش نقاط"} · القنوات: {(cfg.channels ?? []).map((c) => CH.find((x) => x[0] === c)?.[1] ?? c).join("، ")}</>}
         <div style={{ marginTop: 4 }}>الرصيد الظاهر لكل العملاء في القايمة: <b>{totBal.toLocaleString("ar-EG")}</b> نقطة ≈ {(totBal * pv).toLocaleString("ar-EG")} ج</div>
       </div>
-      <form className="row" style={{ marginBottom: 8 }}><input name="q" defaultValue={sp.q ?? ""} placeholder="دوّر بالاسم أو الموبايل" style={{ flex: 1 }} /><button className="btn">دوّر</button></form>
+      <form className="row" style={{ marginBottom: 8 }}><SuggestInput name="q" kind="customer" defaultValue={sp.q ?? ""} placeholder="دوّر بالاسم أو الموبايل" style={{ flex: 1 }} /><button className="btn">دوّر</button></form>
       <div className="card" style={{ overflowX: "auto" }}>
         <table>
           <thead><tr><th>العميل</th><th>الشريحة</th><th>الرصيد</th><th>قيمته</th><th>كسب</th><th>استبدل</th><th>هينتهي خلال 30 يوم</th><th></th></tr></thead>

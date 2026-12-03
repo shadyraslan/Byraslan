@@ -1,4 +1,5 @@
 import Link from "next/link";
+import SuggestInput from "@/components/SuggestInput";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
 import { getMe, can } from "@/lib/perms";
@@ -26,7 +27,7 @@ export default async function CsOrders({ searchParams }: { searchParams: Promise
       <div className="top"><h1>متابعة الطلبات والحجوزات</h1></div>
       <form className="card row" style={{ alignItems: "end" }}>
         <input type="hidden" name="scope" value={scope} />
-        <label className="fld" style={{ flex: 1, minWidth: 200 }}>رقم الطلب أو موبايل العميل أو اسمه<input name="q" defaultValue={sp.q ?? ""} autoFocus /></label>
+        <label className="fld" style={{ flex: 1, minWidth: 200 }}>رقم الطلب أو موبايل العميل أو اسمه<SuggestInput name="q" kind="order" defaultValue={sp.q ?? ""} autoFocus /></label>
         <button className="btn pri">دوّر</button>
       </form>
       <div className="row" style={{ marginBottom: 10 }}>{tab("open", "المفتوحة")}{tab("bookings", "الحجوزات الجاية")}{tab("all", "الكل")}</div>

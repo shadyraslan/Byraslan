@@ -1,4 +1,5 @@
 import Link from "next/link";
+import SuggestInput from "@/components/SuggestInput";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
 import { getMe, can } from "@/lib/perms";
@@ -40,7 +41,7 @@ export default async function CsNew({ searchParams }: { searchParams: Promise<{ 
     <>
       <div className="top"><h1>طلب واتساب / تليفون</h1><Link className="btn" href="/cs" style={{ display: "inline-grid", placeItems: "center" }}>→ خدمة العملاء</Link></div>
       <form className="card row" style={{ alignItems: "end" }}>
-        <label className="fld">رقم العميل<input name="phone" defaultValue={phone} inputMode="tel" dir="ltr" autoFocus required /></label>
+        <label className="fld">رقم العميل أو اسمه<SuggestInput name="phone" kind="customer" defaultValue={phone} autoFocus required placeholder="اكتب الموبايل أو الاسم" /></label>
         <label className="fld">جه منين<select name="ch" defaultValue={ch}><option value="whatsapp">واتساب</option><option value="phone">تليفون</option></select></label>
         <button className="btn pri">دوّر</button>
       </form>

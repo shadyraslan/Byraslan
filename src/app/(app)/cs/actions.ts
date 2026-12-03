@@ -10,6 +10,7 @@ export async function saveCsSettings(fd: FormData) {
   await sb.from("settings").upsert([
     { key: "cs.sla_minutes", value: Math.max(Number(fd.get("sla") || 15), 1), updated_at: now },
     { key: "cs.canned", value: String(fd.get("canned") || "").split(/\n/).map((x) => x.trim()).filter(Boolean), updated_at: now },
+    ...(["bot_open", "bot_close"] as const).filter((k) => String(fd.get(k) ?? "").trim()).map((k) => ({ key: `cs.${k}`, value: String(fd.get(k)).trim(), updated_at: now })),
   ]);
   revalidatePath("/cs");
 }

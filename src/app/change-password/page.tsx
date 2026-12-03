@@ -6,6 +6,8 @@ import ChangeForm from "./ChangeForm";
 export default async function ChangePassword() {
   const me = await getMe();
   if (!me) redirect("/login");
+  // عمر (مسؤول الـ IT): الموظف مايغيّرش رقمه السري — اللي معاه «إدارة المستخدمين» بيغيّره له من «المستخدمين». المالك بس يغيّر رقمه من هنا.
+  if (!me.isOwner) redirect("/dashboard");
   return (
     <main style={{ minHeight: "100vh", display: "grid", placeItems: "center", padding: 16 }}>
       <div className="card" style={{ width: "100%", maxWidth: 380, display: "grid", gap: 12 }}>
