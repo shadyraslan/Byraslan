@@ -23,6 +23,14 @@ type Ctx = {
 const C = createContext<Ctx | null>(null);
 export const useApp = () => useContext(C)!;
 export const stepOf = (m: { sold_by: string; unit: string }) => (m.sold_by === "piece" || m.unit === "قطعة" ? 1 : 0.5);
+type Packed = { k: string[]; pp: string; r: unknown[][] };
+const expandMenu = (p: Packed): MenuItem[] => (p?.r ?? []).map((row) => {
+  const o: Record<string, unknown> = {};
+  p.k.forEach((k, i) => { o[k] = row[i]; });
+  const ph = o.photo as string | null;
+  return { ...(o as MenuItem), photo: ph && ph.startsWith("~") ? p.pp + ph.slice(1) : ph, price: Number(o.price), old_price: o.old_price == null ? null : Number(o.old_price),
+    pct: Number(o.pct ?? 0), available: Number(o.available), featured: !!o.featured };
+});
 const put = (k: string, v: unknown) => AsyncStorage.setItem(k, JSON.stringify(v)).catch(() => {});
 
 export function AppProvider({ children }: { children: ReactNode }) {
@@ -102,12 +110,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const branch = district?.branch ?? null;
   const loadMenu = useCallback(async () => {
     if (!branch) { setMenu(null); return; }
-    // الكتالوج كله في رد واحد (الجداول بترجع 1000 صف بس)
-    const { data: all } = await sb.rpc("app_catalog_json", { p_loc: branch });
-    const data = (all ?? []) as MenuItem[];
-    setMenu((data as MenuItem[]).map((m) => ({ ...m, price: Number(m.price), old_price: m.old_price == null ? null : Number(m.old_price), pct: Number(m.pct), available: Number(m.available) })));
+    // الكتالوج كله في رد واحد مضغوط (أسماء الخانات مرة واحدة)، وآخر نسخة بتتحفظ على الموبايل فالفتح بيبقى فوري
+    const { data, error } = await sb.rpc("app_catalog_rows", { p_loc: branch });
+    if (error || !data) { setMenu((m) => m ?? []); return; }
+    const list = expandMenu(data as Packed);
+    setMenu(list);
+    AsyncStorage.setItem(`menu_${branch}`, JSON.stringify(data)).catch(() => {});
   }, [branch]);
-  useEffect(() => { setMenu(null); loadMenu(); }, [loadMenu]);
+  useEffect(() => {
+    let live = true;
+    setMenu(null);
+    if (branch) AsyncStorage.getItem(`menu_${branch}`).then((s) => { if (live && s) setMenu((m) => m ?? expandMenu(JSON.parse(s))); }).catch(() => {});
+    loadMenu();
+    return () => { live = false; };
+  }, [loadMenu, branch]);
   // صنف اتشال من القايمة (خلص أو اتقفل) بيتشال من السلة كمان — عشان سعره مايفضلش محسوب
   useEffect(() => {
     if (!menu) return;

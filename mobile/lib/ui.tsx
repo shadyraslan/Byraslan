@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { ActivityIndicator, Image, Pressable, Text, TextInput, View, type StyleProp, type TextInputProps, type TextProps, type ViewStyle } from "react-native";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -187,9 +188,14 @@ export function ProductCard({ m, width }: { m: MenuItem; width?: number }) {
   );
 }
 
-export function Grid({ items }: { items: MenuItem[] }) {
+export function Grid({ items, step = 30 }: { items: MenuItem[]; step?: number }) {
+  // بنرسم أول 30 بس وبعدين «اعرض أكتر» — رسم آلاف المنتجات مرة واحدة كان بيبطّأ التطبيق جدًا
+  const [n, setN] = useState(step);
+  const sig = `${items.length}:${items[0]?.item_id ?? ""}`;
+  useEffect(() => { setN(step); }, [sig, step]);
+  const vis = items.slice(0, n);
   const rows: MenuItem[][] = [];
-  for (let i = 0; i < items.length; i += 2) rows.push(items.slice(i, i + 2));
+  for (let i = 0; i < vis.length; i += 2) rows.push(vis.slice(i, i + 2));
   return (
     <View style={{ gap: 12 }}>
       {rows.map((r, i) => (
@@ -198,6 +204,11 @@ export function Grid({ items }: { items: MenuItem[] }) {
           {r.length === 1 && <View style={{ flex: 1 }} />}
         </View>
       ))}
+      {items.length > n && (
+        <Pressable onPress={() => setN((x) => x + step * 2)} style={{ alignSelf: "center", backgroundColor: C.black, borderRadius: 14, paddingHorizontal: 22, paddingVertical: 11, marginTop: 4 }}>
+          <T w="x" style={{ color: C.y, fontSize: 13 }}>اعرض أكتر ({items.length - n} منتج كمان)</T>
+        </Pressable>
+      )}
     </View>
   );
 }
