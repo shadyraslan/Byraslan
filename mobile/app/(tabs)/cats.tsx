@@ -10,7 +10,8 @@ import { BRAND_ICON, C, tint } from "@/lib/theme";
 export default function Cats() {
   const ins = useSafeAreaInsets();
   const { menu, district, config } = useApp();
-  const img = (f: string) => config?.fam_images?.[f];
+  // صورة القسم: اللي اترفعت له من الداشبورد، وإلا صورة حقيقية لأول منتج فيه صورة (مش أيقونة كارتون)
+  const img = (f: string) => config?.fam_images?.[f] ?? L.find((m) => (m.family ?? "أصناف") === f && m.photo && m.available > 0)?.photo ?? L.find((m) => (m.family ?? "أصناف") === f && m.photo)?.photo ?? undefined;
   const [q, setQ] = useState("");
   const L = menu ?? [];
   const fams = [...new Set(L.map((m) => m.family ?? "أصناف"))].filter((f) => !q.trim() || f.includes(q.trim()));
