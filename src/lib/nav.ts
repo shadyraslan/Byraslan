@@ -27,6 +27,7 @@ export const NAV: NavGroup[] = [
     { href: "/returns", label: "تقرير المرتجعات (ومرتجع من الداشبورد)", icon: "reports", color: "#e11d48", perms: ["pos.return", "pos.shift", "acc.view"] },
     { href: "/prices", label: "الأسعار", icon: "tag", color: "#059669", perms: ["prices.edit"] },
     { href: "/offers", label: "العروض والبروموكود", icon: "star", color: "#e11d48", perms: ["promo.edit", "prices.edit"] },
+    { href: "/offers/ranking", label: "ترتيب المنتجات في التطبيق", icon: "star", color: "#7c3aed", perms: ["app.ranking"] },
     { href: "/offers/campaigns", label: "مهرجانات التخفيضات", icon: "tag", color: "#ea580c", perms: ["promo.edit", "promo.approve", "promo.colors", "labels.hang", "pos.shift", "prices.edit"] },
   ] },
   { id: "factory", title: "المصنع والمخزون", icon: "factory", color: "#dc2626", links: [

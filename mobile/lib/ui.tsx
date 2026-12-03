@@ -168,7 +168,8 @@ export function ProductCard({ m, width }: { m: MenuItem; width?: number }) {
       <View>
         <Art m={m} h={width ? 112 : 120} size={50} />
         <Fav id={m.item_id} />
-        {m.pct > 0 && <View style={{ position: "absolute", top: 8, right: 8, backgroundColor: C.y, borderRadius: 7, paddingHorizontal: 7 }}><T w="x" style={{ fontSize: 10.5 }}>-{Math.round(m.pct)}%</T></View>}
+        {m.pct > 0 ? <View style={{ position: "absolute", top: 8, right: 8, backgroundColor: C.y, borderRadius: 7, paddingHorizontal: 7 }}><T w="x" style={{ fontSize: 10.5 }}>-{Math.round(m.pct)}%</T></View>
+          : m.badge ? <View style={{ position: "absolute", top: 8, right: 8, backgroundColor: C.black, borderRadius: 7, paddingHorizontal: 7 }}><T w="x" style={{ color: C.y, fontSize: 10 }}>{m.badge}</T></View> : null}
         {out && <View style={{ position: "absolute", bottom: 8, right: 8, backgroundColor: C.white, borderRadius: 6, paddingHorizontal: 6 }}><T w="x" style={{ color: C.red, fontSize: 10 }}>خلص</T></View>}
       </View>
       <View style={{ paddingHorizontal: 11, paddingTop: 8, paddingBottom: 11, gap: 1 }}>

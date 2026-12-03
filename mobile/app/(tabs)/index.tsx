@@ -17,7 +17,7 @@ const W = Dimensions.get("window").width;
 function HCard({ m }: { m: MenuItem }) {
   return (
     <Pressable onPress={() => router.push(`/product/${m.item_id}`)} style={{ width: 150, backgroundColor: C.white, borderRadius: 18, borderWidth: 1, borderColor: C.border, overflow: "hidden", opacity: m.available > 0 ? 1 : 0.5 }}>
-      <View><Art m={m} h={112} size={50} /><Fav id={m.item_id} /></View>
+      <View><Art m={m} h={112} size={50} /><Fav id={m.item_id} />{!!m.badge && <View style={{ position: "absolute", top: 8, right: 8, backgroundColor: C.black, borderRadius: 7, paddingHorizontal: 7 }}><T w="x" style={{ color: C.y, fontSize: 10 }}>{m.badge}</T></View>}</View>
       <View style={{ padding: 10, gap: 1 }}>
         <T w="b" style={{ fontSize: 10, color: C.mid }}>{m.family}</T>
         <T w="x" style={{ fontSize: 12.5, lineHeight: 18, minHeight: 36 }} numberOfLines={2}>{m.name}</T>
@@ -42,6 +42,13 @@ export default function Home() {
       setUnread(top > seen);
     });
   }, [profile.phone, district?.id]));
+  // اشتريته قبل كده (بإثبات الموبايل + طلب قديم عليه)
+  const { tokens, branch } = useApp();
+  const [boughtIds, setBoughtIds] = useState<number[]>([]);
+  useFocusEffect(useCallback(() => {
+    if (!profile.phone || !branch) { setBoughtIds([]); return; }
+    sb.rpc("app_bought", { p_phone: profile.phone, p_tokens: tokens, p_loc: branch }).then(({ data }) => setBoughtIds(((data ?? []) as number[]).slice(0, 20)));
+  }, [profile.phone, tokens, branch]));
   const [fam, setFam] = useState<string | null>(null);
   const [slide, setSlide] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
@@ -141,6 +148,20 @@ export default function Home() {
                 <Ionicons name="grid-outline" size={17} color={C.white} />
                 <T w="x" style={{ color: C.white }}>تصفّح كل الأقسام</T>
               </Pressable>
+            )}
+
+            {!fam && !!(menu ?? []).some((m) => m.featured) && (
+              <View>
+                <SecHead title="⭐ مختارات" />
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12 }}>{(menu ?? []).filter((m) => m.featured).slice(0, 12).map((m) => <HCard key={m.item_id} m={m} />)}</ScrollView>
+              </View>
+            )}
+
+            {!fam && !!boughtIds.length && (
+              <View>
+                <SecHead title="🔁 اشتريته قبل كده" />
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12 }}>{boughtIds.map((id) => (menu ?? []).find((m) => m.item_id === id)).filter((m): m is MenuItem => !!m).map((m) => <HCard key={m.item_id} m={m} />)}</ScrollView>
+              </View>
             )}
 
             {!fam && !!best.length && (

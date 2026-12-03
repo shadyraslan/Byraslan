@@ -10,7 +10,7 @@ export type Config = {
 };
 /** مكان التوصيل الحالي: من الموبايل (بالمسافة) أو عام (الفرع الافتراضي، من غير مكان) */
 export type Geo = { lat?: number; lng?: number; km?: number; fee?: number; general: boolean; msg?: string };
-export type MenuItem = { item_id: number; name: string; unit: string; sold_by: string; price: number; old_price: number | null; pct: number; family: string | null; brand: string; available: number; photo: string | null; icon: string | null; color: string | null; sub?: string | null };
+export type MenuItem = { item_id: number; name: string; unit: string; sold_by: string; price: number; old_price: number | null; pct: number; family: string | null; brand: string; available: number; photo: string | null; icon: string | null; color: string | null; sub?: string | null; badge?: string | null; featured?: boolean };
 export type Address = { id: string; label: string; district_id: number; address: string; floor?: string; apt?: string; landmark?: string; is_default: boolean; lat?: number; lng?: number };
 export type Profile = { name: string; phone: string; addresses: Address[] };
 export type OrderLine = { item_id: number; name: string; qty: number; unit: string; icon: string | null; prepared?: number; price?: number };
