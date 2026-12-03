@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { Image, Pressable, ScrollView, Text, View } from "react-native";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
@@ -9,7 +9,8 @@ import { BRAND_ICON, C, tint } from "@/lib/theme";
 
 export default function Cats() {
   const ins = useSafeAreaInsets();
-  const { menu, district } = useApp();
+  const { menu, district, config } = useApp();
+  const img = (f: string) => config?.fam_images?.[f];
   const [q, setQ] = useState("");
   const L = menu ?? [];
   const fams = [...new Set(L.map((m) => m.family ?? "أصناف"))].filter((f) => !q.trim() || f.includes(q.trim()));
@@ -44,8 +45,8 @@ export default function Cats() {
             const { n, one } = meta(f);
             return (
               <Pressable key={f} onPress={() => router.push({ pathname: "/cat/[name]", params: { name: f } })} style={{ width: "47.5%", backgroundColor: C.white, borderRadius: 18, borderWidth: 1, borderColor: C.border, overflow: "hidden" }}>
-                <View style={{ height: 96, backgroundColor: tint(f, one?.color), alignItems: "center", justifyContent: "center" }}>
-                  <Text style={{ fontSize: 50 }}>{one?.icon || BRAND_ICON[one?.brand ?? ""] || "🛒"}</Text>
+                <View style={{ height: 96, backgroundColor: img(f) ? C.white : tint(f, one?.color), alignItems: "center", justifyContent: "center" }}>
+                  {img(f) ? <Image source={{ uri: img(f)! }} style={{ width: "100%", height: "100%" }} resizeMode="contain" /> : <Text style={{ fontSize: 50 }}>{one?.icon || BRAND_ICON[one?.brand ?? ""] || "🛒"}</Text>}
                   <View style={{ position: "absolute", top: 8, left: 8, backgroundColor: C.y, borderRadius: 9, paddingHorizontal: 7 }}><T w="x" style={{ fontSize: 10.5 }}>{n}</T></View>
                 </View>
                 <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", padding: 10 }}>

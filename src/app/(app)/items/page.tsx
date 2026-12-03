@@ -3,6 +3,7 @@ import SuggestInput from "@/components/SuggestInput";
 import { supabaseServer } from "@/lib/supabase/server";
 import { getMe, can } from "@/lib/perms";
 import { addFamily, addItem, updateFamily, updateItem, deleteFamily, moveFamily } from "./actions";
+import FamImage from "./FamImage";
 
 const KIND: Record<string, string> = { product: "منتج نهائي", semi: "نص مصنع", raw: "خامة", mix: "خلطة", pack: "تغليف" };
 
@@ -21,7 +22,7 @@ export default async function Items({ searchParams }: { searchParams: Promise<{ 
   else if (t === "raw") iq = iq.in("kind", ["raw", "semi", "mix", "pack"]);
   else if (t === "market") iq = iq.eq("arm", "market");
   if (q) iq = iq.or(`name.ilike.%${q}%,code.eq.${q.replace(/[,()]/g, "")},tags.cs.{${q.replace(/[{},#]/g, "")}}`);
-  const [{ data: fams }, { data: items }, { data: stk }] = await Promise.all([sb.from("families").select("id,name,parent_id,arm,tag,icon,color,sort").order("sort").order("name"), iq, sb.from("stock_by_location").select("item_id,qty,boxes")]);
+  const [{ data: fams }, { data: items }, { data: stk }] = await Promise.all([sb.from("families").select("id,name,parent_id,arm,tag,icon,color,sort,image").order("sort").order("name"), iq, sb.from("stock_by_location").select("item_id,qty,boxes")]);
   const ST = new Map<number, { q: number; b: number }>();
   for (const r of stk ?? []) { const x = ST.get(r.item_id as number) ?? { q: 0, b: 0 }; x.q += Number(r.qty); x.b += Number(r.boxes); ST.set(r.item_id as number, x); }
   const fName = (id: number | null) => {
@@ -61,6 +62,7 @@ export default async function Items({ searchParams }: { searchParams: Promise<{ 
                         <input type="hidden" name="id" value={f.id} />
                         <input name="name" defaultValue={f.name} style={{ width: 190, height: 34, fontWeight: f.parent_id ? 400 : 700 }} />
                         <span className="muted" style={{ width: 90 }}>{ARM[f.arm] ?? f.arm}{f.tag === "demo" ? " · تجربة" : ""}</span>
+<FamImage id={f.id} image={f.image ?? null} />
                         <input name="icon" defaultValue={f.icon ?? ""} style={{ width: 46, height: 34, textAlign: "center" }} />
                         <input name="color" type="color" defaultValue={f.color ?? "#FFF5F0"} style={{ width: 46, height: 34, padding: 2 }} />
                         <input name="sort" defaultValue={f.sort} dir="ltr" style={{ width: 56, height: 34 }} />

@@ -7,6 +7,7 @@ export type Config = {
   delivery?: { on: boolean; base_fee: number; base_km: number; per_km: number; max_km: number };
   auto_districts?: { id: number; branch: string; branch_name: string; city: string | null; located: boolean }[];
   default?: { branch: string; branch_name: string; district: number; fee: number } | null;
+  fam_images?: Record<string, string>;
 };
 /** مكان التوصيل الحالي: من الموبايل (بالمسافة) أو عام (الفرع الافتراضي، من غير مكان) */
 export type Geo = { lat?: number; lng?: number; km?: number; fee?: number; general: boolean; msg?: string };

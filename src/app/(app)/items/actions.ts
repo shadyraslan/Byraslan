@@ -89,3 +89,10 @@ export async function moveFamily(fd: FormData) {
   await sb.from("families").update({ parent_id: p ? Number(p) : null }).eq("id", id);
   revalidatePath("/items");
 }
+
+export async function setFamilyImage(id: number, url: string | null) {
+  await need("items.edit");
+  const sb = await supabaseServer();
+  await sb.from("families").update({ image: url }).eq("id", id);
+  revalidatePath("/items");
+}
