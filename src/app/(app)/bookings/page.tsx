@@ -119,6 +119,8 @@ export default async function Bookings({ searchParams }: { searchParams: Promise
           <button className="btn pri">اعرض</button>
           <Link className="btn" href="/bookings">مسح الفلاتر</Link>
           <Export rows={exportRows} name={`حجوزات ${from} - ${to}`} />
+          <a className="btn" target="_blank" rel="noreferrer" style={{ display: "inline-grid", placeItems: "center" }} href={`/print/bookings?${new URLSearchParams({ type: "sum", from, to: by === "day" ? to : from, ...(sp.branch ? { branch: sp.branch } : {}), ...(sp.slot ? { slot: sp.slot } : {}), ...(sp.fam ? { fam: sp.fam } : {}) })}`}>🖨 تقرير التجهيز (إجمالي)</a>
+          <a className="btn" target="_blank" rel="noreferrer" style={{ display: "inline-grid", placeItems: "center" }} href={`/print/bookings?${new URLSearchParams({ type: "detail", from, to: by === "day" ? to : from, ...(sp.branch ? { branch: sp.branch } : {}), ...(sp.slot ? { slot: sp.slot } : {}), ...(sp.fam ? { fam: sp.fam } : {}) })}`}>🖨 تفصيلي</a>
         </div>
       </form>
       <div className="kpis">
