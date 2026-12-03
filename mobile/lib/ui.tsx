@@ -116,7 +116,12 @@ export function Chip({ label, on, onPress, yellow }: { label: string; on: boolea
 export const Err = ({ t }: { t: string | null }) => (t ? <T w="b" style={{ color: C.red, backgroundColor: C.redSoft, padding: 12, borderRadius: 12 }}>{t}</T> : null);
 
 export function Art({ m, h, size, radius = 0 }: { m: Pick<MenuItem, "photo" | "icon" | "brand" | "family" | "color">; h: number; size: number; radius?: number }) {
-  if (m.photo) return <Image source={{ uri: m.photo }} style={{ width: "100%", height: h, borderRadius: radius }} resizeMode="cover" />;
+  // الصورة كاملة في النص على خلفية بيضا — مفيش أي جزء من العلبة بيتقص مهما كان شكل الصورة
+  if (m.photo) return (
+    <View style={{ width: "100%", height: h, borderRadius: radius, backgroundColor: C.white, alignItems: "center", justifyContent: "center", overflow: "hidden", padding: Math.round(h * 0.06) }}>
+      <Image source={{ uri: m.photo }} style={{ width: "100%", height: "100%" }} resizeMode="contain" />
+    </View>
+  );
   return (
     <View style={{ height: h, width: "100%", borderRadius: radius, backgroundColor: tint(m.family, m.color), alignItems: "center", justifyContent: "center" }}>
       <Text style={{ fontSize: size }}>{m.icon || BRAND_ICON[m.brand] || "🛒"}</Text>
