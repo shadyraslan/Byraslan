@@ -27,6 +27,8 @@ async function save(fd: FormData) {
     { key: "purchase.auto", value: { on: fd.get("pa_on") === "on", approve: fd.get("pa_appr") === "on", up_to: Math.max(Number(fd.get("pa_up") || 2), 1) } },
     { key: "pricing.follow_cost", value: { on: fd.get("fc_on") === "on", auto: fd.get("fc_auto") === "on", margin_pct: Math.max(Number(fd.get("fc_m") || 0), 0),
       round: Math.max(Number(fd.get("fc_r") || 0), 0), min_change_pct: Math.max(Number(fd.get("fc_min") || 0), 0) } },
+    { key: "production.bookings", value: { on: fd.get("pb_on") === "on", days: Math.max(Math.round(Number(fd.get("pb_days") || 0)), 0) } },
+    { key: "pricing.app_follows_shop", value: { on: fd.get("af_on") === "on" } },
     { key: "app.support", value: {
       whatsapp: String(fd.get("wa") || "").trim(), phone: String(fd.get("phone") || "").trim(), hours: String(fd.get("hours") || "").trim(),
       faq: String(fd.get("faq") || "").split(/\n/).map((l) => l.split("|").map((x) => x.trim())).filter((x) => x[0] && x[1]).map((x) => [x[0], x.slice(1).join(" | ")]) } },
@@ -114,6 +116,18 @@ export default async function Settings() {
             <label className="fld">لو الصنف مالوش «كمية طلب»: اطلب لحد كام ضعف الحد الأدنى<input name="pa_up" type="number" min={1} step="0.5" defaultValue={Number(pa.up_to ?? 2)} /></label>
           </div>
         ); })()}
+        <h2 style={{ marginTop: 14 }}>الإنتاج: الحجوزات في الأمر الأوتوماتيك</h2>
+        {(() => { const pb = (g("production.bookings") ?? {}) as { on?: boolean; days?: number }; return (
+          <>
+            <div className="row">
+              <label className="row" style={{ gap: 6 }}><input type="checkbox" name="pb_on" defaultChecked={pb.on !== false} /> أمر الإنتاج الأوتوماتيك = كمية التصنيع + المطلوب في الحجوزات (ولو الأمر لسه مابدأش بيكبر لوحده)</label>
+              <label className="fld">حجوزات النهارده + كام يوم بعده<input name="pb_days" type="number" min={0} step={1} defaultValue={Number(pb.days ?? 0)} /></label>
+            </div>
+            <div className="muted" style={{ fontSize: 13 }}>مثال: الحد الأدنى 2 وكمية التصنيع 10 وفيه حجوزات 10 → الأمر يبقى 20. 0 = حجوزات النهارده بس.</div>
+          </>
+        ); })()}
+        <h2 style={{ marginTop: 14 }}>سعر التطبيق</h2>
+        <label className="row" style={{ gap: 6 }}><input type="checkbox" name="af_on" defaultChecked={(g("pricing.app_follows_shop") as { on?: boolean } | undefined)?.on !== false} /> سعر التطبيق = سعر الدارك ستور اللي العميل مربوط بيه (أي تغيير في سعر الفرع بيتنقل للتطبيق لوحده)</label>
         <h2 style={{ marginTop: 14 }}>سعر الرف بيتبع سعر الاستلام (السوبر ماركت)</h2>
         {(() => { const fc = (g("pricing.follow_cost") ?? {}) as { on?: boolean; auto?: boolean; margin_pct?: number; round?: number; min_change_pct?: number }; return (
           <>
