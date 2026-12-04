@@ -10,7 +10,7 @@ export const maxDuration = 60;
 const UA = "ByRaslanMarket/1.0 (+https://byraslan.vercel.app)";
 
 async function offImage(code: string): Promise<string | null> {
-  const r = await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}?fields=image_front_url,image_url`, { headers: { "User-Agent": UA } });
+  const r = await fetch(`https://world.openfoodfacts.org/api/v2/product/${code}?fields=image_front_url,image_url`, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(8000) });
   if (!r.ok) return null;
   const j = (await r.json()) as { status?: number; product?: { image_front_url?: string; image_url?: string } };
   return j.status === 1 ? j.product?.image_front_url || j.product?.image_url || null : null;
@@ -30,7 +30,8 @@ export async function POST(req: Request) {
   const { data: tok } = await sb.from("settings").select("value").eq("key", "jobs.photo_fetch").maybeSingle();
   const st = (tok?.value ?? {}) as { token?: string; until?: string; found?: number; none?: number; failed?: number; done?: boolean };
   if (!st.token || req.headers.get("x-job-token") !== st.token || (st.until && new Date(st.until) < new Date())) return NextResponse.json({ error: "forbidden" }, { status: 403 });
-  const limit = Math.min(Number(new URL(req.url).searchParams.get("limit") || 60), 90);
+  const limit = Math.min(Number(new URL(req.url).searchParams.get("limit") || 40), 90);
+  const t0 = Date.now();
   const { data: q, error } = await sb.rpc("photo_fetch_queue", { p_limit: limit });
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   const items = (q ?? []) as { id: number; codes: string[] }[];
@@ -40,7 +41,7 @@ export async function POST(req: Request) {
       let url: string | null = null;
       for (const c of it.codes.slice(0, 2)) { url = await offImage(c); if (url) break; }
       if (!url) { await sb.from("items").update({ photo_source: "off:none" }).eq("id", it.id); none++; return; }
-      const r = await fetch(url, { headers: { "User-Agent": UA } });
+      const r = await fetch(url, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(10000) });
       if (!r.ok) throw new Error(`img ${r.status}`);
       const out = await square(Buffer.from(await r.arrayBuffer()));
       const path = `item-${it.id}-off${Date.now()}.jpg`;
@@ -54,8 +55,10 @@ export async function POST(req: Request) {
     }
   };
   // ٥ في نفس الوقت (Open Food Facts بيسمح بحوالي ١٠٠ طلب في الدقيقة)
-  for (let i = 0; i < items.length; i += 5) await Promise.all(items.slice(i, i + 5).map(work));
-  const next = { ...st, found: (st.found ?? 0) + found, none: (st.none ?? 0) + none, failed: (st.failed ?? 0) + failed, done: items.length < limit, at: new Date().toISOString() };
+  // بنوقف بدري قبل حد الـ٦٠ ثانية بتاع السيرفر، والباقي في الدفعة الجاية
+  let tried = 0;
+  for (let i = 0; i < items.length && Date.now() - t0 < 38000; i += 5) { const part = items.slice(i, i + 5); tried += part.length; await Promise.all(part.map(work)); }
+  const next = { ...st, found: (st.found ?? 0) + found, none: (st.none ?? 0) + none, failed: (st.failed ?? 0) + failed, done: items.length < limit && tried === items.length, at: new Date().toISOString() };
   await sb.from("settings").update({ value: next }).eq("key", "jobs.photo_fetch");
-  return NextResponse.json({ batch: items.length, found, none, failed, done: next.done });
+  return NextResponse.json({ batch: tried, found, none, failed, done: next.done });
 }
