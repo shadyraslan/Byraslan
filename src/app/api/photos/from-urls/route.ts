@@ -23,12 +23,13 @@ export async function POST(req: Request) {
   const { data: tok } = await sb.from("settings").select("value").eq("key", "jobs.photo_fetch").maybeSingle();
   const st = (tok?.value ?? {}) as { token?: string; until?: string };
   if (!st.token || req.headers.get("x-job-token") !== st.token || (st.until && new Date(st.until) < new Date())) return NextResponse.json({ error: "forbidden" }, { status: 403 });
-  const body = (await req.json()) as { source?: string; items: { code: string; url: string }[] };
+  const body = (await req.json()) as { source?: string; items: { code?: string; id?: number; url: string }[] };
   const source = body.source || "link";
-  const out: { code: string; ok: boolean; error?: string }[] = [];
-  await Promise.all((body.items ?? []).slice(0, 40).map(async ({ code, url }) => {
+  const out: { code?: string; ok: boolean; error?: string }[] = [];
+  await Promise.all((body.items ?? []).slice(0, 40).map(async ({ code, id, url }) => {
+    code = code ?? String(id);
     try {
-      const { data: b } = await sb.from("item_barcodes").select("item_id").eq("code", code).maybeSingle();
+      const b = id ? { item_id: id } : (await sb.from("item_barcodes").select("item_id").eq("code", code).maybeSingle()).data;
       if (!b) throw new Error("no item");
       const r = await fetch(url, { headers: { "User-Agent": UA, Accept: "image/*" }, signal: AbortSignal.timeout(15000) });
       if (!r.ok) throw new Error(`img ${r.status}`);
