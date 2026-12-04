@@ -30,7 +30,8 @@ export default async function Items({ searchParams }: { searchParams: Promise<{ 
     for (let from = 0; from < 20000; from += 1000) { const { data } = await page(from); out.push(...(data ?? [])); if ((data ?? []).length < 1000) break; }
     return out;
   };
-  const [{ data: fams }, items, { data: stk }] = await Promise.all([sb.from("families").select("id,name,parent_id,arm,tag,icon,color,sort,image").order("sort").order("name"), loadAll(), sb.from("stock_by_location").select("item_id,qty,boxes")]);
+  const [{ data: fams }, items, { data: stk }, { data: isup }] = await Promise.all([sb.from("families").select("id,name,parent_id,arm,tag,icon,color,sort,image").order("sort").order("name"), loadAll(), sb.from("stock_by_location").select("item_id,qty,boxes"), sb.from("item_suppliers").select("item_id").limit(20000)]);
+  const BOUGHT = new Set((isup ?? []).map((x) => Number(x.item_id)));
   const ST = new Map<number, { q: number; b: number }>();
   for (const r of stk ?? []) { const x = ST.get(r.item_id as number) ?? { q: 0, b: 0 }; x.q += Number(r.qty); x.b += Number(r.boxes); ST.set(r.item_id as number, x); }
   const fName = (id: number | null) => {
@@ -100,7 +101,7 @@ export default async function Items({ searchParams }: { searchParams: Promise<{ 
       <ItemsTable q0={q} edit={edit} ARM={ARM} KIND={KIND} rows={items.map((i): IRow => ({
         id: i.id, name: i.name, icon: i.icon, unit: i.unit, demo: (i.tags ?? []).includes("demo"), photo: !!i.photo, code: i.code,
         barcodes: ((i.item_barcodes ?? []) as { code: string }[]).map((b) => b.code), qty: ST.get(i.id)?.q ?? 0, boxes: ST.get(i.id)?.b ?? 0,
-        arm: i.arm, kind: i.kind, family: fName(i.family_id), tags: i.tags ?? [], plu: i.scale_plu == null ? null : String(i.scale_plu), shelf: i.shelf_days == null ? null : Number(i.shelf_days),
+        arm: i.arm, kind: i.kind, family: fName(i.family_id), bought: BOUGHT.has(i.id), tags: i.tags ?? [], plu: i.scale_plu == null ? null : String(i.scale_plu), shelf: i.shelf_days == null ? null : Number(i.shelf_days),
       }))} />
       {edit && (
         <div className="grid2">

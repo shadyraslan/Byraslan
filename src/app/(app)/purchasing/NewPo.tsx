@@ -31,7 +31,16 @@ export default function NewPo({ suppliers, items, locs }: { suppliers: { id: num
         <div key={i} className="row">
           <input value={q[i] ?? ""} onChange={(e) => setQ((m) => ({ ...m, [i]: e.target.value }))} placeholder="🔎 ابحث عن الصنف" style={{ flex: "0 1 160px" }} />
           <select value={l.item_id} onChange={(e) => { const id = Number(e.target.value); set(i, { item_id: id, price: items.find((x) => x.id === id)?.prices[sup] ?? l.price }); }} style={{ flex: "1 1 220px" }}>
-            <option value={0}>— الصنف —</option>{items.filter((x) => x.id === l.item_id || !q[i] || norm(x.name).includes(norm(q[i]))).map((x) => <option key={x.id} value={x.id}>{x.name} ({x.unit})</option>)}
+            <option value={0}>— الصنف —</option>
+            {(() => {
+              // كل كلمة لازم تبقى في الاسم، واللي اتشرى من المورد ده قبل كده بيطلع الأول
+              const ws = norm(q[i] ?? "").split(/\s+/).filter(Boolean);
+              const hit = items.filter((x) => x.id === l.item_id || ws.every((w) => norm(x.name).includes(w)));
+              const before = sup ? hit.filter((x) => x.prices[sup] != null) : [];
+              const rest = sup ? hit.filter((x) => x.prices[sup] == null) : hit;
+              const opt = (x: It) => <option key={x.id} value={x.id}>{x.name} ({x.unit}){x.prices[sup] != null ? ` · آخر سعر ${x.prices[sup]}` : ""}</option>;
+              return before.length ? <><optgroup label="اتشرى من المورد ده قبل كده">{before.map(opt)}</optgroup><optgroup label="باقي الأصناف">{rest.map(opt)}</optgroup></> : rest.map(opt);
+            })()}
           </select>
           <input value={l.qty || ""} onChange={(e) => set(i, { qty: Number(e.target.value) || 0 })} placeholder="الكمية" inputMode="decimal" dir="ltr" style={{ width: 100 }} />
           <input value={l.price || ""} onChange={(e) => set(i, { price: Number(e.target.value) || 0 })} placeholder="السعر" inputMode="decimal" dir="ltr" style={{ width: 100 }} />
