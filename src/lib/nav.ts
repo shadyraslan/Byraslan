@@ -76,6 +76,7 @@ export const NAV: NavGroup[] = [
   { id: "items", title: "الأصناف", icon: "items", color: "#ca8a04", links: [
     { href: "/items", label: "الأصناف والعائلات", icon: "items", color: "#ca8a04", perms: ["items.edit"] },
     { href: "/items/merges", label: "مطابقة الأصناف (ملف الأسعار)", icon: "items", color: "#0891b2", perms: ["items.edit"] },
+    { href: "/items/photos", label: "مراجعة صور الأصناف", icon: "items", color: "#0891b2", perms: ["items.edit"] },
     { href: "/items/import", label: "رفع وتنزيل إكسل", icon: "upload", color: "#65a30d", perms: ["items.edit"] },
     { href: "/items/labels", label: "ملصقات الباركود والأسعار", icon: "tag", color: "#0d0d0d", perms: ["prices.edit", "items.edit", "pos.shift"] },
     { href: "/items/unknown", label: "باركودات مش معروفة", icon: "search", color: "#e11d48", perms: ["items.edit", "pos.shift"] },
