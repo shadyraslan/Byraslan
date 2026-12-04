@@ -7,7 +7,9 @@ export const maxDuration = 60;
 
 /** صور من لينكات (مثلاً ملف رجع من ChatGPT: باركود + لينك صورة). بتتنزل على سيرفرنا وتتظبط مربعة بخلفية بيضا،
  *  وتتحط على الصنف «محتاجة مراجعة» (photo_source = source). نفس توكن jobs.photo_fetch. */
-const UA = "Mozilla/5.0 (compatible; ByRaslanMarket/1.0)";
+const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36";
+// بعض المواقع (زي كارفور) بترفض أي طلب مش شبه المتصفح أو من غير الصفحة اللي جاي منها
+const refOf = (u: string) => { try { const h = new URL(u).hostname; return h.includes("mafrservices") ? "https://www.carrefouregypt.com/" : `https://${h}/`; } catch { return ""; } };
 
 async function square(src: Buffer) {
   const flat = await sharp(src).rotate().flatten({ background: "#ffffff" }).toBuffer();
@@ -31,7 +33,7 @@ export async function POST(req: Request) {
     try {
       const b = id ? { item_id: id } : (await sb.from("item_barcodes").select("item_id").eq("code", code).maybeSingle()).data;
       if (!b) throw new Error("no item");
-      const r = await fetch(url, { headers: { "User-Agent": UA, Accept: "image/*" }, signal: AbortSignal.timeout(15000) });
+      const r = await fetch(url, { headers: { "User-Agent": UA, Accept: "image/avif,image/webp,image/png,image/jpeg,*/*;q=0.8", "Accept-Language": "en-US,en;q=0.9", Referer: refOf(url) }, signal: AbortSignal.timeout(15000) });
       if (!r.ok) throw new Error(`img ${r.status}`);
       const img = await square(Buffer.from(await r.arrayBuffer()));
       const path = `item-${b.item_id}-${source}${Date.now()}.jpg`;
