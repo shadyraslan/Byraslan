@@ -1,0 +1,57 @@
+"use client";
+import Link from "next/link";
+import { useMemo, useState } from "react";
+import { updateItem } from "./actions";
+
+export type IRow = {
+  id: number; name: string; icon: string | null; unit: string; demo: boolean; photo: boolean; code: string | null; barcodes: string[];
+  qty: number; boxes: number; arm: string; kind: string; family: string; tags: string[]; plu: string | null; shelf: number | null;
+};
+
+// نفس الحروف تتطابق: أ/إ/آ = ا، ى = ي، ة = ه، ومن غير تشكيل
+const norm = (s: string) => s.toLowerCase().replace(/[ً-ْـ]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/\s+/g, " ").trim();
+const PAGE = 200;
+
+/** البحث بيفلتر الجدول وانت بتكتب (زي صفحة الملصقات): كل كلمة لازم تبقى في الاسم أو الكود أو الباركود أو الهاشتاج */
+export default function ItemsTable({ rows, q0, edit, ARM, KIND }: { rows: IRow[]; q0: string; edit: boolean; ARM: Record<string, string>; KIND: Record<string, string> }) {
+  const [q, setQ] = useState(q0);
+  const [n, setN] = useState(PAGE);
+  const idx = useMemo(() => rows.map((r) => norm([r.name, r.code ?? "", ...r.barcodes, ...r.tags.map((t) => "#" + t), r.family].join(" "))), [rows]);
+  const L = useMemo(() => {
+    const ws = norm(q).split(" ").filter(Boolean);
+    if (!ws.length) return rows;
+    return rows.filter((_, i) => ws.every((w) => idx[i].includes(w)));
+  }, [rows, idx, q]);
+  return (
+    <>
+      <div className="card row" style={{ alignItems: "end" }}>
+        <label className="fld" style={{ flex: 1 }}>دوّر (اسم أو كود أو باركود أو #هاشتاج)
+          <input value={q} onChange={(e) => { setQ(e.target.value); setN(PAGE); }} placeholder="اكتب وهيفلتر على طول" autoComplete="off" />
+        </label>
+        <span className="muted" style={{ paddingBottom: 8 }}>{L.length} صنف</span>
+      </div>
+      <div className="card">
+        <table>
+          <thead><tr><th>الصنف</th><th>الكود · الباركود</th><th>الرصيد · أطباق</th><th>الذراع</th><th>النوع</th><th>العائلة</th><th>هاشتاجز</th><th>أيقونة · كود الميزان · الصلاحية</th></tr></thead>
+          <tbody>
+            {L.slice(0, n).map((i) => (
+              <tr key={i.id}><td>{i.icon} <Link href={`/items/${i.id}`}><b>{i.name}</b></Link>{i.demo && <span className="muted" style={{ fontSize: 11 }}> · تجربة</span>} <span className="muted" style={{ fontSize: 12 }}>{i.unit}</span>{!i.photo && <span className="muted" style={{ fontSize: 11 }}> · مالوش صورة</span>}</td>
+                <td className="num" dir="ltr" style={{ fontSize: 12.5, textAlign: "start" }}>{i.code ? <b>{i.code}</b> : <span className="muted">—</span>}{i.barcodes.length ? <div className="muted">{i.barcodes.join(" · ")}</div> : null}</td>
+                <td className="num"><Link href={`/items/${i.id}`}>{Math.round(i.qty * 100) / 100}{i.boxes ? ` · ${i.boxes} طبق` : ""}</Link></td><td>{ARM[i.arm] ?? i.arm}</td><td>{KIND[i.kind] ?? i.kind}</td><td>{i.family}</td><td className="muted">{i.tags.map((t) => "#" + t).join(" ")}</td>
+                <td>{edit ? (
+                  <form action={updateItem} className="row" style={{ gap: 6, flexWrap: "nowrap" }}>
+                    <input type="hidden" name="id" value={i.id} />
+                    <input name="icon" defaultValue={i.icon ?? ""} placeholder="🛒" title="أيقونة الصنف في التطبيق" style={{ width: 46, height: 34, textAlign: "center" }} />
+                    <input name="scale_plu" defaultValue={i.plu ?? ""} placeholder="PLU" inputMode="numeric" dir="ltr" style={{ width: 80, height: 34 }} />
+                    <input name="shelf_days" defaultValue={i.shelf ?? ""} placeholder="أيام" inputMode="numeric" style={{ width: 60, height: 34 }} />
+                    <button className="btn" style={{ height: 34 }}>حفظ</button>
+                  </form>) : <span className="num">{i.plu ?? "—"} · {i.shelf ?? "—"} يوم</span>}</td></tr>
+            ))}
+            {!L.length && <tr><td colSpan={8} className="muted">{q ? "مفيش صنف بالحروف دي" : "مفيش أصناف لسه"}</td></tr>}
+          </tbody>
+        </table>
+        {L.length > n && <div style={{ textAlign: "center", marginTop: 10 }}><button className="btn" onClick={() => setN(n + PAGE)}>اعرض أكتر ({L.length - n} كمان)</button></div>}
+      </div>
+    </>
+  );
+}
