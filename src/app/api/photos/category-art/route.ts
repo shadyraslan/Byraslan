@@ -25,9 +25,9 @@ export async function POST(req: Request) {
   } else {
     const { data: fams } = await sb.from("families").select("id").or(`id.eq.${body.family_id},parent_id.eq.${body.family_id}`);
     const ids = (fams ?? []).map((f) => f.id);
-    const { data } = await sb.from("items").select("id,name,photo,featured").in("family_id", ids).eq("active", true).is("deleted_at", null).not("photo", "is", null).limit(400);
+    const { data } = await sb.from("items").select("id,name,photo").in("family_id", ids).eq("active", true).is("deleted_at", null).not("photo", "is", null).limit(400);
     const seen = new Set<string>();
-    const pool = (data ?? []).sort((a, b) => Number(b.featured) - Number(a.featured) || Math.random() - 0.5);
+    const pool = (data ?? []).sort(() => Math.random() - 0.5);
     for (const it of pool) { const brand = it.name.trim().split(/\s+/)[0]; if (seen.has(brand)) continue; seen.add(brand); picks.push(it); if (picks.length >= n) break; }
   }
   if (!picks.length) return NextResponse.json({ error: "no items with photos" }, { status: 400 });
