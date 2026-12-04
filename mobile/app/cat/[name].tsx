@@ -24,12 +24,16 @@ export default function Cat() {
   const [sort, setSort] = useState(0);
   const [sub, setSub] = useState<string | null>(sub0 ?? null);
   // الصنف بيظهر في قسمه الأساسي وكمان في الأقسام الإضافية اللي اتحددتله من الداشبورد
-  const subOf = (m: NonNullable<typeof menu>[number]) => (isHealthy ? m.family : (m.family ?? "أصناف") === name ? m.sub : m.also?.find((a) => a[0] === name)?.[1]) ?? null;
+  // الصنف ممكن يبقى في أكتر من قسم فرعي جوه نفس القسم (مزيل عرق + رجالي مثلاً)
+  const primarySub = (m: NonNullable<typeof menu>[number]) => (isHealthy ? m.family : (m.family ?? "أصناف") === name ? m.sub : null) ?? null;
+  const extraSubs = (m: NonNullable<typeof menu>[number]) => (isHealthy ? [] : (m.also ?? []).filter((a) => a[0] === name && a[1]).map((a) => a[1] as string));
+  const subsOf = (m: NonNullable<typeof menu>[number]) => [primarySub(m), ...extraSubs(m)].filter((x): x is string => !!x);
   const inCat = (menu ?? []).filter((m) => (isHealthy ? hl!.test(m) : (m.family ?? "أصناف") === name || !!m.also?.some((a) => a[0] === name)));
-  // الأقسام الفرعية جوه القسم (جبنة بيضاء، سبريد، …) بالترتيب اللي جاي من السيستم
-  const subs = [...new Set(inCat.map(subOf).filter((x): x is string => !!x))];
+  // الأقسام الفرعية جوه القسم بالترتيب اللي جاي من السيستم، والأقسام الإضافية (رجالي / حريمي) الأول
+  const extras = [...new Set(inCat.flatMap(extraSubs))];
+  const subs = [...new Set([...extras, ...inCat.map(primarySub).filter((x): x is string => !!x)])];
   const ws = norm(q.trim()).split(/\s+/).filter(Boolean);
-  let L = inCat.filter((m) => (!sub || subOf(m) === sub) && (!ws.length || hit(ws, m)) && (!onlyOffers || m.pct > 0));
+  let L = inCat.filter((m) => (!sub || subsOf(m).includes(sub)) && (!ws.length || hit(ws, m)) && (!onlyOffers || m.pct > 0));
   if (SORTS[sort][0] === "low") L = [...L].sort((a, b) => a.price - b.price);
   if (SORTS[sort][0] === "high") L = [...L].sort((a, b) => b.price - a.price);
   // البحث جوه القسم بيجيب كمان اللي برّه القسم (تحت عنوان «من أقسام تانية»)
