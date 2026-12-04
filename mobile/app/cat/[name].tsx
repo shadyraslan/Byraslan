@@ -26,7 +26,7 @@ export default function Cat() {
   // الصنف بيظهر في قسمه الأساسي وكمان في الأقسام الإضافية اللي اتحددتله من الداشبورد
   // الصنف ممكن يبقى في أكتر من قسم فرعي جوه نفس القسم (مزيل عرق + رجالي مثلاً)
   const primarySub = (m: NonNullable<typeof menu>[number]) => (isHealthy ? m.family : (m.family ?? "أصناف") === name ? m.sub : null) ?? null;
-  const extraSubs = (m: NonNullable<typeof menu>[number]) => (isHealthy ? [] : (m.also ?? []).filter((a) => a[0] === name && a[1]).map((a) => a[1] as string));
+  const extraSubs = (m: NonNullable<typeof menu>[number]) => (m.also ?? []).filter((a) => a[0] === name && a[1]).map((a) => a[1] as string);
   const subsOf = (m: NonNullable<typeof menu>[number]) => [primarySub(m), ...extraSubs(m)].filter((x): x is string => !!x);
   const inCat = (menu ?? []).filter((m) => (isHealthy ? hl!.test(m) : (m.family ?? "أصناف") === name || !!m.also?.some((a) => a[0] === name)));
   // الأقسام الفرعية جوه القسم بالترتيب اللي جاي من السيستم، والأقسام الإضافية (رجالي / حريمي) الأول

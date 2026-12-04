@@ -11,5 +11,6 @@ export function healthyOf(cfg: Config | null | undefined) {
   if (!h?.on || !h.words?.length) return null;
   const yes = re(h.words)!;
   const no = re(h.not ?? []);
-  return { name: h.name, sort: h.sort ?? 17, image: h.image, test: (m: MenuItem) => { const n = norm(m.name); return yes.test(n) && !(no && no.test(n)); } };
+  // وكمان أي صنف متحطله قسم إضافي جوه «أكل صحي ورجيم» (نباتي، خالي من الجلوتين…) من الداشبورد
+  return { name: h.name, sort: h.sort ?? 17, image: h.image, test: (m: MenuItem) => { if (m.also?.some((a) => a[0] === h.name)) return true; const n = norm(m.name); return yes.test(n) && !(no && no.test(n)); } };
 }
