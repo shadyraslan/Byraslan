@@ -8,6 +8,9 @@ import { BlackHead, Chip, Grid, IconBtn, Input, T } from "@/lib/ui";
 import { C } from "@/lib/theme";
 import { healthyOf } from "@/lib/healthy";
 
+const norm = (s: string) => s.replace(/[\u064B-\u0652\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").toLowerCase();
+const hit = (ws: string[], m: { name: string; family?: string | null; sub?: string | null }) => { const t = norm(`${m.name} ${m.family ?? ""} ${m.sub ?? ""}`); return ws.every((w) => t.includes(w)); };
+
 const SORTS: [string, string][] = [["", "ترتيب"], ["low", "الأرخص"], ["high", "الأغلى"]];
 
 export default function Cat() {
@@ -23,9 +26,13 @@ export default function Cat() {
   const inCat = (menu ?? []).filter((m) => (isHealthy ? hl!.test(m) : (m.family ?? "أصناف") === name));
   // الأقسام الفرعية جوه القسم (جبنة بيضاء، سبريد، …) بالترتيب اللي جاي من السيستم
   const subs = [...new Set(inCat.map((m) => (isHealthy ? m.family : m.sub)).filter((x): x is string => !!x))];
-  let L = inCat.filter((m) => (!sub || (isHealthy ? m.family : m.sub) === sub) && (!q.trim() || m.name.includes(q.trim())) && (!onlyOffers || m.pct > 0));
+  const ws = norm(q.trim()).split(/\s+/).filter(Boolean);
+  let L = inCat.filter((m) => (!sub || (isHealthy ? m.family : m.sub) === sub) && (!ws.length || hit(ws, m)) && (!onlyOffers || m.pct > 0));
   if (SORTS[sort][0] === "low") L = [...L].sort((a, b) => a.price - b.price);
   if (SORTS[sort][0] === "high") L = [...L].sort((a, b) => b.price - a.price);
+  // البحث جوه القسم بيجيب كمان اللي برّه القسم (تحت عنوان «من أقسام تانية»)
+  const inIds = new Set(inCat.map((m) => m.item_id));
+  const outside = ws.length ? (menu ?? []).filter((m) => !inIds.has(m.item_id) && hit(ws, m)).slice(0, 60) : [];
   return (
     <View style={{ flex: 1 }}>
       <BlackHead title={name} right={<IconBtn name="cart-outline" onPress={() => router.push("/cart")} />}>
@@ -42,9 +49,11 @@ export default function Cat() {
           {subs.map((x) => <Chip key={x} label={x} on={sub === x} onPress={() => setSub(x)} />)}
         </ScrollView>
       )}
-      <ScrollView contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: 120 + ins.bottom }}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 18, paddingBottom: 120 + ins.bottom }}>
         <T style={{ color: C.mid, marginBottom: 10, fontSize: 12.5 }}>{L.length} منتج</T>
-        {menu && !inCat.length ? <T style={{ color: C.mid, textAlign: "center", marginTop: 40, fontSize: 14 }}>القسم ده قريب — بنجهّز أصنافه 🙌</T> : <Grid items={L} />}
+        {menu && !inCat.length && !outside.length ? <T style={{ color: C.mid, textAlign: "center", marginTop: 40, fontSize: 14 }}>القسم ده قريب — بنجهّز أصنافه 🙌</T> : <Grid items={L} />}
+        {!!outside.length && <View style={{ gap: 10, marginTop: 16 }}><T w="x">من أقسام تانية ({outside.length})</T><Grid items={outside} /></View>}
+        {!!ws.length && !L.length && !outside.length && !!inCat.length && <T style={{ color: C.mid, textAlign: "center", marginTop: 30 }}>مفيش نتايج لـ "{q}"</T>}
       </ScrollView>
       <NavBar />
     </View>
