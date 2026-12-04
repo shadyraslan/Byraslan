@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
 import { getMe, can } from "@/lib/perms";
-import { saveMins, setStock, saveReorder, deleteItem } from "./actions";
+import { saveMins, setStock, saveReorder, deleteItem, saveFamilies } from "./actions";
 import Photo from "./Photo";
 
 type S = { location_id: string; qty: number; boxes: number };
@@ -20,18 +20,25 @@ export default async function Item({ params, searchParams }: { params: Promise<{
   if (!["stock.view", "items.edit", "prod.orders"].some((p) => can(me, p))) redirect("/dashboard");
   const sb = await supabaseServer();
   const iid = Number(id);
-  const { data: it } = await sb.from("items").select("id,name,unit,kind,arm,photo,code,shelf_days,scale_plu,sold_by,reorder_min,reorder_qty,partner_only").eq("id", iid).maybeSingle();
+  const { data: it } = await sb.from("items").select("id,name,unit,kind,arm,photo,code,shelf_days,scale_plu,sold_by,reorder_min,reorder_qty,partner_only,family_id").eq("id", iid).maybeSingle();
   const buy = !!it && (["raw", "mix", "pack", "semi"].includes(it.kind as string) || it.arm === "market");
   // السوبر ماركت ومنتج من غير باركود وزن مالهمش حد أدنى (الحد الأدنى لمنتجات المصنع بس)
   const itemNoMin = !!it && it.kind === "product" && (it.arm === "market" || !it.scale_plu);
   if (!it) notFound();
-  const [{ data: st }, { data: bx }, { data: locs }, { data: mins }, { data: bcs }] = await Promise.all([
+  const [{ data: st }, { data: bx }, { data: locs }, { data: mins }, { data: bcs }, { data: fams }, { data: ex }] = await Promise.all([
     sb.from("stock_by_location").select("location_id,qty,boxes").eq("item_id", iid),
     sb.rpc("item_boxes", { p_item: iid, p_loc: sp.loc || null, p_status: sp.st || "live" }),
     sb.from("locations").select("id,name,type").eq("active", true).neq("type", "section").order("sort"),
     sb.from("stock_min").select("location_id,min_qty,make_qty").eq("item_id", iid),
     sb.from("item_barcodes").select("code").eq("item_id", iid),
+    sb.from("families").select("id,name,parent_id,sort").eq("arm", it.arm as string).order("sort").order("name"),
+    sb.from("item_extra_families").select("family_id").eq("item_id", iid),
   ]);
+  // شجرة الأقسام: كل قسم رئيسي وتحته الفرعي، والاسم بيبان «الرئيسي ← الفرعي»
+  const F = fams ?? [];
+  const fLabel = (f: { name: string; parent_id: number | null }) => { const p = F.find((x) => x.id === f.parent_id); return p ? `${p.name} ← ${f.name}` : f.name; };
+  const FO = [...F.filter((f) => !f.parent_id).flatMap((g) => [g, ...F.filter((f) => f.parent_id === g.id)]), ...F.filter((f) => f.parent_id && !F.some((g) => g.id === f.parent_id))];
+  const EX = new Set((ex ?? []).map((r) => Number(r.family_id)));
   const S = (st ?? []) as S[];
   const Bx = (bx ?? []) as B[];
   const inStock = Bx.filter((b) => b.status === "stock").length;
@@ -58,6 +65,20 @@ export default async function Item({ params, searchParams }: { params: Promise<{
       )}
       {sp.ok && <div className="okmsg">{sp.ok === "1" ? "اتحفظ" : sp.ok}</div>}
       {sp.err && <div className="badmsg">{sp.err}</div>}
+      {can(me, "items.edit") && (
+        <details className="card" style={{ marginBottom: 8 }}>
+          <summary style={{ cursor: "pointer", fontWeight: 700 }}>📂 أقسام الصنف ({1 + EX.size})</summary>
+          <form action={saveFamilies} style={{ marginTop: 8, display: "grid", gap: 8 }}>
+            <input type="hidden" name="item" value={iid} />
+            <label className="fld">القسم الأساسي<select name="main" defaultValue={(it.family_id as number | null) ?? ""}><option value="">—</option>{FO.map((f) => <option key={f.id} value={f.id}>{fLabel(f)}</option>)}</select></label>
+            <div className="muted" style={{ fontSize: 13 }}>ويظهر كمان في (الصنف بيبان في التطبيق في كل الأقسام دي):</div>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: "4px 14px", maxHeight: 260, overflowY: "auto" }}>
+              {FO.filter((f) => f.parent_id).map((f) => <label key={f.id} style={{ display: "flex", gap: 4, alignItems: "center", fontSize: 13 }}><input type="checkbox" name="extra" value={f.id} defaultChecked={EX.has(f.id)} />{fLabel(f)}</label>)}
+            </div>
+            <div><button className="btn pri">حفظ الأقسام</button></div>
+          </form>
+        </details>
+      )}
       <div className="card row" style={{ gap: 18, alignItems: "center" }}>
         {can(me, "items.edit") ? <Photo item={iid} photo={it.photo as string | null} code={String((bcs ?? [])[0]?.code ?? it.code ?? it.id)} /> : it.photo ? <img src={it.photo as string} alt="" style={{ width: 90, height: 90, objectFit: "cover", borderRadius: 12 }} /> : null}
         <div><div className="muted">النوع</div><b>{KIND[it.kind as string] ?? it.kind}{it.arm === "market" ? " · سوبر ماركت" : ""}</b></div>

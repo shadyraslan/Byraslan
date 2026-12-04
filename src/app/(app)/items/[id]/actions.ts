@@ -60,3 +60,22 @@ export async function deleteItem(fd: FormData) {
   revalidatePath("/items");
   redirect(`/items?msg=${encodeURIComponent(data === "deleted" ? `الصنف «${fd.get("name")}» اتمسح` : `الصنف «${fd.get("name")}» ليه حركات قديمة فاتأرشف: اختفى من كل حتة والكود والباركود بتوعه بقوا متاحين، وتاريخه في التقارير زي ما هو`)}`);
 }
+
+/** أقسام الصنف: قسم أساسي + أقسام إضافية يظهر فيها كمان في التطبيق */
+export async function saveFamilies(fd: FormData) {
+  await need("items.edit");
+  const sb = await supabaseServer();
+  const item = Number(fd.get("item"));
+  const main = Number(fd.get("main")) || null;
+  const extra = [...new Set(fd.getAll("extra").map(Number).filter((x) => x && x !== main))];
+  const { error } = await sb.from("items").update({ family_id: main }).eq("id", item);
+  if (error) redirect(`/items/${item}?err=${encodeURIComponent(error.message)}`);
+  const { data: cur } = await sb.from("item_extra_families").select("family_id").eq("item_id", item);
+  const old = (cur ?? []).map((r) => Number(r.family_id));
+  const gone = old.filter((x) => !extra.includes(x));
+  if (gone.length) await sb.from("item_extra_families").delete().eq("item_id", item).in("family_id", gone);
+  const add = extra.filter((x) => !old.includes(x)).map((family_id) => ({ item_id: item, family_id }));
+  if (add.length) await sb.from("item_extra_families").insert(add);
+  revalidatePath(`/items/${item}`);
+  redirect(`/items/${item}?ok=${encodeURIComponent("اتحفظت أقسام الصنف")}`);
+}

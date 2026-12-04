@@ -56,7 +56,7 @@ export default function Home() {
   const [compact, setCompact] = useState(false);
   const onScroll = (y: number) => { if (!compact && y > 110) setCompact(true); else if (compact && y < 40) setCompact(false); };
   const fams = useMemo(() => [...new Set((menu ?? []).map((m) => m.family ?? "أصناف"))], [menu]);
-  const shown = (menu ?? []).filter((m) => !fam || (m.family ?? "أصناف") === fam);
+  const shown = (menu ?? []).filter((m) => !fam || (m.family ?? "أصناف") === fam || !!m.also?.some((a) => a[0] === fam));
   const best = (menu ?? []).filter((m) => m.available > 0).slice(0, 8);
   const offers = (menu ?? []).filter((m) => m.pct > 0);
   const n = Object.keys(cart).length;

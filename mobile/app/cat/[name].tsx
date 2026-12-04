@@ -23,11 +23,13 @@ export default function Cat() {
   const [onlyOffers, setOnlyOffers] = useState(false);
   const [sort, setSort] = useState(0);
   const [sub, setSub] = useState<string | null>(null);
-  const inCat = (menu ?? []).filter((m) => (isHealthy ? hl!.test(m) : (m.family ?? "أصناف") === name));
+  // الصنف بيظهر في قسمه الأساسي وكمان في الأقسام الإضافية اللي اتحددتله من الداشبورد
+  const subOf = (m: NonNullable<typeof menu>[number]) => (isHealthy ? m.family : (m.family ?? "أصناف") === name ? m.sub : m.also?.find((a) => a[0] === name)?.[1]) ?? null;
+  const inCat = (menu ?? []).filter((m) => (isHealthy ? hl!.test(m) : (m.family ?? "أصناف") === name || !!m.also?.some((a) => a[0] === name)));
   // الأقسام الفرعية جوه القسم (جبنة بيضاء، سبريد، …) بالترتيب اللي جاي من السيستم
-  const subs = [...new Set(inCat.map((m) => (isHealthy ? m.family : m.sub)).filter((x): x is string => !!x))];
+  const subs = [...new Set(inCat.map(subOf).filter((x): x is string => !!x))];
   const ws = norm(q.trim()).split(/\s+/).filter(Boolean);
-  let L = inCat.filter((m) => (!sub || (isHealthy ? m.family : m.sub) === sub) && (!ws.length || hit(ws, m)) && (!onlyOffers || m.pct > 0));
+  let L = inCat.filter((m) => (!sub || subOf(m) === sub) && (!ws.length || hit(ws, m)) && (!onlyOffers || m.pct > 0));
   if (SORTS[sort][0] === "low") L = [...L].sort((a, b) => a.price - b.price);
   if (SORTS[sort][0] === "high") L = [...L].sort((a, b) => b.price - a.price);
   // البحث جوه القسم بيجيب كمان اللي برّه القسم (تحت عنوان «من أقسام تانية»)

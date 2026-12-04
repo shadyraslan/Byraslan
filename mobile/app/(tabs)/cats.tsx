@@ -30,6 +30,8 @@ export default function Cats() {
       x.n++;
       if (it.photo) { if (!x.photo && it.available > 0) x.photo = it.photo; if (!x.photo2) x.photo2 = it.photo; }
     }
+    // الأقسام الإضافية للصنف بتتعد كمان
+    for (const it of menu ?? []) for (const [f] of it.also ?? []) { const x = m.get(f); if (x && f !== (it.family ?? "أصناف")) x.n++; }
     const list: { f: string; n: number; one?: NonNullable<typeof menu>[number]; photo?: string; photo2?: string; soon?: boolean; sort: number }[] = [];
     const order = new Map((config?.fam_order ?? []).map((x) => [x.name, x.sort]));
     for (const x of m.values()) list.push({ ...x, sort: order.get(x.f) ?? 500 });
