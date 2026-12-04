@@ -14,7 +14,7 @@ const hit = (ws: string[], m: { name: string; family?: string | null; sub?: stri
 const SORTS: [string, string][] = [["", "ترتيب"], ["low", "الأرخص"], ["high", "الأغلى"]];
 
 export default function Cat() {
-  const { name } = useLocalSearchParams<{ name: string }>();
+  const { name, sub: sub0 } = useLocalSearchParams<{ name: string; sub?: string }>();
   const ins = useSafeAreaInsets();
   const { menu, config } = useApp();
   const hl = healthyOf(config);
@@ -22,7 +22,7 @@ export default function Cat() {
   const [q, setQ] = useState("");
   const [onlyOffers, setOnlyOffers] = useState(false);
   const [sort, setSort] = useState(0);
-  const [sub, setSub] = useState<string | null>(null);
+  const [sub, setSub] = useState<string | null>(sub0 ?? null);
   // الصنف بيظهر في قسمه الأساسي وكمان في الأقسام الإضافية اللي اتحددتله من الداشبورد
   const subOf = (m: NonNullable<typeof menu>[number]) => (isHealthy ? m.family : (m.family ?? "أصناف") === name ? m.sub : m.also?.find((a) => a[0] === name)?.[1]) ?? null;
   const inCat = (menu ?? []).filter((m) => (isHealthy ? hl!.test(m) : (m.family ?? "أصناف") === name || !!m.also?.some((a) => a[0] === name)));
