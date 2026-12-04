@@ -1,16 +1,25 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Image, Pressable, ScrollView, Text, View } from "react-native";
 import { router } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useApp } from "@/lib/store";
-import { BlackHead, IconBtn, Input, LocBar, T } from "@/lib/ui";
+import { BlackHead, Grid, IconBtn, Input, LocBar, T } from "@/lib/ui";
+import { sb } from "@/lib/supabase";
+
+const norm = (s: string) => s.replace(/[\u064B-\u0652\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").toLowerCase();
 import { BRAND_ICON, C, tint } from "@/lib/theme";
 import { healthyOf } from "@/lib/healthy";
 
 export default function Cats() {
   const ins = useSafeAreaInsets();
-  const { menu, district, config } = useApp();
+  const { menu, district, config, profile, tokens, branch } = useApp();
   const [q, setQ] = useState("");
+  // اللي العميل اشتراه قبل كده بيطلع الأول في نتايج البحث
+  const [bought, setBought] = useState<number[]>([]);
+  useEffect(() => {
+    if (!branch || (!profile.phone && !tokens.length)) return;
+    sb.rpc("app_bought", { p_phone: profile.phone, p_tokens: tokens, p_loc: branch }).then(({ data }) => setBought((data ?? []) as number[]));
+  }, [branch, profile.phone, tokens]);
   // كل الأقسام بحسبة واحدة: العدد + صورة القسم (اللي اترفعت من الداشبورد، وإلا صورة حقيقية لأول منتج فيه صورة — مش كارتون)
   const all = useMemo(() => {
     const m = new Map<string, { f: string; n: number; one: NonNullable<typeof menu>[number]; photo?: string; photo2?: string }>();
@@ -32,7 +41,12 @@ export default function Cats() {
     list.sort((a, b) => a.sort - b.sort);
     return list.map((x) => ({ ...x, cat: !!config?.fam_images?.[x.f] || (!!hl && x.f === hl.name && !!hl.image), img: config?.fam_images?.[x.f] ?? x.photo ?? x.photo2 }));
   }, [menu, config]);
-  const fams = all.filter((x) => !q.trim() || x.f.includes(q.trim()));
+  // البحث هنا بيدوّر في الأقسام والمنتجات مع بعض: كل كلمة لازم تبقى في الاسم أو القسم
+  const ws = norm(q.trim()).split(/\s+/).filter(Boolean);
+  const fams = all.filter((x) => !ws.length || ws.every((w) => norm(x.f).includes(w)));
+  const rank = new Map(bought.map((id, i) => [id, i]));
+  const hits = ws.length ? (menu ?? []).filter((m) => { const t = norm(`${m.name} ${m.family ?? ""}`); return ws.every((w) => t.includes(w)); })
+    .sort((a, b) => (rank.get(a.item_id) ?? 1e9) - (rank.get(b.item_id) ?? 1e9) || (b.available > 0 ? 1 : 0) - (a.available > 0 ? 1 : 0)) : [];
   const loading = !!district?.branch && menu == null;
   return (
     <View style={{ flex: 1 }}>
@@ -42,9 +56,9 @@ export default function Cats() {
           <IconBtn name="notifications-outline" onPress={() => router.push("/notices")} />
         </View>
         <LocBar />
-        <Input dark value={q} onChangeText={setQ} placeholder="ابحث في الأقسام..." style={{ minHeight: 42 }} />
+        <Input dark value={q} onChangeText={setQ} placeholder="ابحث عن منتج أو قسم..." style={{ minHeight: 42 }} />
       </BlackHead>
-      <ScrollView contentContainerStyle={{ padding: 18, paddingBottom: 120 + ins.bottom, gap: 16 }}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 18, paddingBottom: 120 + ins.bottom, gap: 16 }}>
         {!district?.branch && <T style={{ color: C.mid }}>اختار منطقتك الأول من «التوصيل إلى»</T>}
         {loading && <Loading />}
         {!loading && !!district?.branch && !all.length && <T style={{ color: C.mid, textAlign: "center", marginTop: 30 }}>مفيش أقسام دلوقتي — اسحب لتحت أو جرّب تاني بعد شوية</T>}
@@ -64,6 +78,8 @@ export default function Cats() {
             </Tile>
           ))}
         </View>
+        {!!hits.length && <View style={{ gap: 10 }}><T w="x">المنتجات ({hits.length})</T><Grid items={hits.slice(0, 60)} /></View>}
+        {!!ws.length && !hits.length && !fams.length && !loading && <T style={{ color: C.mid, textAlign: "center", marginTop: 30 }}>مفيش نتايج لـ "{q}"</T>}
       </ScrollView>
     </View>
   );
