@@ -24,7 +24,7 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
   const path = request.nextUrl.pathname;
-  const isPublic = path === "/login" || path.startsWith("/auth") || path.startsWith("/order") || path.startsWith("/t/") || path.startsWith("/v/") || path === "/apps" || path === "/help" || path === "/cashier-sw.js" || path === "/api/staff-test-login" || path === "/api/photos/normalize" || path === "/api/photos/fetch" || path === "/api/photos/from-urls" || path === "/api/photos/category-art" || path === "/api/export/gaps" || path === "/api/import/pricelist" || path.endsWith(".webmanifest");
+  const isPublic = path === "/login" || path.startsWith("/auth") || path.startsWith("/order") || path.startsWith("/t/") || path.startsWith("/v/") || path === "/apps" || path === "/help" || path === "/cashier-sw.js" || path === "/api/staff-test-login" || path === "/api/photos/normalize" || path === "/api/photos/fetch" || path === "/api/photos/from-urls" || path === "/api/photos/category-art" || path === "/api/export/gaps" || path === "/api/photos/peek" || path === "/api/import/pricelist" || path.endsWith(".webmanifest");
   if (!user && !isPublic) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
