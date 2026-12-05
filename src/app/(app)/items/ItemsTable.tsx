@@ -13,7 +13,7 @@ const norm = (s: string) => s.toLowerCase().replace(/[ً-ْـ]/g, "").replace(/[
 const PAGE = 200;
 
 /** البحث بيفلتر الجدول وانت بتكتب (زي صفحة الملصقات): كل كلمة لازم تبقى في الاسم أو الكود أو الباركود أو الهاشتاج */
-export default function ItemsTable({ rows, q0, edit, ARM, KIND }: { rows: IRow[]; q0: string; edit: boolean; ARM: Record<string, string>; KIND: Record<string, string> }) {
+export default function ItemsTable({ rows, q0, capped, edit, ARM, KIND }: { rows: IRow[]; q0: string; capped?: boolean; edit: boolean; ARM: Record<string, string>; KIND: Record<string, string> }) {
   const [q, setQ] = useState(q0);
   const [n, setN] = useState(PAGE);
   const [only, setOnly] = useState(false);
@@ -28,7 +28,9 @@ export default function ItemsTable({ rows, q0, edit, ARM, KIND }: { rows: IRow[]
     <>
       <div className="card row" style={{ alignItems: "end" }}>
         <label className="fld" style={{ flex: 1 }}>دوّر (اسم أو كود أو باركود أو #هاشتاج)
-          <input value={q} onChange={(e) => { setQ(e.target.value); setN(PAGE); }} placeholder="اكتب وهيفلتر على طول" autoComplete="off" />
+          <input value={q} onChange={(e) => { setQ(e.target.value); setN(PAGE); }} placeholder="اكتب ودوس Enter عشان يدوّر في كل الأصناف" autoComplete="off"
+            onKeyDown={(e) => { if (e.key === "Enter") { const u = new URL(location.href); if (q.trim()) u.searchParams.set("q", q.trim()); else u.searchParams.delete("q"); location.href = u.toString(); } }} />
+          {capped && <span className="muted" style={{ fontSize: 12 }}>معروض أول {rows.length} صنف بس — اكتب اسم أو باركود ودوس Enter عشان تدوّر في الكل</span>}
         </label>
         <button type="button" className={only ? "btn pri" : "btn"} onClick={() => { setOnly(!only); setN(PAGE); }}>اتشرى قبل كده ({rows.filter((r) => r.bought).length})</button>
         <span className="muted" style={{ paddingBottom: 8 }}>{L.length} صنف</span>

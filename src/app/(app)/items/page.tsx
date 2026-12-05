@@ -15,7 +15,11 @@ export default async function Items({ searchParams }: { searchParams: Promise<{ 
   const { q = "", arm = "", t = "", msg = "" } = await searchParams;
   const me = await getMe();
   const sb = await supabaseServer();
-  // كل الأصناف بتيجي مرة واحدة (على دفعات ١٠٠٠) والبحث بيفلتر في المتصفح وانت بتكتب
+  // الأصناف بقت كتير (أكتر من ١٥ ألف): من غير بحث بنجيب أول CAP بس، والبحث بيتعمل في الداتابيز
+  const CAP = 1500;
+  const ws = q.trim().split(/\s+/).filter(Boolean);
+  const digits = /^\d{4,}$/.test(q.trim()) ? q.trim() : null;
+  const byCode = digits ? ((await sb.from("item_barcodes").select("item_id").eq("code", digits)).data ?? []).map((x) => Number(x.item_id)) : [];
   const page = (from: number) => {
     let iq = sb.from("items").select("id,name,arm,unit,family_id,tags,active,kind,scale_plu,shelf_days,icon,code,photo,item_barcodes(code)").is("deleted_at", null).order("name").order("id").range(from, from + 999);
     if (arm) iq = iq.eq("arm", arm);
@@ -23,12 +27,15 @@ export default async function Items({ searchParams }: { searchParams: Promise<{ 
     if (t === "products") iq = iq.eq("kind", "product").neq("arm", "market");
     else if (t === "raw") iq = iq.in("kind", ["raw", "semi", "mix", "pack"]);
     else if (t === "market") iq = iq.eq("arm", "market");
+    if (digits) iq = iq.or(`code.eq.${digits}${byCode.length ? `,id.in.(${byCode.join(",")})` : ""}`);
+    else for (const w of ws) iq = w.startsWith("#") ? iq.contains("tags", [w.slice(1)]) : iq.ilike("name", `%${w.replace(/[%_,()]/g, "")}%`);
     return iq;
   };
   const loadAll = async () => {
     const out: NonNullable<Awaited<ReturnType<typeof page>>["data"]> = [];
-    for (let from = 0; from < 20000; from += 1000) { const { data } = await page(from); out.push(...(data ?? [])); if ((data ?? []).length < 1000) break; }
-    return out;
+    const max = ws.length ? 6000 : CAP;
+    for (let from = 0; from < max; from += 1000) { const { data } = await page(from); out.push(...(data ?? [])); if ((data ?? []).length < 1000) break; }
+    return out.slice(0, max);
   };
   const [{ data: fams }, items, { data: stk }, { data: isup }] = await Promise.all([sb.from("families").select("id,name,parent_id,arm,tag,icon,color,sort,image").order("sort").order("name"), loadAll(), sb.from("stock_by_location").select("item_id,qty,boxes"), sb.from("item_suppliers").select("item_id").limit(20000)]);
   const BOUGHT = new Set((isup ?? []).map((x) => Number(x.item_id)));
@@ -98,7 +105,7 @@ export default async function Items({ searchParams }: { searchParams: Promise<{ 
           </tbody>
         </table>
       </div>
-      <ItemsTable q0={q} edit={edit} ARM={ARM} KIND={KIND} rows={items.map((i): IRow => ({
+      <ItemsTable q0={q} capped={!ws.length && items.length >= CAP} edit={edit} ARM={ARM} KIND={KIND} rows={items.map((i): IRow => ({
         id: i.id, name: i.name, icon: i.icon, unit: i.unit, demo: (i.tags ?? []).includes("demo"), photo: !!i.photo, code: i.code,
         barcodes: ((i.item_barcodes ?? []) as { code: string }[]).map((b) => b.code), qty: ST.get(i.id)?.q ?? 0, boxes: ST.get(i.id)?.b ?? 0,
         arm: i.arm, kind: i.kind, family: fName(i.family_id), bought: BOUGHT.has(i.id), tags: i.tags ?? [], plu: i.scale_plu == null ? null : String(i.scale_plu), shelf: i.shelf_days == null ? null : Number(i.shelf_days),
