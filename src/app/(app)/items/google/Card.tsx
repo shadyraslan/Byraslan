@@ -2,12 +2,12 @@
 import { useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { squareImage } from "@/lib/squareImage";
-import { fetchImage, setManualPhoto, skipItem } from "./actions";
+import { fetchImage, setManualPhoto, skipItem, clearPhoto } from "./actions";
 
 /** كارت صنف من غير صورة: «دوّر في جوجل» بيفتح صور جوجل في تاب جديد، والموظف يلزق الصورة (أو لينكها) هنا */
-export default function Card({ id, name, fam }: { id: number; name: string; fam: string | null }) {
-  const [state, setState] = useState<"idle" | "busy" | "done" | "skip">("idle");
-  const [photo, setPhoto] = useState<string | null>(null);
+export default function Card({ id, name, fam, cur }: { id: number; name: string; fam: string | null; cur?: string | null }) {
+  const [state, setState] = useState<"idle" | "busy" | "done" | "skip">(cur ? "done" : "idle");
+  const [photo, setPhoto] = useState<string | null>(cur ?? null);
   const [err, setErr] = useState<string | null>(null);
   const q = encodeURIComponent(name.replace(/\s+/g, " ").trim());
 
@@ -65,7 +65,7 @@ export default function Card({ id, name, fam }: { id: number; name: string; fam:
 
   if (state === "skip") return null;
   return (
-    <div className="card" style={{ padding: 10, margin: 0, opacity: state === "done" ? 0.6 : 1 }}>
+    <div className="card" style={{ padding: 10, margin: 0 }}>
       <div style={{ aspectRatio: "1", background: "#fff", borderRadius: 8, display: "grid", placeItems: "center", border: photo ? "none" : "1px dashed var(--line)" }}>
         {photo ? <img src={photo} alt="" style={{ width: "100%", height: "100%", objectFit: "contain" }} /> : <span className="muted" style={{ fontSize: 12 }}>{state === "busy" ? "بيترفع…" : "مفيش صورة"}</span>}
       </div>
@@ -87,7 +87,13 @@ export default function Card({ id, name, fam }: { id: number; name: string; fam:
           <button className="btn sm ghost" style={{ marginTop: 6, width: "100%" }} disabled={state === "busy"} onClick={async () => { await skipItem(id); setState("skip"); }}>مش لاقي صورة</button>
         </>
       )}
-      {state === "done" && <div className="okmsg" style={{ fontSize: 12.5, marginTop: 6 }}>✓ اتحفظت</div>}
+      {state === "done" && (
+        <div className="row" style={{ gap: 6, marginTop: 6, alignItems: "center" }}>
+          <span className="okmsg" style={{ fontSize: 12.5, flex: 1 }}>✓ اتحفظت</span>
+          <button className="btn sm ghost" onClick={() => setState("idle")}>غيّر الصورة</button>
+          <button className="btn sm ghost" onClick={async () => { await clearPhoto(id); setPhoto(null); setState("idle"); }}>امسحها</button>
+        </div>
+      )}
       {err && <div className="badmsg" style={{ fontSize: 12, marginTop: 4 }}>{err}</div>}
     </div>
   );
