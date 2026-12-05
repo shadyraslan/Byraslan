@@ -8,13 +8,15 @@ const PER = 40;
 
 /** صور من جوجل بإيد الموظف: لكل صنف من غير صورة زرار يفتح صور جوجل، والموظف يلزق الصورة اللي اختارها.
  *  الصورة بتتظبط لوحدها (مربع أبيض والمنتج في النص) وتظهر في التطبيق على طول. */
-export default async function GooglePhotos({ searchParams }: { searchParams: Promise<{ fam?: string; p?: string; skipped?: string; recent?: string }> }) {
+export default async function GooglePhotos({ searchParams }: { searchParams: Promise<{ fam?: string; p?: string; skipped?: string; recent?: string; q?: string }> }) {
   const me = await getMe();
   if (!can(me, "items.edit")) redirect("/items");
   const sp = await searchParams;
   const page = Math.max(1, Number(sp.p) || 1);
   const skipped = sp.skipped === "1";
   const recent = sp.recent === "1";
+  const term = (sp.q ?? "").trim();
+  const all = !!term || recent;
   const sb = await supabaseServer();
   const { data: F } = await sb.from("families").select("id,name,parent_id,sort").order("sort");
   const tops = (F ?? []).filter((f) => !f.parent_id && (f.sort ?? 0) < 900);
@@ -22,28 +24,40 @@ export default async function GooglePhotos({ searchParams }: { searchParams: Pro
   const famIds = fam ? (F ?? []).filter((f) => f.id === fam || f.parent_id === fam).map((f) => f.id) : null;
   const fname = new Map((F ?? []).map((f) => [f.id, f.name]));
 
-  let q = sb.from("items").select("id,name,family_id,photo", { count: "exact" }).eq("active", true).is("deleted_at", null).eq("arm", "market");
-  if (recent) q = q.eq("photo_source", "manual");
+  let q = sb.from("items").select("id,name,family_id,photo", { count: "exact" }).eq("active", true).is("deleted_at", null);
+  if (!term) q = q.eq("arm", "market");
+  if (term) {
+    if (/^\d{4,}$/.test(term)) {
+      const { data: B } = await sb.from("item_barcodes").select("item_id").eq("code", term);
+      const ids = (B ?? []).map((b) => b.item_id);
+      q = ids.length ? q.or(`code.eq.${term},id.in.(${ids.join(",")})`) : q.eq("code", term);
+    } else for (const w of term.split(/\s+/)) q = q.ilike("name", `%${w}%`);
+  } else if (recent) q = q.eq("photo_source", "manual");
   else {
     q = q.is("photo", null);
     q = skipped ? q.eq("photo_source", "manual:none") : q.or("photo_source.is.null,photo_source.neq.manual:none");
   }
   if (famIds) q = q.in("family_id", famIds);
-  q = recent ? q.order("photo_normalized_at", { ascending: false, nullsFirst: false }) : q.order("family_id").order("id");
+  q = term ? q.order("name") : recent ? q.order("photo_normalized_at", { ascending: false, nullsFirst: false }) : q.order("family_id").order("id");
   const { data: I, count } = await q.range((page - 1) * PER, page * PER - 1);
   const pages = Math.max(1, Math.ceil((count ?? 0) / PER));
   const link = (o: Record<string, string | number | null>) => {
     const u = new URLSearchParams();
-    const v: Record<string, string | number | null> = { fam: fam ?? null, p: page, skipped: skipped ? 1 : null, recent: recent ? 1 : null, ...o };
+    const v: Record<string, string | number | null> = { fam: fam ?? null, p: page, skipped: skipped ? 1 : null, recent: recent ? 1 : null, q: term || null, ...o };
     for (const [k, x] of Object.entries(v)) if (x != null && String(x) !== "" && !(k === "p" && Number(x) === 1)) u.set(k, String(x));
     return `/items/google${u.size ? `?${u}` : ""}`;
   };
 
   return (
     <>
-      <div className="top"><h1>صور من جوجل</h1><Link className="btn ghost" href="/items/photos">مراجعة الصور</Link></div>
+      <div className="top"><h1>صور الأصناف</h1><Link className="btn ghost" href="/items/photos">مراجعة الصور</Link></div>
+      <form className="row" style={{ gap: 8, margin: "4px 0 8px" }}>
+        <input name="q" defaultValue={term} placeholder="دوّر على أي صنف بالاسم أو الباركود — تضيف أو تغيّر أو تمسح صورته" style={{ flex: 1, minWidth: 0 }} />
+        <button className="btn">دوّر</button>
+        {term && <Link className="btn ghost" href="/items/google">إلغاء</Link>}
+      </form>
       <div className="card muted" style={{ fontSize: 13.5, lineHeight: 1.8 }}>
-        {recent ? <>الصور اللي اتحطت بإيدكم (<b className="num">{count ?? 0}</b>)، الأحدث الأول. لو صورة غلط دوس «غيّر الصورة» أو «امسحها».<br /></> : <>فاضل <b className="num">{count ?? 0}</b> صنف من غير صورة{skipped ? " (اللي اتعلّم عليهم «مش لاقي»)" : ""}. لو رفعت صورة غلط: «الصور اللي اتحطت» تحت.</>}
+        {term ? <>نتيجة البحث: <b className="num">{count ?? 0}</b> صنف. اللي ليه صورة تقدر تغيّرها أو تمسحها، واللي مالوش تضيف له.<br /></> : recent ? <>الصور اللي اتحطت بإيدكم (<b className="num">{count ?? 0}</b>)، الأحدث الأول. لو صورة غلط دوس «غيّر الصورة» أو «امسحها».<br /></> : <>فاضل <b className="num">{count ?? 0}</b> صنف من غير صورة{skipped ? " (اللي اتعلّم عليهم «مش لاقي»)" : ""}. لو رفعت صورة غلط: «الصور اللي اتحطت» تحت.</>}
         <b>من الموبايل:</b> دوس «دوّر في جوجل» (بيفتح صفحة جديدة) ← افتح صورة على خلفية بيضا ومن غير علامة مائية وبنفس الحجم والطعم ← اضغط عليها مطوّل ← «تنزيل الصورة» ← ارجع للصفحة دي ودوس «ارفع الصورة اللي نزّلتها».
         <br /><b>من الكمبيوتر:</b> كليك يمين على الصورة ← «نسخ الصورة» ← دوس «الصق».
         الصورة بتتظبط لوحدها (خلفية بيضا والمنتج في النص) وتظهر في التطبيق على طول.
@@ -55,7 +69,7 @@ export default async function GooglePhotos({ searchParams }: { searchParams: Pro
         <Link className={`btn sm ${skipped ? "" : "ghost"}`} href={link({ skipped: skipped ? null : 1, recent: null, p: 1 })}>{skipped ? "← رجوع للقايمة" : "اللي مالقيناش ليهم صورة"}</Link>
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(min(100%,230px),1fr))", gap: 10 }}>
-        {(I ?? []).map((i) => <Card key={i.id} id={i.id} name={i.name} cur={recent ? i.photo : null} fam={i.family_id ? fname.get(i.family_id) ?? null : null} />)}
+        {(I ?? []).map((i) => <Card key={i.id} id={i.id} name={i.name} cur={all ? i.photo : null} fam={i.family_id ? fname.get(i.family_id) ?? null : null} />)}
       </div>
       {!I?.length && <div className="card muted">مفيش أصناف من غير صورة هنا 👌</div>}
       {pages > 1 && (
