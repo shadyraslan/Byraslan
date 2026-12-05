@@ -138,6 +138,7 @@ export default function Checkout() {
           {!!q?.discount && <Ln l={`الخصم (${(q.offers ?? []).map((o) => o.name).join(" + ") || code})`} v={`- ${money(q.discount)}`} color={C.green} />}
           {!!q?.points_off && <Ln l={`خصم النقاط (${q.points_used} نقطة)`} v={`- ${money(q.points_off)}`} color={C.green} />}
           <Ln l="التوصيل" v={q ? (q.fee ? money(q.fee) : "مجاني") : "…"} color={q && !q.fee ? C.green : undefined} />
+          {!!q?.service && <Ln l={`رسوم الخدمة (${q.service_pct ?? 0}٪)`} v={money(q.service)} />}
           <Ln l="الإجمالي" v={money(q?.total ?? 0)} big />
           <T style={{ color: C.mid, fontSize: 11 }}>{config?.note || "السعر النهائي بيتحسب بالوزن الفعلي للعلبة"}</T>
         </Card>

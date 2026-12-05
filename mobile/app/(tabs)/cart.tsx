@@ -61,6 +61,7 @@ export default function Cart() {
           <Ln l="المجموع" v={money(sub)} />
           {!!q?.discount && <Ln l="الخصم" v={`- ${money(q.discount)}`} color={C.green} />}
           <Ln l={`التوصيل${district ? ` (${district.name})` : ""}`} v={q ? (q.fee ? money(q.fee) : "مجاني") : money(district?.fee ?? 0)} color={q && !q.fee ? C.green : undefined} />
+          {!!q?.service && <Ln l={`رسوم الخدمة (${q.service_pct ?? 0}٪)`} v={money(q.service)} />}
           <View style={{ height: 1, backgroundColor: C.border }} />
           <Ln l="الإجمالي" v={money(q?.total ?? sub + (district?.fee ?? 0))} big />
           <T style={{ color: C.mid, fontSize: 11 }}>{config?.note || "السعر النهائي بيتحسب بالوزن الفعلي للعلبة"}</T>
