@@ -81,3 +81,7 @@ as $function$
            (coalesce(x.line_key, '') ~ '(اورجينال|اوريجينال|كلاسيك|اصلي|ساده|سادة|طبيعي)') desc,
            coalesce(x.line_key, ar_norm(x.name)), x.name
 $function$;
+
+-- (اتطبّق بعدها) قوة الشركة جوه القسم الرئيسي نفسه: عدد أصنافها في القسم ده قبل عددها في الكتالوج كله
+-- wt: + case when bz.bowner is not null then count(*) over (partition by coalesce(bz.pid, bz.fid), bz.bowner) else 0 end bfam
+-- order: x.bnet desc, x.bfam desc, x.bn desc, x.bowner
