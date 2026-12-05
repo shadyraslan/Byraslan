@@ -38,15 +38,16 @@ export default async function GooglePhotos({ searchParams }: { searchParams: Pro
       <div className="top"><h1>صور من جوجل</h1><Link className="btn ghost" href="/items/photos">مراجعة الصور</Link></div>
       <div className="card muted" style={{ fontSize: 13.5, lineHeight: 1.8 }}>
         فاضل <b className="num">{count ?? 0}</b> صنف من غير صورة{skipped ? " (اللي اتعلّم عليهم «مش لاقي»)" : ""}.
-        دوس «دوّر في جوجل» → اختار صورة على خلفية بيضا، من غير علامة مائية، وبنفس الحجم والطعم → كليك يمين عليها و«نسخ الصورة» (أو «نسخ عنوان الصورة») → الصقها في الخانة.
-        الصورة بتتظبط لوحدها وتظهر في التطبيق على طول.
+        <b>من الموبايل:</b> دوس «دوّر في جوجل» (بيفتح صفحة جديدة) ← افتح صورة على خلفية بيضا ومن غير علامة مائية وبنفس الحجم والطعم ← اضغط عليها مطوّل ← «تنزيل الصورة» ← ارجع للصفحة دي ودوس «ارفع الصورة اللي نزّلتها».
+        <br /><b>من الكمبيوتر:</b> كليك يمين على الصورة ← «نسخ الصورة» ← دوس «الصق».
+        الصورة بتتظبط لوحدها (خلفية بيضا والمنتج في النص) وتظهر في التطبيق على طول.
       </div>
       <div className="row" style={{ gap: 8, margin: "8px 0", flexWrap: "wrap" }}>
         <Link className={`btn sm ${!fam ? "" : "ghost"}`} href={link({ fam: null, p: 1 })}>كل الأقسام</Link>
         {tops.map((t) => <Link key={t.id} className={`btn sm ${fam === t.id ? "" : "ghost"}`} href={link({ fam: t.id, p: 1 })}>{t.name}</Link>)}
         <Link className={`btn sm ${skipped ? "" : "ghost"}`} href={link({ skipped: skipped ? null : 1, p: 1 })}>{skipped ? "← رجوع للقايمة" : "اللي مالقيناش ليهم صورة"}</Link>
       </div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(190px,1fr))", gap: 10 }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(min(100%,230px),1fr))", gap: 10 }}>
         {(I ?? []).map((i) => <Card key={i.id} id={i.id} name={i.name} fam={i.family_id ? fname.get(i.family_id) ?? null : null} />)}
       </div>
       {!I?.length && <div className="card muted">مفيش أصناف من غير صورة هنا 👌</div>}

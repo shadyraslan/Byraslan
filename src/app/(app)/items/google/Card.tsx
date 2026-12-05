@@ -41,6 +41,28 @@ export default function Card({ id, name, fam }: { id: number; name: string; fam:
     if (/^https?:\/\//.test(text)) { e.preventDefault(); await fromUrl(text); }
   };
 
+  // من الموبايل: الصورة اللي اتنزلت من جوجل تترفع من المعرض/التنزيلات
+  const fromFile = async (f?: File) => {
+    if (!f) return;
+    if (!f.type.startsWith("image/")) { setErr("الملف ده مش صورة"); return; }
+    setState("busy"); setErr(null);
+    try { await save(f); } catch (e) { setErr((e as Error).message); setState("idle"); }
+  };
+  // زرار «الصق»: لو نسخت الصورة نفسها (اضغط مطوّل ← نسخ الصورة)
+  const pasteBtn = async () => {
+    setErr(null);
+    try {
+      const items = await navigator.clipboard.read();
+      for (const it of items) {
+        const t = it.types.find((x) => x.startsWith("image/"));
+        if (t) { setState("busy"); await save(await it.getType(t)); return; }
+      }
+      const text = (await navigator.clipboard.readText()).trim();
+      if (/^https?:\/\//.test(text)) return fromUrl(text);
+      setErr("مفيش صورة منسوخة — اضغط مطوّل على الصورة في جوجل واختار «نسخ الصورة»، أو نزّلها وارفعها");
+    } catch { setErr("الموبايل مش سامح بالقراية من النسخ — نزّل الصورة ودوس «ارفع الصورة»"); setState("idle"); }
+  };
+
   if (state === "skip") return null;
   return (
     <div className="card" style={{ padding: 10, margin: 0, opacity: state === "done" ? 0.6 : 1 }}>
@@ -51,10 +73,17 @@ export default function Card({ id, name, fam }: { id: number; name: string; fam:
       {fam && <div className="muted" style={{ fontSize: 11.5 }}>{fam}</div>}
       {state !== "done" && (
         <>
-          <a className="btn sm" style={{ display: "block", textAlign: "center", margin: "6px 0" }} href={`https://www.google.com/search?tbm=isch&q=${q}`} target="_blank" rel="noreferrer">🔍 دوّر في جوجل</a>
-          <input placeholder="الصق الصورة أو لينكها هنا" onPaste={onPaste} disabled={state === "busy"}
-            onKeyDown={(e) => { if (e.key === "Enter") fromUrl((e.target as HTMLInputElement).value); }}
-            style={{ width: "100%", fontSize: 12.5 }} />
+          <button className="btn sm" style={{ width: "100%", margin: "6px 0" }} onClick={() => window.open(`https://www.google.com/search?tbm=isch&q=${q}`, "_blank", "noopener")}>🔍 دوّر في جوجل (صفحة جديدة)</button>
+          <label className="btn sm" style={{ display: "block", textAlign: "center", cursor: "pointer", marginBottom: 6 }}>
+            📷 ارفع الصورة اللي نزّلتها
+            <input type="file" accept="image/*" hidden disabled={state === "busy"} onChange={(e) => fromFile(e.target.files?.[0])} />
+          </label>
+          <div className="row" style={{ gap: 6 }}>
+            <button className="btn sm ghost" style={{ flex: "0 0 auto" }} disabled={state === "busy"} onClick={pasteBtn}>📋 الصق</button>
+            <input placeholder="أو الصق لينك الصورة" onPaste={onPaste} disabled={state === "busy"}
+              onKeyDown={(e) => { if (e.key === "Enter") fromUrl((e.target as HTMLInputElement).value); }}
+              style={{ flex: 1, minWidth: 0, fontSize: 12.5 }} />
+          </div>
           <button className="btn sm ghost" style={{ marginTop: 6, width: "100%" }} disabled={state === "busy"} onClick={async () => { await skipItem(id); setState("skip"); }}>مش لاقي صورة</button>
         </>
       )}
