@@ -28,8 +28,8 @@ export default async function GooglePhotos({ searchParams }: { searchParams: Pro
   const pages = Math.max(1, Math.ceil((count ?? 0) / PER));
   const link = (o: Record<string, string | number | null>) => {
     const u = new URLSearchParams();
-    const v = { fam: fam ?? null, p: page, skipped: skipped ? 1 : null, ...o };
-    for (const [k, x] of Object.entries(v)) if (x != null && x !== "" && !(k === "p" && x === 1)) u.set(k, String(x));
+    const v: Record<string, string | number | null> = { fam: fam ?? null, p: page, skipped: skipped ? 1 : null, ...o };
+    for (const [k, x] of Object.entries(v)) if (x != null && String(x) !== "" && !(k === "p" && Number(x) === 1)) u.set(k, String(x));
     return `/items/google${u.size ? `?${u}` : ""}`;
   };
 
