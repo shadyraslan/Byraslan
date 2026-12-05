@@ -26,7 +26,7 @@ export default async function PhotoReview() {
   const ids = (I ?? []).map((i) => i.id).join(",");
   return (
     <>
-      <div className="top"><h1>مراجعة صور الأصناف</h1></div>
+      <div className="top"><h1>مراجعة صور الأصناف</h1><a className="btn ghost" href="/items/google">🔍 صور من جوجل للأصناف اللي من غير صورة</a></div>
       <div className="card muted" style={{ fontSize: 13.5 }}>
         الصور دي اتجابت أوتوماتيك بالباركود. لقينا <b className="num">{st.found ?? 0}</b> صورة · ملهمش صورة <b className="num">{st.none ?? 0}</b> · {st.done ? "خلص" : "لسه شغال"}.
         فاضل من غير صورة: <b className="num">{noPhoto ?? 0}</b> صنف. محتاجة مراجعة: <b className="num">{count ?? 0}</b>.

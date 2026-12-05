@@ -1,0 +1,62 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { supabaseServer } from "@/lib/supabase/server";
+import { getMe, can } from "@/lib/perms";
+import Card from "./Card";
+
+const PER = 40;
+
+/** صور من جوجل بإيد الموظف: لكل صنف من غير صورة زرار يفتح صور جوجل، والموظف يلزق الصورة اللي اختارها.
+ *  الصورة بتتظبط لوحدها (مربع أبيض والمنتج في النص) وتظهر في التطبيق على طول. */
+export default async function GooglePhotos({ searchParams }: { searchParams: Promise<{ fam?: string; p?: string; skipped?: string }> }) {
+  const me = await getMe();
+  if (!can(me, "items.edit")) redirect("/items");
+  const sp = await searchParams;
+  const page = Math.max(1, Number(sp.p) || 1);
+  const skipped = sp.skipped === "1";
+  const sb = await supabaseServer();
+  const { data: F } = await sb.from("families").select("id,name,parent_id,sort").order("sort");
+  const tops = (F ?? []).filter((f) => !f.parent_id && (f.sort ?? 0) < 900);
+  const fam = Number(sp.fam) || null;
+  const famIds = fam ? (F ?? []).filter((f) => f.id === fam || f.parent_id === fam).map((f) => f.id) : null;
+  const fname = new Map((F ?? []).map((f) => [f.id, f.name]));
+
+  let q = sb.from("items").select("id,name,family_id", { count: "exact" }).eq("active", true).is("deleted_at", null).is("photo", null).eq("arm", "market");
+  q = skipped ? q.eq("photo_source", "manual:none") : q.or("photo_source.is.null,photo_source.neq.manual:none");
+  if (famIds) q = q.in("family_id", famIds);
+  const { data: I, count } = await q.order("family_id").order("id").range((page - 1) * PER, page * PER - 1);
+  const pages = Math.max(1, Math.ceil((count ?? 0) / PER));
+  const link = (o: Record<string, string | number | null>) => {
+    const u = new URLSearchParams();
+    const v = { fam: fam ?? null, p: page, skipped: skipped ? 1 : null, ...o };
+    for (const [k, x] of Object.entries(v)) if (x != null && x !== "" && !(k === "p" && x === 1)) u.set(k, String(x));
+    return `/items/google${u.size ? `?${u}` : ""}`;
+  };
+
+  return (
+    <>
+      <div className="top"><h1>صور من جوجل</h1><Link className="btn ghost" href="/items/photos">مراجعة الصور</Link></div>
+      <div className="card muted" style={{ fontSize: 13.5, lineHeight: 1.8 }}>
+        فاضل <b className="num">{count ?? 0}</b> صنف من غير صورة{skipped ? " (اللي اتعلّم عليهم «مش لاقي»)" : ""}.
+        دوس «دوّر في جوجل» → اختار صورة على خلفية بيضا، من غير علامة مائية، وبنفس الحجم والطعم → كليك يمين عليها و«نسخ الصورة» (أو «نسخ عنوان الصورة») → الصقها في الخانة.
+        الصورة بتتظبط لوحدها وتظهر في التطبيق على طول.
+      </div>
+      <div className="row" style={{ gap: 8, margin: "8px 0", flexWrap: "wrap" }}>
+        <Link className={`btn sm ${!fam ? "" : "ghost"}`} href={link({ fam: null, p: 1 })}>كل الأقسام</Link>
+        {tops.map((t) => <Link key={t.id} className={`btn sm ${fam === t.id ? "" : "ghost"}`} href={link({ fam: t.id, p: 1 })}>{t.name}</Link>)}
+        <Link className={`btn sm ${skipped ? "" : "ghost"}`} href={link({ skipped: skipped ? null : 1, p: 1 })}>{skipped ? "← رجوع للقايمة" : "اللي مالقيناش ليهم صورة"}</Link>
+      </div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(190px,1fr))", gap: 10 }}>
+        {(I ?? []).map((i) => <Card key={i.id} id={i.id} name={i.name} fam={i.family_id ? fname.get(i.family_id) ?? null : null} />)}
+      </div>
+      {!I?.length && <div className="card muted">مفيش أصناف من غير صورة هنا 👌</div>}
+      {pages > 1 && (
+        <div className="row" style={{ gap: 8, margin: "12px 0", alignItems: "center" }}>
+          {page > 1 && <Link className="btn sm ghost" href={link({ p: page - 1 })}>السابقة</Link>}
+          <span className="muted num">{page} / {pages}</span>
+          {page < pages && <Link className="btn sm" href={link({ p: page + 1 })}>الجاية</Link>}
+        </div>
+      )}
+    </>
+  );
+}
