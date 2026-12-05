@@ -49,14 +49,35 @@ export default function Home() {
     if (!profile.phone || !branch) { setBoughtIds([]); return; }
     sb.rpc("app_bought", { p_phone: profile.phone, p_tokens: tokens, p_loc: branch }).then(({ data }) => setBoughtIds(((data ?? []) as number[]).slice(0, 20)));
   }, [profile.phone, tokens, branch]));
-  const [fam, setFam] = useState<string | null>(null);
+  const [fam, setFamRaw] = useState<string | null>(null);
+  const [sub, setSub] = useState<string | null>(null);
+  const setFam = (f: string | null) => { setFamRaw(f); setSub(null); };
   const [slide, setSlide] = useState(0);
   const [refreshing, setRefreshing] = useState(false);
   // لما العميل ينزل لتحت: الجزء اللي فوق (السلة والقايمة والتوصيل) بيختفي، والبحث وشريط الأقسام بيفضلوا ثابتين
   const [compact, setCompact] = useState(false);
   const onScroll = (y: number) => { if (!compact && y > 110) setCompact(true); else if (compact && y < 40) setCompact(false); };
   const fams = useMemo(() => [...new Set((menu ?? []).map((m) => m.family ?? "أصناف"))], [menu]);
-  const shown = (menu ?? []).filter((m) => !fam || (m.family ?? "أصناف") === fam || !!m.also?.some((a) => a[0] === fam));
+  // الأقسام الفرعية للقسم المختار (القسم الأساسي للصنف + الأقسام الإضافية زي رجالي/حريمي)
+  const subsOf = (m: MenuItem) => [...((m.family ?? "أصناف") === fam && m.sub ? [m.sub] : []), ...(m.also ?? []).filter((a) => a[0] === fam && a[1]).map((a) => a[1] as string)];
+  const inFam = (menu ?? []).filter((m) => !fam || (m.family ?? "أصناف") === fam || !!m.also?.some((a) => a[0] === fam));
+  const subs = fam ? [...new Set(inFam.flatMap(subsOf))] : [];
+  const shown = sub ? inFam.filter((m) => subsOf(m).includes(sub)) : inFam;
+  // شريط الأقسام، وتحته شريط الأقسام الفرعية لما تختار قسم
+  const bars = (pad: object) => (
+    <>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 18, ...pad }}>
+        <Chip label="الكل" on={!fam} onPress={() => setFam(null)} />
+        {fams.map((f) => <Chip key={f} label={f} on={fam === f} onPress={() => setFam(f)} />)}
+      </ScrollView>
+      {subs.length > 1 && (
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 18, paddingBottom: 10 }}>
+          <Chip label={`كل ${fam}`} on={!sub} onPress={() => setSub(null)} />
+          {subs.map((x) => <Chip key={x} label={x} on={sub === x} onPress={() => setSub(x)} />)}
+        </ScrollView>
+      )}
+    </>
+  );
   const best = (menu ?? []).filter((m) => m.available > 0).slice(0, 8);
   const offers = (menu ?? []).filter((m) => m.pct > 0);
   const n = Object.keys(cart).length;
@@ -83,10 +104,7 @@ export default function Home() {
       </BlackHead>
       {compact && !!fams.length && (
         <View style={{ backgroundColor: C.off, borderBottomWidth: 1, borderBottomColor: C.border }}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 18, paddingVertical: 10 }}>
-            <Chip label="الكل" on={!fam} onPress={() => setFam(null)} />
-            {fams.map((f) => <Chip key={f} label={f} on={fam === f} onPress={() => setFam(f)} />)}
-          </ScrollView>
+          {bars({ paddingVertical: 10 })}
         </View>
       )}
 
@@ -107,10 +125,8 @@ export default function Home() {
         {config && !config.open && <View style={{ marginHorizontal: 18, marginTop: 14, backgroundColor: "#FFF3CD", borderRadius: 14, padding: 12 }}><T w="b" style={{ color: "#7A5B00" }}>الطلبات مقفولة دلوقتي</T></View>}
 
         {!!fams.length && (
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{ flexGrow: 0, flexShrink: 0 }} contentContainerStyle={{ gap: 8, paddingHorizontal: 18, paddingTop: 14 }}>
-            <Chip label="الكل" on={!fam} onPress={() => setFam(null)} />
-            {fams.map((f) => <Chip key={f} label={f} on={fam === f} onPress={() => setFam(f)} />)}
-          </ScrollView>
+          // وهو نازل لتحت الشريط بيبقى فوق ثابت، فده بيستخبى (من غير ما يشيل مكانه عشان الصفحة ماتتنططش)
+          <View style={{ opacity: compact ? 0 : 1 }} pointerEvents={compact ? "none" : "auto"}>{bars({ paddingVertical: 14 })}</View>
         )}
 
         {!fam && (config?.campaigns ?? []).map((c) => (
