@@ -1,3 +1,4 @@
+import { searchMenu } from "@/lib/search";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Image, Pressable, ScrollView, Text, View } from "react-native";
 import { router } from "expo-router";
@@ -47,8 +48,7 @@ export default function Cats() {
   const ws = norm(q.trim()).split(/\s+/).filter(Boolean);
   const fams = all.filter((x) => !ws.length || ws.every((w) => norm(x.f).includes(w)));
   const rank = new Map(bought.map((id, i) => [id, i]));
-  const hits = ws.length ? (menu ?? []).filter((m) => { const t = norm(`${m.name} ${m.family ?? ""}`); return ws.every((w) => t.includes(w)); })
-    .sort((a, b) => (rank.get(a.item_id) ?? 1e9) - (rank.get(b.item_id) ?? 1e9) || (b.available > 0 ? 1 : 0) - (a.available > 0 ? 1 : 0)) : [];
+  const hits = ws.length ? searchMenu(menu ?? [], q, (a, b) => (rank.get(a.item_id) ?? 1e9) - (rank.get(b.item_id) ?? 1e9)) : [];
   const loading = !!district?.branch && menu == null;
   return (
     <View style={{ flex: 1 }}>

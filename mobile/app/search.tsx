@@ -8,6 +8,7 @@ import { useApp } from "@/lib/store";
 import { sb } from "@/lib/supabase";
 import { BlackHead, Chip, Grid, Input, T } from "@/lib/ui";
 import { C } from "@/lib/theme";
+import { searchMenu } from "@/lib/search";
 
 const norm = (s: string) => s.replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").toLowerCase();
 
@@ -25,24 +26,7 @@ export default function Search() {
   const ws = v.split(/\s+/).filter(Boolean);
   const rank = new Map(bought.map((id, i) => [id, i]));
   const mine = bought.map((id) => (menu ?? []).find((m) => m.item_id === id)).filter((m): m is NonNullable<typeof m> => !!m);
-  // درجة الصلة: الكلمة كاملة > أول الكلمة > جوه الكلمة، واسم القسم/القسم الفرعي لو هو نفس الكلمة بياخد أعلى درجة
-  const wordScore = (words: string[], w: string) => {
-    let best = 0;
-    for (const x of words) {
-      const y = x.replace(/^(و?بال|و?ال|و?ب)(?=..)/, "");
-      if (x === w || y === w) return 3;
-      if (x.startsWith(w) || y.startsWith(w)) best = Math.max(best, 2);
-      else if (x.includes(w)) best = Math.max(best, 1);
-    }
-    return best;
-  };
-  const scored = v ? (menu ?? []).map((m) => {
-    const nameW = norm(m.name).split(/\s+/), famW = norm(`${m.family ?? ""} ${m.sub ?? ""}`).split(/\s+/);
-    let sc = 0;
-    for (const w of ws) { const a = wordScore(nameW, w), b = wordScore(famW, w); if (!a && !b) return null; sc += a + (b === 3 ? 4 : b); }
-    return { m, sc };
-  }).filter((x): x is { m: NonNullable<typeof menu>[number]; sc: number } => !!x) : [];
-  const L = scored.sort((a, b) => b.sc - a.sc || (rank.get(a.m.item_id) ?? 1e9) - (rank.get(b.m.item_id) ?? 1e9) || Number(b.m.available > 0) - Number(a.m.available > 0)).map((x) => x.m);
+  const L = v ? searchMenu(menu ?? [], q, (a, b) => (rank.get(a.item_id) ?? 1e9) - (rank.get(b.item_id) ?? 1e9)) : [];
   const fams = [...new Set((menu ?? []).map((m) => m.family ?? "أصناف"))];
   // اقتراحات: الأقسام والأقسام الفرعية اللي فيها الكلمة + أول أسامي منتجات
   const subs = [...new Set((menu ?? []).filter((m) => m.sub).map((m) => `${m.family ?? "أصناف"}›${m.sub}`))];

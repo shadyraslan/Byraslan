@@ -7,9 +7,9 @@ import { useApp } from "@/lib/store";
 import { BlackHead, Chip, Grid, IconBtn, Input, T } from "@/lib/ui";
 import { C } from "@/lib/theme";
 import { healthyOf } from "@/lib/healthy";
+import { searchMenu } from "@/lib/search";
 
 const norm = (s: string) => s.replace(/[\u064B-\u0652\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").toLowerCase();
-const hit = (ws: string[], m: { name: string; family?: string | null; sub?: string | null }) => { const t = norm(`${m.name} ${m.family ?? ""} ${m.sub ?? ""}`); return ws.every((w) => t.includes(w)); };
 
 const SORTS: [string, string][] = [["", "ترتيب"], ["low", "الأرخص"], ["high", "الأغلى"]];
 
@@ -43,12 +43,12 @@ export default function Cat() {
   const extras = [...new Set(inCat.flatMap(extraSubs))];
   const subs = [...new Set([...extras, ...inCat.map(primarySub).filter((x): x is string => !!x)])];
   const ws = norm(q.trim()).split(/\s+/).filter(Boolean);
-  let L = inCat.filter((m) => (!sub || subsOf(m).includes(sub)) && (!ws.length || hit(ws, m)) && (!onlyOffers || m.pct > 0));
+  let L = searchMenu(inCat.filter((m) => (!sub || subsOf(m).includes(sub)) && (!onlyOffers || m.pct > 0)), q);
   if (SORTS[sort][0] === "low") L = [...L].sort((a, b) => a.price - b.price);
   if (SORTS[sort][0] === "high") L = [...L].sort((a, b) => b.price - a.price);
   // البحث جوه القسم بيجيب كمان اللي برّه القسم (تحت عنوان «من أقسام تانية»)
   const inIds = new Set(inCat.map((m) => m.item_id));
-  const outside = ws.length ? (menu ?? []).filter((m) => !inIds.has(m.item_id) && hit(ws, m)).slice(0, 60) : [];
+  const outside = ws.length ? searchMenu((menu ?? []).filter((m) => !inIds.has(m.item_id)), q).slice(0, 60) : [];
   return (
     <View style={{ flex: 1 }}>
       <BlackHead title={name} right={<IconBtn name="cart-outline" onPress={() => router.push("/cart")} />}>
