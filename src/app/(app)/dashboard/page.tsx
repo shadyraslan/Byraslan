@@ -30,6 +30,7 @@ export default async function Home() {
     can(me, "labels.hang") || can(me, "pos.shift") ? sb.from("campaign_branches").select("location_id,hung_at,removed_at,campaigns!inner(status)").then(({ data }) => ({ count: ((data ?? []) as unknown as { location_id: string; hung_at: string | null; removed_at: string | null; campaigns: { status: string } }[]).filter((b) => (!me?.home || b.location_id === me.home) && ((["approved", "live"].includes(b.campaigns.status) && !b.hung_at) || (["ended", "cancelled"].includes(b.campaigns.status) && b.hung_at && !b.removed_at))).length })) : Promise.resolve({ count: null }),
     can(me, "hr.staffdocs") ? sb.rpc("docs_status", { p_user: null }).then(({ data }) => ({ count: ((data ?? []) as { state: string }[]).filter((d) => d.state === "expired" || d.state === "soon").length })) : Promise.resolve({ count: null }),
   ]);
+  const belowCost = can(me, "acc.view") || can(me, "acc.pnl") || can(me, "prices.edit") || can(me, "promo.approve") ? ((await sb.rpc("below_cost_count")).data as number | null) : null;
   const byLoc: Record<string, { t: number; n: number }> = {};
   (sales ?? []).forEach((x) => { const k = x.location_id as string; (byLoc[k] ??= { t: 0, n: 0 }).t += Number(x.total); byLoc[k].n++; });
   const totalSales = Object.values(byLoc).reduce((a, x) => a + x.t, 0);
@@ -58,6 +59,7 @@ export default async function Home() {
         <K href="/cs/orders" label="عناوين بعيدة عن الفرع" n={farPins.count} warn />
         <K href="/hr/staffdocs" label="شهادات خلصت أو قرّبت" n={docs.count} warn />
         <K href="/offers/campaigns" label="مهرجان تخفيضات مستني اعتمادك" n={camps.count} warn />
+        <K href="/accounts/below-cost" label="أصناف سعرها أقل من تكلفتها" n={belowCost} warn />
         <K href="/offers/campaigns" label="ملصقات عروض تتعلّق أو تتشال" n={labels.count} warn />
       </div>
 

@@ -70,6 +70,7 @@ export const NAV: NavGroup[] = [
     { href: "/accounts/gl", label: "الدفتر العام (ميزان المراجعة، الميزانية، قائمة الدخل، القيود)", icon: "scroll", color: "#1e40af", perms: ["acc.view"] },
     { href: "/accounts/boxes", label: "ربح العلبة وأمر الإنتاج", icon: "reports", color: "#15803d", perms: ["acc.view", "acc.pnl", "prod.orders"] },
     { href: "/accounts/pnl", label: "الأرباح والخسائر وتقارير الفروع", icon: "reports", color: "#16a34a", perms: ["acc.view", "acc.pnl"] },
+    { href: "/accounts/below-cost", label: "بيع تحت التكلفة (أسعار وعروض ومبيعات)", icon: "tag", color: "#dc2626", perms: ["acc.view", "acc.pnl", "prices.edit", "promo.approve"] },
     { href: "/accounts/promo-costs", label: "مصروفات العروض والهدايا والتعويضات", icon: "tag", color: "#db2777", perms: ["acc.view", "acc.pnl"] },
     { href: "/statistics", label: "تقارير وإحصائيات النظام (رسوم + تصدير)", icon: "reports", color: "#0ea5e9", perms: ["acc.view", "pos.shift", "orders.handle", "stock.view", "prod.orders", "prod.pack", "trips.load", "purchase.edit", "stock.edit"] },
     { href: "/shifts", label: "تقارير الورديات (المالك)", icon: "money", color: "#0f766e", perms: ["owner.only"] },
