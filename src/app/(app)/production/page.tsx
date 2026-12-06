@@ -30,7 +30,7 @@ export default async function Production({ searchParams }: { searchParams: Promi
   return (
     <>
       <div className="top"><h1>أوامر الإنتاج</h1>
-        <div className="row"><Link className="btn" href="/station" style={{ display: "inline-grid", placeItems: "center" }}>تابلت الغرف</Link><Link className="btn" href="/production/routes" style={{ display: "inline-grid", placeItems: "center" }}>مشوار المنتجات على الغرف</Link></div>
+        <div className="row"><Link className="btn" href="/station" style={{ display: "inline-grid", placeItems: "center" }}>تابلت الغرف</Link><Link className="btn" href="/production/routes" style={{ display: "inline-grid", placeItems: "center" }}>مشوار المنتجات على الغرف</Link><Link className="btn" href="/production/recipes" style={{ display: "inline-grid", placeItems: "center" }}>الوصفات وتكلفة الإنتاج</Link></div>
       </div>
       {lows.length > 0 && (
         <div className="card" style={{ overflowX: "auto", borderColor: "var(--y)" }}>

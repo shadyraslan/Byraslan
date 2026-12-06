@@ -6,7 +6,7 @@ import ManualEntry from "./ManualEntry";
 import { closeMonth, rebuild, reverseEntry } from "./actions";
 
 type Row = { code: string; name: string; parent: string | null; type: string; postable: boolean; sort: number; open_dr: number; open_cr: number; dr: number; cr: number; close_dr: number; close_cr: number };
-const TABS: [string, string][] = [["tb", "ميزان المراجعة"], ["is", "قائمة الدخل"], ["bs", "الميزانية"], ["gl", "كشف حساب"], ["je", "القيود"], ["new", "قيد يدوي"], ["close", "إقفال الشهور"]];
+const TABS: [string, string][] = [["tb", "ميزان المراجعة"], ["is", "قائمة الدخل"], ["bs", "الميزانية"], ["gl", "كشف حساب"], ["je", "القيود"], ["inv", "تقييم المخزون"], ["new", "قيد يدوي"], ["close", "إقفال الشهور"]];
 const SRC: Record<string, string> = { sale: "فاتورة كاشير", sale_return: "مرتجع كاشير", order: "طلب أونلاين", order_pay: "تحصيل طلب", order_card: "دفع كارت", rider_cash: "كاش كابتن", rider_settle: "تسليم كابتن",
   order_return: "مرتجع أونلاين", compensation: "تعويض", stock: "مخزون", receipt: "استلام مورد", supplier_pay: "دفع مورد", expense: "مصروف", custody: "عهدة", payroll: "مسير مرتبات",
   salary_paid: "قبض مرتب", credit_pay: "تحصيل آجل", partner: "شريك ماركت", transfer: "تحويل خزن", manual: "قيد يدوي" };
@@ -157,6 +157,33 @@ export default async function GL({ searchParams }: { searchParams: Promise<{ t?:
           </div>
         ))}
         {!E?.length && <div className="card muted">مفيش قيود</div>}
+      </>
+    );
+  }
+  if (t === "inv") {
+    const { data: V } = await sb.rpc("stock_valuation", { p_loc: sp.loc || null });
+    const v = (V ?? []) as { item_id: number; name: string; arm: string; kind: string; location_id: string; qty: number; unit_cost: number; value: number }[];
+    const lname = new Map((locs ?? []).map((l) => [l.id, l.name]));
+    const byLoc = new Map<string, number>(); v.forEach((r) => byLoc.set(r.location_id, (byLoc.get(r.location_id) ?? 0) + Number(r.value)));
+    const total = v.reduce((a, r) => a + Number(r.value), 0);
+    const book = ["1241", "1243"].reduce((a, c) => { const r = rows.find((x) => x.code === c); return a + (r ? Number(r.close_dr) - Number(r.close_cr) : 0); }, 0);
+    body = (
+      <>
+        <div className="grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(180px,1fr))", gap: 10 }}>
+          <div className="card"><div className="muted">قيمة المخزون الفعلي (الرصيد × متوسط التكلفة)</div><b className="num" style={{ fontSize: 20 }}>{f(total)}</b></div>
+          <div className="card"><div className="muted">رصيد المخزون في الدفتر</div><b className="num" style={{ fontSize: 20 }}>{f(book)}</b></div>
+          <div className="card"><div className="muted">الفرق (محتاج تسوية جرد أو رصيد افتتاحي)</div><b className="num" style={{ fontSize: 20, color: Math.abs(total - book) > 1 ? "var(--bad)" : undefined }}>{f(total - book)}</b></div>
+        </div>
+        <div className="card" style={{ overflowX: "auto" }}>
+          <table><thead><tr><th>المكان</th><th>القيمة</th></tr></thead>
+            <tbody>{[...byLoc].sort((a, b) => b[1] - a[1]).map(([l, x]) => <tr key={l}><td>{lname.get(l) ?? l}</td><td><N v={x} /></td></tr>)}</tbody></table>
+        </div>
+        <div className="card" style={{ overflowX: "auto" }}>
+          <table><thead><tr><th>الصنف</th><th>المكان</th><th>الرصيد</th><th>متوسط التكلفة</th><th>القيمة</th></tr></thead>
+            <tbody>{v.sort((a, b) => Number(b.value) - Number(a.value)).slice(0, 300).map((r, i) => (
+              <tr key={i}><td>{r.name}</td><td>{lname.get(r.location_id) ?? r.location_id}</td><td className="num">{f(Number(r.qty))}</td><td><N v={Number(r.unit_cost)} /></td><td><N v={Number(r.value)} /></td></tr>))}</tbody></table>
+          {v.length > 300 && <div className="muted" style={{ fontSize: 12.5 }}>أول ٣٠٠ صنف بالقيمة من {v.length}</div>}
+        </div>
       </>
     );
   }
