@@ -3,7 +3,7 @@ import { deny } from "@/lib/perms";
 import { supabaseServer } from "@/lib/supabase/server";
 import { dbMsg, type Result } from "@/lib/scan";
 
-export async function savePrice(item: number, loc: string, price: string, channel: "direct" | "app" = "direct"): Promise<Result<{ v: number | null }>> {
+export async function savePrice(item: number, loc: string, price: string, channel: "direct" | "app" = "direct"): Promise<Result<{ v: number | null; warn?: string }>> {
   { const g = await deny("prices.edit"); if (g) return g; }
   const sb = await supabaseServer();
   const v = price.trim() === "" ? null : Number(price);
@@ -11,6 +11,10 @@ export async function savePrice(item: number, loc: string, price: string, channe
   if (v === null) return { ok: true, v: null };
   const { error } = await sb.from("prices").upsert({ item_id: item, location_id: loc, channel, price: v });
   if (error) return { ok: false, error: dbMsg(error.message) };
+  // تنبيه: السعر أقل من تكلفة الصنف (بيتحفظ عادي، والمحاسبين بيوصلهم إشعار)
+  const { data: it } = await sb.from("items").select("cost").eq("id", item).maybeSingle();
+  const c = Number(it?.cost ?? 0);
+  if (c > 0 && v < c) return { ok: true, v, warn: `أقل من التكلفة (${Math.round(c * 100) / 100} ج)` };
   return { ok: true, v };
 }
 

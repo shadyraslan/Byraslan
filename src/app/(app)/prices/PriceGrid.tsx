@@ -6,13 +6,16 @@ type It = { id: number; name: string; unit: string };
 type Loc = { id: string; name: string };
 
 export default function PriceGrid({ items, locs, prices, canEdit, channel }: { items: It[]; locs: Loc[]; prices: Record<string, number>; canEdit: boolean; channel: "direct" | "app" }) {
-  const [st, setSt] = useState<Record<string, "ok" | "bad" | "">>({});
+  const [st, setSt] = useState<Record<string, "ok" | "bad" | "warn" | "">>({});
+  const [warn, setWarn] = useState<Record<string, string>>({});
   const [q, setQ] = useState("");
   const save = async (it: number, loc: string, v: string) => {
     const k = `${it}|${loc}`;
     if (String(prices[k] ?? "") === v.trim()) return;
     const r = await savePrice(it, loc, v, channel);
-    setSt((s) => ({ ...s, [k]: r.ok ? "ok" : "bad" }));
+    const w = r.ok ? r.warn : undefined;
+    setSt((s) => ({ ...s, [k]: !r.ok ? "bad" : w ? "warn" : "ok" }));
+    setWarn((x) => ({ ...x, [k]: w ?? "" }));
   };
   const L = items.filter((i) => !q || i.name.includes(q));
   return (
@@ -29,7 +32,8 @@ export default function PriceGrid({ items, locs, prices, canEdit, channel }: { i
                 return (
                   <td key={l.id} style={{ textAlign: "center" }}>
                     <input defaultValue={prices[k] ?? ""} disabled={!canEdit} inputMode="decimal" dir="ltr" onBlur={(e) => save(it.id, l.id, e.target.value)}
-                      style={{ width: 90, height: 34, textAlign: "center", borderColor: st[k] === "ok" ? "var(--good)" : st[k] === "bad" ? "var(--bad)" : undefined }} />
+                      style={{ width: 90, height: 34, textAlign: "center", borderColor: st[k] === "ok" ? "var(--good)" : st[k] === "bad" ? "var(--bad)" : st[k] === "warn" ? "#f59e0b" : undefined, borderWidth: st[k] === "warn" ? 2 : undefined }} title={warn[k] || undefined} />
+                    {warn[k] && <div style={{ fontSize: 11, color: "#b45309", fontWeight: 700 }}>⚠️ {warn[k]}</div>}
                   </td>
                 );
               })}
@@ -37,7 +41,7 @@ export default function PriceGrid({ items, locs, prices, canEdit, channel }: { i
           ))}
         </tbody>
       </table>
-      <div className="note">السعر بيتحفظ أول ما تخرج من الخانة، والإطار بيبقى أخضر لما يتحفظ. كل تغيير بيتسجّل في سجل الأسعار. {channel === "app" ? "صفحة الطلب أونلاين بتاخد السعر من هنا، والصنف اللي مالوش سعر مش بيظهر للعميل." : "الكاشير بياخد السعر من هنا"}، والشاشة مابتبعتش سعر.</div>
+      <div className="note">السعر بيتحفظ أول ما تخرج من الخانة، والإطار بيبقى أخضر لما يتحفظ، وبرتقاني لو السعر أقل من تكلفة الصنف (بيتحفظ، والحسابات بيوصلها تنبيه). كل تغيير بيتسجّل في سجل الأسعار. {channel === "app" ? "صفحة الطلب أونلاين بتاخد السعر من هنا، والصنف اللي مالوش سعر مش بيظهر للعميل." : "الكاشير بياخد السعر من هنا"}، والشاشة مابتبعتش سعر.</div>
     </div>
   );
 }
