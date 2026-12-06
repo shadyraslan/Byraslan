@@ -66,6 +66,7 @@ export const NAV: NavGroup[] = [
     { href: "/accounts/suppliers", label: "حسابات الموردين", icon: "partner", color: "#0f766e", perms: ["acc.view", "acc.pay"] },
     { href: "/accounts/ledger", label: "كارت الحساب (مورد/موظف/شريك/عميل)", icon: "scroll", color: "#7c3aed", perms: ["acc.view", "hr.pay", "partner.settle", "purchase.edit", "acc.pay", "cs.agent", "credit.view", "credit.collect"] },
     { href: "/credit", label: "حسابات الآجل والمتأخرات", icon: "wallet", color: "#2563eb", perms: ["credit.view", "credit.open", "credit.collect"] },
+    { href: "/accounts/gl", label: "الدفتر العام (ميزان المراجعة، الميزانية، قائمة الدخل، القيود)", icon: "scroll", color: "#1e40af", perms: ["acc.view"] },
     { href: "/accounts/pnl", label: "الأرباح والخسائر وتقارير الفروع", icon: "reports", color: "#16a34a", perms: ["acc.view", "acc.pnl"] },
     { href: "/accounts/promo-costs", label: "مصروفات العروض والهدايا والتعويضات", icon: "tag", color: "#db2777", perms: ["acc.view", "acc.pnl"] },
     { href: "/statistics", label: "تقارير وإحصائيات النظام (رسوم + تصدير)", icon: "reports", color: "#0ea5e9", perms: ["acc.view", "pos.shift", "orders.handle", "stock.view", "prod.orders", "prod.pack", "trips.load", "purchase.edit", "stock.edit"] },

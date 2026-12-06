@@ -161,9 +161,10 @@ begin
    from online_orders o cross join lateral (values ('1170', coalesce(o.total,0)), ('4190', coalesce(o.discount,0) + coalesce(o.branch_discount,0) + coalesce(o.points_off,0)),
      ('4210', -(coalesce(o.delivery_fee,0) - coalesce(o.service_fee,0))), ('4220', -coalesce(o.service_fee,0))) x(acc, amt)
    where o.status = 'delivered' and o.delivered_at >= t0 and o.delivered_at < t1 and x.amt <> 0;
-  insert into _g select gl_day(o.delivered_at), 'order', o.id::text, null, o.location_id, gl_rev(i.arm), -sum(round(l.qty * l.unit_price, 2)), null
-   from online_orders o join online_order_lines l on l.order_id = o.id join items i on i.id = l.item_id
-   where o.status = 'delivered' and o.delivered_at >= t0 and o.delivered_at < t1 group by 1,2,3,5,6;
+  -- الإيراد = إجمالي الطلب قبل الخصم، متقسم على روستوز والماركت بنسبة سطوره
+  insert into _g select gl_day(o.delivered_at), 'order', o.id::text, null, o.location_id, gl_rev(z.arm), -round(coalesce(o.subtotal, 0) * z.v / nullif(sum(z.v) over (partition by o.id), 0), 2), null
+   from online_orders o join (select l.order_id, i.arm, sum(round(l.qty * l.unit_price, 2)) v from online_order_lines l join items i on i.id = l.item_id group by 1, 2) z on z.order_id = o.id
+   where o.status = 'delivered' and o.delivered_at >= t0 and o.delivered_at < t1;
   insert into _g select gl_day(o.delivered_at), 'order', o.id::text, null, o.location_id, a.acc, a.sgn * sum(l.qty * coalesce(i.cost,0)), null
    from online_orders o join online_order_lines l on l.order_id = o.id join items i on i.id = l.item_id
    cross join lateral (values (case when l.gift or o.comp_of is not null then '5130' else '5110' end, 1), (gl_inv(i.arm), -1)) a(acc, sgn)
