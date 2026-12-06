@@ -42,10 +42,11 @@ export async function skipItem(item: number) {
   revalidatePath("/items/google");
 }
 
-/** الصورة اللي اتحطت غلط: تتشال والصنف يرجع لقايمة «من غير صورة» */
+/** الصورة اللي اتحطت غلط: تتشال والصنف يرجع لقايمة «من غير صورة».
+ *  photo_source = 'off:cleared' عشان مهمة سحب الصور متنزّلش نفس الصورة تاني (photo_job_kick بيسيب أي off:) */
 export async function clearPhoto(item: number) {
   await need("items.edit");
   const sb = await supabaseServer();
-  await sb.from("items").update({ photo: null, photo_source: null, photo_pending: false }).eq("id", item);
+  await sb.from("items").update({ photo: null, photo_source: "off:cleared", photo_pending: false }).eq("id", item);
   revalidatePath("/items/google");
 }
