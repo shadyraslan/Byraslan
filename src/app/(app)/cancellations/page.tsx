@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can } from "@/lib/perms";
+import { getMe, canSee } from "@/lib/perms";
 
 type C = { id: number; kind: string; ref_id: number; ref_no: string | null; reason: string; detail: string | null; at: string; by: string | null; location_id: string | null };
 const K: Record<string, string> = { order: "طلب أونلاين", trip: "رحلة", prod: "أمر إنتاج", po: "أمر توريد" };
@@ -11,7 +11,7 @@ const HREF: Record<string, (id: number) => string> = { order: (id) => `/orders/$
 export default async function Cancellations({ searchParams }: { searchParams: Promise<{ k?: string }> }) {
   const { k } = await searchParams;
   const me = await getMe();
-  if (!me?.isOwner && !can(me, "cancels.view")) redirect("/dashboard");
+  if (!me?.isOwner && !canSee(me, "cancels.view")) redirect("/dashboard");
   const sb = await supabaseServer();
   let q = sb.from("cancellations").select("id,kind,ref_id,ref_no,reason,detail,at,by,location_id").order("id", { ascending: false }).limit(300);
   if (k) q = q.eq("kind", k);

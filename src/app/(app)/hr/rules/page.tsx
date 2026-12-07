@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can } from "@/lib/perms";
+import { getMe, canSee } from "@/lib/perms";
 import Tabs, { Flash } from "../Tabs";
 import { saveRules } from "../pay-actions";
 
@@ -9,7 +9,7 @@ type Pay = { divisor: number; day_hours: number; grace_min: number; late_tiers: 
 export default async function Rules({ searchParams }: { searchParams: Promise<{ ok?: string; err?: string }> }) {
   const sp = await searchParams;
   const me = await getMe();
-  if (!can(me, "settings.edit")) redirect("/hr");
+  if (!canSee(me, "settings.edit")) redirect("/hr");
   const sb = await supabaseServer();
   const { data } = await sb.from("settings").select("key,value").in("key", ["hr.payroll", "hr.leave", "hr.custody", "hr.advance", "hr.shifts", "hr.permits", "hr.staff_credit"]);
   const g = (k: string) => (data ?? []).find((s) => s.key === k)?.value ?? {};

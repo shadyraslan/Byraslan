@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can } from "@/lib/perms";
+import { getMe, canSee } from "@/lib/perms";
 import { money } from "@/lib/time";
 import Bars from "@/components/Bars";
 
@@ -21,7 +21,7 @@ const n = (x: number) => <span style={{ color: x < 0 ? "var(--bad)" : undefined 
 export default async function Pnl({ searchParams }: { searchParams: Promise<{ from?: string; to?: string; loc?: string; m?: string }> }) {
   const sp = await searchParams;
   const me = await getMe();
-  if (!can(me, "acc.view") && !can(me, "acc.pnl")) redirect("/dashboard");
+  if (!canSee(me, "acc.view") && !canSee(me, "acc.pnl")) redirect("/dashboard");
   const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Africa/Cairo" });
   const m = sp.m ?? today.slice(0, 7);
   const from = sp.from || `${m}-01`;

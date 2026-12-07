@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can } from "@/lib/perms";
+import { getMe, can, canSee } from "@/lib/perms";
 import { ArriveButton } from "../trips/[id]/Arrive";
 
 type T = { id: number; no: number; from_loc: string; to_loc: string; status: string; reason: string | null; sent_at: string; trip_id: number | null; trips: { no: number; truck: string } | null; transfer_boxes: { state: string }[] };
 
 export default async function Transfers() {
   const me = await getMe();
-  if (!can(me, "stock.view") && !can(me, "stock.edit")) redirect("/dashboard");
+  if (!canSee(me, "stock.view") && !canSee(me, "stock.edit")) redirect("/dashboard");
   const sb = await supabaseServer();
   const [{ data: tr }, { data: locs }] = await Promise.all([
     sb.from("transfers").select("id,no,from_loc,to_loc,status,reason,sent_at,trip_id,trips(no,truck),transfer_boxes(state)").order("id", { ascending: false }).limit(100),

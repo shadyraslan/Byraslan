@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can } from "@/lib/perms";
+import { getMe, canSee } from "@/lib/perms";
 import { cairoDate } from "@/lib/time";
 import Tabs from "./Tabs";
 
@@ -9,7 +9,7 @@ const f = (n: number) => Math.round(n).toLocaleString("en-US");
 
 export default async function Accounts({ searchParams }: { searchParams: Promise<{ from?: string; to?: string }> }) {
   const me = await getMe();
-  if (!can(me, "acc.view")) redirect("/dashboard");
+  if (!canSee(me, "acc.view")) redirect("/dashboard");
   const sp = await searchParams;
   const today = cairoDate();
   const to = sp.to || today;

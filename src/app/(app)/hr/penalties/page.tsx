@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can } from "@/lib/perms";
+import { getMe, can, canSee } from "@/lib/perms";
 import { issuePenalty, cancelPenalty, saveRule, savePenaltyCfg } from "../more-actions";
 
 type Rule = { id: number; name: string; steps: { action: string; days?: number }[]; active: boolean; sort: number };
@@ -25,7 +25,7 @@ export default async function Penalties({ searchParams }: { searchParams: Promis
   const all = can(me, "hr.penalty");
   const mine = new Set((team ?? []).map((t) => t.user_id));
   const P = (people ?? []).filter((p) => p.id !== me.id && (all || can(me, "hr.shifts") || mine.has(p.id)));
-  if (!all && !P.length && !can(me, "hr.pay")) redirect("/dashboard");
+  if (!all && !P.length && !canSee(me, "hr.pay")) redirect("/dashboard");
   const PN = new Map((people ?? []).map((p) => [p.id, p.name]));
   const R = (rules ?? []) as Rule[];
   const RN = new Map(R.map((r) => [r.id, r.name]));

@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can, need } from "@/lib/perms";
+import { getMe, need, canSee } from "@/lib/perms";
 
 async function review(fd: FormData) {
   "use server";
@@ -15,7 +15,7 @@ async function review(fd: FormData) {
 /** مراجعة صور الأصناف اللي جت أوتوماتيك بالباركود (Open Food Facts): «تمام» = تفضل، «غلط» = تتشال والصنف ميتسألش عليه تاني */
 export default async function PhotoReview() {
   const me = await getMe();
-  if (!can(me, "items.edit")) redirect("/items");
+  if (!canSee(me, "items.edit")) redirect("/items");
   const sb = await supabaseServer();
   const [{ data: I, count }, { data: S }, { count: noPhoto }] = await Promise.all([
     sb.from("items").select("id,name,photo,code", { count: "exact" }).eq("photo_pending", true).order("id").limit(120),

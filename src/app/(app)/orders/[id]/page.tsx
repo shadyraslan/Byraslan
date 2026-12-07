@@ -1,10 +1,10 @@
 import { notFound, redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { can,getMe } from "@/lib/perms";
+import { can,getMe, canSee } from "@/lib/perms";
 import OrderDesk from "./OrderDesk";
 
 export default async function OrderPage({ params }: { params: Promise<{ id: string }> }) {
-  { const me_ = await getMe(); if (!(can(me_, "orders.handle") || can(me_, "cs.agent"))) redirect("/dashboard"); }
+  { const me_ = await getMe(); if (!(canSee(me_, "orders.handle") || canSee(me_, "cs.agent"))) redirect("/dashboard"); }
   const id = Number((await params).id);
   const me = await getMe();
   const sb = await supabaseServer();

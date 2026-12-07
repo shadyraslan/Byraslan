@@ -1,13 +1,13 @@
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can } from "@/lib/perms";
+import { getMe, canSee } from "@/lib/perms";
 import Labels, { type LI } from "./Labels";
 
 /** طباعة ملصقات الرف والمنتج بالباركود والسعر — واللي سعره اتغيّر من آخر طباعة */
 export default async function LabelsPage({ searchParams }: { searchParams: Promise<{ loc?: string }> }) {
   const sp = await searchParams;
   const me = await getMe();
-  if (!can(me, "prices.edit") && !can(me, "items.edit") && !can(me, "pos.shift")) redirect("/dashboard");
+  if (!canSee(me, "prices.edit") && !canSee(me, "items.edit") && !canSee(me, "pos.shift")) redirect("/dashboard");
   const sb = await supabaseServer();
   const { data: locs } = await sb.from("locations").select("id,name").eq("active", true).in("type", ["dark", "shop"]).order("sort");
   const loc = sp.loc ?? me?.home ?? locs?.[0]?.id ?? "";

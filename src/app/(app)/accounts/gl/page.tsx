@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can } from "@/lib/perms";
+import { getMe, can, canSee } from "@/lib/perms";
 import ManualEntry from "./ManualEntry";
 import { closeMonth, rebuild, reverseEntry } from "./actions";
 
@@ -16,7 +16,7 @@ const N = ({ v }: { v: number }) => <span className="num" style={{ color: v < 0 
 /** الدفتر العام: القيود بتتعمل لوحدها من كل عملية (كل ١٠ دقايق)، والمحاسب بيضيف القيود اليدوية ويقفل الشهر */
 export default async function GL({ searchParams }: { searchParams: Promise<{ t?: string; from?: string; to?: string; loc?: string; acc?: string; src?: string }> }) {
   const me = await getMe();
-  if (!can(me, "acc.view")) redirect("/dashboard");
+  if (!canSee(me, "acc.view")) redirect("/dashboard");
   const sp = await searchParams;
   const t = sp.t || "tb";
   const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Africa/Cairo" });

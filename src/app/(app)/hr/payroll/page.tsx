@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can } from "@/lib/perms";
+import { getMe, can, canSee } from "@/lib/perms";
 import Tabs, { Flash } from "../Tabs";
 import { adjustCancel, payrollAdjust, payrollApprove, payrollBack, payrollCalc, payrollSend } from "../pay-actions";
 
@@ -14,7 +14,7 @@ const cairoMonth = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Ca
 export default async function Payroll({ searchParams }: { searchParams: Promise<{ m?: string; ok?: string; err?: string }> }) {
   const sp = await searchParams;
   const me = await getMe();
-  if (!can(me, "hr.pay") && !can(me, "hr.view")) redirect("/dashboard");
+  if (!canSee(me, "hr.pay") && !canSee(me, "hr.view")) redirect("/dashboard");
   const m = /^\d{4}-\d{2}$/.test(sp.m ?? "") ? sp.m! : cairoMonth();
   const sb = await supabaseServer();
   const [{ data: run }, { data: people }, { data: adj }, { data: pays }, { data: disputes }] = await Promise.all([

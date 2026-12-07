@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can } from "@/lib/perms";
+import { getMe, can, canSee } from "@/lib/perms";
 import { money } from "@/lib/time";
 import { giveAsset, returnAsset } from "../more-actions";
 
@@ -10,7 +10,7 @@ type A = { id: number; user_id: string; name: string; serial: string | null; val
 export default async function Assets({ searchParams }: { searchParams: Promise<{ ok?: string; err?: string; all?: string }> }) {
   const sp = await searchParams;
   const me = await getMe();
-  if (!can(me, "hr.assets") && !can(me, "hr.settle")) redirect("/dashboard");
+  if (!canSee(me, "hr.assets") && !canSee(me, "hr.settle")) redirect("/dashboard");
   const sb = await supabaseServer();
   let q = sb.from("custody_assets").select("*").order("id", { ascending: false });
   if (!sp.all) q = q.is("returned_at", null);

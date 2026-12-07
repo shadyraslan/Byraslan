@@ -1,13 +1,13 @@
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can } from "@/lib/perms";
+import { getMe, can, canSee } from "@/lib/perms";
 import Inbox from "./Inbox";
 import { saveCsSettings } from "./actions";
 
 export default async function Cs({ searchParams }: { searchParams: Promise<{ t?: string }> }) {
   const sp = await searchParams;
   const me = await getMe();
-  if (!can(me, "cs.agent") && !can(me, "cs.manage")) redirect("/dashboard");
+  if (!canSee(me, "cs.agent") && !canSee(me, "cs.manage")) redirect("/dashboard");
   const sb = await supabaseServer();
   const [{ data: S }, { data: agents }] = await Promise.all([
     sb.from("settings").select("key,value").in("key", ["cs.canned", "cs.sla_minutes", "app.support", "cs.bot_open", "cs.bot_close"]),

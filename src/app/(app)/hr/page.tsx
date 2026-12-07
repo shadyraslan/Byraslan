@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import Choice from "@/components/Choice";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can } from "@/lib/perms";
+import { getMe, can, canSee } from "@/lib/perms";
 import { cairoDayStart } from "@/lib/time";
 import Tabs from "./Tabs";
 import Selfie from "./Selfie";
@@ -12,7 +12,7 @@ const t = (s: string) => new Date(s).toLocaleTimeString("ar-EG", { hour: "numeri
 
 export default async function Hr() {
   const me = await getMe();
-  if (!can(me, "hr.view") && !can(me, "hr.attendance")) redirect("/dashboard");
+  if (!canSee(me, "hr.view") && !canSee(me, "hr.attendance")) redirect("/dashboard");
   const sb = await supabaseServer();
   const [{ data: att }, { data: people }, { data: locs }, { data: pend }] = await Promise.all([
     sb.from("attendance").select("*").gte("at", cairoDayStart()).order("at"),

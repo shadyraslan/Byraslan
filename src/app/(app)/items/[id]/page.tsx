@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can } from "@/lib/perms";
+import { getMe, can, canSee } from "@/lib/perms";
 import { saveMins, setStock, saveReorder, deleteItem, saveFamilies } from "./actions";
 import Photo from "./Photo";
 
@@ -17,7 +17,7 @@ export default async function Item({ params, searchParams }: { params: Promise<{
   const { id } = await params;
   const sp = await searchParams;
   const me = await getMe();
-  if (!["stock.view", "items.edit", "prod.orders"].some((p) => can(me, p))) redirect("/dashboard");
+  if (!["stock.view", "items.edit", "prod.orders"].some((p) => canSee(me, p))) redirect("/dashboard");
   const sb = await supabaseServer();
   const iid = Number(id);
   const { data: it } = await sb.from("items").select("id,name,unit,kind,arm,photo,code,shelf_days,scale_plu,sold_by,reorder_min,reorder_qty,partner_only,family_id").eq("id", iid).maybeSingle();

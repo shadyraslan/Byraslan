@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can } from "@/lib/perms";
+import { getMe, canSee } from "@/lib/perms";
 
 type Row = { item_id: number; name: string; arm: string; unit: string; qty: number; sales: number; invs: number; profit: number; pct_sales: number | null; pct_invs: number | null; pct_profit: number | null; margin: number | null };
 type Month = { month: string; qty: number; sales: number; profit: number; invs: number; share: number | null };
@@ -43,7 +43,7 @@ function Bars({ title, unit, data, color, fmtD = 0 }: { title: string; unit: str
 export default async function ItemStats({ searchParams }: { searchParams: Promise<SP> }) {
   const sp = await searchParams;
   const me = await getMe();
-  if (!can(me, "acc.view") && !can(me, "acc.pnl")) redirect("/dashboard");
+  if (!canSee(me, "acc.view") && !canSee(me, "acc.pnl")) redirect("/dashboard");
   const today = new Date(Date.now() + 2 * 3600e3).toISOString().slice(0, 10);
   const from = sp.from || today.slice(0, 8) + "01", to = sp.to || today;
   const loc = sp.loc || null;

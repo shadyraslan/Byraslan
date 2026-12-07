@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can } from "@/lib/perms";
+import { getMe, can, canSee } from "@/lib/perms";
 import Tabs, { Flash } from "../Tabs";
 import { addDay, cancelDay } from "../pay-actions";
 
@@ -10,7 +10,7 @@ type D = { id: number; day: string; kind: string; name: string; scope: string; l
 export default async function Days({ searchParams }: { searchParams: Promise<{ ok?: string; err?: string }> }) {
   const sp = await searchParams;
   const me = await getMe();
-  if (!can(me, "hr.days") && !can(me, "hr.view")) redirect("/hr");
+  if (!canSee(me, "hr.days") && !canSee(me, "hr.view")) redirect("/hr");
   const sb = await supabaseServer();
   const y = new Date().getFullYear();
   const [{ data }, { data: locs }, { data: people }] = await Promise.all([

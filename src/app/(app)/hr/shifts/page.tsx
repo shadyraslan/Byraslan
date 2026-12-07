@@ -2,7 +2,7 @@ import Link from "next/link";
 import Choice from "@/components/Choice";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can } from "@/lib/perms";
+import { getMe, can, canSee } from "@/lib/perms";
 import Tabs, { Flash } from "../Tabs";
 import { decidePermit, grantPermit, saveShifts } from "../pay-actions";
 
@@ -31,7 +31,7 @@ export default async function Shifts({ searchParams }: { searchParams: Promise<{
   ]);
   const PM = new Map<string, { manager_id: string | null; shift_start: string; rest_day: number }>((pays ?? []).map((p) => [p.user_id as string, p as { manager_id: string | null; shift_start: string; rest_day: number }]));
   const mine = (people ?? []).filter((p) => !p.is_test && (all || PM.get(p.id)?.manager_id === me.id));
-  if (!mine.length && !can(me, "hr.view")) redirect("/dashboard");
+  if (!mine.length && !canSee(me, "hr.view")) redirect("/dashboard");
   const PN = new Map((people ?? []).map((p) => [p.id as string, p.name as string]));
   const P = new Map(((plans ?? []) as Plan[]).map((p) => [`${p.user_id}:${p.day}`, p]));
   const cutoff = String((cfg?.value as { cutoff?: string } | null)?.cutoff ?? "20:00");

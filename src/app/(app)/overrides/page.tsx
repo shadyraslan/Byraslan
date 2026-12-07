@@ -1,14 +1,14 @@
 import { redirect } from "next/navigation";
 import Choice from "@/components/Choice";
 import { supabaseServer } from "@/lib/supabase/server";
-import { can,getMe } from "@/lib/perms";
+import { can,getMe, canSee } from "@/lib/perms";
 import Tabs from "../purchasing/Tabs";
 import { decideOverride } from "../purchasing/actions";
 
 const ST: Record<string, [string, string]> = { pending: ["مستني", "#b7791f"], approved: ["متوافق عليه", "var(--good)"], rejected: ["مرفوض", "var(--bad)"], used: ["اتنفّذ", "var(--muted)"] };
 
 export default async function Overrides() {
-  { const me_ = await getMe(); if (!(can(me_, "override.recv") || can(me_, "purchase.edit"))) redirect("/dashboard"); }
+  { const me_ = await getMe(); if (!(canSee(me_, "override.recv") || canSee(me_, "purchase.edit"))) redirect("/dashboard"); }
   await getMe();
   const sb = await supabaseServer();
   const [{ data: rows }, { data: people }] = await Promise.all([

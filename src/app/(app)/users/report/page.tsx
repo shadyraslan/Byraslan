@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can } from "@/lib/perms";
+import { getMe, canSee } from "@/lib/perms";
 import Export from "./Export";
 
 type G = { user_id: string; perm: string; until: string | null; max_amount: number | null; granted_by: string | null; created_at: string };
@@ -12,7 +12,7 @@ type U = { id: string; name: string; job: string | null; home_loc: string | null
 export default async function PermsReport({ searchParams }: { searchParams: Promise<{ v?: string; days?: string }> }) {
   const sp = await searchParams;
   const me = await getMe();
-  if (!can(me, "users.manage")) redirect("/dashboard");
+  if (!canSee(me, "users.manage")) redirect("/dashboard");
   const view = sp.v === "people" ? "people" : "perms";
   const soonDays = Math.max(1, Number(sp.days ?? 7));
   const sb = await supabaseServer();

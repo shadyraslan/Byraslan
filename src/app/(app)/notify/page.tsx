@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can } from "@/lib/perms";
+import { getMe, canSee } from "@/lib/perms";
 import SendForm from "./SendForm";
 import { saveWelcome } from "./actions";
 
@@ -9,7 +9,7 @@ type W = { on?: boolean; ver?: number; title?: string; body?: string };
 
 export default async function Notify() {
   const me = await getMe();
-  if (!can(me, "notify.send") && !can(me, "hr.messages")) redirect("/dashboard");
+  if (!canSee(me, "notify.send") && !canSee(me, "hr.messages")) redirect("/dashboard");
   const sb = await supabaseServer();
   const [{ data: ds }, { data: locs }, { data: people }, { data: notices }, { data: devs }, { data: S }] = await Promise.all([
     sb.from("districts").select("id,name").eq("active", true).order("sort"),

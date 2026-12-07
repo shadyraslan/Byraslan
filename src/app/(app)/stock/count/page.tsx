@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can } from "@/lib/perms";
+import { getMe, can, canSee } from "@/lib/perms";
 import { money } from "@/lib/time";
 import { startCount } from "./actions";
 
@@ -12,7 +12,7 @@ const ST: Record<string, string> = { open: "بيتعدّ", submitted: "مستن�
 export default async function Counts({ searchParams }: { searchParams: Promise<{ s?: string; err?: string }> }) {
   const sp = await searchParams;
   const me = await getMe();
-  if (!can(me, "stock.count") && !can(me, "stock.adjust") && !can(me, "stock.view")) redirect("/dashboard");
+  if (!canSee(me, "stock.count") && !canSee(me, "stock.adjust") && !canSee(me, "stock.view")) redirect("/dashboard");
   const sb = await supabaseServer();
   const [{ data }, { data: locs }, { data: fams }, { data: cfg }] = await Promise.all([
     sb.rpc("count_list", { p_status: sp.s || null }),

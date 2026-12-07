@@ -2,7 +2,7 @@ import Link from "next/link";
 import SuggestInput from "@/components/SuggestInput";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can } from "@/lib/perms";
+import { getMe, canSee } from "@/lib/perms";
 import Shop, { type Init } from "@/app/order/Shop";
 import { saveCustomer } from "../actions";
 
@@ -13,7 +13,7 @@ type Cust = { found: boolean; id: number | null; name: string | null; notes: str
 export default async function CsNew({ searchParams }: { searchParams: Promise<{ phone?: string; ch?: string; re?: string; a?: string; err?: string; addr?: string }> }) {
   const sp = await searchParams;
   const me = await getMe();
-  if (!can(me, "cs.agent") && !can(me, "orders.handle")) redirect("/dashboard");
+  if (!canSee(me, "cs.agent") && !canSee(me, "orders.handle")) redirect("/dashboard");
   const sb = await supabaseServer();
   const phone = (sp.phone ?? "").replace(/\D/g, "");
   const ch = sp.ch === "phone" ? "phone" : "whatsapp";

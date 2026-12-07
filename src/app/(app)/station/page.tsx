@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can } from "@/lib/perms";
+import { getMe, canSee } from "@/lib/perms";
 import Station, { type Job } from "./Station";
 
 type S = { order_id: number; step: number; section_id: string; status: string; yield_pct?: number; in_weight: number | null; out_weight: number | null; started_at: string | null };
@@ -11,7 +11,7 @@ const one = <X,>(v: X | X[] | null | undefined): X | null => (Array.isArray(v) ?
 export default async function StationPage({ searchParams }: { searchParams: Promise<{ room?: string }> }) {
   const { room = "" } = await searchParams;
   const me = await getMe();
-  if (!can(me, "prod.orders")) redirect("/dashboard");
+  if (!canSee(me, "prod.orders")) redirect("/dashboard");
   const sb = await supabaseServer();
   const [{ data: secs }, { data: orders }] = await Promise.all([
     sb.from("locations").select("id,name").eq("type", "section").eq("active", true).order("sort"),

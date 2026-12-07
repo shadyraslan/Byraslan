@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can, need } from "@/lib/perms";
+import { getMe, can, need, canSee } from "@/lib/perms";
 import Choice from "@/components/Choice";
 import Export from "../../users/report/Export";
 
@@ -31,7 +31,7 @@ type B = { sn: number; item_id: number; weight: number; location_id: string; exp
 export default async function Expiry({ searchParams }: { searchParams: Promise<{ loc?: string; ok?: string; err?: string; d?: string }> }) {
   const sp = await searchParams;
   const me = await getMe();
-  if (!["stock.view", "stock.waste", "stock.donate"].some((p) => can(me, p))) redirect("/dashboard");
+  if (!["stock.view", "stock.waste", "stock.donate"].some((p) => canSee(me, p))) redirect("/dashboard");
   const sb = await supabaseServer();
   const { data: cfgRow } = await sb.from("settings").select("value").eq("key", "expiry").maybeSingle();
   const cfg = (cfgRow?.value ?? {}) as { warn_days?: number; notify?: boolean };

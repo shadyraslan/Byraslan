@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can } from "@/lib/perms";
+import { getMe, can, canSee } from "@/lib/perms";
 
 type Row = { item_id: number; item_name: string; unit: string; location_id: string; location_name: string; qty: number; boxes: number };
 
 export default async function Stock({ searchParams }: { searchParams: Promise<{ loc?: string; m?: string }> }) {
   const { loc = "", m = "" } = await searchParams;
   const me = await getMe();
-  if (!can(me, "stock.view")) redirect("/dashboard");
+  if (!canSee(me, "stock.view")) redirect("/dashboard");
   const sb = await supabaseServer();
   const [{ data: rows }, { data: locs }, { data: itemsRaw }] = await Promise.all([
     sb.from("stock_by_location").select("*"),

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can } from "@/lib/perms";
+import { getMe, canSee } from "@/lib/perms";
 import NewOrder from "./NewOrder";
 import CancelBox from "@/components/CancelBox";
 
@@ -13,7 +13,7 @@ const ST: Record<string, string> = { planned: "مستني", running: "شغال",
 export default async function Production({ searchParams }: { searchParams: Promise<{ item?: string; qty?: string }> }) {
   const pre = await searchParams;
   const me = await getMe();
-  if (!can(me, "prod.orders")) redirect("/dashboard");
+  if (!canSee(me, "prod.orders")) redirect("/dashboard");
   const sb = await supabaseServer();
   const [{ data: orders }, { data: items }, { data: routes }, { data: low }] = await Promise.all([
     sb.from("prod_orders").select("id,no,qty,due,status,auto,note,cancel_reason,items(name,unit),prod_steps(step,status,in_weight,out_weight,waste,locations(name))").order("id", { ascending: false }).limit(60),

@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import Choice from "@/components/Choice";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can } from "@/lib/perms";
+import { getMe, can, canSee } from "@/lib/perms";
 import Tabs, { Flash } from "../Tabs";
 import Selfie from "../Selfie";
 import { custodyConfirm, custodyDecide, custodyGive } from "../pay-actions";
@@ -15,7 +15,7 @@ const d = (s: string) => new Date(s).toLocaleString("ar-EG", { day: "numeric", m
 export default async function Custody({ searchParams }: { searchParams: Promise<{ ok?: string; err?: string }> }) {
   const sp = await searchParams;
   const me = await getMe();
-  if (!can(me, "col.adv") && !can(me, "col.approve") && !can(me, "acc.view")) redirect("/dashboard");
+  if (!canSee(me, "col.adv") && !canSee(me, "col.approve") && !canSee(me, "acc.view")) redirect("/dashboard");
   const sb = await supabaseServer();
   const [{ data: moves }, { data: people }, { data: cats }, { data: locs }] = await Promise.all([
     sb.from("custody_moves").select("*").order("id", { ascending: false }).limit(1000),

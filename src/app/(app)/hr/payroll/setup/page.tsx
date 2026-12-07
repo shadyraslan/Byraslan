@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can } from "@/lib/perms";
+import { getMe, canSee } from "@/lib/perms";
 import Tabs, { Flash } from "../../Tabs";
 import { savePay } from "../../pay-actions";
 
@@ -10,7 +10,7 @@ type P = { user_id: string; pay_type: string; base: number; allowances: number; 
 export default async function PaySetup({ searchParams }: { searchParams: Promise<{ ok?: string; err?: string }> }) {
   const sp = await searchParams;
   const me = await getMe();
-  if (!can(me, "hr.pay")) redirect("/hr/payroll");
+  if (!canSee(me, "hr.pay")) redirect("/hr/payroll");
   const sb = await supabaseServer();
   const [{ data: people }, { data: pays }] = await Promise.all([
     sb.from("profiles").select("id,name,job,is_test").eq("active", true).order("name"),

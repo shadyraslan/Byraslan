@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can } from "@/lib/perms";
+import { getMe, can, canSee } from "@/lib/perms";
 import ReqRow from "./ReqRow";
 import Rules from "./Rules";
 
@@ -15,7 +15,7 @@ const r3 = (n: number) => Math.round(Number(n) * 1000) / 1000;
 export default async function Replenish({ searchParams }: { searchParams: Promise<{ t?: string; loc?: string }> }) {
   const sp = await searchParams;
   const me = await getMe();
-  if (!["stock.view", "prod.orders", "trips.load", "replenish.manage", "replenish.approve"].some((p) => can(me, p))) redirect("/dashboard");
+  if (!["stock.view", "prod.orders", "trips.load", "replenish.manage", "replenish.approve"].some((p) => canSee(me, p))) redirect("/dashboard");
   const sb = await supabaseServer();
   const tab = sp.t ?? "now";
   const tabs: [string, string][] = [["now", "الطلبات دلوقتي"], ["calc", "الحسبة صنف صنف"], ["past", "اللي فات"], ["rules", "القواعد ومواعيد العربيات"]];

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can } from "@/lib/perms";
+import { getMe, canSee } from "@/lib/perms";
 import { money } from "@/lib/time";
 import Xlsx from "./Xlsx";
 
@@ -14,7 +14,7 @@ const m2 = (n: number) => Number(n).toLocaleString("en-US", { maximumFractionDig
 export default async function BelowCost({ searchParams }: { searchParams: Promise<{ t?: string; loc?: string; min?: string; from?: string; to?: string }> }) {
   const sp = await searchParams;
   const me = await getMe();
-  if (!(can(me, "acc.view") || can(me, "acc.pnl") || can(me, "prices.edit") || can(me, "promo.approve"))) redirect("/dashboard");
+  if (!(canSee(me, "acc.view") || canSee(me, "acc.pnl") || canSee(me, "prices.edit") || canSee(me, "promo.approve"))) redirect("/dashboard");
   const sb = await supabaseServer();
   const t = sp.t === "sold" ? "sold" : "now";
   const loc = sp.loc || null, min = Number(sp.min || 0);

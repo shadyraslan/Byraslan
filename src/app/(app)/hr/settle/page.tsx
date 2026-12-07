@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can } from "@/lib/perms";
+import { getMe, can, canSee } from "@/lib/perms";
 import { money } from "@/lib/time";
 import { calcSettlement, approveSettlement } from "../more-actions";
 
@@ -10,7 +10,7 @@ type S = { id: number; user_id: string; last_day: string; reason: string | null;
 export default async function Settle({ searchParams }: { searchParams: Promise<{ ok?: string; err?: string; id?: string }> }) {
   const sp = await searchParams;
   const me = await getMe();
-  if (!can(me, "hr.settle") && !can(me, "hr.pay")) redirect("/dashboard");
+  if (!canSee(me, "hr.settle") && !canSee(me, "hr.pay")) redirect("/dashboard");
   const sb = await supabaseServer();
   const [{ data: list }, { data: people }] = await Promise.all([
     sb.from("settlements").select("*").neq("status", "cancelled").order("id", { ascending: false }).limit(50),

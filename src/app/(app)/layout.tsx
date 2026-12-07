@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
-import { getMe, can } from "@/lib/perms";
+import { getMe, can, canSee } from "@/lib/perms";
+import ReadOnly from "./ReadOnly";
 import { NAV } from "@/lib/nav";
 import SideNav from "./SideNav";
 import UploadDock from "@/components/UploadDock";
@@ -13,7 +14,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   // أول دخول بالرقم السري المبدئي: لازم يغيّره قبل أي حاجة
   if (me.mustChange) redirect("/change-password");
   // كل واحد بيشوف الشاشات اللي معاه صلاحيتها بس
-  const groups = NAV.map((g) => ({ ...g, links: g.links.filter((l) => !l.perms || l.perms.some((p) => can(me, p))) })).filter((g) => g.links.length);
+  const groups = NAV.map((g) => ({ ...g, links: g.links.filter((l) => !l.perms || l.perms.some((p) => canSee(me, p))) })).filter((g) => g.links.length);
+  // الصفحات اللي معاه «عرض بس» ليها (يشوفها ومعهوش ولا صلاحية تعديل فيها)
+  const roPages = groups.flatMap((g) => g.links).filter((l) => l.perms && !l.perms.some((p) => can(me, p))).map((l) => l.href.split("?")[0]);
   const as = (await cookies()).get("as_name")?.value;
   return (
     <div className="shell">
@@ -24,7 +27,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </form>
       )}
       <SideNav groups={groups} name={me.name} signOut={signOut} />
-      <main className="main">{children}</main>
+      <main className="main"><ReadOnly pages={roPages} all={groups.flatMap((g) => g.links.map((l) => l.href.split("?")[0]))}>{children}</ReadOnly></main>
       <UploadDock />
     </div>
   );

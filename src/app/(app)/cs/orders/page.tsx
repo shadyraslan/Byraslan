@@ -2,7 +2,7 @@ import Link from "next/link";
 import SuggestInput from "@/components/SuggestInput";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can } from "@/lib/perms";
+import { getMe, can, canSee } from "@/lib/perms";
 import { cancelBooking, toggleDeposit } from "../actions";
 
 type O = { id: number; no: number; token: string; status: string; channel: string; created_at: string; branch: string; district: string | null; customer: string | null; phone: string;
@@ -16,7 +16,7 @@ const dt = (s: string) => new Date(s).toLocaleString("ar-EG", { timeZone: "Afric
 export default async function CsOrders({ searchParams }: { searchParams: Promise<{ q?: string; scope?: string; err?: string }> }) {
   const sp = await searchParams;
   const me = await getMe();
-  if (!can(me, "cs.agent") && !can(me, "orders.handle")) redirect("/dashboard");
+  if (!canSee(me, "cs.agent") && !canSee(me, "orders.handle")) redirect("/dashboard");
   const scope = sp.scope === "all" || sp.scope === "bookings" ? sp.scope : "open";
   const sb = await supabaseServer();
   const { data, error } = await sb.rpc("cs_find_orders", { p_q: sp.q ?? "", p_scope: scope });

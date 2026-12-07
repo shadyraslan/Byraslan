@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can } from "@/lib/perms";
+import { getMe, canSee } from "@/lib/perms";
 import Refresh from "@/app/t/[token]/Refresh";
 
 type O = { id: number; no: number; status: string; created_at: string; est_total: number; total: number | null; delivery_fee: number; location_id: string; pay_method: string; channel: string; driver: string | null; customers: { name: string; area: string | null } | null; online_order_lines: { qty: number }[] };
@@ -11,7 +11,7 @@ const ST: Record<string, [string, string]> = { new: ["جديد", "#dc2626"], acc
 
 export default async function Orders({ searchParams }: { searchParams: Promise<{ loc?: string }> }) {
   const me = await getMe();
-  if (!can(me, "orders.handle") && !can(me, "acc.view")) redirect("/dashboard");
+  if (!canSee(me, "orders.handle") && !canSee(me, "acc.view")) redirect("/dashboard");
   const sp = await searchParams;
   const loc = sp.loc ?? me?.home ?? "all";
   const sb = await supabaseServer();

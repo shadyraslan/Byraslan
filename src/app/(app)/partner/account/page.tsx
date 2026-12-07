@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can } from "@/lib/perms";
+import { getMe, can, canSee } from "@/lib/perms";
 import { money } from "@/lib/time";
 import { partnerEntry } from "../actions";
 
@@ -13,7 +13,7 @@ const M: Record<string, string> = { offset: "مقاصة ببضاعة", cash: "ن
 export default async function Account({ searchParams }: { searchParams: Promise<{ p?: string; from?: string; to?: string; ok?: string; err?: string }> }) {
   const sp = await searchParams;
   const me = await getMe();
-  if (!can(me, "partner.settle") && !can(me, "acc.view")) redirect("/partner");
+  if (!canSee(me, "partner.settle") && !canSee(me, "acc.view")) redirect("/partner");
   const sb = await supabaseServer();
   const { data: ps } = await sb.from("partners").select("id,name").order("id");
   const pid = Number(sp.p ?? ps?.[0]?.id ?? 0);

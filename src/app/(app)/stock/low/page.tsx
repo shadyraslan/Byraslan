@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can } from "@/lib/perms";
+import { getMe, can, canSee } from "@/lib/perms";
 
 type R = { item_id: number; name: string; unit: string; kind: string; arm: string; loc: string; loc_name: string; loc_type: string; min: number; make: number | null; qty: number; short: number; auto_order: number | null; cover?: { spare: number; need: number; factory_short: boolean } | null };
 
 /** النواقص: كل صنف نزل عن الحد الأدنى في مكان — مع الاقتراح: أمر إنتاج (المصنع) أو تحويل (الفروع) أو أمر توريد (خامات وسوبر ماركت) */
 export default async function Low() {
   const me = await getMe();
-  if (!can(me, "stock.view") && !can(me, "prod.orders")) redirect("/dashboard");
+  if (!canSee(me, "stock.view") && !canSee(me, "prod.orders")) redirect("/dashboard");
   const sb = await supabaseServer();
   const { data } = await sb.rpc("stock_low", { p_loc: null });
   const L = (data ?? []) as R[];

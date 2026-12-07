@@ -1,7 +1,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can } from "@/lib/perms";
+import { getMe, canSee } from "@/lib/perms";
 import { DOC_KINDS } from "@/lib/hrdocs";
 import Qr from "./Qr";
 import PrintBtn from "./PrintBtn";
@@ -14,7 +14,7 @@ const dt = (s: string | null | undefined) => (s ? new Date(s).toLocaleDateString
 export default async function PrintDoc({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const me = await getMe();
-  if (!can(me, "hr.docs")) redirect("/dashboard");
+  if (!canSee(me, "hr.docs")) redirect("/dashboard");
   const sb = await supabaseServer();
   const { data: r } = await sb.from("doc_requests").select("*").eq("id", Number(id)).maybeSingle();
   if (!r || !r.issued) return <div style={{ padding: 40 }}>دوس "جاهزة" على الطلب الأول عشان الشهادة تطلع بأرقامها.</div>;

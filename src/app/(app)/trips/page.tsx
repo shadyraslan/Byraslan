@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can } from "@/lib/perms";
+import { getMe, canSee } from "@/lib/perms";
 import { createTrip } from "./actions";
 
 export default async function Trips({ searchParams }: { searchParams: Promise<{ err?: string; stop?: string | string[] }> }) {
   const { err, stop } = await searchParams;
   const pre = new Set(Array.isArray(stop) ? stop : stop ? [stop] : []);
   const me = await getMe();
-  if (!can(me, "trips.load")) redirect("/dashboard");
+  if (!canSee(me, "trips.load")) redirect("/dashboard");
   const sb = await supabaseServer();
   const [{ data: trips }, { data: staff }, { data: br }] = await Promise.all([
     sb.from("trips").select("id,no,truck,driver,status,created_at,left_at,loaded_ok_at,stops").order("id", { ascending: false }).limit(50),

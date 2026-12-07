@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can } from "@/lib/perms";
+import { getMe, can, canSee } from "@/lib/perms";
 
 async function recall(fd: FormData) {
   "use server";
@@ -27,7 +27,7 @@ const d = (s: string) => new Date(s).toLocaleString("ar-EG", { timeZone: "Africa
 export default async function Trace({ searchParams }: { searchParams: Promise<{ q?: string; ok?: string; err?: string }> }) {
   const sp = await searchParams;
   const me = await getMe();
-  if (!["stock.view", "prod.orders", "stock.recall"].some((p) => can(me, p))) redirect("/dashboard");
+  if (!["stock.view", "prod.orders", "stock.recall"].some((p) => canSee(me, p))) redirect("/dashboard");
   const sb = await supabaseServer();
   const q = (sp.q ?? "").trim();
   let tr: Tr | null = null; let bl: BL[] = []; let boxSn: number | null = null;

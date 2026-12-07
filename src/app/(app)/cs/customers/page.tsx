@@ -2,7 +2,7 @@ import Link from "next/link";
 import SuggestInput from "@/components/SuggestInput";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can } from "@/lib/perms";
+import { getMe, canSee } from "@/lib/perms";
 import { saveCustomer } from "../actions";
 
 type C = { id: number; phone: string; name: string | null; notes: string | null; orders: number; spent: number; last: string | null; tickets: number; area: string | null };
@@ -11,7 +11,7 @@ type C = { id: number; phone: string; name: string | null; notes: string | null;
 export default async function CsCustomers({ searchParams }: { searchParams: Promise<{ q?: string; ok?: string; err?: string }> }) {
   const sp = await searchParams;
   const me = await getMe();
-  if (!can(me, "cs.agent") && !can(me, "orders.handle")) redirect("/dashboard");
+  if (!canSee(me, "cs.agent") && !canSee(me, "orders.handle")) redirect("/dashboard");
   const sb = await supabaseServer();
   const [{ data }, { data: dists }] = await Promise.all([
     sb.rpc("cs_customers", { p_q: sp.q ?? "" }),

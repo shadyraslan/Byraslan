@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can } from "@/lib/perms";
+import { getMe, can, canSee } from "@/lib/perms";
 import { saveRider, settleRider, saveTudzi, saveTudziCfg } from "./actions";
 
 type Rd = { id: number; name: string; phone: string | null; kind: string; location_id: string | null; active: boolean };
@@ -12,7 +12,7 @@ const money = (n: number) => Math.round(n * 100) / 100;
 export default async function Riders({ searchParams }: { searchParams: Promise<{ ok?: string; err?: string }> }) {
   const sp = await searchParams;
   const me = await getMe();
-  if (!["riders.manage", "riders.settle", "orders.handle", "acc.view", "tudzi.manage"].some((p) => can(me, p))) redirect("/dashboard");
+  if (!["riders.manage", "riders.settle", "orders.handle", "acc.view", "tudzi.manage"].some((p) => canSee(me, p))) redirect("/dashboard");
   const sb = await supabaseServer();
   const [{ data: rs }, { data: locs }, { data: cash }] = await Promise.all([
     sb.from("riders").select("id,name,phone,kind,location_id,active").order("active", { ascending: false }).order("name"),

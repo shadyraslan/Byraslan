@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can } from "@/lib/perms";
+import { getMe, can, canSee } from "@/lib/perms";
 import { saveCampaign, saveColors } from "./actions";
 import CampaignForm, { DEFAULT_COLORS, type LabelColor } from "./CampaignForm";
 
@@ -14,7 +14,7 @@ const d = (s: string) => new Date(s).toLocaleString("ar-EG", { timeZone: "Africa
 export default async function Campaigns({ searchParams }: { searchParams: Promise<{ err?: string }> }) {
   const sp = await searchParams;
   const me = await getMe();
-  if (!["promo.edit", "promo.approve", "promo.colors", "labels.hang", "pos.shift", "prices.edit"].some((p) => can(me, p))) redirect("/dashboard");
+  if (!["promo.edit", "promo.approve", "promo.colors", "labels.hang", "pos.shift", "prices.edit"].some((p) => canSee(me, p))) redirect("/dashboard");
   const sb = await supabaseServer();
   const [{ data }, { data: locs }, { data: n }, { data: cs }] = await Promise.all([
     sb.from("campaigns").select("*").order("starts_at", { ascending: false }).limit(100),

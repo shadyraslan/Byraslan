@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can } from "@/lib/perms";
+import { getMe, canSee } from "@/lib/perms";
 import { money } from "@/lib/time";
 import Export from "../../users/report/Export";
 
@@ -27,7 +27,7 @@ const BY: [string, string][] = [["day", "يومي"], ["month", "شهري"], ["ye
 export default async function PromoCosts({ searchParams }: { searchParams: Promise<{ from?: string; to?: string; loc?: string; by?: string }> }) {
   const sp = await searchParams;
   const me = await getMe();
-  if (!can(me, "acc.view") && !can(me, "acc.pnl")) redirect("/dashboard");
+  if (!canSee(me, "acc.view") && !canSee(me, "acc.pnl")) redirect("/dashboard");
   const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Africa/Cairo" });
   const by = sp.by ?? "month";
   const from = sp.from || (by === "year" ? `${today.slice(0, 4)}-01-01` : by === "day" ? `${today.slice(0, 7)}-01` : `${today.slice(0, 4)}-01-01`);

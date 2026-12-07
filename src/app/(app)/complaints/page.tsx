@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can } from "@/lib/perms";
+import { getMe, can, canSee } from "@/lib/perms";
 
 const back = (e: { message: string } | null, f: string) => redirect(`/complaints?f=${f}${e ? `&err=${encodeURIComponent(e.message.replace(/^.*?ERROR:\s*/, ""))}` : "&ok=1"}`);
 async function add(fd: FormData) {
@@ -34,7 +34,7 @@ const dt = (s: string) => new Date(s).toLocaleString("ar-EG", { timeZone: "Afric
 export default async function Complaints({ searchParams }: { searchParams: Promise<{ f?: string; ok?: string; err?: string }> }) {
   const sp = await searchParams;
   const me = await getMe();
-  if (!["orders.handle", "cs.agent", "complaints.add", "complaints.resolve", "complaints.close"].some((p) => can(me, p))) redirect("/dashboard");
+  if (!["orders.handle", "cs.agent", "complaints.add", "complaints.resolve", "complaints.close"].some((p) => canSee(me, p))) redirect("/dashboard");
   const f = ["new", "resolved", "done"].includes(sp.f ?? "") ? sp.f! : "new";
   const sb = await supabaseServer();
   const [{ data }, { data: counts }, { data: locs }, { data: people }] = await Promise.all([

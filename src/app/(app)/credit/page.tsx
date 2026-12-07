@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can } from "@/lib/perms";
+import { getMe, can, canSee } from "@/lib/perms";
 import { money } from "@/lib/time";
 import { openCredit, collect, adjust, saveCreditCfg } from "./actions";
 
@@ -16,7 +16,7 @@ const d = (s: string | null) => (s ? new Date(s).toLocaleDateString("ar-EG", { d
 export default async function Credit({ searchParams }: { searchParams: Promise<{ err?: string; ok?: string; c?: string; f?: string; all?: string }> }) {
   const sp = await searchParams;
   const me = await getMe();
-  if (!["credit.view", "credit.open", "credit.collect"].some((p) => can(me, p))) redirect("/dashboard");
+  if (!["credit.view", "credit.open", "credit.collect"].some((p) => canSee(me, p))) redirect("/dashboard");
   const sb = await supabaseServer();
   const [{ data }, { data: locs }, { data: cfgRow }] = await Promise.all([
     sb.rpc("credit_list"),

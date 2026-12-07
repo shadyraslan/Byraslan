@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can, need } from "@/lib/perms";
+import { getMe, can, need, canSee } from "@/lib/perms";
 import ReturnBox from "@/components/ReturnBox";
 
 type R = { id: number; no: number; at: string; sale_no: number; branch: string; reason: string; total: number; cash: number; card: number; credit: number; staff: number; points: number; who: string | null;
@@ -20,7 +20,7 @@ const f2 = (n: number) => Number(n).toLocaleString("ar-EG", { maximumFractionDig
 export default async function Returns({ searchParams }: { searchParams: Promise<{ from?: string; to?: string; loc?: string }> }) {
   const sp = await searchParams;
   const me = await getMe();
-  if (!["pos.return", "pos.shift", "acc.view"].some((p) => can(me, p))) redirect("/dashboard");
+  if (!["pos.return", "pos.shift", "acc.view"].some((p) => canSee(me, p))) redirect("/dashboard");
   const today = new Date().toISOString().slice(0, 10);
   const from = sp.from ?? new Date(Date.now() - 6 * 864e5).toISOString().slice(0, 10), to = sp.to ?? today;
   const sb = await supabaseServer();

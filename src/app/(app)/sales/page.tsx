@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can } from "@/lib/perms";
+import { getMe, canSee } from "@/lib/perms";
 import { cairoDate, money } from "@/lib/time";
 
 type Line = { line: number; qty: number; total: number; box_sn: number | null; items: { name: string; unit: string } | null };
@@ -17,7 +17,7 @@ const hm = (s: string) => new Date(s).toLocaleTimeString("en-GB", { hour: "2-dig
 export default async function Sales({ searchParams }: { searchParams: Promise<{ d?: string; loc?: string }> }) {
   const { d = cairoDate(), loc = "" } = await searchParams;
   const me = await getMe();
-  if (!can(me, "acc.view") && !can(me, "pos.shift")) redirect("/dashboard");
+  if (!canSee(me, "acc.view") && !canSee(me, "pos.shift")) redirect("/dashboard");
   const sb = await supabaseServer();
   const from = `${d}T00:00:00+02:00`, to = `${d}T23:59:59.999+02:00`;
   let sq = sb.from("sales").select("id,no,location_id,at,subtotal,discount,total,paid_cash,paid_card,change,cashier,paid_credit,paid_points,paid_staff,paid_balance,voided_at,void_reason,credit_customer,points_customer,balance_customer,sale_lines(line,qty,total,box_sn,items(name,unit))").gte("at", from).lte("at", to).order("at", { ascending: false });

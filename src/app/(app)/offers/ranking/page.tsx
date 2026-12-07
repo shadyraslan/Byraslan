@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can, need } from "@/lib/perms";
+import { getMe, need, canSee } from "@/lib/perms";
 
 type Sp = { t?: string; q?: string; only?: string; msg?: string };
 const KIND: Record<string, string> = { pin: "تثبيت فوق", clear: "تصفية (عايز أخلص منه)", sponsor: "مكان عرض لشركة" };
@@ -47,7 +47,7 @@ async function saveSort(fd: FormData) {
 export default async function Ranking({ searchParams }: { searchParams: Promise<Sp> }) {
   const sp = await searchParams;
   const me = await getMe();
-  if (!can(me, "app.ranking")) redirect("/dashboard");
+  if (!canSee(me, "app.ranking")) redirect("/dashboard");
   const sb = await supabaseServer();
   const [{ data: boosts }, { data: items }, { data: brands }, { data: fams }, { data: rank }] = await Promise.all([
     sb.from("item_boosts").select("*").order("active", { ascending: false }).order("id", { ascending: false }).limit(200),

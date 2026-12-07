@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can, need } from "@/lib/perms";
+import { getMe, need, canSee } from "@/lib/perms";
 
 async function decide(fd: FormData) {
   "use server";
@@ -16,7 +16,7 @@ async function decide(fd: FormData) {
 /** مطابقة الأصناف: صنف رفعته الداتا إنتري وباركوده على صنف مؤقت (من ملف الأسعار) → «اقبل» = صنفها ياخد الباركود والسعر لو مالوش، والمؤقت يتشال */
 export default async function Merges() {
   const me = await getMe();
-  if (!can(me, "items.edit")) redirect("/items");
+  if (!canSee(me, "items.edit")) redirect("/items");
   const sb = await supabaseServer();
   const { data: M } = await sb.from("item_merges").select("id,prov_item,new_item,barcode,created_at").eq("status", "pending").order("id").limit(1000);
   const ids = [...new Set((M ?? []).flatMap((m) => [m.prov_item, m.new_item]))];

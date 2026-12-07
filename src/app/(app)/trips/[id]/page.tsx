@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can } from "@/lib/perms";
+import { getMe, canSee } from "@/lib/perms";
 import { tripState } from "../actions";
 import Loading from "./Loading";
 import { ArriveButton, AddStop } from "./Arrive";
@@ -10,7 +10,7 @@ import CancelBox from "@/components/CancelBox";
 export default async function TripPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const me = await getMe();
-  if (!can(me, "trips.load")) redirect("/dashboard");
+  if (!canSee(me, "trips.load")) redirect("/dashboard");
   const sb = await supabaseServer();
   const { data: t } = await sb.from("trips").select("id,no,truck,driver,status,left_at,stops,cancel_reason").eq("id", Number(id)).maybeSingle();
   if (!t) notFound();

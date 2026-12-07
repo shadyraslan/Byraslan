@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can } from "@/lib/perms";
+import { getMe, can, canSee } from "@/lib/perms";
 
 type Box = { sn: number; item: string; weight: number; packed_at: string; status: string; location: string | null;
   order: { no: number | null; out: number | null; material: number | null; overhead: number | null; unit_cost: number | null; costed: boolean };
@@ -12,7 +12,7 @@ const f = (x: number | null | undefined) => (x == null ? "—" : (Math.round(Num
 /** ربح العلبة: من رقم العلبة ← أمر الإنتاج ← اللوتات (المورد وسعر الخامة) ← تكلفتها ← بيعها وربحها. وتحت: ربح كل أمر إنتاج. */
 export default async function BoxProfit({ searchParams }: { searchParams: Promise<{ sn?: string; from?: string; to?: string }> }) {
   const me = await getMe();
-  if (!can(me, "acc.view") && !can(me, "acc.pnl") && !can(me, "prod.orders")) redirect("/dashboard");
+  if (!canSee(me, "acc.view") && !canSee(me, "acc.pnl") && !canSee(me, "prod.orders")) redirect("/dashboard");
   const sp = await searchParams;
   const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Africa/Cairo" });
   const from = sp.from || `${today.slice(0, 7)}-01`, to = sp.to || today;

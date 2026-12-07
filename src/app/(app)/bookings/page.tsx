@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can } from "@/lib/perms";
+import { getMe, can, canSee } from "@/lib/perms";
 import Export from "./Export";
 import { saveBookingCfg, setDeposit } from "./actions";
 
@@ -23,7 +23,7 @@ const val = (b: B) => Number(b.total ?? Number(b.est_total) + Number(b.delivery_
 export default async function Bookings({ searchParams }: { searchParams: Promise<Sp> }) {
   const sp = await searchParams;
   const me = await getMe();
-  if (!can(me, "orders.handle") && !can(me, "orders.booking") && !can(me, "cs.agent")) redirect("/dashboard");
+  if (!canSee(me, "orders.handle") && !canSee(me, "orders.booking") && !canSee(me, "cs.agent")) redirect("/dashboard");
   const sb = await supabaseServer();
   const from = sp.from ?? cairo(), to = sp.to ?? cairo(new Date(Date.now() + 14 * 86400000));
   const by = sp.by === "created" ? "created" : "day";

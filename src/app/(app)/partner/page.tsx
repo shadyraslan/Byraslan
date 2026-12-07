@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can } from "@/lib/perms";
+import { getMe, can, canSee } from "@/lib/perms";
 import { money } from "@/lib/time";
 import { savePartner, addPartnerBranch, savePartnerBranch, addDiscount, reviewed } from "./actions";
 
@@ -12,7 +12,7 @@ const CY: Record<string, string> = { daily: "يومي", weekly: "أسبوعي", 
 export default async function Partner({ searchParams }: { searchParams: Promise<{ ok?: string; err?: string; edit?: string }> }) {
   const sp = await searchParams;
   const me = await getMe();
-  if (!["partner.manage", "partner.upload", "partner.settle", "partner.dispatch"].some((p) => can(me, p))) redirect("/dashboard");
+  if (!["partner.manage", "partner.upload", "partner.settle", "partner.dispatch"].some((p) => canSee(me, p))) redirect("/dashboard");
   const sb = await supabaseServer();
   const [{ data: ps }, { data: pbs }, { data: locs }, { data: disc }, { data: fams }, { data: items }, { data: led }, { data: rev }, { data: ups }] = await Promise.all([
     sb.from("partners").select("*").order("id"),

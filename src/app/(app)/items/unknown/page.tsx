@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can, need } from "@/lib/perms";
+import { getMe, can, need, canSee } from "@/lib/perms";
 import { money } from "@/lib/time";
 
 async function link(fd: FormData) {
@@ -17,7 +17,7 @@ async function link(fd: FormData) {
 export default async function Unknown({ searchParams }: { searchParams: Promise<{ ok?: string; err?: string }> }) {
   const sp = await searchParams;
   const me = await getMe();
-  if (!can(me, "items.edit") && !can(me, "pos.shift")) redirect("/dashboard");
+  if (!canSee(me, "items.edit") && !canSee(me, "pos.shift")) redirect("/dashboard");
   const sb = await supabaseServer();
   const [{ data }, { data: items }, { data: locs }] = await Promise.all([
     sb.from("unknown_scans").select("code,location_id,price,at").is("resolved_item", null).order("at", { ascending: false }).limit(500),

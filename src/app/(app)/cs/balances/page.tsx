@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can } from "@/lib/perms";
+import { getMe, can, canSee } from "@/lib/perms";
 import Export from "../../users/report/Export";
 import SettleRow from "./SettleRow";
 
@@ -17,7 +17,7 @@ const days = (s: string) => Math.floor((Date.now() - new Date(s).getTime()) / 86
 export default async function Balances({ searchParams }: { searchParams: Promise<{ t?: string; from?: string; to?: string }> }) {
   const sp = await searchParams;
   const me = await getMe();
-  if (!["cs.agent", "orders.handle", "acc.view", "cust.settle", "comp.money"].some((p) => can(me, p))) redirect("/dashboard");
+  if (!["cs.agent", "orders.handle", "acc.view", "cust.settle", "comp.money"].some((p) => canSee(me, p))) redirect("/dashboard");
   const sb = await supabaseServer();
   const t = sp.t ?? "bal";
   const from = sp.from || new Date(Date.now() - 30 * 864e5).toISOString().slice(0, 10);

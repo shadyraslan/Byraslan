@@ -1,12 +1,12 @@
 import { redirect, notFound } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can } from "@/lib/perms";
+import { getMe, can, canSee } from "@/lib/perms";
 import Counter, { type CountView } from "./Counter";
 
 export default async function CountPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const me = await getMe();
-  if (!can(me, "stock.count") && !can(me, "stock.adjust") && !can(me, "stock.view")) redirect("/dashboard");
+  if (!canSee(me, "stock.count") && !canSee(me, "stock.adjust") && !canSee(me, "stock.view")) redirect("/dashboard");
   const sb = await supabaseServer();
   const { data, error } = await sb.rpc("count_view", { p_count: Number(id) });
   if (error || !data) notFound();

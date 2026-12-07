@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can } from "@/lib/perms";
+import { getMe, can, canSee } from "@/lib/perms";
 import { money } from "@/lib/time";
 import { savePromo, togglePromo, saveOffer } from "./actions";
 
@@ -16,7 +16,7 @@ const d = (s: string | null) => (s ? new Date(s).toLocaleDateString("ar-EG", { t
 export default async function Offers({ searchParams }: { searchParams: Promise<{ edit?: string; oedit?: string; ok?: string; err?: string; t_ch?: string; t_loc?: string; t_amt?: string; t_code?: string; t_phone?: string }> }) {
   const sp = await searchParams;
   const me = await getMe();
-  if (!can(me, "promo.edit") && !can(me, "prices.edit")) redirect("/dashboard");
+  if (!canSee(me, "promo.edit") && !canSee(me, "prices.edit")) redirect("/dashboard");
   const edit = can(me, "promo.edit");
   const sb = await supabaseServer();
   const [{ data: ps }, { data: uses }, { data: offers }, { data: locs }, { data: fams }, { data: items }] = await Promise.all([

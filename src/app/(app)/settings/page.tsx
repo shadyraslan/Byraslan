@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can, need } from "@/lib/perms";
+import { getMe, need, canSee } from "@/lib/perms";
 
 async function save(fd: FormData) {
   "use server";
@@ -39,7 +39,7 @@ async function save(fd: FormData) {
 
 export default async function Settings() {
   const me = await getMe();
-  if (!can(me, "settings.edit")) redirect("/dashboard");
+  if (!canSee(me, "settings.edit")) redirect("/dashboard");
   const sb = await supabaseServer();
   const [{ data: S }] = await Promise.all([
     sb.from("settings").select("key,value"),

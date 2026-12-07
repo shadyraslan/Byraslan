@@ -1,11 +1,11 @@
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can } from "@/lib/perms";
+import { getMe, canSee } from "@/lib/perms";
 import Importer from "./Importer";
 
 export default async function ItemsImport() {
   const me = await getMe();
-  if (!can(me, "items.edit")) redirect("/items");
+  if (!canSee(me, "items.edit")) redirect("/items");
   const sb = await supabaseServer();
   const [{ data: items }, { data: fams }, { data: bcs }, { data: prices }, { data: locs }, { data: sups }] = await Promise.all([
     sb.from("items").select("id,code,name,arm,unit,sold_by,kind,scale_plu,cost,shelf_days,active,family_id,tags,maker,size,reorder_min,reorder_qty,photo").order("id"),

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can } from "@/lib/perms";
+import { getMe, can, canSee } from "@/lib/perms";
 import { decidePriceChange } from "../actions";
 
 type C = { id: number; item_id: number; location_id: string; channel: string; old_price: number | null; new_price: number; old_cost: number | null; new_cost: number; ref: string | null; status: string; at: string; items: { name: string } | null; locations: { name: string } | null };
@@ -11,7 +11,7 @@ const n = (x: number | null) => (x == null ? "—" : Number(x).toLocaleString("e
 export default async function PriceChanges({ searchParams }: { searchParams: Promise<{ ref?: string }> }) {
   const { ref } = await searchParams;
   const me = await getMe();
-  if (!can(me, "prices.edit") && !can(me, "purchase.edit")) redirect("/dashboard");
+  if (!canSee(me, "prices.edit") && !canSee(me, "purchase.edit")) redirect("/dashboard");
   const sb = await supabaseServer();
   let q = sb.from("price_changes").select("id,item_id,location_id,channel,old_price,new_price,old_cost,new_cost,ref,status,at,items(name),locations(name)").order("id", { ascending: false }).limit(200);
   if (ref) q = q.eq("ref", ref);

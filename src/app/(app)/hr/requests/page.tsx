@@ -2,7 +2,7 @@ import Link from "next/link";
 import Choice from "@/components/Choice";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can } from "@/lib/perms";
+import { getMe, can, canSee } from "@/lib/perms";
 import Tabs, { Flash } from "../Tabs";
 import Selfie from "../Selfie";
 import DocReady from "./DocReady";
@@ -15,7 +15,7 @@ const d = (s: string) => new Date(s).toLocaleString("ar-EG", { day: "numeric", m
 export default async function Requests({ searchParams }: { searchParams: Promise<{ ok?: string; err?: string }> }) {
   const sp = await searchParams;
   const me = await getMe();
-  if (!can(me, "hr.pay") && !can(me, "hr.docs")) redirect("/dashboard");
+  if (!canSee(me, "hr.pay") && !canSee(me, "hr.docs")) redirect("/dashboard");
   const sb = await supabaseServer();
   const [{ data: disp }, { data: docs }, { data: people }] = await Promise.all([
     can(me, "hr.pay") ? sb.from("payslip_disputes").select("*, payslips(run_id, payroll_runs(month)), payslip_lines(label, amount, reason)").order("id", { ascending: false }).limit(100) : Promise.resolve({ data: [] }),

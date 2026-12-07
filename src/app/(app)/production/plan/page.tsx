@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can } from "@/lib/perms";
+import { getMe, can, canSee } from "@/lib/perms";
 
 type P = { item_id: number; name: string; unit: string; req: number; per: { loc: string; qty: number; trip_at: string; status: string }[]; fmin: number; stock: number; running: number; running_n: number; make: number; route: boolean; next: string | null };
 const r3 = (n: number) => Math.round(Number(n) * 1000) / 1000;
@@ -10,7 +10,7 @@ const t = (s: string) => new Date(s).toLocaleString("ar-EG", { timeZone: "Africa
 /** خطة الإنتاج: طلبات الفروع + الحد الأدنى للمصنع − الجاهز في المصنع − اللي بيتعمل دلوقتي */
 export default async function Plan() {
   const me = await getMe();
-  if (!["prod.orders", "stock.view", "trips.load"].some((p) => can(me, p))) redirect("/dashboard");
+  if (!["prod.orders", "stock.view", "trips.load"].some((p) => canSee(me, p))) redirect("/dashboard");
   const sb = await supabaseServer();
   const { data, error } = await sb.rpc("prod_plan");
   const P = (data ?? []) as P[];

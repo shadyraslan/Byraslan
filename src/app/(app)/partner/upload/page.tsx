@@ -1,11 +1,11 @@
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can } from "@/lib/perms";
+import { getMe, canSee } from "@/lib/perms";
 import Upload from "./Upload";
 
 export default async function UploadPage() {
   const me = await getMe();
-  if (!can(me, "partner.upload")) redirect("/partner");
+  if (!canSee(me, "partner.upload")) redirect("/partner");
   const sb = await supabaseServer();
   const [{ data: pbs }, { data: ps }, { data: locs }] = await Promise.all([
     sb.from("partner_branches").select("location_id,partner_id"),

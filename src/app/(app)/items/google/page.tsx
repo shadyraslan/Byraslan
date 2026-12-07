@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can } from "@/lib/perms";
+import { getMe, canSee } from "@/lib/perms";
 import Card from "./Card";
 
 const PER = 40;
@@ -10,7 +10,7 @@ const PER = 40;
  *  الصورة بتتظبط لوحدها (مربع أبيض والمنتج في النص) وتظهر في التطبيق على طول. */
 export default async function GooglePhotos({ searchParams }: { searchParams: Promise<{ fam?: string; p?: string; skipped?: string; recent?: string; q?: string }> }) {
   const me = await getMe();
-  if (!can(me, "items.edit")) redirect("/items");
+  if (!canSee(me, "items.edit")) redirect("/items");
   const sp = await searchParams;
   const page = Math.max(1, Number(sp.p) || 1);
   const skipped = sp.skipped === "1";

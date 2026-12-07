@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { getMe, can } from "@/lib/perms";
+import { getMe, canSee } from "@/lib/perms";
 import Link from "next/link";
 import { supabaseServer } from "@/lib/supabase/server";
 import Tabs from "../Tabs";
@@ -10,7 +10,7 @@ const KIND: Record<string, string> = { raw: "خامة", semi: "نص مصنع", m
 
 export default async function Specs({ searchParams }: { searchParams: Promise<{ err?: string; q?: string }> }) {
   const sp = await searchParams;
-  { const me_ = await getMe(); if (!(can(me_, "purchase.edit") || can(me_, "qa.approve"))) redirect("/dashboard"); }
+  { const me_ = await getMe(); if (!(canSee(me_, "purchase.edit") || canSee(me_, "qa.approve"))) redirect("/dashboard"); }
   const sb = await supabaseServer();
   const [{ data: items }, { data: specs }, { data: cur }, { data: isup }] = await Promise.all([
     // كروت الأصناف لأصناف الوزن بس — السوبر ماركت منتجات جاهزة مالهاش كارت

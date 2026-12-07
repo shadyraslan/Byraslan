@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { getMe, can } from "@/lib/perms";
+import { getMe, can, canSee } from "@/lib/perms";
 import { supabaseServer } from "@/lib/supabase/server";
 import CrateLabels from "./CrateLabels";
 
@@ -16,7 +16,7 @@ async function addCrates(fd: FormData) {
 export default async function Crates({ searchParams }: { searchParams: Promise<{ ok?: string; err?: string }> }) {
   const sp = await searchParams;
   const me = await getMe();
-  if (!(can(me, "stock.view") || can(me, "trips.load"))) redirect("/dashboard");
+  if (!(canSee(me, "stock.view") || canSee(me, "trips.load"))) redirect("/dashboard");
   const sb = await supabaseServer();
   const { data } = await sb.from("crates").select("id").eq("active", true).like("id", "CR-%").order("id");
   return (

@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can } from "@/lib/perms";
+import { getMe, can, canSee } from "@/lib/perms";
 import Tabs, { Flash } from "../Tabs";
 import { publishPolicy } from "../pay-actions";
 
@@ -8,7 +8,7 @@ import { publishPolicy } from "../pay-actions";
 export default async function Policy({ searchParams }: { searchParams: Promise<{ ok?: string; err?: string }> }) {
   const sp = await searchParams;
   const me = await getMe();
-  if (!can(me, "hr.view") && !can(me, "settings.edit")) redirect("/hr");
+  if (!canSee(me, "hr.view") && !canSee(me, "settings.edit")) redirect("/hr");
   const sb = await supabaseServer();
   const [{ data: pol }, { data: people }] = await Promise.all([
     sb.from("settings").select("value").eq("key", "hr.policy").maybeSingle(),

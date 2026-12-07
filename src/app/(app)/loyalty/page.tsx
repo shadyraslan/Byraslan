@@ -3,7 +3,7 @@ import SuggestInput from "@/components/SuggestInput";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can, need } from "@/lib/perms";
+import { getMe, can, need, canSee } from "@/lib/perms";
 
 type C = { id: number; name: string | null; phone: string; tier: string; company: string | null; balance: number; earned: number; redeemed: number; expiring_30: number; last: string | null };
 type H = { kind: string; points: number; at: string; note: string | null; expires_at: string | null; who: string | null; order_no: number | null; token: string | null };
@@ -49,7 +49,7 @@ async function setTier(fd: FormData) {
 export default async function Loyalty({ searchParams }: { searchParams: Promise<{ q?: string; c?: string; err?: string; ok?: string }> }) {
   const sp = await searchParams;
   const me = await getMe();
-  if (!["loyalty.edit", "loyalty.adjust", "cs.agent"].some((p) => can(me, p))) redirect("/dashboard");
+  if (!["loyalty.edit", "loyalty.adjust", "cs.agent"].some((p) => canSee(me, p))) redirect("/dashboard");
   const sb = await supabaseServer();
   const [{ data: list }, { data: cfgRow }, hist] = await Promise.all([
     sb.rpc("points_list", { p_q: sp.q ?? "" }),

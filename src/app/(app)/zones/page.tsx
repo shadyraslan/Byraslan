@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can, need } from "@/lib/perms";
+import { getMe, can, need, canSee } from "@/lib/perms";
 
 async function saveDistrict(fd: FormData) {
   "use server";
@@ -68,7 +68,7 @@ async function saveDelivery(fd: FormData) {
 export default async function Zones({ searchParams }: { searchParams: Promise<{ ok?: string; err?: string }> }) {
   const sp = await searchParams;
   const me = await getMe();
-  if (!can(me, "settings.edit") && !can(me, "orders.handle")) redirect("/dashboard");
+  if (!canSee(me, "settings.edit") && !canSee(me, "orders.handle")) redirect("/dashboard");
   const edit = can(me, "settings.edit");
   const sb = await supabaseServer();
   const [{ data: ds }, { data: locs }, { data: miss }, { data: addrs }] = await Promise.all([

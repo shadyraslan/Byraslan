@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can } from "@/lib/perms";
+import { getMe, can, canSee } from "@/lib/perms";
 import { saveStaffDoc, saveDocTypes } from "../more-actions";
 import Photo from "./Photo";
 
@@ -12,7 +12,7 @@ const ST: Record<string, [string, string]> = { expired: ["خلصت", "var(--bad)
 export default async function StaffDocs({ searchParams }: { searchParams: Promise<{ ok?: string; err?: string; f?: string }> }) {
   const sp = await searchParams;
   const me = await getMe();
-  if (!can(me, "hr.staffdocs") && !can(me, "hr.view")) redirect("/dashboard");
+  if (!canSee(me, "hr.staffdocs") && !canSee(me, "hr.view")) redirect("/dashboard");
   const sb = await supabaseServer();
   const [{ data }, { data: cfg }, { data: locs }] = await Promise.all([
     sb.rpc("docs_status", { p_user: null }),

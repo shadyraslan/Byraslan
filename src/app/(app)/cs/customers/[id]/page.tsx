@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can } from "@/lib/perms";
+import { getMe, can, canSee } from "@/lib/perms";
 import { editCustomer, saveAddress, removeAddress } from "../../actions";
 import CustMoney from "./CustMoney";
 
@@ -15,7 +15,7 @@ export default async function Customer({ params, searchParams }: { params: Promi
   const { id } = await params;
   const sp = await searchParams;
   const me = await getMe();
-  if (!can(me, "cs.agent") && !can(me, "orders.handle")) redirect("/dashboard");
+  if (!canSee(me, "cs.agent") && !canSee(me, "orders.handle")) redirect("/dashboard");
   const sb = await supabaseServer();
   const cid = Number(id);
   const { data: c } = await sb.from("customers").select("id,phone,name,notes,company,tax_no,tier,created_at,auth_id").eq("id", cid).maybeSingle();

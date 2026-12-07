@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can } from "@/lib/perms";
+import { getMe, canSee } from "@/lib/perms";
 import PrintBtn from "../campaign/[id]/PrintBtn";
 import XlsBtn from "./XlsBtn";
 
@@ -20,7 +20,7 @@ const money = (n: number) => Math.round(n).toLocaleString("en");
 export default async function BookingsPrint({ searchParams }: { searchParams: Promise<Sp> }) {
   const sp = await searchParams;
   const me = await getMe();
-  if (!can(me, "orders.handle") && !can(me, "orders.booking") && !can(me, "cs.agent")) redirect("/dashboard");
+  if (!canSee(me, "orders.handle") && !canSee(me, "orders.booking") && !canSee(me, "cs.agent")) redirect("/dashboard");
   const type = sp.type === "detail" ? "detail" : "sum";
   const from = sp.from ?? cairo(new Date(Date.now() + 86400000)), to = sp.to ?? from;
   const sb = await supabaseServer();
