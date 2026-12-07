@@ -1,6 +1,6 @@
 import { supabaseServer } from "@/lib/supabase/server";
 import { getMe, can } from "@/lib/perms";
-import { grant, revoke } from "./actions";
+import { grant, grantGroup, revoke, revokeGroup, removeStaff } from "./actions";
 import { resetStaffPassword, setStaffActive, updateStaff, viewAs } from "./staff";
 import NewStaff, { WorkPlace } from "./NewStaff";
 
@@ -9,7 +9,7 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
   const me = await getMe();
   const sb = await supabaseServer();
   const [{ data: users }, { data: perms }, { data: grants }, { data: locs }, { data: sups }] = await Promise.all([
-    sb.from("profiles").select("id,name,is_owner,phone,job,home_loc,active,login,work_place,supplier_id").order("name"),
+    sb.from("profiles").select("id,name,is_owner,phone,job,home_loc,active,login,work_place,supplier_id").is("deleted_at", null).eq("is_test", false).order("name"),
     sb.from("permissions").select("id,grp,label").order("grp"),
     sb.from("grants").select("user_id,perm,until,max_amount,granted_by"),
     sb.from("locations").select("id,name").eq("active", true).neq("type", "section").order("sort"),
@@ -49,6 +49,7 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
                 {me?.isOwner && u.active !== false && <form action={viewAs}><input type="hidden" name="id" value={u.id} /><button className="btn" style={{ height: 34 }}>👁 جرّب كأنه هو</button></form>}
                 <form action={resetStaffPassword} className="row" style={{ gap: 6 }}><input type="hidden" name="id" value={u.id} /><input name="password" placeholder="رقم سري جديد" inputMode="numeric" dir="ltr" style={{ width: 130, height: 34 }} /><button className="btn" style={{ height: 34 }}>غيّر</button></form>
                 <form action={setStaffActive}><input type="hidden" name="id" value={u.id} /><input type="hidden" name="active" value={u.active === false ? "1" : "0"} /><button className="btn" style={{ height: 34 }}>{u.active === false ? "رجّعه" : "وقّف الحساب"}</button></form>
+                {me?.isOwner && <form action={removeStaff}><input type="hidden" name="id" value={u.id} /><button className="btn" style={{ height: 34, color: "var(--bad)" }} title="الحساب يتقفل ويختفي من هنا، وحركاته القديمة بتفضل">🗑 احذف الحساب</button></form>}
               </div>
             )}
             {!u.is_owner && (
@@ -69,6 +70,14 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
                     <label className="fld">لحد (اختياري)<input type="date" name="until" /></label>
                     <label className="fld">حد المبلغ (اختياري)<input name="max_amount" inputMode="decimal" style={{ width: 110 }} /></label>
                     <button className="btn pri">اديها</button>
+                  </form>
+                )}
+                {edit && (
+                  <form className="row" style={{ marginTop: 6 }}>
+                    <input type="hidden" name="user_id" value={u.id} />
+                    <label className="fld">مجموعة كاملة<select name="grp">{grps.map((g) => <option key={g} value={g}>{g} ({(perms ?? []).filter((p) => p.grp === g).length})</option>)}</select></label>
+                    <button className="btn" formAction={grantGroup}>اديله المجموعة كلها</button>
+                    <button className="btn ghost" formAction={revokeGroup}>اسحب المجموعة</button>
                   </form>
                 )}
               </>

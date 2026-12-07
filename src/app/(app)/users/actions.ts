@@ -1,5 +1,6 @@
 "use server";
-import { need } from "@/lib/perms";
+import { need, getMe } from "@/lib/perms";
+import { supabaseAdmin } from "@/lib/supabase/admin";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
@@ -28,4 +29,48 @@ export async function revoke(fd: FormData) {
   const { error } = await sb.rpc("secure_revoke", { p_target: String(fd.get("user_id")), p_perm: String(fd.get("perm")) });
   revalidatePath("/users");
   if (error) redirect(`/users?err=${encodeURIComponent(msg(error))}`);
+}
+
+/** مجموعة صلاحيات مرة واحدة (زي «الأصناف» كلها): بتتدّي صلاحية صلاحية بنفس قواعد secure_grant،
+ *  واللي مايتديش (أكبر من صلاحياتك مثلاً) بيتقال في الآخر */
+export async function grantGroup(fd: FormData) {
+  await need("users.manage");
+  const sb = await supabaseServer();
+  const user = String(fd.get("user_id")), grp = String(fd.get("grp"));
+  const { data: perms } = await sb.from("permissions").select("id,label").eq("grp", grp);
+  const bad: string[] = [];
+  for (const p of perms ?? []) {
+    const { error } = await sb.rpc("secure_grant", { p_target: user, p_perm: p.id, p_until: null, p_max_amount: null });
+    if (error) bad.push(`${p.label}: ${msg(error)}`);
+  }
+  revalidatePath("/users");
+  if (bad.length) redirect(`/users?err=${encodeURIComponent(`اتدّى ${(perms?.length ?? 0) - bad.length} من ${perms?.length ?? 0} — ومادّتش: ${bad.join(" · ")}`)}`);
+  redirect(`/users?ok=${encodeURIComponent(`اتدّت مجموعة «${grp}» كلها (${perms?.length ?? 0} صلاحية)`)}`);
+}
+
+export async function revokeGroup(fd: FormData) {
+  await need("users.manage");
+  const sb = await supabaseServer();
+  const user = String(fd.get("user_id")), grp = String(fd.get("grp"));
+  const { data: perms } = await sb.from("permissions").select("id").eq("grp", grp);
+  const { data: mine } = await sb.from("grants").select("perm").eq("user_id", user);
+  const have = new Set((mine ?? []).map((g) => g.perm));
+  for (const p of perms ?? []) if (have.has(p.id)) await sb.rpc("secure_revoke", { p_target: user, p_perm: p.id });
+  revalidatePath("/users");
+  redirect(`/users?ok=${encodeURIComponent(`اتسحبت مجموعة «${grp}»`)}`);
+}
+
+/** حذف حساب (للمالك): حذف ناعم — يتقفل ويختفي من القايمة، وحركاته القديمة بتفضل */
+export async function removeStaff(fd: FormData) {
+  const me = await getMe();
+  if (!me?.isOwner) redirect(`/users?err=${encodeURIComponent("الحذف للمالك بس")}`);
+  const id = String(fd.get("id"));
+  if (id === me!.id) redirect(`/users?err=${encodeURIComponent("مينفعش تحذف حسابك")}`);
+  const admin = supabaseAdmin();
+  if (admin) await admin.auth.admin.updateUserById(id, { ban_duration: "876000h" });
+  const db = admin ?? (await supabaseServer());
+  const { error } = await db.from("profiles").update({ active: false, deleted_at: new Date().toISOString() }).eq("id", id).eq("is_owner", false);
+  revalidatePath("/users");
+  if (error) redirect(`/users?err=${encodeURIComponent(msg(error))}`);
+  redirect(`/users?ok=${encodeURIComponent("الحساب اتحذف")}`);
 }
