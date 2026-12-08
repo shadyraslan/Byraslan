@@ -3,18 +3,21 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { supabaseServer } from "@/lib/supabase/server";
 import { getMe, can, canSee } from "@/lib/perms";
+import ComplaintForm from "./ComplaintForm";
 
 const back = (e: { message: string } | null, f: string) => redirect(`/complaints?f=${f}${e ? `&err=${encodeURIComponent(e.message.replace(/^.*?ERROR:\s*/, ""))}` : "&ok=1"}`);
 async function add(fd: FormData) {
   "use server";
   const sb = await supabaseServer();
-  const { error } = await sb.rpc("complaint_add", { p_order_no: fd.get("order") ? Number(fd.get("order")) : null, p_phone: String(fd.get("phone") || ""), p_name: String(fd.get("name") || ""), p_source: String(fd.get("source") || "phone"), p_reason: String(fd.get("reason") || ""), p_details: String(fd.get("details") || ""), p_loc: String(fd.get("loc") || "") });
+  const { error } = await sb.rpc("complaint_add", { p_order_no: fd.get("order") ? Number(fd.get("order")) : null, p_phone: String(fd.get("phone") || ""), p_name: String(fd.get("name") || ""), p_source: String(fd.get("source") || "phone"), p_reason: String(fd.get("reason") || ""), p_details: String(fd.get("details") || ""), p_loc: String(fd.get("loc") || ""), p_ticket: fd.get("ticket") ? Number(fd.get("ticket")) : null });
   revalidatePath("/complaints"); back(error, "new");
 }
 async function act(fd: FormData) {
   "use server";
   const sb = await supabaseServer();
-  const { error } = await sb.rpc("complaint_act", { p_id: Number(fd.get("id")), p_act: String(fd.get("act")), p_note: String(fd.get("note") || "") });
+  let { error } = await sb.rpc("complaint_act", { p_id: Number(fd.get("id")), p_act: String(fd.get("act")), p_note: String(fd.get("note") || "") });
+  // «اتحلت والعميل راضي»: بتتحل وتتقفل في خطوة واحدة
+  if (!error && fd.get("act") === "resolve" && fd.get("close") === "1") ({ error } = await sb.rpc("complaint_act", { p_id: Number(fd.get("id")), p_act: "close", p_note: "العميل راضي (اتقفلت مع الحل)" }));
   revalidatePath("/complaints"); back(error, String(fd.get("f") || "new"));
 }
 
@@ -27,11 +30,11 @@ type Row = {
 type Ev = { complaint_id: number; kind: string; note: string | null; by: string | null; at: string };
 const SRC: Record<string, string> = { app: "التطبيق", phone: "تليفون", whatsapp: "واتساب", branch: "في الفرع", staff: "موظف" };
 const EV: Record<string, string> = { add: "اتسجلت", resolve: "اتحلت", close: "اتقفلت", reopen: "اتفتحت تاني", note: "ملاحظة" };
-const F: [string, string][] = [["new", "مفتوحة"], ["resolved", "اتحلت — مستنية تأكيد العميل"], ["done", "مقفولة"]];
+const F: [string, string][] = [["new", "مفتوحة"], ["resolved", "اتحلت — مستنية تأكيد العميل (القفل من هنا)"], ["done", "مقفولة"]];
 const dt = (s: string) => new Date(s).toLocaleString("ar-EG", { timeZone: "Africa/Cairo", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 
 /** الشكاوى: أي حد من خدمة العملاء أو الفرع يسجّل ← اللي اتعامل معاها يدوس «اتحلت» ويكتب الحل ← خدمة العملاء تقفلها بعد ما العميل يأكد ← إعادة الفتح بصلاحية. كل خطوة متسجّل مين وإمتى */
-export default async function Complaints({ searchParams }: { searchParams: Promise<{ f?: string; ok?: string; err?: string }> }) {
+export default async function Complaints({ searchParams }: { searchParams: Promise<{ f?: string; ok?: string; err?: string; new?: string; phone?: string; name?: string; ticket?: string; src?: string; oid?: string }> }) {
   const sp = await searchParams;
   const me = await getMe();
   if (!["orders.handle", "cs.agent", "complaints.add", "complaints.resolve", "complaints.close"].some((p) => canSee(me, p))) redirect("/dashboard");
@@ -44,6 +47,7 @@ export default async function Complaints({ searchParams }: { searchParams: Promi
     sb.from("profiles").select("id,name"),
   ]);
   const R = (data ?? []) as unknown as Row[];
+  const oNo = sp.oid ? String((await sb.from("online_orders").select("no").eq("id", Number(sp.oid)).maybeSingle()).data?.no ?? "") : undefined;
   const ids = R.map((r) => r.id);
   const { data: evs } = ids.length ? await sb.from("complaint_events").select("complaint_id,kind,note,by,at").in("complaint_id", ids).order("at") : { data: [] };
   const E = (evs ?? []) as Ev[];
@@ -60,23 +64,7 @@ export default async function Complaints({ searchParams }: { searchParams: Promi
       {sp.err && <div className="badmsg">{sp.err}</div>}
       {sp.ok && <div className="okmsg">اتسجّل</div>}
       <div className="row" style={{ marginBottom: 10 }}>{F.map(([k, l]) => <Link key={k} className={f === k ? "btn pri" : "btn"} href={`/complaints?f=${k}`} style={{ display: "inline-grid", placeItems: "center" }}>{l} ({n(k)})</Link>)}</div>
-      {canAdd && (
-        <details className="card">
-          <summary><b>+ سجّل شكوى</b></summary>
-          <form action={add} style={{ display: "grid", gap: 8, marginTop: 8 }}>
-            <div className="row">
-              <label className="fld">رقم الطلب (لو فيه)<input name="order" inputMode="numeric" dir="ltr" style={{ width: 110 }} /></label>
-              <label className="fld">موبايل العميل<input name="phone" inputMode="tel" dir="ltr" style={{ width: 140 }} /></label>
-              <label className="fld">اسمه<input name="name" /></label>
-              <label className="fld">جت منين<select name="source">{Object.entries(SRC).filter(([k]) => k !== "app").map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
-              <label className="fld">الفرع<select name="loc"><option value="">من الطلب</option>{(locs ?? []).map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
-            </div>
-            <label className="fld">الشكوى عن إيه<input name="reason" required placeholder="مثلاً: الوزن ناقص، التوصيل اتأخر، المنتج مش طازة" /></label>
-            <label className="fld">التفاصيل<textarea name="details" rows={2} /></label>
-            <button className="btn pri" style={{ justifySelf: "start" }}>سجّل</button>
-          </form>
-        </details>
-      )}
+      {canAdd && <ComplaintForm action={add} locs={(locs ?? []) as { id: string; name: string }[]} init={{ phone: sp.phone, name: sp.name, ticket: sp.ticket, src: sp.src, orderNo: oNo, open: sp.new === "1" }} />}
       {R.map((r) => {
         const ev = E.filter((e) => e.complaint_id === r.id);
         const phone = r.phone ?? r.online_orders?.customers?.phone;
@@ -95,7 +83,7 @@ export default async function Complaints({ searchParams }: { searchParams: Promi
             {r.resolution && <div style={{ background: "rgba(22,163,74,.12)", borderRadius: 8, padding: "4px 8px" }}>✓ الحل: {r.resolution} <span className="muted">— {PN.get(r.resolved_by ?? "") ?? ""}</span></div>}
             <div className="muted" style={{ fontSize: 12.5 }}>{ev.map((e) => `${EV[e.kind] ?? e.kind}: ${PN.get(e.by ?? "") ?? "العميل"} ${dt(e.at)}${e.note && e.kind !== "add" && e.kind !== "resolve" ? ` (${e.note})` : ""}`).join(" ← ")}</div>
             <div className="row">
-              {r.status === "new" && canRes && <form action={act} className="row" style={{ gap: 4 }}><input type="hidden" name="id" value={r.id} /><input type="hidden" name="act" value="resolve" /><input type="hidden" name="f" value={f} /><input name="note" placeholder="اتحلت إزاي؟ (إجباري)" required style={{ width: 260 }} /><button className="btn pri" style={{ height: 34 }}>اتحلت</button></form>}
+              {r.status === "new" && canRes && <form action={act} className="row" style={{ gap: 4 }}><input type="hidden" name="id" value={r.id} /><input type="hidden" name="act" value="resolve" /><input type="hidden" name="f" value={f} /><input name="note" placeholder="اتحلت إزاي؟ (إجباري)" required style={{ width: 260 }} /><button className="btn pri" style={{ height: 34 }}>اتحلت</button>{canClose && <label className="row" style={{ gap: 4, fontSize: 13 }}><input type="checkbox" name="close" value="1" /> والعميل راضي — اقفلها على طول</label>}</form>}
               {r.status === "resolved" && canClose && <form action={act} className="row" style={{ gap: 4 }}><input type="hidden" name="id" value={r.id} /><input type="hidden" name="act" value="close" /><input type="hidden" name="f" value={f} /><input name="note" placeholder="العميل قال إيه؟" style={{ width: 200 }} /><button className="btn pri" style={{ height: 34 }}>كلّمت العميل وراضي — اقفل</button></form>}
               {r.status !== "new" && canReopen && <form action={act} className="row" style={{ gap: 4 }}><input type="hidden" name="id" value={r.id} /><input type="hidden" name="act" value="reopen" /><input type="hidden" name="f" value={f} /><input name="note" placeholder="سبب إعادة الفتح" required style={{ width: 180 }} /><button className="btn" style={{ height: 34 }}>افتحها تاني</button></form>}
               <form action={act} className="row" style={{ gap: 4, marginInlineStart: "auto" }}><input type="hidden" name="id" value={r.id} /><input type="hidden" name="act" value="note" /><input type="hidden" name="f" value={f} /><input name="note" placeholder="ملاحظة" style={{ width: 160 }} /><button className="btn" style={{ height: 34 }}>ضيف</button></form>

@@ -13,7 +13,7 @@ const TZ: Record<string, string> = { sent: "اتبعت لتودزي…", searchi
   done: "اتسلّم للعميل", cancelling: "بيتلغى من تودزي…", cancelled: "اتلغى من تودزي", nocourier: "مفيش كابتن قبل", failed: "تودزي ماقبلش الطلب", returned: "رجع مع الكابتن" };
 type Rider = { id: number; name: string; kind: string; location_id: string | null };
 const METHODS: [string, string][] = [["cash", "كاش"], ["instapay", "إنستاباي"], ["wallet", "محفظة"], ["card", "فيزا"], ["balance", "من رصيد العميل"]];
-const KIND: Record<string, string> = { own: "طيارنا", tudzi: "تودزي", other: "خارجي" };
+const KIND: Record<string, string> = { own: "طيارنا", tudzi: "تودزي", other: "خارجي (مش تبعنا — الكاش بيتسجل عليه لحد ما يسلّمه)" };
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
 export default function OrderClose({ o, onDone }: { o: CloseO; onDone: (msg: string) => void }) {
@@ -23,12 +23,17 @@ export default function OrderClose({ o, onDone }: { o: CloseO; onDone: (msg: str
   const [disc, setDisc] = useState(String(o.branch_discount || ""));
   const [why, setWhy] = useState(o.branch_discount_note ?? "");
   const [waive, setWaive] = useState(o.fee_orig != null);
+  // رسوم توصيل اتنست من خدمة العملاء: الفرع يحطها
+  const [feeIn, setFeeIn] = useState(String(o.fee_orig ?? o.fee));
+  const [pct, setPct] = useState("");
+  const [clearPromo, setClearPromo] = useState(false);
   const [rnote, setRnote] = useState(o.rider_note ?? "");
   const [riders, setRiders] = useState<Rider[]>([]);
   const [rider, setRider] = useState<string>(o.rider_id ? String(o.rider_id) : "");
   const [newR, setNewR] = useState({ name: "", phone: "", kind: "own" });
-  const fee = waive ? 0 : Number(o.fee_orig ?? o.fee);
-  const total = Math.max(r2(o.sub + fee - Number(o.discount || 0) - (Number(disc) || 0)), 0);
+  const fee = waive ? 0 : Number(feeIn || 0);
+  const promo = clearPromo ? 0 : Number(o.discount || 0);
+  const total = Math.max(r2(o.sub + fee - promo - (Number(disc) || 0)), 0);
   const def = o.pay_method === "card" ? "card" : o.pay_method === "instapay" ? "instapay" : o.pay_method === "wallet" ? "wallet" : "cash";
   const [pays, setPays] = useState<{ m: string; a: string }[]>([{ m: def, a: "" }]);
   const open = !["delivered", "cancelled"].includes(o.status);
@@ -50,7 +55,7 @@ export default function OrderClose({ o, onDone }: { o: CloseO; onDone: (msg: str
     if (error) return setErr(error.message.replace(/^.*?ERROR:\s*/, ""));
     onDone(ok);
   };
-  const saveAdj = () => call(() => sb.rpc("order_adjust", { p_id: o.id, p_discount: Number(disc) || 0, p_note: why, p_waive_fee: waive, p_rider_note: rnote }), "اتحفظ");
+  const saveAdj = () => call(() => sb.rpc("order_adjust", { p_id: o.id, p_discount: Number(disc) || 0, p_note: why, p_waive_fee: waive, p_rider_note: rnote, p_fee: waive ? null : Number(feeIn || 0), p_clear_promo: clearPromo }), "اتحفظ");
   const addRider = async () => {
     setBusy(true); setErr(null);
     const { data, error } = await sb.rpc("rider_save", { p_id: null, p_name: newR.name, p_phone: newR.phone, p_kind: newR.kind, p_loc: o.loc });
@@ -69,13 +74,18 @@ export default function OrderClose({ o, onDone }: { o: CloseO; onDone: (msg: str
         <summary><b>خصم / توصيل / ملاحظة للطيار</b></summary>
         <div style={{ display: "grid", gap: 8, marginTop: 8 }}>
           <div className="row">
-            <label className="fld">خصم من الفرع (ج)<input value={disc} onChange={(e) => setDisc(e.target.value)} inputMode="decimal" dir="ltr" style={{ width: 110 }} /></label>
+            <label className="fld">خصم من الفرع (ج)<input value={disc} onChange={(e) => { setDisc(e.target.value); setPct(o.sub ? String(r2(((Number(e.target.value) || 0) / o.sub) * 100)) : ""); }} inputMode="decimal" dir="ltr" style={{ width: 100 }} /></label>
+            <label className="fld">أو نسبة ٪<input value={pct} onChange={(e) => { setPct(e.target.value); setDisc(String(r2((o.sub * (Number(e.target.value) || 0)) / 100))); }} inputMode="decimal" dir="ltr" style={{ width: 70 }} /></label>
             <label className="fld" style={{ flex: 1 }}>سبب الخصم<input value={why} onChange={(e) => setWhy(e.target.value)} placeholder="مثلاً: تأخير، صنف ناقص" /></label>
           </div>
-          <label className="row" style={{ gap: 6 }}><input type="checkbox" checked={waive} onChange={(e) => setWaive(e.target.checked)} /> إلغاء رسوم التوصيل ({Number(o.fee_orig ?? o.fee)} ج)</label>
+          <div className="row" style={{ gap: 10, alignItems: "center" }}>
+            <label className="fld">رسوم التوصيل (ج)<input value={feeIn} onChange={(e) => setFeeIn(e.target.value)} disabled={waive} inputMode="decimal" dir="ltr" style={{ width: 90 }} /></label>
+            <label className="row" style={{ gap: 6 }}><input type="checkbox" checked={waive} onChange={(e) => setWaive(e.target.checked)} /> إلغاء رسوم التوصيل</label>
+          </div>
+          {Number(o.discount || 0) > 0 && <label className="row" style={{ gap: 6 }}><input type="checkbox" checked={clearPromo} onChange={(e) => setClearPromo(e.target.checked)} /> الغي خصم التطبيق / البروموكود ({Number(o.discount)} ج)</label>}
           <label className="fld">ملاحظة للطيار<input value={rnote} onChange={(e) => setRnote(e.target.value)} placeholder="مثلاً: كلّم العميل قبل ما توصل" /></label>
           <button className="btn" disabled={busy} onClick={saveAdj} style={{ justifySelf: "start" }}>احفظ</button>
-          <div className="muted" style={{ fontSize: 12.5 }}>الخصم وإلغاء التوصيل بصلاحية — وبيتسجّل مين عملها.</div>
+          <div className="muted" style={{ fontSize: 12.5 }}>لو خدمة العملاء نسيت التوصيل اكتبه هنا. الخصم وإلغاء التوصيل وإلغاء خصم التطبيق بصلاحية — وبيتسجّل مين عملها. وممكن تعدّل حتى بعد ما الطلب يخرج مع الطيار، قبل التحصيل.</div>
         </div>
       </details>
 
@@ -124,6 +134,10 @@ export default function OrderClose({ o, onDone }: { o: CloseO; onDone: (msg: str
       {o.status === "out" && !tzLive && (
         <div className="card" style={{ display: "grid", gap: 8 }}>
           <div className="row" style={{ justifyContent: "space-between" }}><b>التحصيل</b><b className="num" style={{ fontSize: 20 }}>{total} ج</b></div>
+          {(Number(disc) > 0 || Number(o.discount || 0) > 0) && <div className="row" style={{ gap: 6 }}>
+            {Number(disc) > 0 && <button className="btn" style={{ height: 30 }} disabled={busy} onClick={() => { setDisc("0"); setPct(""); call(() => sb.rpc("order_adjust", { p_id: o.id, p_discount: 0, p_note: "", p_waive_fee: waive, p_rider_note: rnote }), "الخصم اتلغى"); }}>الغي خصم الفرع ({disc} ج)</button>}
+            {Number(o.discount || 0) > 0 && <button className="btn" style={{ height: 30 }} disabled={busy} onClick={() => call(() => sb.rpc("order_adjust", { p_id: o.id, p_discount: Number(disc) || 0, p_note: why, p_waive_fee: waive, p_rider_note: rnote, p_clear_promo: true }), "خصم التطبيق اتلغى")}>الغي خصم التطبيق ({Number(o.discount)} ج)</button>}
+          </div>}
           {o.pay_method === "credit" ? <div className="muted">الطلب ده آجل على حساب العميل — مفيش تحصيل دلوقتي.</div> : (
             <>
               {pays.map((p, i) => (

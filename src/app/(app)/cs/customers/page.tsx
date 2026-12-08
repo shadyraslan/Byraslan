@@ -36,7 +36,7 @@ export default async function CsCustomers({ searchParams }: { searchParams: Prom
           </div>
           <div className="row">
             <label className="fld">المنطقة<select name="district"><option value="">—</option>{(dists ?? []).map((d) => <option key={d.id} value={d.id}>{d.city} — {d.name}</option>)}</select></label>
-            <label className="fld">اسم العنوان<input name="label" placeholder="البيت / الشغل" /></label>
+            <label className="fld">نوع العنوان<select name="label" defaultValue="البيت"><option value="البيت">🏠 البيت</option><option value="الشغل">💼 الشغل</option><option value="مكان تاني">📍 مكان تاني</option></select></label>
           </div>
           <label className="fld">العنوان (الشارع ورقم العمارة)<input name="address" /></label>
           <div className="row">

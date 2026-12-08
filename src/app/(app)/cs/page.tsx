@@ -9,10 +9,14 @@ export default async function Cs({ searchParams }: { searchParams: Promise<{ t?:
   const me = await getMe();
   if (!canSee(me, "cs.agent") && !canSee(me, "cs.manage")) redirect("/dashboard");
   const sb = await supabaseServer();
-  const [{ data: S }, { data: agents }] = await Promise.all([
+  const [{ data: S }, { data: allStaff }, { data: G }] = await Promise.all([
     sb.from("settings").select("key,value").in("key", ["cs.canned", "cs.sla_minutes", "app.support", "cs.bot_open", "cs.bot_close"]),
-    sb.from("profiles").select("id,name").eq("active", true).order("name"),
+    sb.from("profiles").select("id,name,job").eq("active", true).is("deleted_at", null).order("name"),
+    sb.from("grants").select("user_id,perm").in("perm", ["cs.agent", "cs.manage", "hr.view", "hr.messages"]),
   ]);
+  // التوزيع على خدمة العملاء والـ HR بس (بالصلاحية أو بالوظيفة)
+  const ok = new Set((G ?? []).map((g) => g.user_id as string));
+  const agents = (allStaff ?? []).filter((p) => ok.has(p.id) || /خدم[هة] عملاء|HR|موارد بشري/i.test(String(p.job ?? "")));
   const g = (k: string) => (S ?? []).find((s) => s.key === k)?.value;
   const canned = (g("cs.canned") ?? []) as string[];
   const sla = Number(g("cs.sla_minutes") ?? 15);

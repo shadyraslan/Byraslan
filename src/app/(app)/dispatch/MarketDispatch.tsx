@@ -36,6 +36,14 @@ export default function MarketDispatch({ locs, home }: { locs: { id: string; nam
     setMsg(error ? { ok: false, t: msgOf(error) } : { ok: !String(data).includes("⚠️"), t: String(data) });
     load();
   };
+  // «خلّصت الطلب»: كل الأصناف اللي فاضلة بتتسجّل بالكمية المطلوبة، والطلب ينزل تحت في «طلبات خلصت»
+  const finish = async (x: O) => {
+    for (const l of x.lines.filter((l) => !l.recv && !(l.picked ?? 0))) {
+      const { error } = await sb.rpc("market_pick", { p_order: x.id, p_line: l.line, p_qty: l.qty });
+      if (error) { setMsg({ ok: false, t: msgOf(error) }); return load(); }
+    }
+    setMsg({ ok: true, t: `✓ طلب #${x.no} اتجهّز — نزل تحت في «طلبات خلصت»` }); setCur(null); load();
+  };
   const onScan = async (raw: string) => {
     if (!o) return setMsg({ ok: false, t: "افتح طلب الأول" });
     const { data, error } = await sb.rpc("market_scan", { p_order: o.id, p_code: raw });
@@ -50,13 +58,21 @@ export default function MarketDispatch({ locs, home }: { locs: { id: string; nam
       <div className="note" style={{ marginBottom: 12 }}>هنا أصناف السوبر ماركت بس في طلبات الفرع. جهّز كل طلب (امسح باركود الصنف أو اكتب الكمية)، والكاشير هيلاقيها عنده «اتجهّزت» ويدوس «استلمها». منتجات روستوز بتتجهّز بالعلب عند الكاشير زي ما هي.</div>
       <div style={{ display: "grid", gridTemplateColumns: "minmax(240px, 320px) 1fr", gap: 12 }}>
         <div style={{ display: "grid", gap: 8, alignContent: "start" }}>
-          {L.map((x) => (
+          {L.filter((x) => !done(x)).map((x) => (
             <button key={x.id} onClick={() => { setCur(x.id); setMsg(null); }} className="card" style={{ textAlign: "right", cursor: "pointer", border: x.id === cur ? "2px solid var(--y)" : undefined, display: "grid", gap: 2, margin: 0 }}>
               <div className="row" style={{ justifyContent: "space-between" }}><b className="num">#{x.no}</b><span className="pill" style={done(x) ? { color: "var(--good)" } : undefined}>{done(x) ? "✓ متجهّز" : `${x.lines.filter((l) => !l.recv && !(l.picked ?? 0)).length} صنف فاضل`}</span></div>
               <div>{x.customer} <span className="muted">· {ST[x.status] ?? x.status}</span></div>
               {x.slot && <div className="muted" style={{ fontSize: 12 }}>📅 حجز الساعة {x.slot}</div>}
             </button>))}
-          {!L.length && <div className="card muted">مفيش طلبات فيها أصناف سوبر ماركت</div>}
+          {!L.length && <div className="card muted">مفيش طلبات فيها أصناف سوبر ماركت دلوقتي. الحجوزات بتظهر هنا من وقت تجهيزها (قبل ميعادها بـ٣ ساعات).</div>}
+          {L.some(done) && (
+            <details className="card" style={{ margin: 0 }}>
+              <summary><b>✓ طلبات خلصت ({L.filter(done).length})</b> <span className="muted" style={{ fontSize: 12 }}>مستنية الكاشير يستلمها</span></summary>
+              <div style={{ display: "grid", gap: 6, marginTop: 6 }}>
+                {L.filter(done).map((x) => <button key={x.id} className="btn" style={{ justifyContent: "space-between", display: "flex", height: "auto", padding: "6px 10px" }} onClick={() => { setCur(x.id); setMsg(null); }}><b className="num">#{x.no}</b><span>{x.customer}</span></button>)}
+              </div>
+            </details>
+          )}
         </div>
         <div>
           {!o ? <div className="card muted">اختار طلب</div> : (
@@ -84,7 +100,8 @@ export default function MarketDispatch({ locs, home }: { locs: { id: string; nam
                     </tr>);
                 })}</tbody>
               </table>
-              {done(o) && <div className="okmsg">الطلب ده متجهّز — سلّم الشنطة للكاشير</div>}
+              {done(o) ? <div className="okmsg">الطلب ده متجهّز — سلّم الشنطة للكاشير</div>
+                : <button className="btn pri" style={{ height: 46, justifySelf: "start" }} onClick={() => finish(o)}>✅ خلّصت الطلب كله (كل صنف بالكمية المطلوبة)</button>}
             </div>
           )}
           {msg && <div className={msg.ok ? "okmsg" : "badmsg"} style={{ marginTop: 8 }}>{msg.t}</div>}

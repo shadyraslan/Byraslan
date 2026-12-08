@@ -36,7 +36,7 @@ export default async function Customer({ params, searchParams }: { params: Promi
     <form action={saveAddress} style={{ display: "grid", gap: 8 }}>
       <input type="hidden" name="customer" value={cid} />{a && <input type="hidden" name="aid" value={a.id} />}
       <div className="row">
-        <label className="fld">اسم العنوان<input name="label" defaultValue={a?.label ?? ""} placeholder="البيت / الشغل" style={{ width: 130 }} /></label>
+        <label className="fld">نوع العنوان<select name="label" defaultValue={["البيت", "الشغل"].includes(a?.label ?? "") ? a?.label ?? "البيت" : a?.label ? "مكان تاني" : "البيت"}><option value="البيت">🏠 البيت</option><option value="الشغل">💼 الشغل</option><option value="مكان تاني">📍 مكان تاني</option></select></label>
         <label className="fld" style={{ flex: 1 }}>المنطقة<select name="district" required defaultValue={a?.district_id ?? ""}><option value="" disabled>اختار</option>{D.map((d) => <option key={d.id} value={d.id}>{d.city} — {d.name}</option>)}</select></label>
       </div>
       <label className="fld">العنوان (الشارع ورقم العمارة)<input name="address" required defaultValue={a?.address ?? ""} /></label>

@@ -104,7 +104,7 @@ export default function Inbox({ me, canned, sla, agents, manage, openId }: { me:
               <button className="btn" onClick={() => reply("solved")}>✅ اتحلّت</button>
               <label className="row" style={{ gap: 4 }}><input type="checkbox" checked={note} onChange={(e) => setNote(e.target.checked)} /> ملاحظة داخلية</label>
               <a className="btn" href={`/cs/new?phone=${t.phone}`}>+ طلب للعميل ده</a>
-              {(t.topic === "issue" || t.topic === "refund") && <a className="btn" href="/complaints">الشكاوى والتعويض</a>}
+              <a className="btn" href={`/complaints?new=1&phone=${encodeURIComponent(t.phone)}&name=${encodeURIComponent(cust?.name || t.name || "")}&ticket=${t.id}&src=${t.channel === "whatsapp" ? "whatsapp" : t.channel === "phone" ? "phone" : "app"}${t.order_id ? `&oid=${t.order_id}` : ""}`}>📝 سجّل شكوى</a>
             </div>
             {err && <div className="badmsg">{err}</div>}
           </>

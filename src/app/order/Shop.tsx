@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState, useTransition } from "react";
-import { getMenu, placeOrder, staffPlace, makeCart, getSlots, bookOrder, editBooking, setPin, setAddrParts, type Menu, type Slot } from "./actions";
+import { getMenu, placeOrder, staffPlace, staffAdjust, makeCart, getSlots, bookOrder, editBooking, setPin, setAddrParts, type Menu, type Slot } from "./actions";
 
 /** لينك لوكيشن (جوجل ماب/واتساب) أو "lat,lng" ← إحداثيات */
 function parseLoc(t: string): { lat: number; lng: number } | null {
@@ -71,11 +71,27 @@ export default function Shop({ districts, open, minOrder, channel, note, init, s
   const [fam, setFam] = useState<string | null>(null);
   const [onlyIn, setOnlyIn] = useState(false);
   const norm = (t: string) => t.toLowerCase().replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/\s+/g, " ").trim();
-  const shown = (m: Menu) => (!fam || (m.family ?? "أصناف") === fam) && (!onlyIn || m.available > 0) && (!qs.trim() || norm(m.name).includes(norm(qs)));
-  const step1 = (m: Menu) => (m.sold_by === "piece" || m.unit === "قطعة" ? 1 : 0.5);
-  const add = (m: Menu, d: number) => setCart((c) => { const q = Math.max(0, Math.round(((c[m.item_id] ?? 0) + d * step1(m)) * 10) / 10); const n = { ...c }; if (q) n[m.item_id] = q; else delete n[m.item_id]; return n; });
-  const sub = (menu ?? []).reduce((a, m) => a + (cart[m.item_id] ?? 0) * m.price, 0);
+  // البحث: اللي اسمه بيبدأ بالكلام الأول، بعده اللي فيه كلمة بتبدأ بيه، وبعدين أي اسم فيه الكلام ده
+  const rank = (m: Menu) => { const q = norm(qs), n = norm(m.name); if (!q) return 0; if (n.startsWith(q)) return 1; if ((" " + n).includes(" " + q)) return 2; return n.includes(q) ? 3 : 9; };
+  const shown = (m: Menu) => (!fam || (m.family ?? "أصناف") === fam) && (!onlyIn || m.available > 0) && (!qs.trim() || rank(m) < 9);
+  // بالكيلو: بيزيد ربع ربع، وفيه اختيارات سريعة تمن/ربع/نص/تلت أرباع/كيلو
+  const byKg = (m: Menu) => !(m.sold_by === "piece" || m.unit === "قطعة");
+  const step1 = (m: Menu) => (byKg(m) ? 0.25 : 1);
+  const setQ = (m: Menu, q: number) => setCart((c) => { const n = { ...c }; const v = Math.max(0, Math.round(q * 1000) / 1000); if (v) n[m.item_id] = v; else delete n[m.item_id]; return n; });
+  const add = (m: Menu, d: number) => setQ(m, (cart[m.item_id] ?? 0) + d * step1(m));
+  const KG: [number, string][] = [[0.125, "تُمن"], [0.25, "ربع"], [0.5, "نص"], [0.75, "٣ أرباع"], [1, "كيلو"]];
+  // السلة (للموظف): خصم على كل صنف أو الفاتورة كلها (٪ أو جنيه)، وإلغاء التوصيل
+  const [cartOpen, setCartOpen] = useState(false);
+  const [lineDisc, setLineDisc] = useState<Record<number, { v: string; pct: boolean }>>({});
+  const [inv, setInv] = useState<{ v: string; pct: boolean; why: string }>({ v: "", pct: false, why: "" });
+  const [waiveFee, setWaiveFee] = useState(false);
+  const lineOff = (m: Menu) => { const d = lineDisc[m.item_id]; const q = cart[m.item_id] ?? 0; if (!d || !Number(d.v)) return 0; const per = d.pct ? (m.price * Number(d.v)) / 100 : Number(d.v); return Math.min(per, m.price) * q; };
+  const sub0 = (menu ?? []).reduce((a, m) => a + (cart[m.item_id] ?? 0) * m.price, 0);
+  const linesOff = (menu ?? []).filter((m) => cart[m.item_id]).reduce((a, m) => a + lineOff(m), 0);
+  const sub = staff ? sub0 - linesOff : sub0;
+  const invOff = staff && Number(inv.v) ? Math.min(inv.pct ? (sub * Number(inv.v)) / 100 : Number(inv.v), sub) : 0;
   const count = Object.keys(cart).length;
+  const r2 = (n: number) => Math.round(n * 100) / 100;
 
   if (done) {
     const msg = done.token
@@ -155,8 +171,10 @@ export default function Shop({ districts, open, minOrder, channel, note, init, s
       </div>
       <div className="card" style={{ marginTop: 12 }}>
         <div className="row" style={{ justifyContent: "space-between" }}><span>الأصناف (تقريبي)</span><b className="num">{f(sub)}</b></div>
-        <div className="row" style={{ justifyContent: "space-between" }}><span>التوصيل</span><b className="num">{f(br.fee)}</b></div>
-        <div className="row" style={{ justifyContent: "space-between", fontSize: 18 }}><span>الإجمالي التقريبي</span><b className="num">{f(sub + br.fee)} ج</b></div>
+        {staff && linesOff > 0 && <div className="row" style={{ justifyContent: "space-between" }}><span>منها خصم على أصناف</span><b className="num">−{f(linesOff)}</b></div>}
+        {invOff > 0 && <div className="row" style={{ justifyContent: "space-between" }}><span>خصم على الفاتورة</span><b className="num">−{f(invOff)}</b></div>}
+        <div className="row" style={{ justifyContent: "space-between" }}><span>التوصيل</span><b className="num">{waiveFee ? "ملغي" : f(br.fee)}</b></div>
+        <div className="row" style={{ justifyContent: "space-between", fontSize: 18 }}><span>الإجمالي التقريبي</span><b className="num">{f(sub - invOff + (waiveFee ? 0 : br.fee))} ج</b></div>
         <div className="muted" style={{ fontSize: 12.5 }}>{note}</div>
       </div>
       <button className="btn pri" style={{ width: "100%", height: 50, fontSize: 17 }} disabled={pending} onClick={() => start(async () => {
@@ -182,6 +200,12 @@ export default function Shop({ districts, open, minOrder, channel, note, init, s
           const r = await staffPlace({ district: dd!.id, ...info, channel: staff.channel, lines: lines() });
           if (!r.ok) return setErr(r.error);
           await pinIt(r.token);
+          // الخصومات وإلغاء التوصيل بعد ما الطلب يتسجّل (بنفس صلاحيات الفرع وحدودها)
+          const prices = (menu ?? []).filter((m) => cart[m.item_id] && lineOff(m) > 0).map((m) => ({ item_id: m.item_id, price: r2(m.price - lineOff(m) / (cart[m.item_id] || 1)) }));
+          if (prices.length || invOff > 0 || waiveFee) {
+            const a = await staffAdjust({ no: r.no, prices, discount: r2(invOff), why: inv.why || "خصم من خدمة العملاء", waive: waiveFee });
+            if (!a.ok) setErr(`الطلب اتسجّل، بس الخصم/التوصيل ماتحفظش: ${a.error}`);
+          }
           return setDone({ no: r.no, token: r.token, total: r.total });
         }
         const r = await placeOrder({ district: dd!.id, ...info, channel, lines: lines() });
@@ -212,7 +236,24 @@ export default function Shop({ districts, open, minOrder, channel, note, init, s
         </div>
       )}
       {menu && menu.length > 0 && !(menu ?? []).some(shown) && <div className="muted">مفيش صنف بالاسم ده</div>}
-      {fams.filter((fm) => (menu ?? []).some((m) => (m.family ?? "أصناف") === fm && shown(m))).map((fm) => (
+      {qs.trim() && (menu ?? []).some(shown) && (
+        <div><h3>نتايج البحث</h3>
+          {(menu ?? []).filter(shown).sort((a, b) => rank(a) - rank(b)).map((m) => {
+            const q = cart[m.item_id] ?? 0, out = m.available <= 0;
+            return (
+              <div key={m.item_id} className="shopitem" style={out ? { opacity: 0.45 } : undefined}>
+                <div><b>{m.name}</b><div className="muted num">{f(m.price)} ج / {m.unit}</div>{out && <small style={{ color: "var(--bad)" }}>خلص</small>}</div>
+                <div style={{ display: "grid", gap: 4, justifyItems: "end" }}>
+                  {q ? <div className="qty"><button onClick={() => add(m, -1)}>−</button><b className="num">{q}</b><button onClick={() => add(m, 1)} disabled={out}>+</button></div>
+                    : <button className="btn pri" disabled={out} onClick={() => add(m, 1)}>أضف</button>}
+                  {byKg(m) && !out && <div className="row" style={{ gap: 3 }}>{KG.map(([v, l]) => <button key={v} className={q === v ? "btn pri" : "btn"} style={{ height: 26, padding: "0 7px", fontSize: 12 }} onClick={() => setQ(m, v)}>{l}</button>)}</div>}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+      {!qs.trim() && fams.filter((fm) => (menu ?? []).some((m) => (m.family ?? "أصناف") === fm && shown(m))).map((fm) => (
         <div key={fm}>
           <h3>{fm}</h3>
           {(menu ?? []).filter((m) => (m.family ?? "أصناف") === fm && shown(m)).map((m) => {
@@ -220,16 +261,63 @@ export default function Shop({ districts, open, minOrder, channel, note, init, s
             return (
               <div key={m.item_id} className="shopitem" style={out ? { opacity: 0.45 } : undefined}>
                 <div><b>{m.name}</b><div className="muted num">{f(m.price)} ج / {m.unit}</div>{out && <small style={{ color: "var(--bad)" }}>خلص</small>}</div>
-                {q ? <div className="qty"><button onClick={() => add(m, -1)}>−</button><b className="num">{q}</b><button onClick={() => add(m, 1)} disabled={out}>+</button></div>
-                  : <button className="btn pri" disabled={out} onClick={() => add(m, 1)}>أضف</button>}
+                <div style={{ display: "grid", gap: 4, justifyItems: "end" }}>
+                  {q ? <div className="qty"><button onClick={() => add(m, -1)}>−</button><b className="num">{q}</b><button onClick={() => add(m, 1)} disabled={out}>+</button></div>
+                    : <button className="btn pri" disabled={out} onClick={() => add(m, 1)}>أضف</button>}
+                  {byKg(m) && !out && <div className="row" style={{ gap: 3 }}>{KG.map(([v, l]) => <button key={v} className={q === v ? "btn pri" : "btn"} style={{ height: 26, padding: "0 7px", fontSize: 12 }} onClick={() => setQ(m, v)}>{l}</button>)}</div>}
+                </div>
               </div>
             );
           })}
         </div>
       ))}
+      {count > 0 && cartOpen && (
+        <div className="card cartsheet" style={{ position: "sticky", bottom: 70, zIndex: 6, display: "grid", gap: 8, maxHeight: "60vh", overflow: "auto", boxShadow: "0 -6px 24px rgba(0,0,0,.15)" }}>
+          <div className="row" style={{ justifyContent: "space-between" }}><b>السلة</b><button className="btn" style={{ height: 30 }} onClick={() => setCartOpen(false)}>✕</button></div>
+          {(menu ?? []).filter((m) => cart[m.item_id]).map((m) => {
+            const q = cart[m.item_id]; const d = lineDisc[m.item_id] ?? { v: "", pct: false };
+            return (
+              <div key={m.item_id} style={{ borderBottom: "1px solid var(--line, #eee)", paddingBottom: 6, display: "grid", gap: 4 }}>
+                <div className="row" style={{ justifyContent: "space-between" }}>
+                  <span><b>{m.name}</b> <span className="muted num">{f(m.price)} ج / {m.unit}</span></span>
+                  <span className="row" style={{ gap: 4 }}>
+                    <div className="qty"><button onClick={() => add(m, -1)}>−</button><input className="num" value={q} onChange={(e) => setQ(m, Number(e.target.value) || 0)} inputMode="decimal" style={{ width: 54, textAlign: "center" }} /><button onClick={() => add(m, 1)}>+</button></div>
+                    <button className="btn" style={{ height: 30 }} title="شيل الصنف" onClick={() => setQ(m, 0)}>🗑</button>
+                  </span>
+                </div>
+                {byKg(m) && <div className="row" style={{ gap: 3 }}>{KG.map(([v, l]) => <button key={v} className={q === v ? "btn pri" : "btn"} style={{ height: 26, padding: "0 7px", fontSize: 12 }} onClick={() => setQ(m, v)}>{l}</button>)}</div>}
+                {staff && (
+                  <div className="row" style={{ gap: 4, alignItems: "center", fontSize: 13 }}>
+                    خصم على الصنف
+                    <input value={d.v} onChange={(e) => setLineDisc({ ...lineDisc, [m.item_id]: { ...d, v: e.target.value } })} inputMode="decimal" dir="ltr" style={{ width: 70, height: 30 }} />
+                    <button className={d.pct ? "btn pri" : "btn"} style={{ height: 30 }} onClick={() => setLineDisc({ ...lineDisc, [m.item_id]: { ...d, pct: true } })}>٪</button>
+                    <button className={!d.pct ? "btn pri" : "btn"} style={{ height: 30 }} onClick={() => setLineDisc({ ...lineDisc, [m.item_id]: { ...d, pct: false } })}>ج للوحدة</button>
+                    {lineOff(m) > 0 && <span className="muted">= {d.pct ? `${f(lineOff(m))} ج` : `${Math.round((lineOff(m) / (m.price * q)) * 100)}٪`} (−{f(lineOff(m))} ج)</span>}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+          {staff && (
+            <>
+              <div className="row" style={{ gap: 4, alignItems: "center" }}>
+                <b style={{ fontSize: 14 }}>خصم على الفاتورة</b>
+                <input value={inv.v} onChange={(e) => setInv({ ...inv, v: e.target.value })} inputMode="decimal" dir="ltr" style={{ width: 80, height: 32 }} />
+                <button className={inv.pct ? "btn pri" : "btn"} style={{ height: 32 }} onClick={() => setInv({ ...inv, pct: true })}>٪</button>
+                <button className={!inv.pct ? "btn pri" : "btn"} style={{ height: 32 }} onClick={() => setInv({ ...inv, pct: false })}>ج</button>
+                {invOff > 0 && <span className="muted">= {inv.pct ? `${f(invOff)} ج` : `${r2((invOff / Math.max(sub, 1)) * 100)}٪`}</span>}
+                <input value={inv.why} onChange={(e) => setInv({ ...inv, why: e.target.value })} placeholder="سبب الخصم" style={{ flex: 1, minWidth: 120, height: 32 }} />
+              </div>
+              <label className="row" style={{ gap: 6 }}><input type="checkbox" checked={waiveFee} onChange={(e) => setWaiveFee(e.target.checked)} /> إلغاء رسوم التوصيل ({f(br.fee)} ج)</label>
+              <div className="muted" style={{ fontSize: 12 }}>الخصم وإلغاء التوصيل بيتحفظوا بعد تسجيل الطلب، بصلاحياتك وحدودها.</div>
+            </>
+          )}
+          <div className="row" style={{ justifyContent: "space-between", fontSize: 16 }}><span>الإجمالي التقريبي</span><b className="num">{f(sub - invOff + (waiveFee ? 0 : br.fee))} ج</b></div>
+        </div>
+      )}
       {count > 0 && (
         <div className="cartbar">
-          <div><b>{count} صنف</b> · <span className="num">{f(sub)} ج</span>{sub < br.min_order && <div style={{ fontSize: 12 }}>أقل طلب {br.min_order} ج</div>}</div>
+          <button className="btn" style={{ height: "auto", padding: "4px 10px", textAlign: "start" }} onClick={() => setCartOpen(!cartOpen)}><b>🛒 {count} صنف</b> · <span className="num">{f(sub - invOff)} ج</span> <span className="muted" style={{ fontSize: 12 }}>{cartOpen ? "▲" : "▼ التفاصيل"}</span>{sub < br.min_order && <div style={{ fontSize: 12 }}>أقل طلب {br.min_order} ج</div>}</button>
           {staff && <button className="btn" disabled={pending} onClick={() => start(async () => {
             setErr(null);
             const r = await makeCart({ district: dd!.id, lines: lines(), phone: info.phone, name: info.name, address: info.address });

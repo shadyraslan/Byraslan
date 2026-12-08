@@ -61,7 +61,7 @@ export default async function CsNew({ searchParams }: { searchParams: Promise<{ 
             <label className="fld" style={{ flex: 1 }}>علامة مميزة<input name="landmark" placeholder="جنب إيه / قصاد إيه" /></label>
           </div>
           <div className="row">
-            <label className="fld">اسم العنوان<input name="label" placeholder="البيت / الشغل" /></label>
+            <label className="fld">نوع العنوان<select name="label" defaultValue="البيت"><option value="البيت">🏠 البيت</option><option value="الشغل">💼 الشغل</option><option value="مكان تاني">📍 مكان تاني</option></select></label>
             <label className="fld" style={{ flex: 1 }}>ملاحظات عن العميل<input name="notes" /></label>
           </div>
           <button className="btn pri" style={{ justifySelf: "start" }}>احفظ وكمّل الطلب</button>

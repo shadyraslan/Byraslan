@@ -12,7 +12,8 @@ export default async function Trips({ searchParams }: { searchParams: Promise<{ 
   const sb = await supabaseServer();
   const [{ data: trips }, { data: staff }, { data: br }] = await Promise.all([
     sb.from("trips").select("id,no,truck,driver,status,created_at,left_at,loaded_ok_at,stops").order("id", { ascending: false }).limit(50),
-    sb.from("profiles").select("id,name,job").eq("active", true).order("name"),
+    // السواقين بس (اللي وظيفتهم سواق/سائق)
+    sb.from("profiles").select("id,name,job").eq("active", true).is("deleted_at", null).or("job.ilike.%سواق%,job.ilike.%سائق%").order("name"),
     sb.from("locations").select("id,name").eq("active", true).in("type", ["dark", "shop", "warehouse", "sub", "partner"]).neq("id", "main").order("sort"),
   ]);
   const ln = (id: string) => (br ?? []).find((b) => b.id === id)?.name ?? id;

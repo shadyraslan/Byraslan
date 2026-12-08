@@ -28,6 +28,27 @@ export async function staffPlace(o: { district: number; phone: string; name: str
   const r = data as { no: number; token: string; total: number };
   return { ok: true, no: Number(r.no), token: r.token, total: Number(r.total) };
 }
+/** بعد ما خدمة العملاء تسجّل الطلب: خصم على أصناف (سعر الوحدة الجديد)، خصم على الفاتورة، إلغاء التوصيل — بنفس حدود الفرع */
+export async function staffAdjust(o: { no: number; prices: { item_id: number; price: number }[]; discount: number; why: string; waive: boolean }): Promise<Result<object>> {
+  { const g = await deny("cs.agent", "orders.handle"); if (g) return g; }
+  const sb = await supabaseServer();
+  const { data: ord } = await sb.from("online_orders").select("id,branch_discount").eq("no", o.no).maybeSingle();
+  if (!ord) return { ok: false, error: "الطلب مش موجود" };
+  if (o.prices.length) {
+    const { data: L } = await sb.from("online_order_lines").select("line,item_id").eq("order_id", ord.id);
+    for (const p of o.prices) {
+      const l = (L ?? []).find((x) => Number(x.item_id) === p.item_id);
+      if (!l) continue;
+      const { error } = await sb.rpc("order_line_price", { p_order: ord.id, p_line: l.line, p_price: p.price, p_note: null });
+      if (error) return { ok: false, error: dbMsg(error.message) };
+    }
+  }
+  if (o.discount > 0 || o.waive) {
+    const { error } = await sb.rpc("order_adjust", { p_id: ord.id, p_discount: o.discount > 0 ? o.discount : Number(ord.branch_discount || 0), p_note: o.why, p_waive_fee: o.waive, p_rider_note: "" });
+    if (error) return { ok: false, error: dbMsg(error.message) };
+  }
+  return { ok: true };
+}
 export async function makeCart(o: { district: number; lines: { item_id: number; qty: number; note?: string }[]; phone: string; name: string; address: string }): Promise<Result<{ id: string }>> {
   { const g = await deny("cs.agent", "orders.handle"); if (g) return g; }
   const sb = await supabaseServer();
