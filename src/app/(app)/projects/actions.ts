@@ -44,7 +44,7 @@ export async function saveDeliverable(fd: FormData) {
   const p = N(fd, "project");
   const { error } = await sb.rpc("deliverable_save", {
     p_id: N(fd, "id"), p_project: p, p_title: S(fd, "title"), p_details: S(fd, "details"),
-    p_assignee: S(fd, "assignee") || null, p_due: S(fd, "due") || null,
+    p_assignee: S(fd, "assignee") || null, p_due: S(fd, "due") || null, p_sort: null, p_phase: N(fd, "phase"),
   });
   await done(back(fd, p), error, "اتحفظ المخرج — والمسؤول وصله إشعار");
 }
@@ -122,4 +122,35 @@ export async function saveEvent(fd: FormData) {
     p_ends: S(fd, "to") ? cairo(S(fd, "day"), S(fd, "to")) : null, p_place: S(fd, "place"), p_remove: S(fd, "remove") === "1",
   });
   await done(back(fd, p), error, S(fd, "remove") === "1" ? "اتلغى الميعاد" : "اتحدد الميعاد — الفريق وصله إشعار");
+}
+
+export async function savePhase(fd: FormData) {
+  await need();
+  const sb = await supabaseServer();
+  const p = N(fd, "project");
+  const rm = S(fd, "remove") === "1";
+  const { error } = await sb.rpc("phase_save", {
+    p_id: N(fd, "id"), p_project: p, p_name: S(fd, "name"), p_starts: S(fd, "starts") || null, p_due: S(fd, "due") || null,
+    p_sort: N(fd, "sort"), p_remove: rm,
+  });
+  await done(back(fd, p), error, rm ? "اتشالت المرحلة (مخرجاتها فضلت من غير مرحلة)" : "اتحفظت المرحلة");
+}
+
+export async function saveMilestone(fd: FormData) {
+  await need();
+  const sb = await supabaseServer();
+  const p = N(fd, "project");
+  const rm = S(fd, "remove") === "1";
+  const { error } = await sb.rpc("milestone_save", {
+    p_id: N(fd, "id"), p_project: p, p_phase: N(fd, "phase"), p_title: S(fd, "title"), p_due: S(fd, "due") || null, p_remove: rm,
+  });
+  await done(back(fd, p), error, rm ? "اتشال المَعلَم" : "اتحفظ المَعلَم");
+}
+
+export async function reachMilestone(fd: FormData) {
+  await need();
+  const sb = await supabaseServer();
+  const yes = S(fd, "reached") === "1";
+  const { error } = await sb.rpc("milestone_reach", { p_id: N(fd, "id"), p_reached: yes, p_note: S(fd, "note") });
+  await done(back(fd, N(fd, "project")), error, yes ? "🏁 اتحقق — الفريق وصله إشعار" : "رجع مش متحقق");
 }

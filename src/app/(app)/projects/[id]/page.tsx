@@ -7,12 +7,14 @@ import { Upload, FileLink } from "../Files";
 import { P_ST, D_ST, ROLE, dm, late, ago, hm } from "../ui";
 import {
   saveProject, setMember, saveDeliverable, removeDeliverable, startDeliverable, submitDeliverable, decideSubmission,
-  saveTask, doneTask, removeTask, postMessage, saveEvent,
+  saveTask, doneTask, removeTask, postMessage, saveEvent, savePhase, saveMilestone, reachMilestone,
 } from "../actions";
 
 type Prj = { id: number; name: string; goal: string; dept: string; status: string; starts: string | null; due: string | null; created_at: string };
 type Mem = { user_id: string; role: string; added_at: string };
-type Del = { id: number; title: string; details: string; assignee: string | null; due: string | null; status: string; sort: number };
+type Ph = { id: number; name: string; starts: string | null; due: string | null; sort: number };
+type Ms = { id: number; phase_id: number | null; title: string; due: string | null; reached_at: string | null; reached_by: string | null; note: string };
+type Del = { id: number; phase_id: number | null; title: string; details: string; assignee: string | null; due: string | null; status: string; sort: number };
 type Tsk = { id: number; deliverable_id: number | null; title: string; assignee: string | null; due: string | null; done_at: string | null; done_by: string | null };
 type Sub = { id: number; deliverable_id: number; by: string; note: string; files: string[]; link: string; at: string; decision: string | null; reply: string; decided_by: string | null; decided_at: string | null };
 type Msg = { id: number; by: string; body: string; files: string[]; mentions: string[]; at: string; deliverable_id: number | null };
@@ -41,7 +43,7 @@ export default async function Project({ params, searchParams }: { params: Promis
 
   const [{ data: mems }, { data: dels }, { data: tsks }, { data: staff }] = await Promise.all([
     sb.from("project_members").select("user_id,role,added_at").eq("project_id", id).is("removed_at", null),
-    sb.from("project_deliverables").select("id,title,details,assignee,due,status,sort").eq("project_id", id).is("removed_at", null).order("sort").order("id"),
+    sb.from("project_deliverables").select("id,phase_id,title,details,assignee,due,status,sort").eq("project_id", id).is("removed_at", null).order("sort").order("id"),
     sb.from("project_tasks").select("id,deliverable_id,title,assignee,due,done_at,done_by").eq("project_id", id).is("removed_at", null).order("done_at", { nullsFirst: true }).order("due", { nullsFirst: false }).order("id"),
     sb.from("profiles").select("id,name,job").eq("active", true).is("deleted_at", null).eq("is_test", false).order("name"),
   ]);
@@ -53,6 +55,18 @@ export default async function Project({ params, searchParams }: { params: Promis
   const name = (u: string | null) => (u ? nm.get(u) ?? "—" : "—");
   const workers = M.filter((m) => m.role !== "viewer");
   const dIds = D.map((d) => d.id);
+  const [{ data: phs }, { data: mss }] = await Promise.all([
+    sb.from("project_phases").select("id,name,starts,due,sort").eq("project_id", id).is("removed_at", null).order("sort").order("id"),
+    sb.from("project_milestones").select("id,phase_id,title,due,reached_at,reached_by,note").eq("project_id", id).is("removed_at", null).order("due", { nullsFirst: false }).order("id"),
+  ]);
+  const PH = (phs ?? []) as Ph[];
+  const MS = (mss ?? []) as Ms[];
+  const groups: { ph: Ph | null; items: Del[] }[] = PH.length
+    ? [...PH.map((ph) => ({ ph, items: D.filter((d) => d.phase_id === ph.id) })), { ph: null, items: D.filter((d) => !d.phase_id || !PH.some((x) => x.id === d.phase_id)) }].filter((g) => g.ph || g.items.length)
+    : [{ ph: null, items: D }];
+  const phaseSel = (def: number | null) => PH.length > 0 && (
+    <select name="phase" defaultValue={def ?? ""}><option value="">— من غير مرحلة —</option>{PH.map((x) => <option key={x.id} value={x.id}>{x.name}</option>)}</select>
+  );
   const [{ data: subs }, { data: msgs }, { data: evts }, { data: logs }] = await Promise.all([
     dIds.length ? sb.from("project_submissions").select("id,deliverable_id,by,note,files,link,at,decision,reply,decided_by,decided_at").in("deliverable_id", dIds).order("id") : Promise.resolve({ data: [] }),
     tab === "chat" || tab === "files" ? sb.from("project_messages").select("id,by,body,files,mentions,at,deliverable_id").eq("project_id", id).order("at", { ascending: false }).limit(300) : Promise.resolve({ data: [] }),
@@ -73,6 +87,25 @@ export default async function Project({ params, searchParams }: { params: Promis
     </select>
   );
 
+  const msRow = (m: Ms) => {
+    const ml = !m.reached_at && late(m.due);
+    return (
+      <div key={m.id} className="row" style={{ gap: 6, alignItems: "center", padding: "3px 0" }}>
+        <span style={{ color: m.reached_at ? "var(--good)" : ml ? "var(--bad)" : "#B7791F", fontSize: 16 }}>{m.reached_at ? "🏁" : "◆"}</span>
+        <b style={{ flex: 1 }}>{m.title}</b>
+        <span style={{ fontSize: 12, color: ml ? "var(--bad)" : "var(--muted)" }}>
+          {m.reached_at ? `اتحقق ${hm(m.reached_at)} — ${name(m.reached_by)}${m.note ? ` (${m.note})` : ""}` : `${dm(m.due)}${ml ? " — متأخر" : ""}`}
+        </span>
+        {mgr && (m.reached_at ? (
+          <form action={reachMilestone}>{base("work")}{hid("id", m.id)}{hid("reached", "0")}<button className="btn" style={{ height: 26 }}>رجّعه</button></form>
+        ) : (
+          <form action={reachMilestone} className="row" style={{ gap: 4 }}>{base("work")}{hid("id", m.id)}{hid("reached", "1")}
+            <input name="note" placeholder="ملاحظة (اختياري)" style={{ width: 140, height: 26 }} /><button className="btn pri" style={{ height: 26 }}>🏁 اتحقق</button></form>
+        ))}
+        {mgr && <form action={saveMilestone}>{base("work")}{hid("id", m.id)}{hid("remove", "1")}{hid("title", m.title)}<button className="btn" style={{ height: 26 }} title="شيل المَعلَم">🗑</button></form>}
+      </div>
+    );
+  };
   const taskRow = (t: Tsk, back: string) => (
     <div key={t.id} className="row" style={{ gap: 6, alignItems: "center", padding: "4px 0", borderBottom: "1px dashed var(--line)" }}>
       {(mgr || t.assignee === me.id) ? (
@@ -126,8 +159,70 @@ export default async function Project({ params, searchParams }: { params: Promis
 
       {tab === "work" && (
         <>
+          {(PH.length > 0 || MS.length > 0 || mgr) && (
+            <div className="card">
+              <h2 style={{ marginTop: 0 }}>المراحل والمعالم</h2>
+              {PH.length > 0 && (
+                <div style={{ display: "grid", gridTemplateColumns: `repeat(${Math.min(PH.length, 4)}, minmax(0, 1fr))`, gap: 8, marginBottom: 8 }}>
+                  {PH.map((ph, i) => {
+                    const its = D.filter((d) => d.phase_id === ph.id);
+                    const ok = its.filter((d) => d.status === "accepted").length;
+                    const pc = its.length ? Math.round((100 * ok) / its.length) : 0;
+                    const full = its.length > 0 && ok === its.length;
+                    const pl = !full && late(ph.due);
+                    return (
+                      <div key={ph.id} style={{ border: `1.5px solid ${full ? "var(--good)" : pl ? "var(--bad)" : "var(--line)"}`, borderRadius: 12, padding: 8 }}>
+                        <div className="muted" style={{ fontSize: 11.5 }}>المرحلة {i + 1}</div>
+                        <b>{full ? "✓ " : ""}{ph.name}</b>
+                        <div className="muted" style={{ fontSize: 12 }}>{dm(ph.starts)} ← {dm(ph.due)}{pl ? " — متأخرة" : ""}</div>
+                        <div style={{ background: "var(--sunk)", borderRadius: 99, height: 6, overflow: "hidden", margin: "6px 0" }}><div style={{ width: `${pc}%`, height: 6, background: "var(--good)" }} /></div>
+                        <div className="muted" style={{ fontSize: 12 }}>{ok} من {its.length} مخرج</div>
+                        {MS.filter((m) => m.phase_id === ph.id).map(msRow)}
+                        {mgr && (
+                          <details style={{ marginTop: 4 }}>
+                            <summary className="muted" style={{ cursor: "pointer", fontSize: 12 }}>✏️ عدّل</summary>
+                            <form action={savePhase} style={{ display: "grid", gap: 4, marginTop: 4 }}>
+                              {base("work")}{hid("id", ph.id)}
+                              <input name="name" defaultValue={ph.name} required />
+                              <div className="row" style={{ gap: 4 }}><input type="date" name="starts" defaultValue={ph.starts ?? ""} /><input type="date" name="due" defaultValue={ph.due ?? ""} /></div>
+                              <label className="fld">الترتيب<input type="number" name="sort" defaultValue={ph.sort} style={{ width: 70 }} /></label>
+                              <button className="btn pri">حفظ</button>
+                            </form>
+                            <form action={savePhase} style={{ marginTop: 4 }}>{base("work")}{hid("id", ph.id)}{hid("remove", "1")}{hid("name", ph.name)}<button className="btn">🗑 شيل المرحلة</button></form>
+                          </details>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+              {MS.filter((m) => !m.phase_id).map(msRow)}
+              {!PH.length && !MS.length && <div className="muted">المشروع ده من غير مراحل. لو كبير قسّمه مراحل (مثلاً: تجهيز ← تنفيذ ← افتتاح) وحط معالم بمواعيد (مثلاً: «استلام المحل»).</div>}
+              {mgr && (
+                <div className="row" style={{ gap: 12, marginTop: 10, alignItems: "start" }}>
+                  <form action={savePhase} className="row" style={{ gap: 4 }}>
+                    {base("work")}
+                    <input name="name" required placeholder="مرحلة جديدة" style={{ width: 160 }} />
+                    <label className="fld">من<input type="date" name="starts" /></label>
+                    <label className="fld">لحد<input type="date" name="due" /></label>
+                    <button className="btn pri">➕ مرحلة</button>
+                  </form>
+                  <form action={saveMilestone} className="row" style={{ gap: 4 }}>
+                    {base("work")}
+                    <input name="title" required placeholder="مَعلَم — مثلاً: استلام المحل" style={{ width: 180 }} />
+                    <label className="fld">ميعاده<input type="date" name="due" required /></label>
+                    {phaseSel(null)}
+                    <button className="btn pri">◆ مَعلَم</button>
+                  </form>
+                </div>
+              )}
+              <div className="note">المرحلة بتخلص لما كل مخرجاتها تتقبل. المَعلَم نقطة مهمة بميعاد — المدير بيعلّمه «اتحقق» والفريق كله بيوصله إشعار.</div>
+            </div>
+          )}
           {!D.length && <div className="card muted">{mgr ? "ابدأ بالمخرجات: كل حاجة لازم تتسلّم في المشروع — ليها مسؤول وميعاد." : "مدير المشروع لسه ماحددش المخرجات."}</div>}
-          {D.map((d) => {
+          {groups.map((g) => (<div key={g.ph?.id ?? 0}>
+          {PH.length > 0 && <h2 style={{ margin: "14px 4px 6px" }}>{g.ph ? `📍 ${g.ph.name}` : "من غير مرحلة"} <span className="muted" style={{ fontSize: 13, fontWeight: 400 }}>{g.items.length} مخرج</span></h2>}
+          {g.items.map((d) => {
             const ss = subsOf(d.id);
             const last = ss[ss.length - 1];
             const mine = d.assignee === me.id;
@@ -201,7 +296,7 @@ export default async function Project({ params, searchParams }: { params: Promis
                       {base("work")}{hid("id", d.id)}
                       <input name="title" defaultValue={d.title} required />
                       <textarea name="details" rows={2} defaultValue={d.details} />
-                      <div className="row">{assigneeSel(d.assignee)}<input type="date" name="due" defaultValue={d.due ?? ""} /><button className="btn pri">حفظ</button></div>
+                      <div className="row">{assigneeSel(d.assignee)}<input type="date" name="due" defaultValue={d.due ?? ""} />{phaseSel(d.phase_id)}<button className="btn pri">حفظ</button></div>
                     </form>
                     <form action={removeDeliverable} style={{ marginTop: 6 }}>{base("work")}{hid("id", d.id)}<button className="btn">🗑 شيل المخرج</button></form>
                   </details>
@@ -209,6 +304,7 @@ export default async function Project({ params, searchParams }: { params: Promis
               </div>
             );
           })}
+          </div>))}
 
           <div className="card">
             <h2 style={{ marginTop: 0 }}>مهام عامة</h2>
@@ -225,7 +321,7 @@ export default async function Project({ params, searchParams }: { params: Promis
                 {base("work")}
                 <input name="title" required placeholder="الحاجة اللي لازم تتسلّم — مثلاً: تصميم بوستر العرض" />
                 <textarea name="details" rows={2} placeholder="التفاصيل والمطلوب بالظبط (اختياري)" />
-                <div className="row">{assigneeSel(null, true)}<label className="fld">آخر ميعاد<input type="date" name="due" required /></label><button className="btn pri">ضيف</button></div>
+                <div className="row">{assigneeSel(null, true)}<label className="fld">آخر ميعاد<input type="date" name="due" required /></label>{phaseSel(null)}<button className="btn pri">ضيف</button></div>
               </form>
             </div>
           )}

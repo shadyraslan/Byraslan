@@ -4,7 +4,7 @@ import { supabaseServer } from "@/lib/supabase/server";
 import { getMe } from "@/lib/perms";
 import { today } from "../ui";
 
-type It = { day: string; kind: "d" | "t" | "e"; title: string; project: number; pname: string; who: string | null; time?: string; done?: boolean; late?: boolean };
+type It = { day: string; kind: "d" | "t" | "e" | "m"; title: string; project: number; pname: string; who: string | null; time?: string; done?: boolean; late?: boolean };
 
 /** تقويم المشاريع: مواعيد التسليم (مخرجات ومهام) والاجتماعات — بتاعي أو كل اللي أشوفه */
 export default async function ProjectsCalendar({ searchParams }: { searchParams: Promise<{ m?: string; f?: string }> }) {
@@ -27,12 +27,14 @@ export default async function ProjectsCalendar({ searchParams }: { searchParams:
     sb.from("project_events").select("id,project_id,title,starts").is("removed_at", null).gte("starts", `${first}T00:00:00+02:00`).lt("starts", `${next}T00:00:00+02:00`),
     sb.from("profiles").select("id,name"),
   ]);
+  const { data: mss } = await sb.from("project_milestones").select("id,project_id,title,due,reached_at").is("removed_at", null).gte("due", first).lt("due", next);
   const pn = new Map((prj ?? []).map((p) => [p.id as number, p.name as string]));
   const nm = new Map((ppl ?? []).map((p) => [p.id as string, p.name as string]));
   const mineOk = (u: string | null) => f === "all" || u === me.id;
   const items: It[] = [
     ...(dels ?? []).filter((d) => mineOk(d.assignee)).map((d) => ({ day: d.due as string, kind: "d" as const, title: d.title, project: d.project_id, pname: pn.get(d.project_id) ?? "", who: d.assignee, done: d.status === "accepted", late: d.status !== "accepted" && d.status !== "submitted" && d.due < t0 })),
     ...(tsks ?? []).filter((t) => mineOk(t.assignee)).map((t) => ({ day: t.due as string, kind: "t" as const, title: t.title, project: t.project_id, pname: pn.get(t.project_id) ?? "", who: t.assignee, done: !!t.done_at, late: !t.done_at && t.due < t0 })),
+    ...(mss ?? []).map((x) => ({ day: x.due as string, kind: "m" as const, title: x.title, project: x.project_id, pname: pn.get(x.project_id) ?? "", who: null, done: !!x.reached_at, late: !x.reached_at && x.due < t0 })),
     ...(evts ?? []).map((e) => {
       const local = new Date(new Date(e.starts).getTime() + 2 * 3600e3).toISOString();
       return { day: local.slice(0, 10), kind: "e" as const, title: e.title, project: e.project_id, pname: pn.get(e.project_id) ?? "", who: null, time: local.slice(11, 16) };
@@ -45,7 +47,7 @@ export default async function ProjectsCalendar({ searchParams }: { searchParams:
   const days = new Date(Date.UTC(y, mo, 0)).getUTCDate();
   const cells: (string | null)[] = [...Array(startDow).fill(null), ...Array.from({ length: days }, (_, i) => `${m}-${String(i + 1).padStart(2, "0")}`)];
   while (cells.length % 7) cells.push(null);
-  const ic = { d: "🎯", t: "📝", e: "📅" };
+  const ic = { d: "🎯", t: "📝", e: "📅", m: "◆" };
   const monthName = new Date(Date.UTC(y, mo - 1, 15)).toLocaleDateString("ar-EG", { month: "long", year: "numeric" });
   return (
     <>
@@ -76,7 +78,7 @@ export default async function ProjectsCalendar({ searchParams }: { searchParams:
             </div>
           ))}
         </div>
-        <div className="note">🎯 مخرج لازم يتسلّم — 📝 مهمة — 📅 اجتماع أو ميعاد. الأحمر = متأخر، والمشطوب = خلص.</div>
+        <div className="note">🎯 مخرج لازم يتسلّم — 📝 مهمة — 📅 اجتماع أو ميعاد — ◆ مَعلَم. الأحمر = متأخر، والمشطوب = خلص.</div>
       </div>
     </>
   );

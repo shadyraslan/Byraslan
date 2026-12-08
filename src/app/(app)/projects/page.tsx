@@ -6,7 +6,8 @@ import { saveProject, doneTask } from "./actions";
 import { P_ST, D_ST, ROLE, dm, ago } from "./ui";
 
 type Row = { id: number; name: string; goal: string; dept: string; status: string; starts: string | null; due: string | null; my_role: string | null; managers: string | null;
-  members: number; d_total: number; d_done: number; d_waiting: number; d_late: number; t_open: number; t_late: number; last_at: string | null; progress: number };
+  members: number; d_total: number; d_done: number; d_waiting: number; d_late: number; t_open: number; t_late: number; last_at: string | null; progress: number;
+  phase: string | null; phases: number; next_ms: string | null; next_ms_due: string | null; ms_late: number };
 type Work = {
   deliverables: { id: number; project_id: number; project: string; title: string; due: string | null; status: string; late: boolean | null; last_reply: string | null }[];
   tasks: { id: number; project_id: number; project: string; title: string; due: string | null; late: boolean | null; deliverable: string | null }[];
@@ -107,6 +108,8 @@ export default async function Projects({ searchParams }: { searchParams: Promise
                 <td style={{ minWidth: 120 }}>
                   <div style={{ background: "var(--sunk)", borderRadius: 99, height: 8, overflow: "hidden" }}><div style={{ width: `${r.progress}%`, height: 8, background: "var(--good)" }} /></div>
                   <span className="muted" style={{ fontSize: 12 }}>{r.d_done} من {r.d_total} مخرج ({r.progress}%)</span>
+                  {r.phase && <div style={{ fontSize: 12 }}>📍 {r.phase}{r.phases > 1 ? ` (من ${r.phases} مراحل)` : ""}</div>}
+                  {r.next_ms && <div style={{ fontSize: 12, color: r.ms_late ? "var(--bad)" : "#B7791F" }}>◆ {r.next_ms} — {dm(r.next_ms_due)}</div>}
                 </td>
                 <td className="num" style={{ color: r.d_waiting ? "#B7791F" : undefined, fontWeight: r.d_waiting ? 700 : undefined }}>{r.d_waiting || "—"}</td>
                 <td className="num" style={{ color: r.d_late + r.t_late ? "var(--bad)" : undefined, fontWeight: 700 }}>{r.d_late + r.t_late || "—"}</td>
