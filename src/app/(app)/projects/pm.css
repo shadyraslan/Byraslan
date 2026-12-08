@@ -50,7 +50,7 @@
 .pm .empty{text-align:center;color:var(--muted);padding:26px 10px}
 .pm .empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:6px}
 /* اللوحة */
-.pm .board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(260px,1fr);gap:10px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x mandatory}
+.pm .board{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(205px,1fr);gap:10px;overflow-x:auto;padding-bottom:8px;scroll-snap-type:x mandatory}
 @media(max-width:760px){.pm .board{grid-auto-columns:82%}}
 .pm .col{background:var(--sunk);border:1px solid var(--line);border-radius:var(--pm-r);padding:10px;display:grid;gap:8px;align-content:start;scroll-snap-align:start;min-height:120px}
 .pm .col>header{display:flex;align-items:center;gap:6px;font-weight:800;font-size:14px;padding:2px 4px}
@@ -88,3 +88,13 @@
 .pm .person.on{border-color:var(--y);background:color-mix(in srgb,var(--y) 10%,var(--panel))}
 .pm .ring{--p:0;width:46px;height:46px;border-radius:50%;background:conic-gradient(var(--c,var(--good)) calc(var(--p)*1%),var(--pm-soft) 0);display:grid;place-items:center;flex:0 0 auto}
 .pm .ring>span{width:36px;height:36px;border-radius:50%;background:var(--panel);display:grid;place-items:center;font-size:11.5px;font-weight:800}
+.pm-sh .sh-bd{overflow-x:hidden;min-width:0}
+.pm-sh .sh-bd>*{min-width:0}
+.pm .mrow{display:grid;grid-template-columns:auto 1fr auto;gap:8px 10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.pm .mrow:last-child{border-bottom:0}
+.pm .mrow .seg{grid-column:1/-1;justify-self:start}
+.pm .prio{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.pm .prio button{min-height:36px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;padding:0 4px}
+.pm .prio button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pm .ptitle{margin:0;font-size:19px;line-height:1.35}
+@media(max-width:760px){.pm .hd h1{font-size:20px}.pm-sh .kv{grid-template-columns:86px 1fr!important}}

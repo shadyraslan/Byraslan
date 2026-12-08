@@ -83,16 +83,14 @@ export default function NewProject({ people, me, onClose }: { people: Person[]; 
           <div className="box" style={{ marginBottom: 0 }}>
             <h3>الفريق <span className="sub">{team.length} {team.length === 1 ? "شخص" : "أشخاص"}</span></h3>
             {team.map((m) => (
-              <div key={m.user} className="it" style={{ cursor: "default" }}>
+              <div key={m.user} className="mrow">
                 <Av name={pn(m.user)} />
-                <div className="sp"><b>{pn(m.user)}</b>{m.user === me && <div className="sub">أنت — مدير المشروع</div>}</div>
+                <div style={{ minWidth: 0 }}><b>{pn(m.user)}</b>{m.user === me && <div className="sub">أنت — مدير المشروع</div>}</div>
+                {m.user !== me ? <button className="b ghost sm" onClick={() => toggle(m.user)} aria-label="شيل">✕</button> : <span />}
                 {m.user !== me && (
-                  <>
-                    <div className="seg">
-                      {ROLES.map(([k, l]) => <button key={k} className={m.role === k ? "on" : ""} onClick={() => setMem(mem.map((x) => (x.user === m.user ? { ...x, role: k } : x)))}>{l}</button>)}
-                    </div>
-                    <button className="b ghost sm" onClick={() => toggle(m.user)} aria-label="شيل">✕</button>
-                  </>
+                  <div className="seg">
+                    {ROLES.map(([k, l]) => <button key={k} className={m.role === k ? "on" : ""} onClick={() => setMem(mem.map((x) => (x.user === m.user ? { ...x, role: k } : x)))}>{l}</button>)}
+                  </div>
                 )}
               </div>
             ))}
@@ -155,7 +153,7 @@ export default function NewProject({ people, me, onClose }: { people: Person[]; 
                   </select>
                 )}
                 <select value={draft.priority} onChange={(e) => setDraft({ ...draft, priority: e.target.value })}>
-                  {Object.entries(PRIO).map(([k, [l]]) => <option key={k} value={k}>{l}</option>)}
+                  {["low", "normal", "high", "urgent"].map((k) => <option key={k} value={k}>{PRIO[k][0]}</option>)}
                 </select>
               </div>
               <button className="b sm" style={{ justifySelf: "start" }} onClick={addDl}>＋ ضيف المخرج</button>

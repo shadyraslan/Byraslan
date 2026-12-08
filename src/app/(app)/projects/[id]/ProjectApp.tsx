@@ -59,7 +59,7 @@ export default function ProjectApp(d: Data) {
         <div className="row" style={{ flexWrap: "nowrap", alignItems: "flex-start" }}>
           <Link href="/projects" className="b ghost sm" aria-label="رجوع">→</Link>
           <div className="sp">
-            <h1 style={{ margin: 0, fontSize: 21 }}>{p.name}</h1>
+            <h1 className="ptitle">{p.name}</h1>
             <div className="sub">{[p.dept, p.status !== "active" && { paused: "متوقف", done: "خلص ✓", cancelled: "اتلغى" }[p.status], `أنت ${ROLES.find(([k]) => k === role)?.[1] ?? "متابع"}`].filter(Boolean).join(" — ")}</div>
           </div>
           <div className="ring" style={{ ["--p" as string]: progress }}><span>{progress}%</span></div>
@@ -165,7 +165,7 @@ export default function ProjectApp(d: Data) {
                     <div key={ph.id} className="ph" style={{ borderColor: full ? "var(--good)" : !full && isLate(ph.due) ? "var(--bad)" : undefined }}>
                       <span className="sub">المرحلة {i + 1}</span>
                       <b>{full ? "✓ " : ""}{ph.name}</b>
-                      <span className="sub">{ph.starts ? dd(ph.starts) : "…"} ← {ph.due ? dd(ph.due) : "…"}</span>
+                      {(ph.starts || ph.due) && <span className="sub">{ph.starts ? dd(ph.starts) : "…"} ← {ph.due ? dd(ph.due) : "…"}</span>}
                       <div className="bar"><i style={{ width: `${L.length ? (100 * ok) / L.length : 0}%` }} /></div>
                       <span className="sub">{ok} من {L.length} مخرج</span>
                       {ms.filter((m) => m.phase_id === ph.id).map((m) => <span key={m.id} className={`tag${m.reached_at ? " good" : isLate(m.due) ? " bad" : ""}`}>{m.reached_at ? "🏁" : "◆"} {m.title}</span>)}
@@ -207,15 +207,12 @@ export default function ProjectApp(d: Data) {
             const open = dels.filter((x) => x.assignee === m.user_id && x.status !== "accepted").length + tasks.filter((t) => t.assignee === m.user_id && !t.done_at).length;
             const last = log.find((l) => l.by === m.user_id);
             return (
-              <div key={m.user_id} className="it" style={{ cursor: "default", flexWrap: "wrap" }}>
+              <div key={m.user_id} className="mrow">
                 <Av name={name(m.user_id)} size={36} />
-                <div className="sp" style={{ minWidth: 140 }}><b>{name(m.user_id)}</b><div className="sub">{people.find((x) => x.id === m.user_id)?.job ?? ""} — عليه {open} — آخر حركة {ago(last?.at)}</div></div>
-                {mgr ? (
-                  <div className="row" style={{ flexWrap: "nowrap" }}>
-                    <div className="seg">{ROLES.map(([k, l]) => <button key={k} className={m.role === k ? "on" : ""} onClick={() => m.role !== k && act("project_member_set", { p_project: p.id, p_user: m.user_id, p_role: k }, "اتغيّر الدور")}>{l}</button>)}</div>
-                    <button className="b ghost sm" onClick={() => confirm(`تشيل ${name(m.user_id)} من الفريق؟`) && act("project_member_set", { p_project: p.id, p_user: m.user_id, p_role: "" }, "اتشال")}>✕</button>
-                  </div>
-                ) : <span className="tag">{ROLES.find(([k]) => k === m.role)?.[1]}</span>}
+                <div style={{ minWidth: 0 }}><b>{name(m.user_id)}</b><div className="sub">{people.find((x) => x.id === m.user_id)?.job ?? ""}{people.find((x) => x.id === m.user_id)?.job ? " — " : ""}عليه {open} — آخر حركة {ago(last?.at)}</div></div>
+                {mgr ? <button className="b ghost sm" onClick={() => confirm(`تشيل ${name(m.user_id)} من الفريق؟`) && act("project_member_set", { p_project: p.id, p_user: m.user_id, p_role: "" }, "اتشال")} aria-label="شيل">✕</button>
+                  : <span className="tag">{ROLES.find(([k]) => k === m.role)?.[1]}</span>}
+                {mgr && <div className="seg">{ROLES.map(([k, l]) => <button key={k} className={m.role === k ? "on" : ""} onClick={() => m.role !== k && act("project_member_set", { p_project: p.id, p_user: m.user_id, p_role: k }, "اتغيّر الدور")}>{l}</button>)}</div>}
               </div>
             );
           })}
@@ -378,7 +375,7 @@ function ItemSheet({ x, onClose }: { x: Del; onClose: () => void }) {
       </> : undefined}>
       {mgr ? <input value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} style={{ fontSize: 18, fontWeight: 800 }} /> : <h2 style={{ margin: 0 }}>{x.title}</h2>}
 
-      <div style={{ display: "grid", gridTemplateColumns: "110px 1fr", gap: "10px 12px", alignItems: "center" }}>
+      <div className="kv" style={{ display: "grid", gridTemplateColumns: "110px 1fr", gap: "10px 12px", alignItems: "center" }}>
         <span className="sub">المسؤول</span>
         {mgr ? <select value={f.assignee} onChange={(e) => setF({ ...f, assignee: e.target.value })}><option value="">من غير مسؤول</option>{workers.map((m) => <option key={m.user_id} value={m.user_id}>{name(m.user_id)}</option>)}</select>
           : <span className="row">{x.assignee && <Av name={name(x.assignee)} size={26} />}{name(x.assignee) || "—"}</span>}
@@ -387,7 +384,7 @@ function ItemSheet({ x, onClose }: { x: Del; onClose: () => void }) {
         {phases.length > 0 && <><span className="sub">المرحلة</span>
           {mgr ? <select value={f.phase} onChange={(e) => setF({ ...f, phase: e.target.value })}><option value="">من غير مرحلة</option>{phases.map((ph) => <option key={ph.id} value={ph.id}>{ph.name}</option>)}</select> : <span>{phaseName(x.phase_id) ?? "—"}</span>}</>}
         <span className="sub">الأولوية</span>
-        {mgr ? <div className="seg" style={{ flexWrap: "wrap" }}>{["low", "normal", "high", "urgent"].map((k) => <button key={k} className={x.priority === k ? "on" : ""} onClick={() => act("deliverable_priority", { p_id: x.id, p_priority: k })}>{PRIO[k][0]}</button>)}</div>
+        {mgr ? <div className="prio">{["low", "normal", "high", "urgent"].map((k) => <button key={k} className={x.priority === k ? "on" : ""} onClick={() => act("deliverable_priority", { p_id: x.id, p_priority: k })}>{PRIO[k][0]}</button>)}</div>
           : <span className={`tag ${PRIO[x.priority][1]}`}>{PRIO[x.priority][0]}</span>}
       </div>
 
@@ -461,7 +458,7 @@ function NewItem({ onClose }: { onClose: () => void }) {
         {phases.length > 0 && <label className="f" style={{ flex: 1 }}>المرحلة<select value={f.phase} onChange={(e) => setF({ ...f, phase: e.target.value })}><option value="">من غير</option>{phases.map((ph) => <option key={ph.id} value={ph.id}>{ph.name}</option>)}</select></label>}
       </div>
       <div className="f" style={{ display: "grid", gap: 6, fontSize: 13, color: "var(--muted)", fontWeight: 600 }}>الأولوية
-        <div className="seg">{["low", "normal", "high", "urgent"].map((k) => <button key={k} className={f.priority === k ? "on" : ""} onClick={() => setF({ ...f, priority: k })}>{PRIO[k][0]}</button>)}</div></div>
+        <div className="prio">{["low", "normal", "high", "urgent"].map((k) => <button key={k} className={f.priority === k ? "on" : ""} onClick={() => setF({ ...f, priority: k })}>{PRIO[k][0]}</button>)}</div></div>
     </Sheet>
   );
 }
