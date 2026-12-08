@@ -6,7 +6,7 @@ import { supabaseBrowser } from "@/lib/supabase/client";
 
 export type Person = { id: string; name: string; job: string | null };
 export const COLORS = ["#f5c800", "#f97316", "#e11d48", "#a855f7", "#2563eb", "#0891b2", "#16a34a", "#64748b"];
-export const PRIO: Record<string, [string, string]> = { urgent: ["عاجل جدًا", "bad"], high: ["مهم", "warn"], normal: ["عادي", ""], low: ["مش مستعجل", ""] };
+export const PRIO: Record<string, [string, string]> = { urgent: ["عاجل جدًا", "bad"], high: ["مهم", "warn"], normal: ["عادي", ""], low: ["بعدين", ""] };
 export const STATUS: Record<string, [string, string, string]> = {
   todo: ["لسه", "", "#94a3b8"], doing: ["شغال فيه", "blue", "#3b82f6"], submitted: ["مستني المراجعة", "warn", "#d97706"],
   returned: ["رجع للتعديل", "bad", "#e11d48"], accepted: ["اتقبل", "good", "#16a34a"],
