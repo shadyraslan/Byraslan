@@ -45,11 +45,16 @@ export default async function Bookings({ searchParams }: { searchParams: Promise
     sb.from("locations").select("id,name").in("type", ["dark", "shop"]).order("sort"),
     sb.from("districts").select("id,name").order("name"),
     sb.from("profiles").select("id,name").eq("active", true).order("name"),
-    sb.from("items").select("id,name,family_id").eq("active", true).order("name"),
+    sb.from("items").select("id,name,family_id,arm").eq("active", true).order("name"),
     sb.from("families").select("id,name").order("name"),
     sb.from("settings").select("value").eq("key", "booking").maybeSingle(),
   ]);
   let R = (data ?? []) as B[];
+  // الأصناف: كلها، أو اللي بنصنّعها بس (روستوز)، أو السوبر ماركت بس — كل التقارير تحت بتتحسب على الاختيار ده
+  if (sp.arm === "rostos" || sp.arm === "market") {
+    const armOf = new Map((items ?? []).map((i) => [Number(i.id), i.arm as string]));
+    R = R.map((b) => ({ ...b, lines: (b.lines ?? []).filter((l) => armOf.get(l.item_id) === sp.arm) })).filter((b) => (b.lines ?? []).length > 0);
+  }
   const item = sp.item ? Number(sp.item) : null, fam = sp.fam ? Number(sp.fam) : null;
   if (item) R = R.filter((b) => (b.lines ?? []).some((l) => l.item_id === item));
   if (fam) R = R.filter((b) => (b.lines ?? []).some((l) => l.family_id === fam));
@@ -109,6 +114,7 @@ export default async function Bookings({ searchParams }: { searchParams: Promise
           {sel("pay", Object.entries(PAY), "الدفع")}
           {sel("dep", [["paid", "اتدفع"], ["unpaid", "مستني"], ["none", "مفيش عربون"]], "العربون")}
           {sel("mod", [["yes", "اتعدّل"], ["no", "ماتعدّلش"]], "التعديل")}
+          <label className="fld">الأصناف<select name="arm" defaultValue={sp.arm ?? ""}><option value="">كل الأصناف</option><option value="rostos">اللي بنصنّعها بس (روستوز)</option><option value="market">السوبر ماركت بس</option></select></label>
           {sel("item", (items ?? []).map((i) => [String(i.id), i.name as string]), "الصنف")}
           {sel("fam", (fams ?? []).map((x) => [String(x.id), x.name as string]), "العائلة")}
           <label className="fld">الموبايل<input name="phone" defaultValue={sp.phone ?? ""} dir="ltr" style={{ width: 120 }} /></label>

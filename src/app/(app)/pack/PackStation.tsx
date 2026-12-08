@@ -3,7 +3,7 @@ import { useState, useTransition } from "react";
 import { QRCodeSVG } from "qrcode.react";
 import ScanInput from "@/components/ScanInput";
 import { useRouter } from "next/navigation";
-import { packBox, packFinish, type Packed } from "./actions";
+import { packBox, packFinish, packUndo, type Packed } from "./actions";
 
 export type Ready = { id: number; no: number; item_name: string; qty: number; boxes: number; from_room: number | null; room_name: string | null; packed_weight: number; avg_box: number | null; unit?: string };
 const r1 = (n: number) => Math.round(n * 100) / 100;
@@ -35,8 +35,18 @@ export default function PackStation({ ready }: { ready: Ready[] }) {
       setBoxes((L) => [r.box, ...L].slice(0, 50));
       setMsg({ ok: true, t: `علبة #${r.box.sn} — ${r.box.item_name} — ${r.box.weight} ${r.box.unit}` });
       if (auto) print(r.box);
+      router.refresh(); // الفاضل من الأمر ينقص على طول
     });
 
+  const undo = (b: Packed) => start(async () => {
+    if (!confirm(`تمسح علبة #${b.sn} (${b.item_name} ${b.weight} ${b.unit})؟ رصيدها هيخرج من المصنع`)) return;
+    const r = await packUndo(b.sn);
+    setMsg(r.ok ? { ok: true, t: r.msg } : { ok: false, t: r.error });
+    if (r.ok) { setBoxes((L) => L.filter((x) => x.sn !== b.sn)); router.refresh(); }
+  });
+  const sel = ready.find((o) => o.id === order) ?? null;
+  const selLeft = sel && sel.from_room != null ? r1(sel.from_room - sel.packed_weight) : null;
+  const selExp = sel && sel.from_room && sel.avg_box ? Math.round(sel.from_room / sel.avg_box) : null;
   return (
     <>
       {ready.length > 0 && (
@@ -76,6 +86,12 @@ export default function PackStation({ ready }: { ready: Ready[] }) {
             if (r.ok) { setOrder(null); router.refresh(); }
           })}>✓ خلّص تغليف الأمر</button>}
         </div>
+        {sel && (
+          <div className="row" style={{ gap: 18, background: "var(--sunk)", borderRadius: 12, padding: "8px 12px", fontSize: 16 }}>
+            <span>اتغلّف: <b className="num">{sel.boxes} طبق · {r1(sel.packed_weight)} {sel.unit ?? "كجم"}</b></span>
+            {selLeft != null && <span style={{ color: selLeft < -0.05 ? "var(--bad)" : undefined }}>فاضل معاك: <b className="num">{selLeft} {sel.unit ?? "كجم"}{selExp != null ? ` (~${Math.max(selExp - sel.boxes, 0)} طبق)` : ""}</b></span>}
+          </div>
+        )}
         <ScanInput onScan={onScan} placeholder="امسح ملصق الميزان — بيتسجّل لوحده" />
         <div className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
           <label style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 13 }}>
@@ -98,7 +114,7 @@ export default function PackStation({ ready }: { ready: Ready[] }) {
                 <td>{b.item_name}</td>
                 <td className="num">{b.weight} {b.unit}</td>
                 <td className="num">{fmtDate(b.expires_at)}</td>
-                <td><button className="btn" onClick={() => print(b)} style={{ height: 32 }}>اطبع تاني</button></td>
+                <td className="row" style={{ gap: 4 }}><button className="btn" onClick={() => print(b)} style={{ height: 32 }}>اطبع تاني</button><button className="btn" disabled={pending} onClick={() => undo(b)} style={{ height: 32, color: "var(--bad)" }}>🗑 امسح</button></td>
               </tr>
             ))}
             {!boxes.length && <tr><td colSpan={5} className="muted">لسه مفيش علب — امسح أول ملصق</td></tr>}

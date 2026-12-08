@@ -24,11 +24,20 @@ export default function ReturnBox({ shiftClient, loc, onDone, onClose, onExchang
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [done, setDone] = useState<Ret | null>(null);
+  const [online, setOnline] = useState<{ id: number; no: number; status: string } | null>(null);
   const E = (e: { message: string }) => setErr(e.message.replace(/^.*?ERROR:\s*/, ""));
   const find = async () => {
-    setErr(null); setS(null); setQ({}); setRs({});
+    setErr(null); setS(null); setQ({}); setRs({}); setOnline(null);
     const { data, error } = await sb.rpc("pos_sale_find", { p_code: no, p_loc: loc ?? null });
-    if (error) return E(error);
+    if (error) {
+      // مش فاتورة كاشير؟ يمكن طلب أونلاين: المرتجع بتاعه من صفحة الطلب (بيتسجّل «مرتجع أونلاين» لوحده)
+      const n = Number(no.replace(/\D/g, ""));
+      if (n) {
+        const { data: o } = await sb.from("online_orders").select("id,no,status").eq("no", n).maybeSingle();
+        if (o) { setOnline(o as { id: number; no: number; status: string }); return; }
+      }
+      return E(error);
+    }
     setS(data as S);
   };
   const tot = s ? s.lines.reduce((a, l) => a + (Number(q[l.line]) || 0) * l.net_price, 0) : 0;
@@ -74,7 +83,15 @@ export default function ReturnBox({ shiftClient, loc, onDone, onClose, onExchang
   return (
     <div className="card" style={{ display: "grid", gap: 8 }}>
       <div className="row" style={{ justifyContent: "space-between" }}><b>مرتجع فاتورة</b>{onClose && <button className="btn" onClick={onClose}>قفل</button>}</div>
-      <div className="row"><input value={no} onChange={(e) => setNo(e.target.value)} onKeyDown={(e) => e.key === "Enter" && find()} placeholder="رقم الفاتورة من الإيصال (زي 100604 أو L9)" inputMode="text" dir="ltr" style={{ flex: 1 }} autoFocus /><button className="btn" onClick={find}>هات</button></div>
+      <div className="row"><input value={no} onChange={(e) => setNo(e.target.value)} onKeyDown={(e) => e.key === "Enter" && find()} placeholder="رقم الفاتورة أو رقم الطلب الأونلاين" inputMode="text" dir="ltr" style={{ flex: 1 }} autoFocus /><button className="btn" onClick={find}>هات</button></div>
+      {online && (
+        <div className="note" style={{ display: "grid", gap: 6 }}>
+          <b>ده طلب أونلاين #{online.no}</b>
+          {online.status === "delivered"
+            ? <>مرتجعه بيتعمل من صفحة الطلب (بيتسجّل «مرتجع أونلاين» لوحده، والفلوس ترجع للعميل أو تتحط رصيد له).<a className="btn pri" href={`/orders/${online.id}#fix`} target="_blank" rel="noreferrer" style={{ justifySelf: "start" }}>افتح الطلب واعمل المرتجع</a></>
+            : <>الطلب لسه مااتسلّمش — عدّل أصنافه أو الغيه من تبويب «الطلبات».</>}
+        </div>
+      )}
       {s && (
         <>
           <div className="muted">S-{s.no} · {s.branch} · {new Date(s.at).toLocaleString("ar-EG")} · {f2(s.total)} ج{s.customer ? ` · ${s.customer}` : ""}{s.returned > 0 ? ` · اترجع منها قبل كده ${f2(s.returned)} ج` : ""}</div>

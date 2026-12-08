@@ -13,13 +13,15 @@ type Res = { rows: number; added: number; updated: number; prices: number; hidde
 
 const ARM: Record<string, string> = { rostos: "روستوز", market: "ماركت", oricci: "تودزي" };
 const SOLD: Record<string, string> = { weight: "وزن", piece: "قطعة", pack: "علبة" };
+// النوع: منتج بيتباع، أو خامة داخلة المصنع، أو تغليف، أو خلطة/تتبيلة
+const KIND: Record<string, string> = { product: "منتج", raw: "خامة", pack: "تغليف", mix: "خلطة" };
 // أسامي قديمة للأعمدة (الشيتات اللي اتنزلت قبل كده)
 const ALIAS: Record<string, string> = { "المجموعة": "القسم", "العائلة": "القسم الفرعي" };
 // عناوين الأعمدة الثابتة ← المفتاح
 const COLS: [string, string][] = [
   ["الكود", "code"], ["الاسم", "name"], ["البراند", "arm"], ["القسم", "group"], ["القسم الفرعي", "family"], ["الوحدة", "unit"], ["بيتباع بـ", "sold_by"],
   ["الباركود", "barcodes"], ["الماركة (المُصنّع)", "maker"], ["الحجم / العبوة", "size"], ["المورد", "supplier"], ["حد إعادة الطلب", "reorder_min"], ["كمية الطلب", "reorder_qty"],
-  ["كود الميزان", "plu"], ["التكلفة", "cost"], ["الصلاحية (يوم)", "shelf_days"], ["شغال", "active"],
+  ["كود الميزان", "plu"], ["النوع", "kind"], ["التكلفة", "cost"], ["الصلاحية (يوم)", "shelf_days"], ["شغال", "active"],
   ["سعر البيع المباشر (كل الفروع)", "price_direct"], ["سعر التطبيق (كل الفروع)", "price_app"],
 ];
 
@@ -55,7 +57,7 @@ export default function Importer({ items, locs, lists }: { items: Item[]; locs: 
   // القوايم المنسدلة: أي خانة ليها اختيارات محددة بتتختار من القايمة بدل الكتابة باليد
   const dd: Record<string, string[]> = {
     "القسم": lists.groups, "القسم الفرعي": lists.families, "المورد": lists.suppliers,
-    "البراند": Object.values(ARM), "بيتباع بـ": Object.values(SOLD), "الوحدة": ["كجم", "قطعة", "علبة", "لتر"], "شغال": ["أيوه", "لا"],
+    "البراند": Object.values(ARM), "بيتباع بـ": Object.values(SOLD), "النوع": Object.values(KIND), "الوحدة": ["كجم", "قطعة", "علبة", "لتر"], "شغال": ["أيوه", "لا"],
   };
   // صور المنتجات بالجملة: اسم كل صورة = الباركود (أو كود الصنف)
   const [imgMsg, setImgMsg] = useState<string | null>(null);
@@ -99,6 +101,16 @@ export default function Importer({ items, locs, lists }: { items: Item[]; locs: 
     setImgMsg(`بيتظبط ${L.length} صورة في الخلفية — التقدّم ظاهر تحت`);
   };
   const headers = [...COLS.map((c) => c[0]), ...locs.flatMap((l) => [`مباشر: ${l.name}`, `تطبيق: ${l.name}`, `رصيد: ${l.name}`])];
+  // قالب الخامات: اللي بيدخل المصنع (فراخ خام، توابل، تغليف…) — النوع «خامة» أو «تغليف» أو «خلطة»
+  const raws = () => {
+    const H = ["الكود", "الباركود", "الاسم", "البراند", "النوع", "القسم", "القسم الفرعي", "الوحدة", "بيتباع بـ", "المورد", "التكلفة", "الصلاحية (يوم)"];
+    const ex = [
+      { "الكود": "RAW-001", "الاسم": "فراخ بيضاء كاملة (خام)", "البراند": "روستوز", "النوع": "خامة", "القسم": "خامات المصنع", "القسم الفرعي": "دواجن خام", "الوحدة": "كجم", "بيتباع بـ": "وزن", "المورد": "اسم المورد", "التكلفة": 95, "الصلاحية (يوم)": 3 },
+      { "الكود": "RAW-101", "الاسم": "بهارات شاورما", "البراند": "روستوز", "النوع": "خامة", "القسم": "خامات المصنع", "القسم الفرعي": "توابل", "الوحدة": "كجم", "بيتباع بـ": "وزن", "التكلفة": 220, "الصلاحية (يوم)": 180 },
+      { "الكود": "PK-001", "الاسم": "طبق فوم 1 كجم", "البراند": "روستوز", "النوع": "تغليف", "القسم": "خامات المصنع", "القسم الفرعي": "تغليف", "الوحدة": "قطعة", "بيتباع بـ": "قطعة", "التكلفة": 2.5 },
+    ];
+    downloadXlsx({ file: "قالب-الخامات.xlsx", sheet: "الخامات", headers: H, rows: ex, textCols: ["الكود", "الباركود"], lists: dd });
+  };
   // قالب السوبرماركت: الأعمدة اللي محتاجها بس، والباركود نص عشان الإكسل مايبوّظش الأرقام الطويلة
   const market = () => {
     const H = ["الكود", "الباركود", "الاسم", "الماركة (المُصنّع)", "الحجم / العبوة", "القسم", "القسم الفرعي", "بيتباع بـ", "المورد", "التكلفة", "سعر البيع المباشر (كل الفروع)", "سعر التطبيق (كل الفروع)", "حد إعادة الطلب", "كمية الطلب", ...locs.map((l) => `رصيد: ${l.name}`)];
@@ -111,7 +123,7 @@ export default function Importer({ items, locs, lists }: { items: Item[]; locs: 
   const download = (withData: boolean) => {
     const data = withData && items.length ? items.map((i) => {
       const o: Record<string, unknown> = { "الكود": i.code ?? "", "الاسم": i.name, "البراند": ARM[i.arm] ?? i.arm, "القسم": i.group ?? "", "القسم الفرعي": i.family ?? "", "الوحدة": i.unit ?? "",
-        "بيتباع بـ": SOLD[i.sold_by ?? ""] ?? "", "الباركود": i.barcodes, "كود الميزان": i.scale_plu ?? "", "التكلفة": i.cost ?? "", "الصلاحية (يوم)": i.shelf_days ?? "", "شغال": i.active ? "أيوه" : "لا",
+        "بيتباع بـ": SOLD[i.sold_by ?? ""] ?? "", "النوع": KIND[i.kind ?? "product"] ?? "منتج", "الباركود": i.barcodes, "كود الميزان": i.scale_plu ?? "", "التكلفة": i.cost ?? "", "الصلاحية (يوم)": i.shelf_days ?? "", "شغال": i.active ? "أيوه" : "لا",
         "الماركة (المُصنّع)": i.maker ?? "", "الحجم / العبوة": i.size ?? "", "حد إعادة الطلب": i.reorder_min ?? "", "كمية الطلب": i.reorder_qty ?? "",
         "سعر البيع المباشر (كل الفروع)": "", "سعر التطبيق (كل الفروع)": "" };
       for (const l of locs) { o[`مباشر: ${l.name}`] = i.prices[l.id]?.direct ?? ""; o[`تطبيق: ${l.name}`] = i.prices[l.id]?.app ?? ""; }
@@ -147,6 +159,7 @@ export default function Importer({ items, locs, lists }: { items: Item[]; locs: 
           if (st && String(val) !== "") { const id = byName.get(st[1].trim()); if (id) ((o.stock ??= {}) as Record<string, number>)[id] = Number(val); }
         }
         if (Object.keys(prices).length) o.prices = prices;
+        if (o.kind) { const k = Object.entries(KIND).find(([, l]) => l === String(o.kind).trim())?.[0]; o.kind = k ?? (Object.keys(KIND).includes(String(o.kind)) ? o.kind : "product"); }
         return o;
       });
       const src: number[] = []; const out = all.filter((o, i) => { const ok = String(o.name ?? "").trim() !== ""; if (ok) src.push(i); return ok; });
@@ -216,6 +229,7 @@ export default function Importer({ items, locs, lists }: { items: Item[]; locs: 
           <button className="btn pri" onClick={() => download(true)}>⬇ نزّل الأصناف الموجودة (عدّل عليها)</button>
           <button className="btn" onClick={() => download(false)}>⬇ قالب فاضي بمثال</button>
           <button className="btn" onClick={market}>⬇ قالب السوبرماركت (بالباركود)</button>
+          <button className="btn" onClick={raws}>⬇ قالب الخامات (اللي داخل المصنع)</button>
         </div>
         <div className="muted" style={{ marginTop: 6 }}>القسم والقسم الفرعي والمورد والبراند والوحدة و«بيتباع بـ» و«شغال» بقت قوايم بتختار منها في الإكسل — مش بتتكتب باليد، عشان السيستم يقرا كل صنف ويحطه في مكانه. لو محتاج قسم أو مورد جديد ضيفه في السيستم الأول ونزّل الملف تاني.</div>
         <div className="muted" style={{ marginTop: 6 }}>

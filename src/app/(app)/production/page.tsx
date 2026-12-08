@@ -17,7 +17,7 @@ export default async function Production({ searchParams }: { searchParams: Promi
   const sb = await supabaseServer();
   const [{ data: orders }, { data: items }, { data: routes }, { data: low }] = await Promise.all([
     sb.from("prod_orders").select("id,no,qty,due,status,auto,note,cancel_reason,items(name,unit),prod_steps(step,status,in_weight,out_weight,waste,locations(name))").order("id", { ascending: false }).limit(60),
-    sb.from("items").select("id,name,unit").eq("active", true).eq("kind", "product").order("name"),
+    sb.from("items").select("id,name,unit").eq("active", true).eq("kind", "product").neq("arm", "market").is("deleted_at", null).order("name"),
     sb.from("current_routes").select("item_id,step,section_name").order("step"),
     sb.rpc("stock_low", { p_loc: null }),
   ]);

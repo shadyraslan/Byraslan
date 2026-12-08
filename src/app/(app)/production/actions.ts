@@ -54,3 +54,14 @@ export async function stepFinish(order: number, step: number, out: number, waste
   revalidatePath("/production");
   return { ok: true, msg: String(data) };
 }
+
+/** «اعمل أمر إنتاج» من خطة الإنتاج أو النواقص: الأمر بيتعمل على طول بالكمية المطلوبة (ميعاده النهارده) */
+export async function quickOrder(fd: FormData) {
+  await need("prod.orders");
+  const sb = await supabaseServer();
+  const { data, error } = await sb.rpc("prod_create", { p_item: Number(fd.get("item")), p_qty: Number(fd.get("qty")), p_due: null, p_note: String(fd.get("note") || "") || null });
+  revalidatePath("/production"); revalidatePath("/production/plan"); revalidatePath("/stock/low"); revalidatePath("/station");
+  const { redirect } = await import("next/navigation");
+  const back = String(fd.get("back") || "/production/plan");
+  redirect(`${back}?${error ? `err=${encodeURIComponent(dbMsg(error.message))}` : `ok=${encodeURIComponent(`اتعمل أمر إنتاج رقم ${data} — ظهر في تابلت أول غرفة`)}`}`);
+}
