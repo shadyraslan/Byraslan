@@ -1,0 +1,55 @@
+name: Training video
+
+# فيديوهات التدريب: بيدخل الـ ERP بحساب التدريب، يمشي خطوات الفيديو، ويحط الترجمة بالمصري.
+# الفيديو بيتشفّر بالمفتاح العام (scripts/training/video_pub.pem) قبل ما يترفع على فرع training-videos،
+# فمحدش يقدر يفتحه غير اللي معاه المفتاح الخاص. الرقم السري لحساب التدريب بيتغيّر قبل وبعد كل تشغيل.
+on:
+  workflow_dispatch:
+    inputs:
+      video:
+        description: "رقم الفيديو (v1، v2، …)"
+        default: v1
+      pw:
+        description: "رقم سري مؤقت لحساب التدريب (بيتغيّر بعد التشغيل)"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Mask
+        run: echo "::add-mask::${{ github.event.inputs.pw }}"
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-noto-ui-core > /dev/null
+      - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
+      - name: Record
+        env:
+          BASE: https://byraslan.vercel.app
+          TRAIN_USER: "01099990001"
+          TRAIN_PW: ${{ github.event.inputs.pw }}
+          OUT: ${{ github.workspace }}/out
+        run: node scripts/training/record.cjs ${{ github.event.inputs.video }}
+      - name: Encrypt and push
+        run: |
+          V=${{ github.event.inputs.video }}
+          openssl rand -out key.bin 32
+          openssl enc -aes-256-cbc -pbkdf2 -salt -in out/$V.mp4 -out $V.mp4.enc -pass file:key.bin
+          openssl pkeyutl -encrypt -pubin -inkey scripts/training/video_pub.pem -in key.bin -out $V.key.enc
+          rm -f key.bin
+          git config user.email "noreply@byraslan.app"; git config user.name "Shady"
+          git fetch origin training-videos || true
+          mkdir -p /tmp/v && mv $V.mp4.enc $V.key.enc /tmp/v/
+          git checkout -B training-videos origin/training-videos 2>/dev/null || git checkout --orphan training-videos
+          git rm -rq --cached . 2>/dev/null || true
+          find . -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          git checkout origin/training-videos -- . 2>/dev/null || true
+          cp /tmp/v/* .
+          git add $V.mp4.enc $V.key.enc
+          git commit -qm "training video $V (encrypted)"
+          git push -q origin training-videos
