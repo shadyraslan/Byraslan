@@ -34,12 +34,16 @@ jobs:
           TRAIN_USER: "01099990001"
           TRAIN_PW: ${{ github.event.inputs.pw }}
           OUT: ${{ github.workspace }}/out
-        run: node scripts/training/record.cjs ${{ github.event.inputs.video }}
+          PROJECT: "5"
+        run: |
+          V=${{ github.event.inputs.video }}
+          if [ "${V#pm}" != "$V" ]; then node scripts/training/pm-shots.cjs $V; else node scripts/training/record.cjs $V; fi
       - name: Encrypt and push
         run: |
           V=${{ github.event.inputs.video }}
           openssl rand -out key.bin 32
-          openssl enc -aes-256-cbc -pbkdf2 -salt -in out/$V.mp4 -out $V.mp4.enc -pass file:key.bin
+          F=out/$V.mp4; [ -f out/$V.tar ] && F=out/$V.tar
+          openssl enc -aes-256-cbc -pbkdf2 -salt -in $F -out $V.mp4.enc -pass file:key.bin
           openssl pkeyutl -encrypt -pubin -inkey scripts/training/video_pub.pem -in key.bin -out $V.key.enc
           rm -f key.bin
           git config user.email "noreply@byraslan.app"; git config user.name "Shady"
