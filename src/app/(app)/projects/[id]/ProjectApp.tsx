@@ -30,8 +30,11 @@ export default function ProjectApp(d: Data) {
   const router = useRouter();
   const sp = useSearchParams();
   const { act, busy, Toast } = useAct();
-  const mgr = role === "manager";
-  const member = mgr || role === "member";
+  // المشروع اللي خلص أو اتلغى أو اتوقف بيبقى للقراءة بس — مديره يقدر يرجّعه «شغال» من ⚙️
+  const live = p.status === "active";
+  const owner = role === "manager";
+  const mgr = owner && live;
+  const member = live && (owner || role === "member");
   const [tab, setTab] = useState(TABS.some(([k]) => k === sp.get("tab")) ? sp.get("tab")! : "work");
   const [view, setView] = useState<"board" | "list">("board");
   const [who, setWho] = useState<"all" | "me" | "late">("all");
@@ -63,7 +66,7 @@ export default function ProjectApp(d: Data) {
             <div className="sub">{[p.dept, p.status !== "active" && { paused: "متوقف", done: "خلص ✓", cancelled: "اتلغى" }[p.status], `أنت ${ROLES.find(([k]) => k === role)?.[1] ?? "متابع"}`].filter(Boolean).join(" — ")}</div>
           </div>
           <div className="ring" style={{ ["--p" as string]: progress }}><span>{progress}%</span></div>
-          {mgr && <button className="b ghost sm" onClick={() => setSheet("edit")} aria-label="الإعدادات">⚙️</button>}
+          {owner && <button className="b ghost sm" onClick={() => setSheet("edit")} aria-label="الإعدادات">⚙️</button>}
         </div>
         {p.goal && <div style={{ marginTop: 10, whiteSpace: "pre-wrap" }}>🎯 {p.goal}</div>}
         <div className="row" style={{ marginTop: 10 }}>
@@ -76,6 +79,13 @@ export default function ProjectApp(d: Data) {
         </div>
       </div>
 
+      {!live && (
+        <div className="box" style={{ borderColor: "var(--bad)", background: "color-mix(in srgb, var(--bad) 8%, var(--panel))" }}>
+          <b>🔒 المشروع ده {({ paused: "متوقف", done: "خلص", cancelled: "اتلغى" } as Record<string, string>)[p.status]} — للقراءة بس.</b>
+          <div className="sub">محدش يقدر يضيف ناس أو يكتب أو يسلّم فيه.{owner ? " لو عايز ترجّعه افتح ⚙️ وخلّي حالته «شغال»." : ""}</div>
+          {owner && <button className="b sm" style={{ marginTop: 8 }} onClick={() => setSheet("edit")}>⚙️ رجّعه شغال</button>}
+        </div>
+      )}
       <div className="tabs"><div className="chips">
         {TABS.map(([k, l]) => (
           <button key={k} className={`chip${tab === k ? " on" : ""}`} onClick={() => go(k)}>
@@ -283,7 +293,7 @@ function DelCard({ x }: { x: Del }) {
 
 function TaskLine({ t }: { t: Tsk }) {
   const { p, role, me, members, dels, tasks, subs, msgs, phases, ms, log, people, act, busy, mgr, member, name, workers, tasksOf, phaseName, setItem, setSheet } = useContext(Ctx);
-  const can = mgr || t.assignee === me;
+  const can = mgr || (t.assignee === me && member);
   return (
     <div className="it" style={{ cursor: "default" }}>
       <button className={`ck${t.done_at ? " on" : ""}`} disabled={!can || busy} onClick={() => act("task_done", { p_id: t.id, p_done: !t.done_at })}>✓</button>
@@ -365,7 +375,7 @@ function ItemSheet({ x, onClose }: { x: Del; onClose: () => void }) {
   const [link, setLink] = useState("");
   const [files, setFiles] = useState<string[]>([]);
   const [reply, setReply] = useState("");
-  const canSubmit = x.status !== "accepted" && x.status !== "submitted" && (mine || (member && !x.assignee) || mgr);
+  const canSubmit = p.status === "active" && x.status !== "accepted" && x.status !== "submitted" && (mine || (member && !x.assignee) || mgr);
   const save = () => act("deliverable_save", { p_id: x.id, p_project: p.id, p_title: f.title, p_details: f.details, p_assignee: f.assignee || null, p_due: f.due || null, p_sort: null, p_phase: f.phase ? Number(f.phase) : null }, "اتحفظ");
   return (
     <Sheet title={<span className="row"><span className={`tag ${STATUS[x.status][1]}`}>{STATUS[x.status][0]}</span><span>🎯 المخرج</span></span>} onClose={onClose}
@@ -399,7 +409,7 @@ function ItemSheet({ x, onClose }: { x: Del; onClose: () => void }) {
         <AddTask deliverable={x.id} />
       </div>
 
-      {mine && ["todo", "returned"].includes(x.status) && (
+      {mine && p.status === "active" && ["todo", "returned"].includes(x.status) && (
         <button className="b k" onClick={() => act("deliverable_start", { p_id: x.id }, "تمام — المدير شايف إنك بدأت")}>▶ بدأت فيه</button>
       )}
 
@@ -573,7 +583,7 @@ function Chat({ deliverable, member: canWrite }: { deliverable: number | null; m
         ))}
         {!L.length && <div className="sub">{deliverable ? "اسأل أو وضّح أي حاجة هنا — والمسؤول يشوفها." : "ابدأ النقاش مع الفريق."}</div>}
       </div>
-      {(canWrite || role === "viewer") && (
+      {(canWrite || (role === "viewer" && p.status === "active")) && (
         <div style={{ display: "grid", gap: 8 }}>
           <textarea value={body} onChange={(e) => setBody(e.target.value)} placeholder="اكتب رسالة…" style={{ minHeight: 60 }} />
           {at && (
