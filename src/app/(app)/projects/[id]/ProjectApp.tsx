@@ -223,6 +223,7 @@ export default function ProjectApp(d: Data) {
       {tab === "files" && (
         <div className="box">
           <h3>كل ملفات المشروع</h3>
+          {member && <FilesUpload />}
           {[...subs.flatMap((s) => s.files.map((f) => ({ f, by: s.by, at: s.at, w: dels.find((x) => x.id === s.deliverable_id)?.title ?? "" }))),
             ...msgs.flatMap((m) => m.files.map((f) => ({ f, by: m.by, at: m.at, w: "النقاش" })))]
             .sort((a, b) => b.at.localeCompare(a.at)).map((x) => (
@@ -588,6 +589,23 @@ function Chat({ deliverable, member: canWrite }: { deliverable: number | null; m
             <span className="sp" />
             <button className="b y sm" disabled={busy || (!body.trim() && !files.length)} onClick={send}>ابعت</button>
           </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function FilesUpload() {
+  const { p, act, busy } = useContext(Ctx);
+  const [files, setFiles] = useState<string[]>([]);
+  const [note, setNote] = useState("");
+  return (
+    <div style={{ display: "grid", gap: 8, marginBottom: 12, paddingBottom: 12, borderBottom: "1px solid var(--line)" }}>
+      <Attach project={p.id} files={files} setFiles={setFiles} />
+      {files.length > 0 && (
+        <div className="row" style={{ flexWrap: "nowrap" }}>
+          <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="كلمة عن الملفات (اختياري)" />
+          <button className="b y sm" disabled={busy} onClick={() => act("project_post", { p_project: p.id, p_body: note, p_files: files, p_mentions: [], p_deliverable: null, p_task: null }, "اترفعت").then((ok) => ok && (setFiles([]), setNote("")))}>حفظ</button>
         </div>
       )}
     </div>
