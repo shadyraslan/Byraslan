@@ -14,7 +14,7 @@ export default async function StationPage({ searchParams }: { searchParams: Prom
   if (!canSee(me, "prod.orders")) redirect("/dashboard");
   const sb = await supabaseServer();
   const [{ data: secs }, { data: orders }] = await Promise.all([
-    sb.from("locations").select("id,name").eq("type", "section").eq("active", true).order("sort"),
+    sb.from("locations").select("id,name").eq("type", "section").eq("active", true).neq("id", "f-store").order("sort"),
     sb.from("prod_orders").select("id,no,qty,status,items(name,unit),prod_steps(order_id,step,section_id,status,yield_pct,in_weight,out_weight,started_at)").in("status", ["planned", "running"]).order("due").order("id"),
   ]);
   // اللوطات الداخلة في كل أمر (أول غرفة بتسجّلها)
