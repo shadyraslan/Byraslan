@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
 import { getMe, can, canSee } from "@/lib/perms";
-import { saveMins, setStock, saveReorder, deleteItem, saveFamilies } from "./actions";
+import { saveMins, setStock, saveReorder, deleteItem, saveFamilies, saveStore } from "./actions";
 import Photo from "./Photo";
 
 type S = { location_id: string; qty: number; boxes: number };
@@ -20,7 +20,7 @@ export default async function Item({ params, searchParams }: { params: Promise<{
   if (!["stock.view", "items.edit", "prod.orders"].some((p) => canSee(me, p))) redirect("/dashboard");
   const sb = await supabaseServer();
   const iid = Number(id);
-  const { data: it } = await sb.from("items").select("id,name,unit,kind,arm,photo,code,shelf_days,scale_plu,sold_by,reorder_min,reorder_qty,partner_only,family_id").eq("id", iid).maybeSingle();
+  const { data: it } = await sb.from("items").select("id,name,unit,kind,arm,photo,code,shelf_days,scale_plu,sold_by,reorder_min,reorder_qty,partner_only,family_id,store_id").eq("id", iid).maybeSingle();
   const buy = !!it && (["raw", "mix", "pack", "semi"].includes(it.kind as string) || it.arm === "market");
   // السوبر ماركت ومنتج من غير باركود وزن مالهمش حد أدنى (الحد الأدنى لمنتجات المصنع بس)
   const itemNoMin = !!it && it.kind === "product" && (it.arm === "market" || !it.scale_plu);
@@ -28,7 +28,7 @@ export default async function Item({ params, searchParams }: { params: Promise<{
   const [{ data: st }, { data: bx }, { data: locs }, { data: mins }, { data: bcs }, { data: fams }, { data: ex }] = await Promise.all([
     sb.from("stock_by_location").select("location_id,qty,boxes").eq("item_id", iid),
     sb.rpc("item_boxes", { p_item: iid, p_loc: sp.loc || null, p_status: sp.st || "live" }),
-    sb.from("locations").select("id,name,type").eq("active", true).neq("type", "section").order("sort"),
+    sb.from("locations").select("id,name,type,parent").eq("active", true).neq("type", "section").order("sort"),
     sb.from("stock_min").select("location_id,min_qty,make_qty").eq("item_id", iid),
     sb.from("item_barcodes").select("code").eq("item_id", iid),
     sb.from("families").select("id,name,parent_id,sort").eq("arm", it.arm as string).order("sort").order("name"),
@@ -116,6 +116,19 @@ export default async function Item({ params, searchParams }: { params: Promise<{
         {itemNoMin && it.arm !== "market" && <div className="badmsg" style={{ marginTop: 8 }}>المنتج ده من المصنع ومالوش باركود وزن (كود الميزان) — حطّه من «الأصناف» عشان يبقى ليه حد أدنى وأوامر إنتاج أوتوماتيك.</div>}
         {!itemNoMin && <div className="muted" style={{ fontSize: 12.5, marginTop: 6 }}>{buy ? "لو الرصيد وصل للحد الأدنى في أي مكان، السيستم بيعمل أمر شراء أوتوماتيك للمورد الأول بالكمية دي، توصيل للمكان ده (لو مفيش أمر مفتوح للصنف هناك)." : "لو الرصيد وصل للحد الأدنى في أي مكان وليه «كمية إنتاج»، السيستم بيعمل أمر إنتاج أوتوماتيك بالكمية دي (لو مفيش أمر شغال للصنف)."} الهالك والمصنع والتبرعات مالهمش حد أدنى.</div>}
       </form>
+      {["raw", "pack", "mix"].includes(it.kind as string) && (
+        <form action={saveStore} className="card row" style={{ alignItems: "end" }}>
+          <input type="hidden" name="item" value={iid} />
+          <label className="fld">مخزن الاستلام في المصنع
+            <select name="store" defaultValue={(it.store_id as string | null) ?? ""} disabled={!(can(me, "stock.edit") || can(me, "items.edit"))}>
+              <option value="">— مخزن أمر الشراء —</option>
+              {(locs ?? []).filter((l) => l.parent === "factory" && l.type !== "section").map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+            </select>
+          </label>
+          {(can(me, "stock.edit") || can(me, "items.edit")) && <button className="btn pri">احفظ</button>}
+          <div className="muted" style={{ flexBasis: "100%", fontSize: 12.5 }}>لما الصنف ده يتستلم من مورد للمصنع، بينزل على طول في المخزن ده (ومعاه اللوط والصلاحية).</div>
+        </form>
+      )}
       {it.arm === "market" && (
         <form action={saveReorder} className="card row" style={{ alignItems: "end" }}>
           <input type="hidden" name="item" value={iid} />

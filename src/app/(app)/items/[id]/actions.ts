@@ -79,3 +79,15 @@ export async function saveFamilies(fd: FormData) {
   revalidatePath(`/items/${item}`);
   redirect(`/items/${item}?ok=${encodeURIComponent("اتحفظت أقسام الصنف")}`);
 }
+
+/** مخزن الاستلام في المصنع للخامة/المستهلك */
+export async function saveStore(fd: FormData) {
+  await need("stock.edit", "items.edit");
+  const sb = await supabaseServer();
+  const item = Number(fd.get("item"));
+  const store = String(fd.get("store") ?? "") || null;
+  const { error } = await sb.from("items").update({ store_id: store }).eq("id", item);
+  if (error) redirect(`/items/${item}?err=${encodeURIComponent(error.message)}`);
+  revalidatePath(`/items/${item}`);
+  redirect(`/items/${item}?ok=1`);
+}
