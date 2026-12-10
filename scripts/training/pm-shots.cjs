@@ -28,6 +28,13 @@ async function run(name, ctxOpts) {
   const shot = async (label, full = false) => { await p.waitForTimeout(1200); await p.screenshot({ path: `${dir}/${name}-${String(++n).padStart(2, '0')}-${label}.png`, fullPage: full }); };
   const tryClick = async (sel) => { try { await p.locator(sel).first().click({ timeout: 8000 }); return true; } catch (e) { log.push(`${name} click fail ${sel}: ${e.message.split('\n')[0]}`); return false; } };
   await login(p);
+  if (V.startsWith('pmst')) {
+    await p.goto(BASE + '/station/store', { waitUntil: 'networkidle' }); await shot('putaway'); await shot('putaway-full', true);
+    await tryClick('.chips >> text=بالوزن من الأقسام'); await shot('bulk', true);
+    await tryClick('.chips >> text=السجل'); await shot('log');
+    await p.goto(BASE + '/stock/stores', { waitUntil: 'networkidle' }); await shot('stores'); await shot('stores-full', true);
+    await b.close(); return;
+  }
   await p.goto(BASE + '/projects', { waitUntil: 'networkidle' }); await shot('home');
   await shot('home-full', true);
   if (await tryClick('text=＋ مشروع جديد')) {
