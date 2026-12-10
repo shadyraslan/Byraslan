@@ -36,6 +36,7 @@ export const NAV: NavGroup[] = [
     { href: "/offers/campaigns", label: "مهرجانات التخفيضات", icon: "tag", color: "#ea580c", perms: ["promo.edit", "promo.approve", "promo.colors", "labels.hang", "pos.shift", "prices.edit"] },
   ] },
   { id: "factory", title: "المصنع والمخزون", icon: "factory", color: "#dc2626", links: [
+    { href: "/wholesale", label: "طلبيات الجملة", icon: "truck", color: "#0369a1", perms: ["wholesale.orders", "prod.orders"] },
     { href: "/production/plan", label: "خطة الإنتاج (من طلبات الفروع)", icon: "factory", color: "#7c2d12", perms: ["prod.orders", "stock.view", "trips.load"] },
     { href: "/production/recipes", label: "الوصفات وتكلفة الإنتاج", icon: "factory", color: "#9a3412", perms: ["items.edit", "prod.orders", "acc.pnl"] },
     { href: "/production", label: "أوامر الإنتاج", icon: "orders", color: "#b91c1c", perms: ["prod.orders"] },
