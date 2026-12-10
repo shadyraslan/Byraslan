@@ -2,10 +2,11 @@ import Link from "next/link";
 import { supabaseServer } from "@/lib/supabase/server";
 import { getMe, can } from "@/lib/perms";
 import { saveOverhead, saveRecipe } from "./actions";
+import RecipeImport from "./RecipeImport";
 
 const f = (x: number) => (Math.round(x * 100) / 100).toLocaleString("en-US", { maximumFractionDigits: 2 });
 
-/** وصفة كل منتج: كام كيلو من كل خامة بيطلع ١ كيلو منتج (شاملة التصافي والهالك). أمر الإنتاج لما يخلص بيسحب الخامات دي من مخزن المصنع ويحسب تكلفة الكيلو. */
+/** وصفة كل منتج: كام كيلو من كل خامة بيطلع ١ كيلو منتج (شاملة التصافي والهالك). أمر الإنتاج لما يخلص بيسحب كل خامة من مخزنها (الفراخ، التوابل، المستهلكات…) ويحسب تكلفة الكيلو. */
 export default async function Recipes() {
   const me = await getMe();
   const sb = await supabaseServer();
@@ -24,7 +25,7 @@ export default async function Recipes() {
     <>
       <div className="crumbs"><Link href="/production">أوامر الإنتاج</Link> ‹ <span>الوصفات والتكلفة</span></div>
       <div className="top"><h1>وصفات المنتجات وتكلفة الإنتاج</h1></div>
-      <div className="note">لكل منتج: <b>كام كيلو (أو قطعة) من كل خامة بيطلع ١ كيلو منتج</b>، شاملة التصافي. مثال: صدور متبلة = ١٫١٨ كجم صدور + ٠٫٠٥ كجم تتبيلة + ١ علبة. لما أمر الإنتاج يخلص، السيستم بيسحب الخامات من مخزن المصنع بتكلفتها، ويحسب تكلفة الكيلو = الخامات + تكلفة التشغيل لكل كيلو، والتكلفة دي بتدخل في متوسط تكلفة المنتج والأرباح.</div>
+      <div className="note">لكل منتج: <b>كام كيلو (أو قطعة) من كل خامة بيطلع ١ كيلو منتج</b>، شاملة التصافي. مثال: صدور متبلة = ١٫١٨ كجم صدور + ٠٫٠٥ كجم تتبيلة + ١ علبة. لما أمر الإنتاج يخلص، السيستم بيسحب كل خامة من مخزنها بتكلفتها، ويحسب تكلفة الكيلو = الخامات + تكلفة التشغيل لكل كيلو، والتكلفة دي بتدخل في متوسط تكلفة المنتج والأرباح.</div>
       {(can(me, "acc.close") || can(me, "acc.pnl")) && (
         <form action={saveOverhead} className="card row" style={{ alignItems: "end", gap: 8 }}>
           <label className="fld">تكلفة التشغيل لكل كيلو منتج (عمالة + كهرباء + غاز… تقديري)<input name="rate" defaultValue={rate} inputMode="decimal" dir="ltr" style={{ width: 100 }} /></label>
@@ -32,6 +33,11 @@ export default async function Recipes() {
           <span className="muted" style={{ fontSize: 12.5 }}>بتتحمل على المنتج وتتخصم من المصروفات (حساب 5299) عشان مايتحسبش مرتين.</span>
         </form>
       )}
+      {edit && <RecipeImport current={(rec ?? []).map((l) => {
+        const pr = (prods ?? []).find((p) => Number(p.id) === Number(l.product_id));
+        const rw = (raws ?? []).find((r) => Number(r.id) === Number(l.raw_item_id));
+        return { product: pr?.name ?? "", product_unit: pr?.unit ?? "كجم", raw: rw?.name ?? "", raw_unit: rw?.unit ?? "كجم", qty: Number(l.qty_per_unit), cost: rw?.cost != null ? Number(rw.cost) : null };
+      }).filter((x) => x.product && x.raw)} />}
       {!(raws ?? []).length && <div className="card badmsg">مفيش خامات متسجلة لسه — ضيف الخامات كأصناف نوعها «خامة» من الأصناف.</div>}
       {(prods ?? []).map((p) => {
         const lines = (rec ?? []).filter((r) => Number(r.product_id) === Number(p.id));
