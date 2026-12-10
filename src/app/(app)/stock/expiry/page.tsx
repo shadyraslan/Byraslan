@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can, need, canSee } from "@/lib/perms";
+import { getMe, can, need, canSee, scopeLocs } from "@/lib/perms";
 import Choice from "@/components/Choice";
 import Export from "../../users/report/Export";
 
@@ -39,7 +39,7 @@ export default async function Expiry({ searchParams }: { searchParams: Promise<{
   const until = new Date(Date.now() + wd * 864e5).toISOString();
   const [{ data }, { data: locs }] = await Promise.all([
     sb.from("boxes").select("sn,item_id,weight,location_id,expires_at,items(name,unit,sold_by)").eq("status", "stock").not("expires_at", "is", null).lt("expires_at", until).order("expires_at").limit(2000),
-    sb.from("locations").select("id,name,type").eq("active", true).not("type", "in", "(section,donation)").order("sort"),
+    scopeLocs(sb.from("locations").select("id,name,type").eq("active", true).not("type", "in", "(section,donation)").order("sort"), me),
   ]);
   const all = ((data ?? []) as unknown as B[]).filter((b) => (locs ?? []).some((l) => l.id === b.location_id));
   const loc = sp.loc ?? "";

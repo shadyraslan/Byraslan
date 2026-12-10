@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can, canSee } from "@/lib/perms";
+import { getMe, can, canSee, scopeLocs } from "@/lib/perms";
 
 type Row = { item_id: number; item_name: string; unit: string; location_id: string; location_name: string; qty: number; boxes: number };
 
@@ -12,7 +12,7 @@ export default async function Stock({ searchParams }: { searchParams: Promise<{ 
   const sb = await supabaseServer();
   const [{ data: rows }, { data: locs }, { data: itemsRaw }] = await Promise.all([
     sb.from("stock_by_location").select("*"),
-    sb.from("locations").select("id,name,type").eq("active", true).neq("type", "section").order("sort"),
+    scopeLocs(sb.from("locations").select("id,name,type").eq("active", true).neq("type", "section").order("sort"), me),
     sb.from("items").select("id,arm,partner_only"),
   ]);
   // فلتر السوبر ماركت: بتاعنا (أصناف السوبر ماركت في فروعنا) أو الشريك (اللي في مكان الشريك)

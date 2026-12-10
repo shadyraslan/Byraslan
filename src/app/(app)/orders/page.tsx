@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, canSee } from "@/lib/perms";
+import { getMe, canSee, scopeLocs } from "@/lib/perms";
 import Refresh from "@/app/t/[token]/Refresh";
 
 type O = { id: number; no: number; status: string; created_at: string; est_total: number; total: number | null; delivery_fee: number; location_id: string; pay_method: string; channel: string; driver: string | null; customers: { name: string; area: string | null } | null; online_order_lines: { qty: number }[] };
@@ -19,7 +19,7 @@ export default async function Orders({ searchParams }: { searchParams: Promise<{
   if (loc !== "all") q = q.eq("location_id", loc);
   const [{ data }, { data: locs }, { data: late }, { data: today }] = await Promise.all([
     q,
-    sb.from("locations").select("id,name").in("type", ["dark", "shop"]).order("sort"),
+    scopeLocs(sb.from("locations").select("id,name").in("type", ["dark", "shop"]).order("sort"), me),
     sb.from("settings").select("value").eq("key", "online.late_minutes").maybeSingle(),
     sb.from("online_orders").select("id,total,status").gte("created_at", new Date(Date.now() - 864e5).toISOString()).in("status", ["delivered", "cancelled"]),
   ]);

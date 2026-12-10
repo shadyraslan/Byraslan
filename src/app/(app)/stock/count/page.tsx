@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can, canSee } from "@/lib/perms";
+import { getMe, can, canSee, scopeLocs } from "@/lib/perms";
 import { money } from "@/lib/time";
 import { startCount } from "./actions";
 
@@ -16,7 +16,7 @@ export default async function Counts({ searchParams }: { searchParams: Promise<{
   const sb = await supabaseServer();
   const [{ data }, { data: locs }, { data: fams }, { data: cfg }] = await Promise.all([
     sb.rpc("count_list", { p_status: sp.s || null }),
-    sb.from("locations").select("id,name,type").eq("active", true).neq("type", "section").order("sort"),
+    scopeLocs(sb.from("locations").select("id,name,type").eq("active", true).neq("type", "section").order("sort"), me),
     sb.from("families").select("id,name").order("sort"),
     sb.from("settings").select("value").eq("key", "stock.count").maybeSingle(),
   ]);

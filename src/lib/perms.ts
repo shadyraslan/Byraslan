@@ -2,6 +2,8 @@ import { cache } from "react";
 import { supabaseServer } from "@/lib/supabase/server";
 
 export type Me = { id: string; name: string; isOwner: boolean; perms: Set<string>; home: string | null; mustChange?: boolean;
+  /** فرعه لو مقصور عليه في صفحات التشغيل (0088)، وإلا null */
+  scope?: string | null;
   /** صلاحيات بيقدر «يشوف» صفحاتها بس (عنده «عرض بس» لمجموعتها) — للعرض مش للتعديل */
   see: Set<string> };
 
@@ -15,7 +17,7 @@ export const getMe = cache(async (): Promise<Me | null> => {
   } = await sb.auth.getUser();
   if (!user) return null;
   const [{ data: prof }, { data: grants }, { data: allPerms }] = await Promise.all([
-    sb.from("profiles").select("name,is_owner,active,home_loc,must_change").eq("id", user.id).maybeSingle(),
+    sb.from("profiles").select("name,is_owner,active,home_loc,must_change,work_place").eq("id", user.id).maybeSingle(),
     sb.from("grants").select("perm,until").eq("user_id", user.id),
     sb.from("permissions").select("id,grp"),
   ]);
@@ -25,7 +27,10 @@ export const getMe = cache(async (): Promise<Me | null> => {
   // «عرض بس» (view.<مجموعة>): يشوف كل صفحات المجموعة، والتعديل بيفضل بالصلاحية نفسها
   const viewGrps = new Set((allPerms ?? []).filter((p) => p.id.startsWith("view.") && perms.has(p.id)).map((p) => p.grp as string));
   const see = new Set<string>((allPerms ?? []).filter((p) => viewGrps.has(p.grp as string)).map((p) => p.id as string));
-  return { id: user.id, name: prof?.name ?? user.email ?? "", isOwner: !!prof?.is_owner, perms, home: (prof?.home_loc as string | null) ?? null, mustChange: !!prof?.must_change, see };
+  const home = (prof?.home_loc as string | null) ?? null;
+  // مقصور على فرعه في صفحات التشغيل (0088): مكان شغله فرع/المصنع، مش المالك، وماعندوش «كل الفروع»
+  const scope = home && (prof?.work_place ?? "branch") === "branch" && !prof?.is_owner && !perms.has("loc.all") ? home : null;
+  return { id: user.id, name: prof?.name ?? user.email ?? "", isOwner: !!prof?.is_owner, perms, home, scope, mustChange: !!prof?.must_change, see };
 });
 
 /** يقدر يعمل الحركة (تعديل) — دي اللي بتتفحص في كل حركة وزرار */
@@ -43,4 +48,9 @@ export async function need(...perms: string[]): Promise<Me> {
 /** نفس need بس بيرجّع رسالة بدل ما يوقف الصفحة — للحركات اللي بترجّع Result */
 export async function deny(...perms: string[]): Promise<{ ok: false; error: string } | null> {
   try { await need(...perms); return null; } catch (e) { return { ok: false, error: (e as Error).message }; }
+}
+
+/** قايمة الفروع في صفحات التشغيل: الموظف المقصور على فرعه يشوف فرعه (ومخازنه) بس */
+export function scopeLocs<Q extends { or: (f: string) => Q }>(q: Q, me: Me | null): Q {
+  return me?.scope ? q.or(`id.eq.${me.scope},parent.eq.${me.scope}`) : q;
 }

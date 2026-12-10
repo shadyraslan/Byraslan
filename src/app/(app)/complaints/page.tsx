@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can, canSee } from "@/lib/perms";
+import { getMe, can, canSee, scopeLocs } from "@/lib/perms";
 import ComplaintForm from "./ComplaintForm";
 
 const back = (e: { message: string } | null, f: string) => redirect(`/complaints?f=${f}${e ? `&err=${encodeURIComponent(e.message.replace(/^.*?ERROR:\s*/, ""))}` : "&ok=1"}`);
@@ -43,7 +43,7 @@ export default async function Complaints({ searchParams }: { searchParams: Promi
   const [{ data }, { data: counts }, { data: locs }, { data: people }] = await Promise.all([
     sb.from("app_complaints").select("id,reason,details,status,at,source,phone,customer_name,location_id,resolution,resolved_at,closed_at,close_note,reopened,created_by,resolved_by,closed_by,online_orders(id,no,customers(name,phone))").eq("status", f).order("id", { ascending: false }).limit(200),
     sb.from("app_complaints").select("status"),
-    sb.from("locations").select("id,name").in("type", ["dark", "shop"]).order("sort"),
+    scopeLocs(sb.from("locations").select("id,name").in("type", ["dark", "shop"]).order("sort"), me),
     sb.from("profiles").select("id,name"),
   ]);
   const R = (data ?? []) as unknown as Row[];

@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
-import { getMe, can } from "@/lib/perms";
+import { getMe, can, scopeLocs } from "@/lib/perms";
 import Dispose from "./Dispose";
 
 export default async function DisposePage() {
@@ -8,7 +8,7 @@ export default async function DisposePage() {
   const w = can(me, "stock.waste"), d = can(me, "stock.donate");
   if (!w && !d) redirect("/stock");
   const sb = await supabaseServer();
-  const { data: all } = await sb.from("locations").select("id,name").eq("active", true).not("type", "in", "(section,partner,donation)").order("sort");
+  const { data: all } = await scopeLocs(sb.from("locations").select("id,name").eq("active", true).not("type", "in", "(section,partner,donation)").order("sort"), me);
   const anyLoc = can(me, "stock.waste_any") || !me?.home;
   const locs = (all ?? []).filter((l) => anyLoc || l.id === me?.home);
   const { data: cfg } = await sb.from("settings").select("value").eq("key", "expiry").maybeSingle();
