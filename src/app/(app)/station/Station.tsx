@@ -48,18 +48,18 @@ function Lots({ j, onDone }: { j: Job; onDone: () => void }) {
 
 export default function Station({ jobs }: { jobs: Job[] }) {
   const router = useRouter();
-  const [vals, setVals] = useState<Record<string, { a: string; b: string }>>({});
+  const [vals, setVals] = useState<Record<string, { a: string; b: string; r?: string }>>({});
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
   const [pending, start] = useTransition();
   const v = (k: string) => vals[k] ?? { a: "", b: "" };
-  const set = (k: string, p: Partial<{ a: string; b: string }>) => setVals((s) => ({ ...s, [k]: { ...v(k), ...p } }));
+  const set = (k: string, p: Partial<{ a: string; b: string; r: string }>) => setVals((s) => ({ ...s, [k]: { ...v(k), ...p } }));
 
   const go = (j: Job) =>
     start(async () => {
       const k = `${j.order}-${j.step}`;
       const r = j.status === "waiting"
         ? await stepStart(j.order, j.step, Number(v(k).a || j.prev_out || 0))
-        : await stepFinish(j.order, j.step, Number(v(k).a), Number(v(k).b || 0));
+        : await stepFinish(j.order, j.step, Number(v(k).a), Number(v(k).b || 0), v(k).r ?? "");
       if (!r.ok) { setMsg({ ok: false, t: r.error }); return; }
       setMsg({ ok: true, t: j.status === "waiting" ? `بدأ أمر #${j.no}` : r.msg === "الأمر خلص" ? `أمر #${j.no} خلص ✓` : `خلص — يروح على ${r.msg}` });
       router.refresh();
@@ -79,6 +79,9 @@ export default function Station({ jobs }: { jobs: Job[] }) {
               {j.status === "waiting" ? (
                 <>
                   <label className="fld">الوزن اللي داخل (كجم)<input value={v(k).a} onChange={(e) => set(k, { a: e.target.value })} placeholder={j.prev_out ? String(j.prev_out) : ""} inputMode="decimal" dir="ltr" style={{ height: 52, fontSize: 20 }} /></label>
+                  {j.prev_out && v(k).a && Number(v(k).a) < j.prev_out * 0.98 && (
+                    <div className="badmsg" style={{ fontSize: 15 }}>⚖️ ناقص {Math.round((j.prev_out - Number(v(k).a)) * 1000) / 1000} كجم عن اللي اتسلّم ({j.prev_out} كجم) — هيتسجّل فرق ويتبعت للمسؤول</div>
+                  )}
                   <button className="btn pri" onClick={() => go(j)} disabled={pending} style={{ height: 60, fontSize: 20 }}>▶ ابدأ</button>
                 </>
               ) : (
@@ -88,6 +91,14 @@ export default function Station({ jobs }: { jobs: Job[] }) {
                     <label className="fld">الوزن الطالع (كجم)<input value={v(k).a} onChange={(e) => set(k, { a: e.target.value })} inputMode="decimal" dir="ltr" style={{ height: 52, fontSize: 20 }} /></label>
                     <label className="fld">الهالك (كجم)<input value={v(k).b} onChange={(e) => set(k, { b: e.target.value })} inputMode="decimal" dir="ltr" style={{ height: 52, fontSize: 20 }} /></label>
                   </div>
+                  {Number(v(k).b) > 0 && (
+                    <div className="row" style={{ gap: 6 }}>
+                      <span className="muted">سبب الهالك:</span>
+                      {["عضم", "دهن", "جلد", "تالف", "تصافي", "تاني"].map((r) => (
+                        <button key={r} type="button" className={v(k).r === r ? "btn pri" : "btn"} style={{ height: 40, fontSize: 16 }} onClick={() => set(k, { r })}>{r}</button>
+                      ))}
+                    </div>
+                  )}
                   <button className="btn pri" onClick={() => go(j)} disabled={pending} style={{ height: 60, fontSize: 20 }}>✓ خلّصت{j.last ? " — يروح للتغليف" : ""}</button>
                 </>
               )}

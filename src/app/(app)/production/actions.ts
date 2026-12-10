@@ -45,11 +45,12 @@ export async function stepStart(order: number, step: number, inW: number): Promi
   return { ok: true, msg: "بدأ" };
 }
 
-export async function stepFinish(order: number, step: number, out: number, waste: number): Promise<Result<{ msg: string }>> {
+export async function stepFinish(order: number, step: number, out: number, waste: number, reason = ""): Promise<Result<{ msg: string }>> {
   { const g = await deny("prod.orders"); if (g) return g; }
   const sb = await supabaseServer();
   const { data, error } = await sb.rpc("prod_finish", { p_order: order, p_step: step, p_out: out, p_waste: waste });
   if (error) return { ok: false, error: dbMsg(error.message) };
+  if (waste > 0 && reason.trim()) await sb.rpc("prod_waste_reason", { p_order: order, p_step: step, p_reason: reason });
   revalidatePath("/station");
   revalidatePath("/production");
   return { ok: true, msg: String(data) };

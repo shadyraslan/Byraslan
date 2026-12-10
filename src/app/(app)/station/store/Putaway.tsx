@@ -4,12 +4,13 @@ import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { boxSn } from "@/lib/scan";
-import { putBoxes, putBulk } from "./actions";
+import { putBoxes, putBulk, putWaste } from "./actions";
 
 export type Box = { sn: number; item_id: number; name: string; unit: string; weight: number; packed_at: string | null; expires_at: string | null; prod_order: string | null };
 export type Store = { id: string; name: string; store_kind: string | null; temp: string | null; items: number; qty: number };
 export type Log = { at: string; who: string | null; item: string; unit: string; qty: number; store: string; reason: string; box_sn: number | null };
 type It = { id: number; name: string; unit: string; kind: string };
+export type Waste = { order_id: number; step: number; no: number; item: string; section: string | null; waste: number; reason: string | null; ended_at: string };
 
 const IC: Record<string, string> = { raw_meat: "🥩", veg: "🥬", spice: "🧂", consumables: "📦", wip: "⚙️", finished: "✅", waste: "🗑", cold: "❄️", other: "🏷" };
 const TC: Record<string, string> = { chill: "#0891b2", freeze: "#2563eb", normal: "var(--line)" };
@@ -17,7 +18,7 @@ const kg = (x: number) => new Intl.NumberFormat("en-US", { maximumFractionDigits
 const tm = (iso: string) => new Date(iso).toLocaleString("ar-EG", { timeZone: "Africa/Cairo", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 
 /** تابلت التسكين: امسح العلب (أو اختارها) ← اختار المخزن ← سكّن. وتبويب للوزن من الأقسام (تحت التشغيل / هالك) والسجل. */
-export default function Putaway({ boxes, stores, sections, items, log }: { boxes: Box[]; stores: Store[]; sections: { id: string; name: string }[]; items: It[]; log: Log[] }) {
+export default function Putaway({ boxes, stores, sections, items, log, waste }: { boxes: Box[]; stores: Store[]; sections: { id: string; name: string }[]; items: It[]; log: Log[]; waste: Waste[] }) {
   const router = useRouter();
   const [busy, start] = useTransition();
   const [tab, setTab] = useState<"boxes" | "bulk" | "log">("boxes");
@@ -81,7 +82,7 @@ export default function Putaway({ boxes, stores, sections, items, log }: { boxes
       </div>
       <div className="chips">
         <button className={`chip${tab === "boxes" ? " on" : ""}`} onClick={() => setTab("boxes")}>📦 علب مستنية <span className="n">{boxes.length}</span></button>
-        <button className={`chip${tab === "bulk" ? " on" : ""}`} onClick={() => setTab("bulk")}>⚖️ بالوزن من الأقسام</button>
+        <button className={`chip${tab === "bulk" ? " on" : ""}`} onClick={() => setTab("bulk")}>⚖️ بالوزن من الأقسام{waste.length > 0 && <span className="n">{waste.length} هالك</span>}</button>
         <button className={`chip${tab === "log" ? " on" : ""}`} onClick={() => setTab("log")}>🕘 السجل</button>
       </div>
 
@@ -127,7 +128,7 @@ export default function Putaway({ boxes, stores, sections, items, log }: { boxes
         </>
       )}
 
-      {tab === "bulk" && <Bulk sections={sections} items={items} stores={stores} to={to} say={(t, err) => setToast({ t, err })} />}
+      {tab === "bulk" && <><WastePending waste={waste} stores={stores} say={(t, err) => setToast({ t, err })} /><Bulk sections={sections} items={items} stores={stores} to={to} say={(t, err) => setToast({ t, err })} /></>}
 
       {tab === "log" && (
         <div className="box">
@@ -218,6 +219,36 @@ function BulkPick({ stores, dest, setDest }: { stores: Store[]; dest: string; se
           <b style={{ fontSize: 13, lineHeight: 1.35, display: "block" }}>{s.name}</b>
         </button>
       ))}
+    </div>
+  );
+}
+
+function WastePending({ waste, stores, say }: { waste: Waste[]; stores: Store[]; say: (t: string, err?: boolean) => void }) {
+  const router = useRouter();
+  const [busy, start] = useTransition();
+  const [w, setW] = useState<Record<string, string>>({});
+  const ws = stores.find((s) => s.store_kind === "waste")?.id ?? "donate";
+  if (!waste.length) return null;
+  return (
+    <div className="box" style={{ borderColor: "#d97706" }}>
+      <h3>🗑 هالك مستني استلام من الأقسام <span className="sub">{waste.length}</span></h3>
+      {waste.map((x) => {
+        const k = `${x.order_id}-${x.step}`;
+        return (
+          <div key={k} className="it" style={{ cursor: "default", flexWrap: "wrap" }}>
+            <div className="sp" style={{ minWidth: 170 }}><b>{x.section}</b> <span className="sub">— أمر #{x.no} {x.item}</span>
+              <div className="sub" style={{ fontSize: 12 }}>القسم كتب {kg(Number(x.waste))} كجم{x.reason ? ` (${x.reason})` : ""} — {tm(x.ended_at)}</div></div>
+            <input value={w[k] ?? String(x.waste)} onChange={(e) => setW({ ...w, [k]: e.target.value })} inputMode="decimal" style={{ width: 90, minHeight: 40 }} />
+            <button className="b y sm" disabled={busy} onClick={() => start(async () => {
+              const r = await putWaste(x.order_id, x.step, Number(w[k] ?? x.waste), ws);
+              if (r.err) return say(r.err, true);
+              say(`اتستلم هالك ${x.section} في مخزن الهالك`);
+              router.refresh();
+            })}>استلمت</button>
+          </div>
+        );
+      })}
+      <div className="sub" style={{ marginTop: 6 }}>اوزن الهالك واكتب الوزن الحقيقي — لو مختلف عن اللي القسم كتبه بيتسجّل الفرق.</div>
     </div>
   );
 }
