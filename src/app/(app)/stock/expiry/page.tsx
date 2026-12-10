@@ -70,7 +70,7 @@ export default async function Expiry({ searchParams }: { searchParams: Promise<{
   const xl = [...byItem.values()].map((x) => ({ "الصنف": x.item, "المكان": x.loc, "خلصت": x.e, "قربت": x.s, "الوزن": Math.round(x.kg * 100) / 100, "القيمة": Math.round(x.v) }));
   return (
     <>
-      <div className="top"><h1>تقرير الصلاحية</h1><Export rows={xl} file="تقرير-الصلاحية-expiry" /></div>
+      <div className="top"><h1>تقرير الصلاحية</h1><span className="row" style={{ gap: 6 }}><Link className="btn" href="/stock/expiry/raw">⏳ صلاحية الخامات</Link><Export rows={xl} file="تقرير-الصلاحية-expiry" /></span></div>
       <form className="card row" style={{ alignItems: "end" }}>
         {loc && <input type="hidden" name="loc" value={loc} />}
         <label className="fld">اعرض اللي خلص أو هيخلص خلال (يوم)<input name="d" defaultValue={wd} inputMode="numeric" dir="ltr" style={{ width: 90 }} /></label>
