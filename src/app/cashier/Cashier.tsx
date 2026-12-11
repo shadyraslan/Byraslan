@@ -1,4 +1,5 @@
 "use client";
+import { barcodeSvg } from "@/lib/barcode";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import SettleBox from "@/components/SettleBox";
 import CompBox from "@/components/CompBox";
@@ -15,9 +16,9 @@ import { ShiftReportView, useShiftReport } from "@/components/ShiftReport";
 
 type Item = { id: number; name: string; unit: string; sold_by: string; arm: string; kind: string; fams?: number[]; plu: string | null; price: number };
 type Promo = { id: number; name: string; kind: string; value: number; max_off: number | null; auto: boolean; code: string | null; min_order: number; families: number[] | null; stackable: boolean; ends_at: string | null; bundle?: { item_id: number; qty: number }[] | null };
-type Snap = { loc: string; name: string; at: string; refresh_min?: number; can_discount: boolean; can_orders?: boolean; scale: { prefix: string; plu_digits: number; weight_digits: number; decimals: number } | null; items: Item[]; barcodes: { code: string; item_id: number }[]; boxes: { sn: number; item_id: number; weight: number; exp?: string | null }[]; warn_days?: number; can_waste?: boolean; promos?: Promo[]; unknown_item?: number | null; can_unknown?: boolean; can_credit?: boolean; can_return?: boolean; can_void?: boolean; can_due?: boolean; can_settle?: boolean; can_gift?: boolean; can_comp?: boolean; pay_accounts?: { id: number; kind: string; name: string; number: string | null }[] };
+type Snap = { loc: string; name: string; at: string; refresh_min?: number; can_discount: boolean; can_orders?: boolean; scale: { prefix: string; plu_digits: number; weight_digits: number; decimals: number } | null; items: Item[]; barcodes: { code: string; item_id: number }[]; boxes: { sn: number; item_id: number; weight: number; exp?: string | null }[]; warn_days?: number; can_waste?: boolean; promos?: Promo[]; unknown_item?: number | null; can_unknown?: boolean; can_credit?: boolean; can_return?: boolean; can_void?: boolean; can_due?: boolean; can_settle?: boolean; can_gift?: boolean; can_comp?: boolean; pay_accounts?: { id: number; kind: string; name: string; number: string | null }[]; receipt?: Record<string, string> | null };
 type Line = { item_id: number; name: string; unit: string; box_sn: number | null; qty: number; unit_price: number; unknown_code?: string; gift?: boolean; list_price?: number };
-type Sale = { client_id: string; shift: string; at: string; local_no: string; lines: Line[]; discount: number; cash: number; card: number; offline: boolean; promo_code?: string | null; credit?: number; credit_customer?: number | null; credit_name?: string | null; points_code?: string | null; points?: number; points_off?: number; points_earn?: number; pay_detail?: { m: string; acc?: number | null; amount: number; ref: string | null }[]; approval?: string | null; delivery_fee?: number };
+type Sale = { client_id: string; shift: string; at: string; local_no: string; lines: Line[]; discount: number; cash: number; card: number; offline: boolean; promo_code?: string | null; credit?: number; credit_customer?: number | null; credit_name?: string | null; points_code?: string | null; points?: number; points_off?: number; points_earn?: number; pay_detail?: { m: string; acc?: number | null; amount: number; ref: string | null }[]; approval?: string | null; delivery_fee?: number; delivery_addr?: string | null; cust_name?: string | null; cust_phone?: string | null };
 type Done = Sale & { no?: number; conflicts?: string[]; total: number; change: number; voided?: string; bal_name?: string; bal_use?: number; bal_due?: number; bal_over?: number };
 type Shift = { client_id: string; loc: string; loc_name: string; opening_cash: number; opened_at: string; server_id?: number; closing?: { counted: number; closed_at: string } };
 type Me = { id: string; name: string; home: string | null };
@@ -62,7 +63,7 @@ export default function Cashier() {
   const [exch, setExch] = useState<{ no: number; amount: number } | null>(null);
   const [card, setCard] = useState("");
   // توصيل على الفاتورة (اختياري) — الرسوم بيكتبها الكاشير
-  const [dlvOn, setDlvOn] = useState(false); const [dlv, setDlv] = useState("");
+  const [dlvOn, setDlvOn] = useState(false); const [dlv, setDlv] = useState(""); const [dlvAddr, setDlvAddr] = useState("");
   // حسابات إنستاباي والمحافظ (من الإعدادات، كل واحد باسمه) — برقم المرجع، وبتتجمع مع الكارت في «إلكتروني»
   const [acc, setAcc] = useState<Record<number, { a: string; r: string }>>({});
   // على حساب موظف (بيتخصم من مرتبه)
@@ -600,7 +601,7 @@ export default function Cashier() {
     const c = cash ? Number(cash) || 0 : Math.max(total - k - st - cr - ptOff - bUseAmt, 0);
     if (c + k + st + cr + ptOff + bUseAmt + bDueAmt < total) return bad(`المدفوع أقل من الإجمالي (${f2(total)} ج) — لو العميل هيكمّل بعدين علّم «فاضل عليه»`);
     if (k > total) return bad("الدفع الإلكتروني أكتر من الإجمالي");
-    const s: Sale = { client_id: uuid(), shift: shift.client_id, at: new Date().toISOString(), local_no: "", lines, discount: d, cash: c, card: k, offline: false, promo_code: pcode.trim().toUpperCase() || null, credit: cr, credit_customer: crInfo?.customer_id ?? null, credit_name: crInfo ? crInfo.company ?? crInfo.name : null, points_code: ptInfo ? ptCode.replace(/\D/g, "") : null, points: ptMax, points_off: ptOff, points_earn: ptEarn, pay_detail: payDetail, approval: discTok?.token ?? null, delivery_fee: dlvFee };
+    const s: Sale = { client_id: uuid(), shift: shift.client_id, at: new Date().toISOString(), local_no: "", lines, discount: d, cash: c, card: k, offline: false, promo_code: pcode.trim().toUpperCase() || null, credit: cr, credit_customer: crInfo?.customer_id ?? null, credit_name: crInfo ? crInfo.company ?? crInfo.name : null, points_code: ptInfo ? ptCode.replace(/\D/g, "") : null, points: ptMax, points_off: ptOff, points_earn: ptEarn, pay_detail: payDetail, approval: discTok?.token ?? null, delivery_fee: dlvFee, delivery_addr: dlvOn ? dlvAddr.trim() || null : null, cust_name: bInfo?.name ?? null, cust_phone: bPhone.trim() || null };
     setWorking(true);
     const { data, error } = await sb.rpc("pos_sync", { p_loc: shift.loc, p_shifts: [{ client_id: shift.client_id, opening_cash: shift.opening_cash, opened_at: shift.opened_at }],
       p_sales: [{ ...s, staff: st, staff_id: stInfo?.id ?? null, bal_cust: bInfo?.id ?? null, bal_use: bUseAmt, bal_due: bDueAmt, bal_over: bOverAmt, lines: lines.map(({ item_id, box_sn, qty, unit_price, unknown_code, gift, list_price }) => ({ item_id, box_sn, qty, unit_price, unknown_code, gift, list_price })) }] });
@@ -611,7 +612,7 @@ export default function Cashier() {
     const all = [dn, ...((await kv.get<Done[]>("done")) ?? [])].slice(0, 300); await kv.set("done", all); setDone(all);
     if (shift.loc) { const f = { ...freq }; for (const l of lines) if (!l.box_sn) f[l.item_id] = (f[l.item_id] ?? 0) + 1; setFreq(f); kv.set("freq:" + shift.loc, f); }
     setPayOpen(false); setLastPaid({ total: dn.total, change: dn.change });
-    setRec(dn); setLines([]); setDisc(""); setPcode(""); setCash(""); setExch(null); setCard(""); setDlvOn(false); setDlv(""); setDiscTok(null); setDiscPin(""); setAcc({}); setStPhone(""); setStAmt(""); setStInfo(null); setCrPhone(""); setCrAmt(""); setCrInfo(null); setPtCode(""); setPtInfo(null); setPtUse(false); setMsg(null); setBPhone(""); setBInfo(null); setBUse(false); setBKeep(false); setBDue(false); setBNew(null);
+    setRec(dn); setLines([]); setDisc(""); setPcode(""); setCash(""); setExch(null); setCard(""); setDlvOn(false); setDlv(""); setDlvAddr(""); setDiscTok(null); setDiscPin(""); setAcc({}); setStPhone(""); setStAmt(""); setStInfo(null); setCrPhone(""); setCrAmt(""); setCrInfo(null); setPtCode(""); setPtInfo(null); setPtUse(false); setMsg(null); setBPhone(""); setBInfo(null); setBUse(false); setBKeep(false); setBDue(false); setBNew(null);
     setTimeout(() => window.print(), 80);
   };
 
@@ -826,6 +827,7 @@ export default function Cashier() {
                     <span className="muted">ج</span>
                     <button className="btn" style={{ height: 34, marginInlineStart: "auto" }} onClick={() => { setDlvOn(false); setDlv(""); }} aria-label="شيل التوصيل">×</button>
                   </div>)}
+                {dlvOn && <input value={dlvAddr} onChange={(e) => setDlvAddr(e.target.value)} placeholder="عنوان التوصيل (بيتطبع في الفاتورة)" style={{ height: 40 }} />}
                 <div className="row" style={{ justifyContent: "space-between", alignItems: "baseline" }}><b>المطلوب</b><b className="num" style={{ fontSize: 32 }}>{f2(total)} ج</b></div>
                 <div className="row" style={{ gap: 8, flexWrap: "nowrap" }}>
                   <button className="btn" style={{ height: 56, padding: "0 16px" }} onClick={hold} disabled={!lines.length}>علّق</button>
@@ -1115,26 +1117,68 @@ export default function Cashier() {
         </div>
       )}
 
-      {rec && (
-        <div className="receipt onlyprint">
-          <div style={{ textAlign: "center" }}><img src="/logo.png" alt="" style={{ width: 120, filter: "invert(1)" }} /><div>{shift.loc_name}</div><div>فاتورة {rec.no ? `#${rec.no}` : rec.local_no} · {new Date(rec.at).toLocaleString("en-GB")}</div></div>
-          <table><tbody>{rec.lines.map((l, i) => <tr key={i}><td>{l.name}{l.box_sn ? ` #${l.box_sn}` : ""}{l.gift ? " 🎁 هدية" : ""}<br />{l.qty} × {f2(l.unit_price)}</td><td style={{ textAlign: "left" }}>{f2(r2(l.qty * l.unit_price))}</td></tr>)}</tbody></table>
-          {rec.discount > 0 && <div className="rrow"><span>خصم</span><span>-{f2(rec.discount)}</span></div>}
-          {(rec.delivery_fee ?? 0) > 0 && <div className="rrow"><span>توصيل</span><span>{f2(rec.delivery_fee ?? 0)}</span></div>}
-          <div className="rrow" style={{ fontWeight: 800, fontSize: "12pt" }}><span>الإجمالي</span><span>{f2(rec.total)}</span></div>
-          {rec.cash > 0 && <div className="rrow"><span>كاش</span><span>{f2(rec.cash)}</span></div>}
-          {rec.card > 0 && (rec.pay_detail?.length ? rec.pay_detail.map((p, i) => <div key={i} className="rrow"><span>{p.m === "card" ? "كارت" : snap?.pay_accounts?.find((a) => a.id === p.acc)?.name ?? (p.m === "instapay" ? "إنستاباي" : "محفظة")}{p.ref ? ` (${p.ref})` : ""}</span><span>{f2(p.amount)}</span></div>) : <div className="rrow"><span>كارت</span><span>{f2(rec.card)}</span></div>)}
-          {!!rec.points_off && <div className="rrow"><span>نقاط ({rec.points} نقطة)</span><span>{f2(rec.points_off)}</span></div>}
-          {!!rec.points_earn && <div className="rrow"><span>كسبت نقاط</span><span>+{rec.points_earn}</span></div>}
-          {!!rec.credit && <div className="rrow"><span>آجل على {rec.credit_name ?? "حساب العميل"}</span><span>{f2(rec.credit)}</span></div>}
-          {!!rec.credit && <div style={{ marginTop: 10, borderTop: "1px dashed #000", paddingTop: 14, textAlign: "center", fontSize: 12 }}>توقيع المستلم: ..................</div>}
-          {!!(rec as Done).bal_use && <div className="rrow"><span>من رصيد {(rec as Done).bal_name}</span><span>{f2((rec as Done).bal_use!)}</span></div>}
-          {!!(rec as Done).bal_due && <div className="rrow"><span>فاضل على {(rec as Done).bal_name}</span><span>{f2((rec as Done).bal_due!)}</span></div>}
-          {!!(rec as Done).bal_over && <div className="rrow"><span>اتساب رصيد لـ {(rec as Done).bal_name}</span><span>{f2((rec as Done).bal_over!)}</span></div>}
-          {rec.change > 0 && <div className="rrow"><span>الباقي</span><span>{f2(rec.change)}</span></div>}
-          <div style={{ textAlign: "center", marginTop: 6 }}>شكرًا لزيارتك — {me.name}</div>
-        </div>
-      )}
+      {rec && (() => {
+        // نفس شكل فاتورة الطلبات ٨٠ مم (اللي اتعملت من الفاتورة اللي شادي رفعها): لوجو ورقم في بلوك أسود، جدول، إجمالي أسود، طريقة الدفع، باركود، وكلام الإعدادات تحت
+        const cfg = (snap?.receipt ?? {}) as { thanks?: string; policy?: string; cs_phone?: string; tax_no?: string; cr_no?: string };
+        const no = rec.no ? String(rec.no) : rec.local_no;
+        const sub = r2(rec.lines.reduce((a, l) => a + r2(l.qty * l.unit_price), 0));
+        const used = new Set<string>([...(rec.cash > 0 ? ["cash"] : []), ...(rec.pay_detail?.length ? rec.pay_detail.map((p) => p.m) : rec.card > 0 ? ["card"] : [])]);
+        const accName = (p: { m: string; acc?: number | null }) => p.m === "card" ? "فيزا" : snap?.pay_accounts?.find((a) => a.id === p.acc)?.name ?? (p.m === "instapay" ? "إنستاباي" : "محفظة");
+        const dt = new Date(rec.at);
+        const row = (k: string, v?: string | null) => v ? <div className="kv"><span className="k">{k}</span><span className="v">{v}</span></div> : null;
+        return (
+          <div className="receipt onlyprint rc2" dir="rtl">
+            <div className="blk logo"><img src="/logo.png" alt="By Raslan" /><div className="no ltr">{no}</div></div>
+            <div className="c b" style={{ marginTop: 4 }}>التاريخ <span className="ltr">{dt.toLocaleDateString("en-CA", { timeZone: "Africa/Cairo" }).replaceAll("-", "/")} {dt.toLocaleTimeString("en-GB", { timeZone: "Africa/Cairo", hour: "2-digit", minute: "2-digit" })}</span> · فرع {shift.loc_name}</div>
+            {(rec.delivery_fee ?? 0) > 0 && <div className="c b" style={{ textDecoration: "underline", margin: "3px 0" }}>بيانات التوصيل</div>}
+            {row("العميل :", rec.cust_name ?? (rec as Done).bal_name ?? null)}
+            {row("التليفون :", rec.cust_phone ?? null)}
+            {row("العنوان :", rec.delivery_addr ?? null)}
+            <div className="sep" />
+            <table>
+              <thead><tr><th style={{ textAlign: "right" }}>الصنف</th><th>الوزن</th><th>كمية</th><th>السعر</th><th>إجمالي</th></tr></thead>
+              <tbody>{rec.lines.map((l, i) => { const kg = !Number.isInteger(l.qty) || l.unit === "كجم" || !!l.box_sn; return (
+                <tr key={i}>
+                  <td className="b">{l.name}{l.box_sn ? <div style={{ fontWeight: 600, fontSize: 9.5 }}>علبة #{l.box_sn}</div> : null}{l.gift ? <div style={{ fontWeight: 700, fontSize: 9.5 }}>هدية</div> : null}</td>
+                  <td className="ltr">{kg ? `${f2(l.qty)} ${l.unit}` : "—"}</td>
+                  <td className="ltr">{kg ? 1 : l.qty}</td>
+                  <td className="ltr">{f2(l.gift ? l.list_price ?? 0 : l.unit_price)}</td>
+                  <td className="ltr b">{f2(r2(l.qty * l.unit_price))}</td>
+                </tr>); })}</tbody>
+            </table>
+            <div className="sep" />
+            <div className="tot"><span>إجمالي الأصناف</span><span className="ltr">{f2(sub)}</span></div>
+            {rec.discount > 0 && <div className="tot"><span>خصم{rec.promo_code ? ` (${rec.promo_code})` : ""}</span><span className="ltr">({f2(rec.discount)})</span></div>}
+            {!!rec.points_off && <div className="tot"><span>خصم النقاط ({rec.points} نقطة)</span><span className="ltr">({f2(rec.points_off)})</span></div>}
+            {(rec.delivery_fee ?? 0) > 0 && <div className="tot"><span>رسوم التوصيل</span><span className="ltr">{f2(rec.delivery_fee ?? 0)}</span></div>}
+            <div className="blk grand"><span>إجمالي المستحق</span><span className="ltr">{f2(rec.total)}</span></div>
+            <div className="b" style={{ padding: "4px 2mm 0" }}>طريقة الدفع</div>
+            <div className="pays">
+              <span className={used.has("cash") ? "pm on" : "pm"}>كاش{used.size > 1 && rec.cash > 0 ? ` ${f2(r2(rec.cash - rec.change))}` : ""}</span>
+              {rec.pay_detail?.length ? rec.pay_detail.map((p, i) => <span key={i} className="pm on">{accName(p)} {f2(p.amount)}{p.ref ? ` · ${p.ref}` : ""}</span>) : <span className={used.has("card") ? "pm on" : "pm"}>فيزا{rec.card > 0 && used.size > 1 ? ` ${f2(rec.card)}` : ""}</span>}
+              {!!rec.credit && <span className="pm on">آجل {f2(rec.credit)}</span>}
+            </div>
+            {!!rec.credit && <div className="tot"><span>آجل على {rec.credit_name ?? "حساب العميل"}</span><span className="ltr">{f2(rec.credit)}</span></div>}
+            {!!(rec as Done).bal_use && <div className="tot"><span>من رصيد {(rec as Done).bal_name}</span><span className="ltr">{f2((rec as Done).bal_use!)}</span></div>}
+            {!!(rec as Done).bal_due && <div className="tot"><span>فاضل على {(rec as Done).bal_name}</span><span className="ltr">{f2((rec as Done).bal_due!)}</span></div>}
+            {!!(rec as Done).bal_over && <div className="tot"><span>اتساب رصيد لـ {(rec as Done).bal_name}</span><span className="ltr">{f2((rec as Done).bal_over!)}</span></div>}
+            <div className="sep" />
+            <div className="tot"><span>المدفوع</span><span className="ltr">{f2(r2(rec.total + rec.change))}</span></div>
+            <div className="tot"><span>الباقي</span><span className="ltr">{f2(rec.change)}</span></div>
+            {!!rec.points_earn && <div className="tot"><span>كسبت نقاط</span><span className="ltr">+{rec.points_earn}</span></div>}
+            {!!rec.credit && <div style={{ marginTop: 8, borderTop: "1px dashed #000", paddingTop: 12, textAlign: "center" }}>توقيع المستلم: ..................</div>}
+            {/^\d+$/.test(no) && <div className="bc" dangerouslySetInnerHTML={{ __html: barcodeSvg(no, 44, 1.3) }} />}
+            <div className="c b ltr" style={{ letterSpacing: 3 }}>{no}</div>
+            <div className="blk foot">
+              {cfg.thanks && <div className="big">{cfg.thanks}</div>}
+              {cfg.policy && <div>{cfg.policy}</div>}
+              {cfg.cs_phone && <div className="b">خدمة العملاء <span className="ltr">{cfg.cs_phone}</span></div>}
+              {cfg.tax_no && <div className="b">ملف ضريبي <span className="ltr">{cfg.tax_no}</span></div>}
+              {cfg.cr_no && <div className="b">س ت <span className="ltr">{cfg.cr_no}</span></div>}
+              <div style={{ fontSize: 10, marginTop: 4 }}>الكاشير: {me.name}</div>
+            </div>
+          </div>);
+      })()}
     </>
   );
 }
