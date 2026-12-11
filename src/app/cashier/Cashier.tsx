@@ -394,14 +394,18 @@ export default function Cashier() {
     let live = true;
     kv.get<typeof cat>("cat:" + loc).then((c) => { if (live && c) setCat((x) => x ?? c); });
     if (!navigator.onLine) return;
-    Promise.all([sb.rpc("app_catalog_rows", { p_loc: loc }), sb.rpc("app_config")]).then(([m, c]) => {
-      const pk = m.data as { k: string[]; pp: string; r: unknown[][] } | null; if (!pk || !live) return;
+    // بعد نسخة الأسعار بشوية (طلبين كبار مع بعض كانوا بيقعوا)، ولو وقع نجرّب تاني لحد ٣ مرات
+    const load = (tries: number) => Promise.all([sb.rpc("app_catalog_rows", { p_loc: loc }), sb.rpc("app_config")]).then(([m, c]) => {
+      const pk = m.data as { k: string[]; pp: string; r: unknown[][] } | null;
+      if (!live) return;
+      if (!pk) { if (tries > 0) setTimeout(() => live && load(tries - 1), 6000); return; }
       const menu = (pk.r ?? []).map((row) => { const o: Record<string, unknown> = {}; pk.k.forEach((k, i) => { o[k] = row[i]; }); const ph = o.photo as string | null; return { ...(o as Cat), photo: ph && ph.startsWith("~") ? pk.pp + ph.slice(1) : ph }; });
       const cfg = (c.data ?? {}) as { fam_order?: { name: string; sort: number }[]; fam_images?: Record<string, string> };
       const v = { menu, order: cfg.fam_order ?? [], images: cfg.fam_images ?? {} };
       setCat(v); kv.set("cat:" + loc, v);
     });
-    return () => { live = false; };
+    const t = setTimeout(() => load(3), 2500);
+    return () => { live = false; clearTimeout(t); };
   }, [shift?.loc]); // eslint-disable-line react-hooks/exhaustive-deps
   const itemById = useMemo(() => new Map((snap?.items ?? []).map((it) => [it.id, it])), [snap]);
   const photoOf = useMemo(() => new Map((cat?.menu ?? []).map((m) => [m.item_id, m.photo])), [cat]);
