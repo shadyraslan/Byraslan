@@ -530,6 +530,17 @@ export default function Cashier() {
   const [den, setDen] = useState<Record<string, string>>({});
   const denSum = r2(DEN.reduce((a, v) => a + (Number(den[String(v)]) || 0) * v, 0));
 
+  // ورق الكاشير ٨٠ مم: طول الصفحة = طول الفاتورة نفسها (عشان تطلع صفحة واحدة مش متقطّعة)
+  const printReceipt = () => {
+    const el = document.querySelector(".rc2") as HTMLElement | null; const st = document.getElementById("rc-page");
+    if (el && st) {
+      const prev = el.style.cssText; el.style.cssText += ";display:block;position:absolute;visibility:hidden;width:76mm";
+      const mm = Math.ceil((el.scrollHeight * 25.4) / 96) + 8; el.style.cssText = prev;
+      st.textContent = `@page{size:80mm ${Math.max(mm, 60)}mm;margin:0}`;
+    }
+    window.print();
+  };
+
   // ---------- الدفع ----------
   const sub = lines.reduce((a, l) => a + r2(l.qty * l.unit_price), 0);
   const stDisc = stInfo ? r2(sub * (Number(stInfo.discount_pct) || 0) / 100) : 0;
@@ -613,7 +624,7 @@ export default function Cashier() {
     if (shift.loc) { const f = { ...freq }; for (const l of lines) if (!l.box_sn) f[l.item_id] = (f[l.item_id] ?? 0) + 1; setFreq(f); kv.set("freq:" + shift.loc, f); }
     setPayOpen(false); setLastPaid({ total: dn.total, change: dn.change });
     setRec(dn); setLines([]); setDisc(""); setPcode(""); setCash(""); setExch(null); setCard(""); setDlvOn(false); setDlv(""); setDlvAddr(""); setDiscTok(null); setDiscPin(""); setAcc({}); setStPhone(""); setStAmt(""); setStInfo(null); setCrPhone(""); setCrAmt(""); setCrInfo(null); setPtCode(""); setPtInfo(null); setPtUse(false); setMsg(null); setBPhone(""); setBInfo(null); setBUse(false); setBKeep(false); setBDue(false); setBNew(null);
-    setTimeout(() => window.print(), 80);
+    setTimeout(printReceipt, 80);
   };
 
   useEffect(() => {
@@ -1038,7 +1049,7 @@ export default function Cashier() {
                   <td>{s.voided ? <span style={{ color: "var(--bad)" }}>⛔ ملغية — {s.voided}</span> : s.no ? (s.conflicts?.length ? <span style={{ color: "var(--bad)" }}>{s.conflicts.join("، ")}</span> : "متسجّلة ✓") : <span style={{ color: "#b7791f" }}>مستنية تترفع</span>}</td>
                   <td>
                     <div className="row" style={{ gap: 4 }}>
-                      <button className="btn" style={{ height: 30 }} onClick={() => { setRec(s); setTimeout(() => window.print(), 50); }}>اطبع تاني</button>
+                      <button className="btn" style={{ height: 30 }} onClick={() => { setRec(s); setTimeout(printReceipt, 50); }}>اطبع تاني</button>
                       {snap?.can_void && s.no && !s.voided && online && voidOf !== s.client_id && <button className="btn" style={{ height: 30, color: "var(--bad)" }} onClick={() => { setVoidOf(s.client_id); setVoidWhy(""); setVoidMsg(null); }}>إلغاء الفاتورة</button>}
                     </div>
                     {voidOf === s.client_id && (
@@ -1128,7 +1139,7 @@ export default function Cashier() {
         const row = (k: string, v?: string | null) => v ? <div className="kv"><span className="k">{k}</span><span className="v">{v}</span></div> : null;
         return (
           <div className="receipt onlyprint rc2" dir="rtl">
-            <style>{"@page{size:80mm auto;margin:0}"}</style>
+            <style id="rc-page">{"@page{size:80mm 200mm;margin:0}"}</style>
             <div className="blk logo"><img src="/logo.png" alt="By Raslan" /><div className="no ltr">{no}</div></div>
             <div className="c b" style={{ marginTop: 4 }}>التاريخ <span className="ltr">{dt.toLocaleDateString("en-CA", { timeZone: "Africa/Cairo" }).replaceAll("-", "/")} {dt.toLocaleTimeString("en-GB", { timeZone: "Africa/Cairo", hour: "2-digit", minute: "2-digit" })}</span> · فرع {shift.loc_name}</div>
             {(rec.delivery_fee ?? 0) > 0 && <div className="c b" style={{ textDecoration: "underline", margin: "3px 0" }}>بيانات التوصيل</div>}

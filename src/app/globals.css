@@ -203,8 +203,7 @@ html,body{max-width:100%;overflow-x:hidden}
 .tile2-img:empty{display:none}
 .tile2-img img{width:100%;height:100%;object-fit:contain;background:#fff}
 @media (max-width:900px){.cats2{grid-template-columns:repeat(3,minmax(0,1fr))}}
-/* فاتورة الكاشير ٨٠ مم — نفس شكل فاتورة الطلبات */
-@media print{
+/* فاتورة الكاشير ٨٠ مم — نفس شكل فاتورة الطلبات (المقاسات برا الطباعة كمان عشان طول الصفحة يتحسب صح) */
   .rc2{width:76mm!important;padding:0!important;font-family:Cairo,Tahoma,sans-serif;font-size:11.5px!important;line-height:1.45;color:#000}
   .rc2 .blk{background:#000!important;color:#fff!important;border-radius:3px;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .rc2 .logo{padding:10px 0 4px}.rc2 .logo img{height:46px}
@@ -224,7 +223,6 @@ html,body{max-width:100%;overflow-x:hidden}
   .rc2 .pm.on{background:#000!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .rc2 .foot{padding:8px 3mm;margin-top:6px;font-size:11px;line-height:1.6}.rc2 .foot .big{font-size:14px;font-weight:900}
   .rc2 .bc{display:grid;justify-items:center;padding:6px 0 0}
-}
 /* الفاتورة بتتطبع على ورق كاشير ٨٠ مم صفحة واحدة بطولها (مش مقاس ملصق الـ ٦٠×٤٠ اللي فوق) */
 .rc2{page:rc80}
 @page rc80{size:80mm auto;margin:0}
