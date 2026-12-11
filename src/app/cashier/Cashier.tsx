@@ -15,9 +15,9 @@ import { ShiftReportView, useShiftReport } from "@/components/ShiftReport";
 
 type Item = { id: number; name: string; unit: string; sold_by: string; arm: string; kind: string; fams?: number[]; plu: string | null; price: number };
 type Promo = { id: number; name: string; kind: string; value: number; max_off: number | null; auto: boolean; code: string | null; min_order: number; families: number[] | null; stackable: boolean; ends_at: string | null; bundle?: { item_id: number; qty: number }[] | null };
-type Snap = { loc: string; name: string; at: string; refresh_min?: number; can_discount: boolean; can_orders?: boolean; scale: { prefix: string; plu_digits: number; weight_digits: number; decimals: number } | null; items: Item[]; barcodes: { code: string; item_id: number }[]; boxes: { sn: number; item_id: number; weight: number; exp?: string | null }[]; warn_days?: number; can_waste?: boolean; promos?: Promo[]; unknown_item?: number | null; can_unknown?: boolean; can_credit?: boolean; can_return?: boolean; can_void?: boolean; can_due?: boolean; can_settle?: boolean; can_gift?: boolean; can_comp?: boolean };
+type Snap = { loc: string; name: string; at: string; refresh_min?: number; can_discount: boolean; can_orders?: boolean; scale: { prefix: string; plu_digits: number; weight_digits: number; decimals: number } | null; items: Item[]; barcodes: { code: string; item_id: number }[]; boxes: { sn: number; item_id: number; weight: number; exp?: string | null }[]; warn_days?: number; can_waste?: boolean; promos?: Promo[]; unknown_item?: number | null; can_unknown?: boolean; can_credit?: boolean; can_return?: boolean; can_void?: boolean; can_due?: boolean; can_settle?: boolean; can_gift?: boolean; can_comp?: boolean; pay_accounts?: { id: number; kind: string; name: string; number: string | null }[] };
 type Line = { item_id: number; name: string; unit: string; box_sn: number | null; qty: number; unit_price: number; unknown_code?: string; gift?: boolean; list_price?: number };
-type Sale = { client_id: string; shift: string; at: string; local_no: string; lines: Line[]; discount: number; cash: number; card: number; offline: boolean; promo_code?: string | null; credit?: number; credit_customer?: number | null; credit_name?: string | null; points_code?: string | null; points?: number; points_off?: number; points_earn?: number; pay_detail?: { m: string; amount: number; ref: string | null }[]; approval?: string | null };
+type Sale = { client_id: string; shift: string; at: string; local_no: string; lines: Line[]; discount: number; cash: number; card: number; offline: boolean; promo_code?: string | null; credit?: number; credit_customer?: number | null; credit_name?: string | null; points_code?: string | null; points?: number; points_off?: number; points_earn?: number; pay_detail?: { m: string; acc?: number | null; amount: number; ref: string | null }[]; approval?: string | null };
 type Done = Sale & { no?: number; conflicts?: string[]; total: number; change: number; voided?: string; bal_name?: string; bal_use?: number; bal_due?: number; bal_over?: number };
 type Shift = { client_id: string; loc: string; loc_name: string; opening_cash: number; opened_at: string; server_id?: number; closing?: { counted: number; closed_at: string } };
 type Me = { id: string; name: string; home: string | null };
@@ -61,9 +61,8 @@ export default function Cashier() {
   // تبديل: قيمة المرتجع بتتحط في الكاش بدل ما تتدفع للعميل
   const [exch, setExch] = useState<{ no: number; amount: number } | null>(null);
   const [card, setCard] = useState("");
-  // إنستاباي / فودافون كاش (برقم المرجع) — بيتجمعوا مع الكارت في «إلكتروني»
-  const [ipAmt, setIpAmt] = useState(""); const [ipRef, setIpRef] = useState("");
-  const [vfAmt, setVfAmt] = useState(""); const [vfRef, setVfRef] = useState("");
+  // حسابات إنستاباي والمحافظ (من الإعدادات، كل واحد باسمه) — برقم المرجع، وبتتجمع مع الكارت في «إلكتروني»
+  const [acc, setAcc] = useState<Record<number, { a: string; r: string }>>({});
   // على حساب موظف (بيتخصم من مرتبه)
   const [stPhone, setStPhone] = useState("");
   const [stAmt, setStAmt] = useState("");
@@ -534,8 +533,10 @@ export default function Cashier() {
   const d = Math.min((Number(disc) || 0) + stDisc + promo.amt, sub);
   const total = Math.max(r2(sub - d), 0);
   dispVals.current = { sub, saved: d, total };
-  const elec = r2((Number(card) || 0) + (Number(ipAmt) || 0) + (Number(vfAmt) || 0));
-  const payDetail = ([["card", card, ""], ["instapay", ipAmt, ipRef], ["vfcash", vfAmt, vfRef]] as const).filter(([, a]) => Number(a) > 0).map(([m, a, ref]) => ({ m, amount: Number(a), ref: ref.trim() || null }));
+  const accs = snap?.pay_accounts ?? [];
+  const elec = r2((Number(card) || 0) + accs.reduce((a, x) => a + (Number(acc[x.id]?.a) || 0), 0));
+  const payDetail = [...(Number(card) > 0 ? [{ m: "card", acc: null as number | null, amount: Number(card), ref: null as string | null }] : []),
+    ...accs.filter((x) => Number(acc[x.id]?.a) > 0).map((x) => ({ m: x.kind, acc: x.id, amount: Number(acc[x.id].a), ref: acc[x.id].r.trim() || null }))];
   const st = stInfo ? Number(stAmt) || 0 : 0;
   const ptMax = ptInfo && ptUse && ptInfo.can_redeem ? Math.min(ptInfo.balance, Math.floor((total * ptInfo.max_pct / 100) / (Number(ptInfo.point_value) || 1))) : 0;
   const ptOff = r2(ptMax * (Number(ptInfo?.point_value) || 0));
@@ -550,7 +551,8 @@ export default function Cashier() {
     if (!shift || !lines.length) return bad("الفاتورة فاضية");
     if (!navigator.onLine) return bad(OFF);
     const k = elec;
-    if ((Number(ipAmt) > 0 && ipRef.trim().length < 4) || (Number(vfAmt) > 0 && vfRef.trim().length < 4)) return bad("اكتب رقم العملية (المرجع) من إشعار إنستاباي / فودافون كاش");
+    const noRef = accs.find((x) => Number(acc[x.id]?.a) > 0 && (acc[x.id]?.r ?? "").trim().length < 4);
+    if (noRef) return bad(`اكتب رقم العملية (المرجع) لـ «${noRef.name}»`);
     if (stAmt && !stInfo) return bad("دوّر على الموظف برقم موبايله الأول");
     if (st > total - k) return bad("المبلغ على حساب الموظف أكبر من الباقي من الفاتورة");
     if (stInfo && st > stInfo.available) return bad(`المتاح للموظف ${f2(stInfo.available)} ج بس`);
@@ -574,7 +576,7 @@ export default function Cashier() {
     const all = [dn, ...((await kv.get<Done[]>("done")) ?? [])].slice(0, 300); await kv.set("done", all); setDone(all);
     if (shift.loc) { const f = { ...freq }; for (const l of lines) if (!l.box_sn) f[l.item_id] = (f[l.item_id] ?? 0) + 1; setFreq(f); kv.set("freq:" + shift.loc, f); }
     setPayOpen(false); setLastPaid({ total: dn.total, change: dn.change });
-    setRec(dn); setLines([]); setDisc(""); setPcode(""); setCash(""); setExch(null); setCard(""); setDiscTok(null); setDiscPin(""); setIpAmt(""); setIpRef(""); setVfAmt(""); setVfRef(""); setStPhone(""); setStAmt(""); setStInfo(null); setCrPhone(""); setCrAmt(""); setCrInfo(null); setPtCode(""); setPtInfo(null); setPtUse(false); setMsg(null); setBPhone(""); setBInfo(null); setBUse(false); setBKeep(false); setBDue(false); setBNew(null);
+    setRec(dn); setLines([]); setDisc(""); setPcode(""); setCash(""); setExch(null); setCard(""); setDiscTok(null); setDiscPin(""); setAcc({}); setStPhone(""); setStAmt(""); setStInfo(null); setCrPhone(""); setCrAmt(""); setCrInfo(null); setPtCode(""); setPtInfo(null); setPtUse(false); setMsg(null); setBPhone(""); setBInfo(null); setBUse(false); setBKeep(false); setBDue(false); setBNew(null);
     setTimeout(() => window.print(), 80);
   };
 
@@ -879,10 +881,12 @@ export default function Cashier() {
             <div className="paym">
               <label className="fld">كارت (فيزا)<input value={card} onChange={(e) => setCard(e.target.value)} inputMode="decimal" dir="ltr" /></label>
               <span />
-              <label className="fld">إنستاباي<input value={ipAmt} onChange={(e) => setIpAmt(e.target.value)} inputMode="decimal" dir="ltr" /></label>
-              <label className="fld">رقم المرجع<input value={ipRef} onChange={(e) => setIpRef(e.target.value)} dir="ltr" placeholder={Number(ipAmt) > 0 ? "إجباري" : ""} /></label>
-              <label className="fld">فودافون كاش<input value={vfAmt} onChange={(e) => setVfAmt(e.target.value)} inputMode="decimal" dir="ltr" /></label>
-              <label className="fld">رقم العملية<input value={vfRef} onChange={(e) => setVfRef(e.target.value)} dir="ltr" placeholder={Number(vfAmt) > 0 ? "إجباري" : ""} /></label>
+              {accs.map((x) => (
+                <div key={x.id} style={{ display: "contents" }}>
+                  <label className="fld">{x.name}{x.number ? <span className="muted num" dir="ltr"> {x.number}</span> : null}<input value={acc[x.id]?.a ?? ""} onChange={(e) => setAcc({ ...acc, [x.id]: { a: e.target.value, r: acc[x.id]?.r ?? "" } })} inputMode="decimal" dir="ltr" /></label>
+                  <label className="fld">رقم العملية<input value={acc[x.id]?.r ?? ""} onChange={(e) => setAcc({ ...acc, [x.id]: { a: acc[x.id]?.a ?? "", r: e.target.value } })} dir="ltr" placeholder={Number(acc[x.id]?.a) > 0 ? "إجباري" : ""} /></label>
+                </div>
+              ))}
             </div>
             <div className="muted" style={{ fontSize: 12.5 }}>تقدر تقسّم الفاتورة على أكتر من طريقة: اكتب مبلغ كل واحدة، والباقي بيتحسب كاش. الكاش يتحسب لوحده لو سبته فاضي.</div>
             <details>
@@ -1034,6 +1038,11 @@ export default function Cashier() {
             {denSum > 0 && <div className={Math.abs(denSum - expected) < 0.01 ? "okmsg" : "badmsg"}>{Math.abs(denSum - expected) < 0.01 ? "الدرج مظبوط" : `${denSum > expected ? "زيادة" : "عجز"} ${f2(Math.abs(denSum - expected))} ج`}</div>}
             <div className="muted" style={{ fontSize: 12.5 }}>عدّ اللي في الدرج فعلًا. لو سبته فاضي الوردية بتتقفل على المتوقع زي الأول.</div>
           </div>
+          {!!(rep.r as unknown as { by_account?: unknown[] })?.by_account?.length && (
+            <div style={{ border: "1px solid var(--line)", borderRadius: 14, padding: 12, display: "grid", gap: 4 }}>
+              <b>الدفع الإلكتروني بالحساب</b>
+              {(rep.r as unknown as { by_account: { name: string; amount: number; count: number }[] }).by_account.map((x) => <div key={x.name} className="row" style={{ justifyContent: "space-between" }}><span>{x.name} ({x.count})</span><b className="num">{f2(Number(x.amount))}</b></div>)}
+            </div>)}
           {rep.r && (rep.r as unknown as { flags?: Flags }).flags && (() => { const f = (rep.r as unknown as { flags: Flags }).flags; const rows: [string, string, boolean][] = [
             ["فواتير اتلغت", String(f.voids), f.voids > 2], ["خصومات", `${f.discounts} (${f2(Number(f.discount_sum))} ج)`, f.discounts > 3], ["مرتجعات", `${f.returns} (${f2(Number(f.returns_sum))} ج)`, f.returns > 2],
             ["فتح الدرج من غير بيع", String(f.nosale), f.nosale > 2], ["موافقات المدير", String(f.approvals), false], ["رقم مدير غلط", String(f.bad_pins), f.bad_pins > 0]];
@@ -1056,7 +1065,7 @@ export default function Cashier() {
           {rec.discount > 0 && <div className="rrow"><span>خصم</span><span>-{f2(rec.discount)}</span></div>}
           <div className="rrow" style={{ fontWeight: 800, fontSize: "12pt" }}><span>الإجمالي</span><span>{f2(rec.total)}</span></div>
           {rec.cash > 0 && <div className="rrow"><span>كاش</span><span>{f2(rec.cash)}</span></div>}
-          {rec.card > 0 && (rec.pay_detail?.length ? rec.pay_detail.map((p, i) => <div key={i} className="rrow"><span>{p.m === "instapay" ? "إنستاباي" : p.m === "vfcash" ? "فودافون كاش" : "كارت"}{p.ref ? ` (${p.ref})` : ""}</span><span>{f2(p.amount)}</span></div>) : <div className="rrow"><span>كارت</span><span>{f2(rec.card)}</span></div>)}
+          {rec.card > 0 && (rec.pay_detail?.length ? rec.pay_detail.map((p, i) => <div key={i} className="rrow"><span>{p.m === "card" ? "كارت" : snap?.pay_accounts?.find((a) => a.id === p.acc)?.name ?? (p.m === "instapay" ? "إنستاباي" : "محفظة")}{p.ref ? ` (${p.ref})` : ""}</span><span>{f2(p.amount)}</span></div>) : <div className="rrow"><span>كارت</span><span>{f2(rec.card)}</span></div>)}
           {!!rec.points_off && <div className="rrow"><span>نقاط ({rec.points} نقطة)</span><span>{f2(rec.points_off)}</span></div>}
           {!!rec.points_earn && <div className="rrow"><span>كسبت نقاط</span><span>+{rec.points_earn}</span></div>}
           {!!rec.credit && <div className="rrow"><span>آجل على {rec.credit_name ?? "حساب العميل"}</span><span>{f2(rec.credit)}</span></div>}
