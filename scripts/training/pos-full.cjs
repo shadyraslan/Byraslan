@@ -104,8 +104,9 @@ async function run(name, ctxOpts, full) {
   await b.close();
 }
 (async () => {
-  await run('desk', { viewport: { width: 1366, height: 860 } }, true);
-  await run('phone', { ...devices['Pixel 7'] }, false);
+  for (const [nm, o, f] of [['desk', { viewport: { width: 1366, height: 860 } }, true], ['phone', { ...devices['Pixel 7'] }, false]]) {
+    try { await run(nm, o, f); } catch (e) { L(`${nm} CRASH: ${String(e && e.stack || e).slice(0, 800)}`); }
+  }
   fs.writeFileSync(`${dir}/log.txt`, log.join('\n') || 'no log');
   execSync(`tar -cf ${OUT}/${V}.tar -C ${OUT} ${V}`);
 })();
