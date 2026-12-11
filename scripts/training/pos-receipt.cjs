@@ -4,7 +4,7 @@ const fs = require('fs');
 const { execSync } = require('child_process');
 const BASE = process.env.BASE || 'https://byraslan.vercel.app';
 const OUT = process.env.OUT || 'out';
-const V = process.argv[2] || 'posr2';
+const V = process.argv[2] || 'posr3';
 const dir = `${OUT}/${V}`; fs.mkdirSync(dir, { recursive: true });
 const T0 = Date.now(); const log = []; const L = (s) => { s = `[${Math.round((Date.now() - T0) / 1000)}s] ${s}`; log.push(s); console.log(s); };
 const finish = () => { fs.writeFileSync(`${dir}/log.txt`, log.join('\n')); execSync(`tar -cf ${OUT}/${V}.tar -C ${OUT} ${V}`); };
