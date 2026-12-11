@@ -354,6 +354,72 @@ export default function Cashier() {
     setMsg({ ok: true, t: `✓ ${line.name}${line.box_sn ? ` #${line.box_sn}` : ""} — ${line.qty} ${line.unit} × ${f2(line.unit_price)}` });
   };
 
+  // ---------- الفواتير المعلّقة + الأزرار السريعة ----------
+  type Held = { id: string; lines: Line[]; disc: string; pcode: string; bPhone: string; label: string; at: string };
+  const [held, setHeld] = useState<Held[]>([]);
+  useEffect(() => { kv.get<Held[]>("held").then((h) => setHeld(h ?? [])); }, []);
+  const saveHeld = (h: Held[]) => { setHeld(h); kv.set("held", h); };
+  const clearSale = () => { setLines([]); setDisc(""); setPcode(""); setBPhone(""); setBInfo(null); setBUse(false); setBKeep(false); setBDue(false); setBNew(null); setMsg(null); };
+  const hold = () => {
+    if (!lines.length) return;
+    saveHeld([...held, { id: uuid(), lines, disc, pcode, bPhone, label: bInfo?.name ?? "", at: new Date().toISOString() }]);
+    clearSale(); setMsg({ ok: true, t: "الفاتورة اتعلّقت — ترجعلها من فوق" });
+  };
+  const resume = (i: number) => {
+    const h = held[i]; if (!h) return;
+    const rest = held.filter((_, j) => j !== i);
+    if (lines.length) rest.push({ id: uuid(), lines, disc, pcode, bPhone, label: bInfo?.name ?? "", at: new Date().toISOString() });
+    saveHeld(rest); setLines(h.lines); setDisc(h.disc); setPcode(h.pcode); setBPhone(h.bPhone); setBInfo(null); setMsg(null);
+  };
+  const [payOpen, setPayOpen] = useState(false);
+  const [kq, setKq] = useState("");
+  const [kcat, setKcat] = useState<"top" | "all" | "kg" | "pc">("top");
+  const [freq, setFreq] = useState<Record<number, number>>({});
+  useEffect(() => { if (shift?.loc) kv.get<Record<number, number>>("freq:" + shift.loc).then((f) => setFreq(f ?? {})); }, [shift?.loc]);
+  const isKg = (it: Item) => it.sold_by === "weight" || it.unit === "كجم";
+  const keyItems = useMemo(() => {
+    const L = (snap?.items ?? []).filter((it) => it.price > 0 && !(it.arm === "rostos" && it.kind === "product") && it.id !== snap?.unknown_item);
+    const q = kq.trim();
+    if (q) return L.filter((it) => it.name.includes(q)).slice(0, 40);
+    if (kcat === "top") return L.filter((it) => freq[it.id]).sort((a, b) => (freq[b.id] ?? 0) - (freq[a.id] ?? 0)).slice(0, 20);
+    if (kcat === "kg") return L.filter(isKg).slice(0, 60);
+    if (kcat === "pc") return L.filter((it) => !isKg(it)).slice(0, 60);
+    return L.slice(0, 80);
+  }, [snap, kq, kcat, freq]); // eslint-disable-line react-hooks/exhaustive-deps
+  const addLine = (line: Line) => {
+    setLines((L) => {
+      if (!line.box_sn && Number.isInteger(line.qty)) {
+        const i = L.findIndex((x) => !x.box_sn && x.item_id === line.item_id && Number.isInteger(x.qty) && !x.gift);
+        if (i >= 0) return L.map((x, j) => (j === i ? { ...x, qty: x.qty + line.qty } : x));
+      }
+      return [...L, line];
+    });
+    setMsg({ ok: true, t: `✓ ${line.name} — ${line.qty} ${line.unit} × ${f2(line.unit_price)}` });
+  };
+  const [wAsk, setWAsk] = useState<{ it: Item; w: string } | null>(null);
+  const tapItem = (it: Item) => {
+    if (!navigator.onLine) return bad(OFF);
+    if (isKg(it)) return setWAsk({ it, w: "" });
+    addLine({ item_id: it.id, name: it.name, unit: it.unit, box_sn: null, qty: 1, unit_price: it.price });
+  };
+  const addKg = () => {
+    const w = Number(wAsk?.w.replace(",", "."));
+    if (!wAsk || !(w > 0)) return;
+    addLine({ item_id: wAsk.it.id, name: wAsk.it.name, unit: wAsk.it.unit, box_sn: null, qty: Math.round(w * 1000) / 1000, unit_price: wAsk.it.price });
+    setWAsk(null);
+  };
+  const custRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    const k = (e: KeyboardEvent) => {
+      if (view !== "sell") return;
+      if (e.key === "F2") { e.preventDefault(); if (lines.length) setPayOpen(true); }
+      else if (e.key === "F4") { e.preventDefault(); hold(); }
+      else if (e.key === "F8") { e.preventDefault(); custRef.current?.focus(); }
+      else if (e.key === "Escape") { setPayOpen(false); setWAsk(null); }
+    };
+    window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k);
+  }); 
+
   // ---------- الدفع ----------
   const sub = lines.reduce((a, l) => a + r2(l.qty * l.unit_price), 0);
   const stDisc = stInfo ? r2(sub * (Number(stInfo.discount_pct) || 0) / 100) : 0;
@@ -426,6 +492,8 @@ export default function Cashier() {
     const r = (data as { sales: { no: number; conflicts?: string[] }[] }).sales[0];
     const dn: Done = { ...s, no: r?.no, conflicts: r?.conflicts ?? [], total: totalOf(s), change: r2(Math.max(c + k + st + cr + ptOff + bUseAmt + bDueAmt - bOverAmt - totalOf(s), 0)), bal_name: bInfo?.name, bal_use: bUseAmt, bal_due: bDueAmt, bal_over: bOverAmt };
     const all = [dn, ...((await kv.get<Done[]>("done")) ?? [])].slice(0, 300); await kv.set("done", all); setDone(all);
+    if (shift.loc) { const f = { ...freq }; for (const l of lines) if (!l.box_sn) f[l.item_id] = (f[l.item_id] ?? 0) + 1; setFreq(f); kv.set("freq:" + shift.loc, f); }
+    setPayOpen(false);
     setRec(dn); setLines([]); setDisc(""); setPcode(""); setCash(""); setExch(null); setCard(""); setStPhone(""); setStAmt(""); setStInfo(null); setCrPhone(""); setCrAmt(""); setCrInfo(null); setPtCode(""); setPtInfo(null); setPtUse(false); setMsg(null); setBPhone(""); setBInfo(null); setBUse(false); setBKeep(false); setBDue(false); setBNew(null);
     setTimeout(() => window.print(), 80);
   };
@@ -570,41 +638,109 @@ export default function Cashier() {
         <div className="okmsg" style={{ margin: "0 16px 8px" }}>🔁 تبديل من مرتجع R-{exch.no}: {f2(exch.amount)} ج اتحطوا في خانة الكاش — امسح الصنف الجديد، والعميل يدفع الفرق بس (أو ياخد الباقي). <button className="btn" style={{ height: 28 }} onClick={() => { setExch(null); setCash(""); }}>إلغاء التبديل</button></div>
       )}
       {view === "sell" && (
-        <div className="pos noprint" style={{ padding: "0 16px 16px" }}>
-          <div className="card" style={{ border: "2px solid var(--y)" }}>
-            <ScanInput onScan={onScan} placeholder="امسح QR العلبة أو باركود الصنف أو ملصق الميزان" />
-            {unk && (
-              <div className="row" style={{ gap: 6, marginTop: 6, alignItems: "center", background: "#FFF7E6", padding: 8, borderRadius: 10 }}>
-                <span>الباركود <b dir="ltr">{unk.code}</b> مش متسجّل — بيعه بسعر:</span>
-                <input autoFocus inputMode="decimal" dir="ltr" value={unk.price} onChange={(e) => setUnk({ ...unk, price: e.target.value })} onKeyDown={(e) => { if (e.key === "Enter") addUnk(); }} style={{ width: 90 }} />
-                <button className="btn pri" onClick={addUnk}>ضيف</button><button className="btn" onClick={() => setUnk(null)}>لا</button>
-              </div>
-            )}
-            {msg && <div className={msg.ok ? "okmsg" : "badmsg"}>{msg.t}</div>}
-            <table>
-              <thead><tr><th>الصنف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th><th></th></tr></thead>
-              <tbody>
-                {lines.map((l, i) => (
-                  <tr key={i}>
-                    <td><b>{l.name}</b>{l.box_sn && <span className="muted num"> #{l.box_sn}</span>}{l.gift && <div style={{ color: "var(--good)", fontSize: 12.5, fontWeight: 700 }}>🎁 هدية (سعرها {f2(r2(l.qty * (l.list_price ?? 0)))})</div>}</td>
-                    <td className="num">{l.box_sn || !Number.isInteger(l.qty) ? `${l.qty} ${l.unit}` : (
-                      <span className="row" style={{ gap: 4, flexWrap: "nowrap" }}>
-                        <button className="btn" style={{ height: 28, width: 28, padding: 0 }} onClick={() => setLines((L) => L.map((x, j) => (j === i ? { ...x, qty: Math.max(1, x.qty - 1) } : x)))}>−</button>
-                        {l.qty}
-                        <button className="btn" style={{ height: 28, width: 28, padding: 0 }} onClick={() => setLines((L) => L.map((x, j) => (j === i ? { ...x, qty: x.qty + 1 } : x)))}>+</button>
-                      </span>)}</td>
-                    <td className="num">{f2(l.unit_price)}</td>
-                    <td className="num"><b>{f2(r2(l.qty * l.unit_price))}</b></td>
-                    <td className="row" style={{ gap: 4, flexWrap: "nowrap" }}>
-                      {snap?.can_gift && !l.unknown_code && <button className={l.gift ? "btn pri" : "btn"} title="هدية ببلاش للعميل" style={{ height: 28, padding: "0 6px" }} onClick={() => setLines((L) => L.map((x, j) => (j === i ? (x.gift ? { ...x, gift: false, unit_price: x.list_price ?? x.unit_price, list_price: undefined } : { ...x, gift: true, list_price: x.unit_price, unit_price: 0 }) : x)))}>🎁</button>}
-                      <button className="btn" style={{ height: 28 }} onClick={() => setLines((L) => L.filter((_, j) => j !== i))}>×</button></td>
-                  </tr>
-                ))}
-                {!lines.length && <tr><td colSpan={5} className="muted">امسح أول صنف</td></tr>}
-              </tbody>
-            </table>
+        <div className="pos2 noprint">
+          <div className="held">
+            <button className="held-tab on">الفاتورة الحالية{lines.length ? ` · ${lines.length}` : ""}</button>
+            {held.map((h, i) => <button key={h.id} className="held-tab" onClick={() => resume(i)} title="رجّعها">معلّقة {i + 1}{h.label ? ` — ${h.label}` : ""} · {f2(h.lines.reduce((a, l) => a + r2(l.qty * l.unit_price), 0))}</button>)}
+            <span className="muted" style={{ fontSize: 12, marginInlineStart: "auto" }}>اختصارات: F2 ادفع · F4 علّق · F8 العميل · Esc اقفل</span>
           </div>
-          <div className="card paybox">
+          <div className="pos2-grid">
+            <section className="card inv">
+              <ScanInput onScan={onScan} placeholder="امسح باركود أو QR أو ملصق الميزان" />
+              {unk && (
+                <div className="row" style={{ gap: 6, alignItems: "center", background: "#FFF7E6", padding: 8, borderRadius: 10 }}>
+                  <span>الباركود <b dir="ltr">{unk.code}</b> مش متسجّل — بيعه بسعر:</span>
+                  <input autoFocus inputMode="decimal" dir="ltr" value={unk.price} onChange={(e) => setUnk({ ...unk, price: e.target.value })} onKeyDown={(e) => { if (e.key === "Enter") addUnk(); }} style={{ width: 90 }} />
+                  <button className="btn pri" onClick={addUnk}>ضيف</button><button className="btn" onClick={() => setUnk(null)}>لا</button>
+                </div>
+              )}
+              <div className="cust">
+                {bInfo ? (
+                  <div className="row" style={{ gap: 10, alignItems: "center", flexWrap: "nowrap" }}>
+                    <span className="av">{bInfo.name.trim().slice(0, 1) || "ع"}</span>
+                    <div style={{ flex: 1, minWidth: 0 }}><b>{bInfo.name}</b> <span className="muted num" dir="ltr">{bPhone}</span>
+                      <div className="muted" style={{ fontSize: 12.5 }}>{bInfo.balance > 0 ? `ليه رصيد ${f2(bInfo.balance)} ج` : bInfo.balance < 0 ? `عليه ${f2(-bInfo.balance)} ج` : "مالوش رصيد"}</div></div>
+                    <button className="btn" style={{ height: 32 }} onClick={() => { setBPhone(""); setBInfo(null); setBUse(false); setBKeep(false); setBDue(false); }}>×</button>
+                  </div>
+                ) : (
+                  <div className="row" style={{ gap: 6, flexWrap: "nowrap" }}>
+                    <input ref={custRef} value={bPhone} onChange={(e) => { setBPhone(e.target.value); setBInfo(null); }} onKeyDown={(e) => { if (e.key === "Enter") findBal(); }} placeholder="موبايل العميل (اختياري) — رصيده ونقاطه" inputMode="tel" dir="auto" style={{ flex: 1, height: 42 }} />
+                    <button className="btn" onClick={findBal} style={{ height: 42 }}>دوّر</button>
+                  </div>
+                )}
+                {bNew !== null && (
+                  <div className="row" style={{ gap: 6, marginTop: 6 }}>
+                    <input value={bNew} onChange={(e) => setBNew(e.target.value)} placeholder="عميل جديد — اسمه" style={{ flex: 1 }} />
+                    <button className="btn pri" onClick={addBalCust} style={{ height: 40 }}>سجّله</button>
+                  </div>
+                )}
+                {bErr && <div className="badmsg">{bErr}</div>}
+              </div>
+              {msg && <div className={msg.ok ? "okmsg" : "badmsg"}>{msg.t}</div>}
+              <div className="lines">
+                {lines.map((l, i) => (
+                  <div key={i} className="ln">
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <b>{l.name}</b>{l.box_sn && <span className="muted num"> #{l.box_sn}</span>}
+                      <div className="muted num" style={{ fontSize: 12.5 }}>{l.qty} {l.unit} × {f2(l.unit_price)}</div>
+                      {l.gift && <div style={{ color: "var(--good)", fontSize: 12.5, fontWeight: 700 }}>🎁 هدية (سعرها {f2(r2(l.qty * (l.list_price ?? 0)))})</div>}
+                    </div>
+                    {!l.box_sn && Number.isInteger(l.qty) && (
+                      <span className="qty">
+                        <button className="btn" onClick={() => setLines((L) => L.map((x, j) => (j === i ? { ...x, qty: Math.max(1, x.qty - 1) } : x)))} aria-label="قلّل">−</button>
+                        <b className="num">{l.qty}</b>
+                        <button className="btn" onClick={() => setLines((L) => L.map((x, j) => (j === i ? { ...x, qty: x.qty + 1 } : x)))} aria-label="زوّد">+</button>
+                      </span>)}
+                    <b className="num" style={{ minWidth: 70, textAlign: "left" }}>{f2(r2(l.qty * l.unit_price))}</b>
+                    {snap?.can_gift && !l.unknown_code && <button className={l.gift ? "btn pri" : "btn"} title="هدية ببلاش للعميل" style={{ height: 32, padding: "0 8px" }} onClick={() => setLines((L) => L.map((x, j) => (j === i ? (x.gift ? { ...x, gift: false, unit_price: x.list_price ?? x.unit_price, list_price: undefined } : { ...x, gift: true, list_price: x.unit_price, unit_price: 0 }) : x)))}>🎁</button>}
+                    <button className="btn" style={{ height: 32, padding: "0 10px" }} onClick={() => setLines((L) => L.filter((_, j) => j !== i))} aria-label="شيل">×</button>
+                  </div>
+                ))}
+                {!lines.length && <div className="muted" style={{ padding: "18px 4px" }}>امسح أول صنف أو دوس على صنف من الأزرار</div>}
+              </div>
+              {promo.amt > 0 && <div className="okmsg" style={{ padding: "8px 12px" }}>عرض اتطبق لوحده: {promo.names.join(" + ")} — وفّر {f2(promo.amt)} ج</div>}
+              <div className="tot">
+                <div className="row" style={{ justifyContent: "space-between" }}><span className="muted">{lines.length} صنف · المجموع {f2(sub)}</span>{d > 0 && <span className="muted">خصم −{f2(d)}</span>}</div>
+                <div className="row" style={{ justifyContent: "space-between", alignItems: "baseline" }}><b>المطلوب</b><b className="num" style={{ fontSize: 32 }}>{f2(total)} ج</b></div>
+                <div className="row" style={{ gap: 8, flexWrap: "nowrap" }}>
+                  <button className="btn" style={{ height: 56, padding: "0 16px" }} onClick={hold} disabled={!lines.length}>علّق</button>
+                  <button className="btn pri" style={{ height: 56, flex: 1, fontSize: 19 }} onClick={() => lines.length ? setPayOpen(true) : bad("الفاتورة فاضية")} disabled={!online}>ادفع {f2(total)} ج</button>
+                </div>
+              </div>
+            </section>
+            <section className="keys">
+              <div className="row" style={{ gap: 6 }}>
+                <input value={kq} onChange={(e) => setKq(e.target.value)} placeholder="دوّر على صنف بالاسم…" style={{ flex: 1, height: 42 }} />
+              </div>
+              <div className="chips">
+                {([["top", "الأكتر بيع"], ["all", "كل الأصناف"], ["kg", "بالوزن"], ["pc", "بالقطعة"]] as [typeof kcat, string][]).map(([k, l]) => <button key={k} className={kcat === k ? "chip on" : "chip"} onClick={() => setKcat(k)}>{l}</button>)}
+              </div>
+              <div className="tiles2">
+                {keyItems.map((it) => (
+                  <button key={it.id} className="tile2" onClick={() => tapItem(it)}>
+                    <b>{it.name}</b>
+                    <span className="muted num">{f2(it.price)}{isKg(it) ? " / كجم" : ""}</span>
+                  </button>
+                ))}
+                {!keyItems.length && <div className="muted">{kcat === "top" && !kq ? "الأصناف اللي بتتباع كتير هتظهر هنا لوحدها" : "مفيش أصناف"}</div>}
+              </div>
+              <div className="muted" style={{ fontSize: 12.5 }}>منتجات روستوز بتتباع بمسح QR العلبة بس.</div>
+            </section>
+          </div>
+          {wAsk && (
+            <div className="sheet-bg" onClick={() => setWAsk(null)}>
+              <div className="sheet-box" onClick={(e) => e.stopPropagation()}>
+                <b style={{ fontSize: 18 }}>{wAsk.it.name} — {f2(wAsk.it.price)} / كجم</b>
+                <input autoFocus value={wAsk.w} onChange={(e) => setWAsk({ ...wAsk, w: e.target.value })} onKeyDown={(e) => { if (e.key === "Enter") addKg(); }} placeholder="الوزن بالكيلو" inputMode="decimal" dir="ltr" style={{ height: 52, fontSize: 22 }} />
+                <div className="row" style={{ gap: 6 }}>{["0.25", "0.5", "0.75", "1", "1.5", "2"].map((w) => <button key={w} className="btn" onClick={() => setWAsk({ ...wAsk, w })}>{w}</button>)}</div>
+                <button className="btn pri" style={{ height: 52 }} onClick={addKg}>ضيف</button>
+              </div>
+            </div>
+          )}
+          {payOpen && (
+            <div className="sheet-bg" onClick={() => setPayOpen(false)}>
+              <div className="sheet-box paybox2" onClick={(e) => e.stopPropagation()}>
+                <div className="row" style={{ justifyContent: "space-between", alignItems: "center" }}><b style={{ fontSize: 20 }}>الدفع — {f2(total)} ج</b><button className="btn" onClick={() => setPayOpen(false)} aria-label="اقفل">×</button></div>
             <div className="row" style={{ justifyContent: "space-between" }}><span>المجموع</span><b className="num">{f2(sub)}</b></div>
             {!!snap?.promos?.length && (
               <div style={{ display: "grid", gap: 4 }}>
@@ -688,7 +824,9 @@ export default function Cashier() {
             </details>
             {paid > total && <div className="okmsg">الباقي للعميل: {f2(paid - total)} ج</div>}
             <button className="btn pri" onClick={pay} disabled={!lines.length || !online || working} style={{ height: 56, fontSize: 18 }}>{working ? "بيسجّل…" : `ادفع ${f2(total)} ج`}</button>
-          </div>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
