@@ -1128,6 +1128,7 @@ export default function Cashier() {
         const row = (k: string, v?: string | null) => v ? <div className="kv"><span className="k">{k}</span><span className="v">{v}</span></div> : null;
         return (
           <div className="receipt onlyprint rc2" dir="rtl">
+            <style>{"@page{size:80mm auto;margin:0}"}</style>
             <div className="blk logo"><img src="/logo.png" alt="By Raslan" /><div className="no ltr">{no}</div></div>
             <div className="c b" style={{ marginTop: 4 }}>التاريخ <span className="ltr">{dt.toLocaleDateString("en-CA", { timeZone: "Africa/Cairo" }).replaceAll("-", "/")} {dt.toLocaleTimeString("en-GB", { timeZone: "Africa/Cairo", hour: "2-digit", minute: "2-digit" })}</span> · فرع {shift.loc_name}</div>
             {(rec.delivery_fee ?? 0) > 0 && <div className="c b" style={{ textDecoration: "underline", margin: "3px 0" }}>بيانات التوصيل</div>}
