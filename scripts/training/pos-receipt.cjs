@@ -4,7 +4,7 @@ const fs = require('fs');
 const { execSync } = require('child_process');
 const BASE = process.env.BASE || 'https://byraslan.vercel.app';
 const OUT = process.env.OUT || 'out';
-const V = process.argv[2] || 'posr3';
+const V = process.argv[2] || 'posr7';
 const dir = `${OUT}/${V}`; fs.mkdirSync(dir, { recursive: true });
 const T0 = Date.now(); const log = []; const L = (s) => { s = `[${Math.round((Date.now() - T0) / 1000)}s] ${s}`; log.push(s); console.log(s); };
 const finish = () => { fs.writeFileSync(`${dir}/log.txt`, log.join('\n')); execSync(`tar -cf ${OUT}/${V}.tar -C ${OUT} ${V}`); };
@@ -12,6 +12,8 @@ setTimeout(() => { L('WATCHDOG'); finish(); process.exit(0); }, 8 * 60 * 1000);
 async function run(name, opts, closeAtEnd) {
   const b = await chromium.launch(); const ctx = await b.newContext({ ...opts, locale: 'ar-EG' });
   await ctx.route('**/rest/v1/rpc/pos_sync', (route) => { let x = {}; try { x = JSON.parse(route.request().postData() || '{}'); } catch {} if ((x.p_sales || []).length) { L(`${name} FAKE sale (not sent to the server)`); return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ shifts: [], sales: x.p_sales.map((q) => ({ client_id: q.client_id, no: 100999, conflicts: [] })) }) }); } return route.continue(); });
+  // عرض وهمي في نسخة الفرع (على المتصفح بس) عشان نشوف توفير كل صنف في الفاتورة
+  await ctx.route('**/rest/v1/rpc/pos_snapshot', async (route) => { const r = await route.fetch(); let j = await r.json(); j.promos = [{ id: 0, name: 'عرض الويك إند ١٠٪', auto: true, kind: 'pct', value: 10, min_order: 0, max_off: null, families: null, stackable: false, code: null, ends_at: null }]; return route.fulfill({ response: r, json: j }); });
   const p = await ctx.newPage(); p.setDefaultTimeout(10000);
   p.on('pageerror', (e) => L(`${name} PAGEERROR ${e.message}`));
   let n = 0; const shot = async (l, full = false) => { await p.waitForTimeout(1500); await p.screenshot({ path: `${dir}/${name}-${String(++n).padStart(2, '0')}-${l}.png`, fullPage: full }); };
