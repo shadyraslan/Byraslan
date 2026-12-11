@@ -424,6 +424,17 @@ export default function Cashier() {
     window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k);
   }); 
 
+  // ---------- شاشة العميل (نافذة تانية) ----------
+  const dispVals = useRef({ sub: 0, saved: 0, total: 0 });
+  const dispSub = () => dispVals.current.sub, dispSaved = () => dispVals.current.saved, dispTotal = () => dispVals.current.total;
+  const dispRef = useRef<BroadcastChannel | null>(null);
+  const [lastPaid, setLastPaid] = useState<{ total: number; change: number } | null>(null);
+  useEffect(() => { try { dispRef.current = new BroadcastChannel("pos-display"); } catch {} return () => dispRef.current?.close(); }, []);
+  useEffect(() => {
+    if (lines.length) setLastPaid(null);
+    dispRef.current?.postMessage({ loc: shift?.loc_name ?? "", lines: lines.map((l) => ({ name: l.name, qty: l.qty, unit: l.unit, total: r2(l.qty * l.unit_price), gift: l.gift })), sub: dispSub(), saved: dispSaved(), total: dispTotal(), customer: bInfo?.name ?? null, done: lines.length ? null : lastPaid });
+  }); // eslint-disable-line react-hooks/exhaustive-deps
+
   // ---------- الدرج + موافقة المدير ----------
   const [drw, setDrw] = useState<{ kind: "in" | "out" | "nosale"; amount: string; reason: string; pin: string } | null>(null);
   const [drwErr, setDrwErr] = useState<string | null>(null);
@@ -518,6 +529,7 @@ export default function Cashier() {
   })();
   const d = Math.min((Number(disc) || 0) + stDisc + promo.amt, sub);
   const total = Math.max(r2(sub - d), 0);
+  dispVals.current = { sub, saved: d, total };
   const elec = r2((Number(card) || 0) + (Number(ipAmt) || 0) + (Number(vfAmt) || 0));
   const payDetail = ([["card", card, ""], ["instapay", ipAmt, ipRef], ["vfcash", vfAmt, vfRef]] as const).filter(([, a]) => Number(a) > 0).map(([m, a, ref]) => ({ m, amount: Number(a), ref: ref.trim() || null }));
   const st = stInfo ? Number(stAmt) || 0 : 0;
@@ -557,7 +569,7 @@ export default function Cashier() {
     const dn: Done = { ...s, no: r?.no, conflicts: r?.conflicts ?? [], total: totalOf(s), change: r2(Math.max(c + k + st + cr + ptOff + bUseAmt + bDueAmt - bOverAmt - totalOf(s), 0)), bal_name: bInfo?.name, bal_use: bUseAmt, bal_due: bDueAmt, bal_over: bOverAmt };
     const all = [dn, ...((await kv.get<Done[]>("done")) ?? [])].slice(0, 300); await kv.set("done", all); setDone(all);
     if (shift.loc) { const f = { ...freq }; for (const l of lines) if (!l.box_sn) f[l.item_id] = (f[l.item_id] ?? 0) + 1; setFreq(f); kv.set("freq:" + shift.loc, f); }
-    setPayOpen(false);
+    setPayOpen(false); setLastPaid({ total: dn.total, change: dn.change });
     setRec(dn); setLines([]); setDisc(""); setPcode(""); setCash(""); setExch(null); setCard(""); setDiscTok(null); setDiscPin(""); setIpAmt(""); setIpRef(""); setVfAmt(""); setVfRef(""); setStPhone(""); setStAmt(""); setStInfo(null); setCrPhone(""); setCrAmt(""); setCrInfo(null); setPtCode(""); setPtInfo(null); setPtUse(false); setMsg(null); setBPhone(""); setBInfo(null); setBUse(false); setBKeep(false); setBDue(false); setBNew(null);
     setTimeout(() => window.print(), 80);
   };
@@ -794,6 +806,7 @@ export default function Cashier() {
                 <button className="btn" onClick={() => { setDrwErr(null); setDrw({ kind: "in", amount: "", reason: "", pin: "" }); }}>إيداع في الدرج</button>
                 <button className="btn" onClick={() => { setDrwErr(null); setDrw({ kind: "out", amount: "", reason: "", pin: "" }); }}>صرف من الدرج</button>
                 <button className="btn" onClick={() => { setDrwErr(null); setDrw({ kind: "nosale", amount: "", reason: "", pin: "" }); }}>فتح الدرج من غير بيع</button>
+                <button className="btn" onClick={() => window.open("/cashier/display", "pos-display", "popup,width=1024,height=600")}>شاشة العميل</button>
                 {canApprove && <button className="btn" onClick={() => setPinBox({ pin: "", pin2: "", msg: null })}>رقمي السري للموافقة</button>}
               </div>
             </section>
