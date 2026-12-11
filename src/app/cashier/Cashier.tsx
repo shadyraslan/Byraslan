@@ -17,8 +17,8 @@ import { ShiftReportView, useShiftReport } from "@/components/ShiftReport";
 type Item = { id: number; name: string; unit: string; sold_by: string; arm: string; kind: string; fams?: number[]; plu: string | null; price: number };
 type Promo = { id: number; name: string; kind: string; value: number; max_off: number | null; auto: boolean; code: string | null; min_order: number; families: number[] | null; stackable: boolean; ends_at: string | null; bundle?: { item_id: number; qty: number }[] | null };
 type Snap = { loc: string; name: string; at: string; refresh_min?: number; can_discount: boolean; can_orders?: boolean; scale: { prefix: string; plu_digits: number; weight_digits: number; decimals: number } | null; items: Item[]; barcodes: { code: string; item_id: number }[]; boxes: { sn: number; item_id: number; weight: number; exp?: string | null }[]; warn_days?: number; can_waste?: boolean; promos?: Promo[]; unknown_item?: number | null; can_unknown?: boolean; can_credit?: boolean; can_return?: boolean; can_void?: boolean; can_due?: boolean; can_settle?: boolean; can_gift?: boolean; can_comp?: boolean; pay_accounts?: { id: number; kind: string; name: string; number: string | null }[]; receipt?: Record<string, string> | null };
-type Line = { item_id: number; name: string; unit: string; box_sn: number | null; qty: number; unit_price: number; unknown_code?: string; gift?: boolean; list_price?: number };
-type Sale = { client_id: string; shift: string; at: string; local_no: string; lines: Line[]; discount: number; cash: number; card: number; offline: boolean; promo_code?: string | null; credit?: number; credit_customer?: number | null; credit_name?: string | null; points_code?: string | null; points?: number; points_off?: number; points_earn?: number; pay_detail?: { m: string; acc?: number | null; amount: number; ref: string | null }[]; approval?: string | null; delivery_fee?: number; delivery_addr?: string | null; cust_name?: string | null; cust_phone?: string | null };
+type Line = { item_id: number; name: string; unit: string; box_sn: number | null; qty: number; unit_price: number; unknown_code?: string; gift?: boolean; list_price?: number ; save?: number };
+type Sale = { client_id: string; shift: string; at: string; local_no: string; lines: Line[]; discount: number; cash: number; card: number; offline: boolean; promo_code?: string | null; credit?: number; credit_customer?: number | null; credit_name?: string | null; points_code?: string | null; points?: number; points_off?: number; points_earn?: number; pay_detail?: { m: string; acc?: number | null; amount: number; ref: string | null }[]; approval?: string | null; promo_names?: string[]; delivery_fee?: number; delivery_addr?: string | null; cust_name?: string | null; cust_phone?: string | null };
 type Done = Sale & { no?: number; conflicts?: string[]; total: number; change: number; voided?: string; bal_name?: string; bal_use?: number; bal_due?: number; bal_over?: number };
 type Shift = { client_id: string; loc: string; loc_name: string; opening_cash: number; opened_at: string; server_id?: number; closing?: { counted: number; closed_at: string } };
 type Me = { id: string; name: string; home: string | null };
@@ -547,11 +547,15 @@ export default function Cashier() {
   // العروض: نفس قاعدة السيرفر — الأكبر بس، والمتعلّم "بيتجمع" بيتضاف عليه
   const promo = (() => {
     const code = pcode.trim().toUpperCase();
-    let best = 0, bestN = "", stack = 0; const names: string[] = []; let codeOk = false;
+    // كل عرض: قيمته + الأصناف اللي عليها (بالوزن) — عشان نوزّع التوفير على كل صنف في الفاتورة
+    type Hit = { amt: number; on: { i: number; w: number }[] };
+    let best: Hit | null = null; let bestN = ""; const stackHits: Hit[] = []; const names: string[] = []; let codeOk = false;
+    const lt = (i: number) => r2(lines[i].qty * lines[i].unit_price);
     for (const p of snap?.promos ?? []) {
       if (!p.auto && (!code || p.code !== code)) continue;
       if (p.ends_at && new Date(p.ends_at).getTime() < Date.now()) continue;
       if (sub < Number(p.min_order)) continue;
+      let hit: Hit | null = null;
       if (p.kind === "bundle") {
         // باقة: كام باقة كاملة × (سعر أصنافها - سعر الباقة)
         const B = p.bundle ?? []; if (!B.length) continue;
@@ -562,19 +566,25 @@ export default function Cashier() {
         let amt = Math.max(r2(sets * (B.reduce((a, b) => a + Number(b.qty) * pr(b.item_id), 0) - Number(p.value))), 0);
         if (p.max_off != null) amt = Math.min(amt, Number(p.max_off));
         if (amt <= 0) continue;
-        if (p.stackable) { stack += amt; names.push(p.name); if (!p.auto) codeOk = true; }
-        else if (amt > best) { best = amt; bestN = p.name; codeOk = !p.auto || codeOk; }
-        continue;
+        hit = { amt, on: lines.map((l, i) => ({ i, w: B.some((b) => b.item_id === l.item_id) ? lt(i) : 0 })) };
+      } else {
+        const inFam = (i: number) => { const it = snap?.items.find((x) => x.id === lines[i].item_id); return (it?.fams ?? []).some((f) => p.families!.includes(f)); };
+        const on = lines.map((_, i) => ({ i, w: !p.families?.length || inFam(i) ? lt(i) : 0 }));
+        const base = on.reduce((a, x) => a + x.w, 0);
+        if (base <= 0) continue;
+        let amt = p.kind === "pct" ? r2(base * Number(p.value) / 100) : Math.min(Number(p.value), base);
+        if (p.max_off != null) amt = Math.min(amt, Number(p.max_off));
+        hit = { amt, on };
       }
-      const base = p.families?.length ? lines.reduce((a, l) => { const it = snap?.items.find((i) => i.id === l.item_id); return a + ((it?.fams ?? []).some((f) => p.families!.includes(f)) ? r2(l.qty * l.unit_price) : 0); }, 0) : sub;
-      if (base <= 0) continue;
-      let amt = p.kind === "pct" ? r2(base * Number(p.value) / 100) : Math.min(Number(p.value), base);
-      if (p.max_off != null) amt = Math.min(amt, Number(p.max_off));
-      if (p.stackable) { stack += amt; names.push(p.name); if (!p.auto) codeOk = true; }
-      else if (amt > best) { best = amt; bestN = p.name; codeOk = !p.auto || codeOk; }
+      if (p.stackable) { stackHits.push(hit); names.push(p.name); if (!p.auto) codeOk = true; }
+      else if (!best || hit.amt > best.amt) { best = hit; bestN = p.name; codeOk = !p.auto || codeOk; }
     }
     if (bestN) names.push(bestN);
-    return { amt: Math.min(r2(best + stack), sub), names, codeOk };
+    const hits = [...stackHits, ...(best ? [best] : [])];
+    const amt = Math.min(r2(hits.reduce((a, h) => a + h.amt, 0)), sub);
+    const per = lines.map(() => 0);
+    for (const h of hits) { const W = h.on.reduce((a, x) => a + x.w, 0); if (W > 0) for (const x of h.on) per[x.i] += (h.amt * x.w) / W; }
+    return { amt, names, codeOk, per: per.map((x) => r2(x)) };
   })();
   const d = Math.min((Number(disc) || 0) + stDisc + promo.amt, sub);
   const dlvFee = dlvOn ? Math.max(Number(dlv.replace(",", ".")) || 0, 0) : 0;
@@ -612,7 +622,7 @@ export default function Cashier() {
     const c = cash ? Number(cash) || 0 : Math.max(total - k - st - cr - ptOff - bUseAmt, 0);
     if (c + k + st + cr + ptOff + bUseAmt + bDueAmt < total) return bad(`المدفوع أقل من الإجمالي (${f2(total)} ج) — لو العميل هيكمّل بعدين علّم «فاضل عليه»`);
     if (k > total) return bad("الدفع الإلكتروني أكتر من الإجمالي");
-    const s: Sale = { client_id: uuid(), shift: shift.client_id, at: new Date().toISOString(), local_no: "", lines, discount: d, cash: c, card: k, offline: false, promo_code: pcode.trim().toUpperCase() || null, credit: cr, credit_customer: crInfo?.customer_id ?? null, credit_name: crInfo ? crInfo.company ?? crInfo.name : null, points_code: ptInfo ? ptCode.replace(/\D/g, "") : null, points: ptMax, points_off: ptOff, points_earn: ptEarn, pay_detail: payDetail, approval: discTok?.token ?? null, delivery_fee: dlvFee, delivery_addr: dlvOn ? dlvAddr.trim() || null : null, cust_name: bInfo?.name ?? null, cust_phone: bPhone.trim() || null };
+    const s: Sale = { client_id: uuid(), shift: shift.client_id, at: new Date().toISOString(), local_no: "", lines: lines.map((l, i) => (promo.per[i] > 0 ? { ...l, save: promo.per[i] } : l)), promo_names: promo.names, discount: d, cash: c, card: k, offline: false, promo_code: pcode.trim().toUpperCase() || null, credit: cr, credit_customer: crInfo?.customer_id ?? null, credit_name: crInfo ? crInfo.company ?? crInfo.name : null, points_code: ptInfo ? ptCode.replace(/\D/g, "") : null, points: ptMax, points_off: ptOff, points_earn: ptEarn, pay_detail: payDetail, approval: discTok?.token ?? null, delivery_fee: dlvFee, delivery_addr: dlvOn ? dlvAddr.trim() || null : null, cust_name: bInfo?.name ?? null, cust_phone: bPhone.trim() || null };
     setWorking(true);
     const { data, error } = await sb.rpc("pos_sync", { p_loc: shift.loc, p_shifts: [{ client_id: shift.client_id, opening_cash: shift.opening_cash, opened_at: shift.opened_at }],
       p_sales: [{ ...s, staff: st, staff_id: stInfo?.id ?? null, bal_cust: bInfo?.id ?? null, bal_use: bUseAmt, bal_due: bDueAmt, bal_over: bOverAmt, lines: lines.map(({ item_id, box_sn, qty, unit_price, unknown_code, gift, list_price }) => ({ item_id, box_sn, qty, unit_price, unknown_code, gift, list_price })) }] });
@@ -813,6 +823,7 @@ export default function Cashier() {
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <b>{l.name}</b>{l.box_sn && <span className="muted num"> #{l.box_sn}</span>}
                       <div className="muted num" style={{ fontSize: 12.5 }}>{l.qty} {l.unit} × {f2(l.unit_price)}</div>
+                      {promo.per[i] > 0 && <div style={{ color: "var(--good)", fontSize: 12.5, fontWeight: 700 }}>عرض: وفّر {f2(promo.per[i])} ج</div>}
                       {l.gift && <div style={{ color: "var(--good)", fontSize: 12.5, fontWeight: 700 }}>🎁 هدية (سعرها {f2(r2(l.qty * (l.list_price ?? 0)))})</div>}
                     </div>
                     {!l.box_sn && Number.isInteger(l.qty) && (
@@ -1130,7 +1141,7 @@ export default function Cashier() {
 
       {rec && (() => {
         // نفس شكل فاتورة الطلبات ٨٠ مم (اللي اتعملت من الفاتورة اللي شادي رفعها): لوجو ورقم في بلوك أسود، جدول، إجمالي أسود، طريقة الدفع، باركود، وكلام الإعدادات تحت
-        const cfg = (snap?.receipt ?? {}) as { thanks?: string; policy?: string; cs_phone?: string; tax_no?: string; cr_no?: string };
+        const cfg = (snap?.receipt ?? {}) as { motto?: string; thanks?: string; policy?: string; cs_phone?: string; tax_no?: string; cr_no?: string };
         const no = rec.no ? String(rec.no) : rec.local_no;
         const sub = r2(rec.lines.reduce((a, l) => a + r2(l.qty * l.unit_price), 0));
         const used = new Set<string>([...(rec.cash > 0 ? ["cash"] : []), ...(rec.pay_detail?.length ? rec.pay_detail.map((p) => p.m) : rec.card > 0 ? ["card"] : [])]);
@@ -1141,7 +1152,7 @@ export default function Cashier() {
           <div className="receipt onlyprint rc2" dir="rtl">
             <style id="rc-page">{"@page{size:80mm 200mm;margin:0}"}</style>
             {/* نفس تصميم byraslan_thermal_receipt اللي شادي رفعه */}
-            <div className="blk hd"><div className="brand">باي رسلان</div><div className="en">BY RASLAN</div><div className="tag">لحوم ودواجن طازجة — جودة مضمونة</div></div>
+            <div className="blk hd"><img src="/logo.png" alt="باي رسلان" /><div className="tag">{cfg.motto || "طازة كل يوم… وبضمير"}</div></div>
             <div className="blk strip ltr">INV-{no}{(rec.delivery_fee ?? 0) > 0 ? " · Delivery" : ""}</div>
             <div className="tot lt"><span>فرع {shift.loc_name}</span><span className="ltr">{dt.toLocaleDateString("en-CA", { timeZone: "Africa/Cairo" }).replaceAll("-", "/")}  {dt.toLocaleTimeString("en-GB", { timeZone: "Africa/Cairo", hour: "2-digit", minute: "2-digit" })}</span></div>
             {((rec.delivery_fee ?? 0) > 0 || rec.cust_name || rec.cust_phone) && (
@@ -1160,14 +1171,17 @@ export default function Cashier() {
                   <td className="ltr">{kg ? `${l.qty} ${l.unit}` : "—"}</td>
                   <td className="ltr">{kg ? 1 : l.qty}</td>
                   <td className="ltr">{f2(l.gift ? l.list_price ?? 0 : l.unit_price)}{kg ? `/${l.unit}` : ""}</td>
-                  <td className="ltr b">{f2(r2(l.qty * l.unit_price))}</td>
+                  <td className="ltr b">{f2(r2(l.qty * l.unit_price))}{(l.save ?? 0) > 0 && <div className="sv">(-{f2(l.save ?? 0)})</div>}</td>
                 </tr>); })}</tbody>
             </table>
             <div className="sep" />
             <div className="tot lt"><span>إجمالي الأصناف</span><span className="ltr">{f2(sub)} ج</span></div>
-            {(rec.discount > 0 || !!rec.points_off) && <div className="tot lt"><span>إجمالي الخصم{rec.promo_code ? ` (${rec.promo_code})` : ""}</span><span className="ltr">− {f2(r2(rec.discount + (rec.points_off ?? 0)))} ج</span></div>}
+            {rec.lines.some((l) => (l.save ?? 0) > 0) && <div className="tot lt"><span>خصم العروض{rec.promo_names?.length ? ` (${rec.promo_names.join(" + ")})` : ""}</span><span className="ltr">− {f2(r2(rec.lines.reduce((a, l) => a + (l.save ?? 0), 0)))} ج</span></div>}
+            {r2(rec.discount - rec.lines.reduce((a, l) => a + (l.save ?? 0), 0)) > 0.009 && <div className="tot lt"><span>خصم{rec.promo_code ? ` (${rec.promo_code})` : ""}</span><span className="ltr">− {f2(r2(rec.discount - rec.lines.reduce((a, l) => a + (l.save ?? 0), 0)))} ج</span></div>}
+            {!!rec.points_off && <div className="tot lt"><span>خصم النقاط</span><span className="ltr">− {f2(rec.points_off)} ج</span></div>}
             {(rec.delivery_fee ?? 0) > 0 && <div className="tot lt"><span>رسوم التوصيل</span><span className="ltr">{f2(rec.delivery_fee ?? 0)} ج</span></div>}
             <div className="blk grand"><span>الإجمالي المستحق</span><span className="ltr">{f2(rec.total)} ج</span></div>
+            {r2(rec.discount + (rec.points_off ?? 0)) > 0 && <div className="saved">🎉 وفّرت {f2(r2(rec.discount + (rec.points_off ?? 0)))} ج في الفاتورة دي</div>}
             <div className="cap" style={{ padding: "6px 2mm 0" }}>طريقة الدفع</div>
             <div className="pays">
               <span className={used.has("cash") ? "pm on" : "pm"}>كاش{used.size > 1 && rec.cash > 0 ? ` ${f2(r2(rec.cash - rec.change))}` : ""}</span>

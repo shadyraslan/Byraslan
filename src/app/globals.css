@@ -250,3 +250,7 @@ html,body{max-width:100%;overflow-x:hidden}
 .rc2 .pays{padding:3px 2mm}.rc2 .pm{padding:0 5px;font-size:10.5px}
 .rc2 .bc{padding:3px 0 0}
 .rc2 .foot{padding:5px 3mm;margin-top:4px;font-size:10px;line-height:1.45}.rc2 .foot .big{font-size:12.5px}.rc2 .foot .pol{font-size:9px;opacity:.85}
+.rc2 .hd img{height:44px;display:block;margin:0 auto 2px}
+.rc2 .hd .tag{font-size:10px;color:#ddd;font-weight:700;letter-spacing:.5px}
+.rc2 td .sv{font-weight:600;font-size:9.5px;color:#444}
+.rc2 .saved{text-align:center;font-weight:900;font-size:12px;border:1.5px dashed #000;margin:4px 2mm;padding:2px 0}

@@ -22,7 +22,7 @@ async function save(fd: FormData) {
       prefix: String(fd.get("sc_prefix") || "20").trim(), plu_digits: Number(fd.get("sc_plu") || 5), weight_digits: Number(fd.get("sc_w") || 5),
       decimals: Number(fd.get("sc_dec") || 3), type: String(fd.get("sc_type") || "weight"), double_read_sec: 1 } },
     { key: "receipt", value: {
-      thanks: String(fd.get("rc_thanks") || "").trim(), policy: String(fd.get("rc_policy") || "").trim(), cs_phone: String(fd.get("rc_cs") || "").trim(),
+      thanks: String(fd.get("rc_thanks") || "").trim(), motto: String(fd.get("rc_motto") || "").trim(), policy: String(fd.get("rc_policy") || "").trim(), cs_phone: String(fd.get("rc_cs") || "").trim(),
       tax_no: String(fd.get("rc_tax") || "").trim(), cr_no: String(fd.get("rc_cr") || "").trim() } },
     { key: "purchase.auto", value: { on: fd.get("pa_on") === "on", approve: fd.get("pa_appr") === "on", up_to: Math.max(Number(fd.get("pa_up") || 2), 1) } },
     { key: "pricing.follow_cost", value: { on: fd.get("fc_on") === "on", auto: fd.get("fc_auto") === "on", margin_pct: Math.max(Number(fd.get("fc_m") || 0), 0),
@@ -64,8 +64,9 @@ export default async function Settings() {
         <div className="muted" style={{ fontSize: 13 }}>ولو اتمسح كود مش موجود على الجهاز والنت شغال، بيسأل السيستم على طول.</div>
         <label className="fld">لو نت كاشير الفرع قطع أكتر من (دقيقة) طلبات الأونلاين الجديدة تروح للفرع الاحتياطي — 0 = مايتحوّلش<input name="reroute" defaultValue={String(g("online.offline_reroute_minutes") ?? 5)} inputMode="numeric" dir="ltr" style={{ width: 100 }} /></label>
         <h2 style={{ marginTop: 14 }}>فاتورة طلبات الأونلاين</h2>
-        {(() => { const rc = (g("receipt") ?? {}) as { thanks?: string; policy?: string; cs_phone?: string; tax_no?: string; cr_no?: string }; return (
+        {(() => { const rc = (g("receipt") ?? {}) as { motto?: string; thanks?: string; policy?: string; cs_phone?: string; tax_no?: string; cr_no?: string }; return (
           <div style={{ display: "grid", gap: 8 }}>
+            <label className="fld">الجملة اللي تحت اللوجو<input name="rc_motto" defaultValue={rc.motto ?? "طازة كل يوم… وبضمير"} /></label>
             <label className="fld">جملة الشكر<input name="rc_thanks" defaultValue={rc.thanks ?? ""} /></label>
             <label className="fld">سياسة الاستبدال (بتتطبع تحت الفاتورة)<textarea name="rc_policy" rows={2} defaultValue={rc.policy ?? ""} /></label>
             <div className="row">
