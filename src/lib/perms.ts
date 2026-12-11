@@ -18,12 +18,12 @@ export const getMe = cache(async (): Promise<Me | null> => {
   if (!user) return null;
   const [{ data: prof }, { data: grants }, { data: allPerms }] = await Promise.all([
     sb.from("profiles").select("name,is_owner,active,home_loc,must_change,work_place").eq("id", user.id).maybeSingle(),
-    sb.from("grants").select("perm,until").eq("user_id", user.id),
+    sb.from("grants").select("perm,until,paused").eq("user_id", user.id),
     sb.from("permissions").select("id,grp"),
   ]);
   if (prof && prof.active === false && !prof.is_owner) return null;
   const today = new Date().toISOString().slice(0, 10);
-  const perms = new Set<string>((grants ?? []).filter((g) => !g.until || g.until >= today).map((g) => g.perm as string));
+  const perms = new Set<string>((grants ?? []).filter((g) => !g.paused && (!g.until || g.until >= today)).map((g) => g.perm as string));
   // «عرض بس» (view.<مجموعة>): يشوف كل صفحات المجموعة، والتعديل بيفضل بالصلاحية نفسها
   const viewGrps = new Set((allPerms ?? []).filter((p) => p.id.startsWith("view.") && perms.has(p.id)).map((p) => p.grp as string));
   const see = new Set<string>((allPerms ?? []).filter((p) => viewGrps.has(p.grp as string)).map((p) => p.id as string));

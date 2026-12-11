@@ -1,6 +1,6 @@
 import { supabaseServer } from "@/lib/supabase/server";
 import { getMe, can } from "@/lib/perms";
-import { grantMany, revoke, revokeGroup, removeStaff, restoreStaff } from "./actions";
+import { grantMany, revoke, revokeGroup, removeStaff, restoreStaff, pauseGrants } from "./actions";
 import PermPicker from "./PermPicker";
 import { resetStaffPassword, setStaffActive, updateStaff, viewAs } from "./staff";
 import NewStaff, { WorkPlace } from "./NewStaff";
@@ -12,7 +12,7 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
   const [{ data: users }, { data: perms }, { data: grants }, { data: locs }, { data: sups }, { data: gone }] = await Promise.all([
     sb.from("profiles").select("id,name,is_owner,phone,job,home_loc,active,login,work_place,supplier_id").is("deleted_at", null).eq("is_test", false).order("name"),
     sb.from("permissions").select("id,grp,label").order("grp"),
-    sb.from("grants").select("user_id,perm,until,max_amount,granted_by"),
+    sb.from("grants").select("user_id,perm,until,max_amount,granted_by,paused"),
     sb.from("locations").select("id,name").eq("active", true).neq("type", "section").order("sort"),
     sb.from("suppliers").select("id,name").order("name"),
     sb.from("profiles").select("id,name,job,login,deleted_at").not("deleted_at", "is", null).eq("is_test", false).order("deleted_at", { ascending: false }),
@@ -50,7 +50,11 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
               <div className="row" style={{ gap: 6 }}>
                 {me?.isOwner && u.active !== false && <form action={viewAs}><input type="hidden" name="id" value={u.id} /><button className="btn" style={{ height: 34 }}>👁 جرّب كأنه هو</button></form>}
                 <form action={resetStaffPassword} className="row" style={{ gap: 6 }}><input type="hidden" name="id" value={u.id} /><input name="password" placeholder="رقم سري جديد" inputMode="numeric" dir="ltr" style={{ width: 130, height: 34 }} /><button className="btn" style={{ height: 34 }}>غيّر</button></form>
-                <form action={setStaffActive}><input type="hidden" name="id" value={u.id} /><input type="hidden" name="active" value={u.active === false ? "1" : "0"} /><button className="btn" style={{ height: 34 }}>{u.active === false ? "رجّعه" : "وقّف الحساب"}</button></form>
+                <form action={setStaffActive}><input type="hidden" name="id" value={u.id} /><input type="hidden" name="active" value={u.active === false ? "1" : "0"} /><button className="btn" style={{ height: 34, color: u.active === false ? undefined : "#b45309" }} title="الموظف مايقدرش يدخل خالص لحد ما ترجّعه">{u.active === false ? "▶ رجّع الموظف" : "⛔ وقّف الموظف"}</button></form>
+                {(grants ?? []).some((g) => g.user_id === u.id) && (() => {
+                  const allPaused = (grants ?? []).filter((g) => g.user_id === u.id).every((g) => g.paused);
+                  return <form action={pauseGrants}><input type="hidden" name="user_id" value={u.id} /><input type="hidden" name="pause" value={allPaused ? "0" : "1"} /><button className="btn" style={{ height: 34 }} title="الصلاحيات بتفضل متسجلة بس مش شغالة — والموظف يقدر يدخل">{allPaused ? "▶ رجّع كل صلاحياته" : "⏸ وقّف كل صلاحياته"}</button></form>;
+                })()}
                 {me?.isOwner && <form action={removeStaff}><input type="hidden" name="id" value={u.id} /><button className="btn" style={{ height: 34, color: "var(--bad)" }} title="الحساب يتقفل ويختفي من هنا، وحركاته القديمة بتفضل">🗑 احذف الحساب</button></form>}
               </div>
             )}
@@ -60,7 +64,11 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
                   {mine.map((g) => (
                     <form key={g.perm} action={revoke} style={{ display: "inline" }}>
                       <input type="hidden" name="user_id" value={u.id} /><input type="hidden" name="perm" value={g.perm} />
-                      <span className="pill">{(perms ?? []).find((p) => p.id === g.perm)?.label ?? g.perm}{g.until ? ` — لحد ${g.until}` : ""} {edit && <button className="btn" style={{ height: 22, padding: "0 6px" }}>×</button>}</span>
+                      <span className="pill" style={g.paused ? { opacity: 0.55, textDecoration: "line-through" } : undefined} title={g.paused ? "موقوفة" : ""}>
+                        {g.paused ? "⏸ " : ""}{(perms ?? []).find((p) => p.id === g.perm)?.label ?? g.perm}{g.until ? ` — لحد ${g.until}` : ""}
+                        {edit && <button className="btn" formAction={pauseGrants} name="pause" value={g.paused ? "0" : "1"} title={g.paused ? "رجّعها" : "وقّفها من غير ما تتسحب"} style={{ height: 22, padding: "0 6px", textDecoration: "none" }}>{g.paused ? "▶" : "⏸"}</button>}
+                        {edit && <button className="btn" style={{ height: 22, padding: "0 6px" }} title="اسحبها">×</button>}
+                      </span>
                     </form>
                   ))}
                   {!mine.length && <span className="muted">مالوش صلاحيات</span>}

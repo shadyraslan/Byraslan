@@ -108,3 +108,16 @@ export async function restoreStaff(fd: FormData) {
   if (error) redirect(`/users?err=${encodeURIComponent(msg(error))}`);
   redirect(`/users?ok=${encodeURIComponent("الحساب رجع — يقدر يدخل بنفس اسم الدخول، ولو ناسي الرقم السري غيّره له")}#u-${id}`);
 }
+
+/** وقّف / رجّع صلاحية واحدة (perm) أو كل صلاحيات الموظف — من غير ما تتسحب */
+export async function pauseGrants(fd: FormData) {
+  await need("users.manage");
+  const sb = await supabaseServer();
+  const user = String(fd.get("user_id"));
+  const perm = String(fd.get("perm") || "") || null;
+  const pause = String(fd.get("pause")) === "1";
+  const { error } = await sb.rpc("grant_pause", { p_target: user, p_perm: perm, p_pause: pause });
+  revalidatePath("/users");
+  if (error) redirect(`/users?err=${encodeURIComponent(msg(error))}#u-${user}`);
+  redirect(`/users?ok=${encodeURIComponent(pause ? (perm ? "الصلاحية اتوقفت" : "كل صلاحياته اتوقفت") : (perm ? "الصلاحية رجعت" : "صلاحياته رجعت"))}#u-${user}`);
+}
