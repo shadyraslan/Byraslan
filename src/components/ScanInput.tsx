@@ -1,8 +1,10 @@
 "use client";
 import { useEffect, useRef } from "react";
+import { fixScan } from "@/lib/scan";
 
 /**
  * خانة مسح: أول ما الماسح يقرا الباركود/QR بيتسجّل لوحده — من غير Enter ولا زرار.
+ * لو كيبورد الجهاز عربي بنرجّع الحروف لأصلها (fixScan).
  * الماسح بيكتب بسرعة جدًا (< 45ms بين كل حرف)؛ لو ماباعتش Enter بنسجّل بعد 90ms سكوت.
  * لو بعت Enter بنسجّل مرة واحدة بس. الكتابة باليد: اكتب الرقم (مع # أو من غيرها) ودوس Enter أو زرار ✓.
  */
@@ -17,7 +19,7 @@ export default function ScanInput({ onScan, placeholder, autoFocus = true }: { o
   const fire = () => {
     const el = ref.current;
     if (!el) return;
-    const v = el.value.trim();
+    const v = fixScan(el.value).trim();
     clearTimeout(st.current.t);
     st.current = { n: 0, fast: 0, last: 0, t: st.current.t };
     if (!v) return;
