@@ -8,7 +8,7 @@ const V = process.argv[2] || 'pos3';
 const dir = `${OUT}/${V}`;
 fs.mkdirSync(dir, { recursive: true });
 const log = [];
-const L = (s) => { log.push(s); console.log(s); };
+const T0 = Date.now(); const L = (s) => { s = `[${Math.round((Date.now() - T0) / 1000)}s] ${s}`; log.push(s); console.log(s); };
 async function run(name, ctxOpts, full) {
   const b = await chromium.launch();
   const ctx = await b.newContext({ ...ctxOpts, locale: 'ar-EG' });
@@ -20,15 +20,16 @@ async function run(name, ctxOpts, full) {
   const shot = async (label, fullPage = false, pg = p) => { await pg.waitForTimeout(1200); await pg.screenshot({ path: `${dir}/${name}-${String(++n).padStart(2, '0')}-${label}.png`, fullPage }); };
   const c = async (sel, pg = p) => { try { await pg.locator(sel).first().click({ timeout: 8000 }); return true; } catch (e) { L(`${name} FAIL click ${sel}: ${e.message.split('\n')[0]}`); return false; } };
   const msg = async (label) => { const t = await p.locator('.okmsg, .badmsg').allInnerTexts().catch(() => []); L(`${name} ${label}: ${t.join(' | ').slice(0, 300)}`); };
-  await p.goto(BASE + '/cashier', { waitUntil: 'networkidle', timeout: 90000 });
+  L(`${name} start`); await p.goto(BASE + '/cashier', { waitUntil: 'domcontentloaded', timeout: 60000 }); await p.waitForTimeout(4000); L(`${name} loaded ${p.url()}`);
   if (await p.locator('input[type=password]').count() || p.url().includes('/login')) {
     if (!p.url().includes('/login')) await p.goto(BASE + '/login', { waitUntil: 'networkidle' });
     await p.fill('input[autocomplete=username]', process.env.TRAIN_USER);
     await p.fill('input[type=password]', process.env.TRAIN_PW);
     await Promise.all([p.waitForURL((u) => !String(u).includes('/login'), { timeout: 60000 }).catch(() => {}), p.locator('button.btn.pri').first().click()]);
     await p.waitForTimeout(2500);
-    await p.goto(BASE + '/cashier', { waitUntil: 'networkidle' });
+    await p.goto(BASE + '/cashier', { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(4000);
   }
+  L(`${name} logged in`);
   if (await p.locator('button:has-text("كمّل في الوردية دي")').count()) await c('button:has-text("كمّل في الوردية دي")');
   else { await c('button:has-text("افتح الوردية")'); await p.waitForTimeout(3000); if (await p.locator('button:has-text("كمّل في الوردية دي")').count()) await c('button:has-text("كمّل في الوردية دي")'); }
   await p.locator('.chip:has-text("كل الأصناف")').first().click({ timeout: 20000 }).catch(() => L(`${name} FAIL no chips`));
@@ -99,15 +100,16 @@ async function run(name, ctxOpts, full) {
     L(`${name} close text: ${(await p.locator('.card').last().innerText()).slice(0, 900).replace(/\n+/g, ' / ')}`);
     await c('button:has-text("اقفل الوردية — ")'); await p.waitForTimeout(4000); await msg('closed'); await shot('closed');
     // صفحة حسابات الدفع
-    await p.goto(BASE + '/settings/payments', { waitUntil: 'networkidle' }); await shot('payments-page', true);
+    await p.goto(BASE + '/settings/payments', { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(3000); await shot('payments-page', true);
     L(`${name} payments page: ${(await p.locator('main, body').first().innerText()).slice(0, 500).replace(/\n+/g, ' / ')}`);
   }
   await b.close();
 }
+const finish = () => { fs.writeFileSync(`${dir}/log.txt`, log.join('\n') || 'no log'); execSync(`tar -cf ${OUT}/${V}.tar -C ${OUT} ${V}`); };
+setTimeout(() => { L('WATCHDOG: stopped after 9 minutes'); finish(); process.exit(0); }, 9 * 60 * 1000);
 (async () => {
   for (const [nm, o, f] of [['desk', { viewport: { width: 1366, height: 860 } }, true], ['phone', { ...devices['Pixel 7'] }, false]]) {
     try { await run(nm, o, f); } catch (e) { L(`${nm} CRASH: ${String(e && e.stack || e).slice(0, 800)}`); }
   }
-  fs.writeFileSync(`${dir}/log.txt`, log.join('\n') || 'no log');
-  execSync(`tar -cf ${OUT}/${V}.tar -C ${OUT} ${V}`);
+  finish(); process.exit(0);
 })();
