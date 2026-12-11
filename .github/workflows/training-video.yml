@@ -9,6 +9,9 @@ on:
       video:
         description: "رقم الفيديو (v1، v2، …)"
         default: v1
+      user:
+        description: "اسم مستخدم حساب التجربة"
+        default: "claude"
       pw:
         description: "رقم سري مؤقت لحساب التدريب (بيتغيّر بعد التشغيل)"
         required: true
@@ -31,13 +34,13 @@ jobs:
       - name: Record
         env:
           BASE: https://byraslan.vercel.app
-          TRAIN_USER: "01099990001"
+          TRAIN_USER: ${{ github.event.inputs.user }}
           TRAIN_PW: ${{ github.event.inputs.pw }}
           OUT: ${{ github.workspace }}/out
           PROJECT: "5"
         run: |
           V=${{ github.event.inputs.video }}
-          if [ "${V#pm}" != "$V" ]; then node scripts/training/pm-shots.cjs $V; else node scripts/training/record.cjs $V; fi
+          if [ "${V#pos}" != "$V" ]; then node scripts/training/pos-shots.cjs $V; elif [ "${V#pm}" != "$V" ]; then node scripts/training/pm-shots.cjs $V; else node scripts/training/record.cjs $V; fi
       - name: Encrypt and push
         run: |
           V=${{ github.event.inputs.video }}
