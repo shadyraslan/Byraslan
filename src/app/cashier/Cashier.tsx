@@ -380,19 +380,46 @@ export default function Cashier() {
   };
   const [payOpen, setPayOpen] = useState(false);
   const [kq, setKq] = useState("");
-  const [kcat, setKcat] = useState<"top" | "all" | "kg" | "pc">("top");
+  const [kfam, setKfam] = useState<string | null>(null);
   const [freq, setFreq] = useState<Record<number, number>>({});
   useEffect(() => { if (shift?.loc) kv.get<Record<number, number>>("freq:" + shift.loc).then((f) => setFreq(f ?? {})); }, [shift?.loc]);
   const isKg = (it: Item) => it.sold_by === "weight" || it.unit === "كجم";
+  // نفس قايمة التطبيق والموقع: الأقسام بترتيبها وصورها، وجوّا كل قسم المنتجات بصورها (السعر من سعر الفرع في الكاشير)
+  type Cat = { item_id: number; name: string; family: string | null; photo: string | null; icon: string | null; also?: [string, string | null][] | null };
+  const [cat, setCat] = useState<{ menu: Cat[]; order: { name: string; sort: number }[]; images: Record<string, string> } | null>(null);
+  useEffect(() => {
+    const loc = shift?.loc; if (!loc) return;
+    let live = true;
+    kv.get<typeof cat>("cat:" + loc).then((c) => { if (live && c) setCat((x) => x ?? c); });
+    if (!navigator.onLine) return;
+    Promise.all([sb.rpc("app_catalog_rows", { p_loc: loc }), sb.rpc("app_config")]).then(([m, c]) => {
+      const pk = m.data as { k: string[]; pp: string; r: unknown[][] } | null; if (!pk || !live) return;
+      const menu = (pk.r ?? []).map((row) => { const o: Record<string, unknown> = {}; pk.k.forEach((k, i) => { o[k] = row[i]; }); const ph = o.photo as string | null; return { ...(o as Cat), photo: ph && ph.startsWith("~") ? pk.pp + ph.slice(1) : ph }; });
+      const cfg = (c.data ?? {}) as { fam_order?: { name: string; sort: number }[]; fam_images?: Record<string, string> };
+      const v = { menu, order: cfg.fam_order ?? [], images: cfg.fam_images ?? {} };
+      setCat(v); kv.set("cat:" + loc, v);
+    });
+    return () => { live = false; };
+  }, [shift?.loc]); // eslint-disable-line react-hooks/exhaustive-deps
+  const itemById = useMemo(() => new Map((snap?.items ?? []).map((it) => [it.id, it])), [snap]);
+  const photoOf = useMemo(() => new Map((cat?.menu ?? []).map((m) => [m.item_id, m.photo])), [cat]);
+  const fams = useMemo(() => {
+    const m = new Map<string, { n: number; photo: string | null }>();
+    for (const it of cat?.menu ?? []) for (const f of [it.family ?? "أصناف", ...(it.also ?? []).map((a) => a[0])]) {
+      if (!itemById.has(it.item_id)) continue;
+      const x = m.get(f) ?? { n: 0, photo: null }; x.n++; if (!x.photo && it.photo) x.photo = it.photo; m.set(f, x);
+    }
+    const order = new Map((cat?.order ?? []).map((x) => [x.name, x.sort]));
+    return [...m.entries()].map(([f, x]) => ({ f, n: x.n, img: cat?.images?.[f] ?? x.photo })).sort((a, b) => (order.get(a.f) ?? 500) - (order.get(b.f) ?? 500));
+  }, [cat, itemById]);
   const keyItems = useMemo(() => {
-    const L = (snap?.items ?? []).filter((it) => it.price > 0 && !(it.arm === "rostos" && it.kind === "product") && it.id !== snap?.unknown_item);
+    const ok = (it: Item | undefined): it is Item => !!it && it.price > 0 && it.id !== snap?.unknown_item;
     const q = kq.trim();
-    if (q) return L.filter((it) => it.name.includes(q)).slice(0, 40);
-    if (kcat === "top") return L.filter((it) => freq[it.id]).sort((a, b) => (freq[b.id] ?? 0) - (freq[a.id] ?? 0)).slice(0, 20);
-    if (kcat === "kg") return L.filter(isKg).slice(0, 60);
-    if (kcat === "pc") return L.filter((it) => !isKg(it)).slice(0, 60);
-    return L.slice(0, 80);
-  }, [snap, kq, kcat, freq]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (q) return (snap?.items ?? []).filter((it) => ok(it) && it.name.includes(q)).slice(0, 60);
+    if (kfam === "__top") return (snap?.items ?? []).filter((it) => ok(it) && freq[it.id]).sort((a, b) => (freq[b.id] ?? 0) - (freq[a.id] ?? 0)).slice(0, 30);
+    if (kfam) return (cat?.menu ?? []).filter((m) => (m.family ?? "أصناف") === kfam || (m.also ?? []).some((a) => a[0] === kfam)).map((m) => itemById.get(m.item_id)).filter(ok);
+    return [];
+  }, [snap, kq, kfam, freq, cat, itemById]);
   const addLine = (line: Line) => {
     setLines((L) => {
       if (!line.box_sn && Number.isInteger(line.qty)) {
@@ -406,6 +433,7 @@ export default function Cashier() {
   const [wAsk, setWAsk] = useState<{ it: Item; w: string } | null>(null);
   const tapItem = (it: Item) => {
     if (!navigator.onLine) return bad(OFF);
+    if (it.arm === "rostos" && it.kind === "product") return bad(`«${it.name}» بيتباع بمسح QR العلبة`);
     if (isKg(it)) return setWAsk({ it, w: "" });
     addLine({ item_id: it.id, name: it.name, unit: it.unit, box_sn: null, qty: 1, unit_price: it.price });
   };
@@ -792,22 +820,37 @@ export default function Cashier() {
               </div>
             </section>
             <section className="keys">
-              <div className="row" style={{ gap: 6 }}>
-                <input value={kq} onChange={(e) => setKq(e.target.value)} placeholder="دوّر على صنف بالاسم…" style={{ flex: 1, height: 42 }} />
-              </div>
-              <div className="chips">
-                {([["top", "الأكتر بيع"], ["all", "كل الأصناف"], ["kg", "بالوزن"], ["pc", "بالقطعة"]] as [typeof kcat, string][]).map(([k, l]) => <button key={k} className={kcat === k ? "chip on" : "chip"} onClick={() => setKcat(k)}>{l}</button>)}
-              </div>
-              <div className="tiles2">
-                {keyItems.map((it) => (
-                  <button key={it.id} className="tile2" onClick={() => tapItem(it)}>
-                    <b>{it.name}</b>
-                    <span className="muted num">{f2(it.price)}{isKg(it) ? " / كجم" : ""}</span>
-                  </button>
-                ))}
-                {!keyItems.length && <div className="muted">{kcat === "top" && !kq ? "الأصناف اللي بتتباع كتير هتظهر هنا لوحدها" : "مفيش أصناف"}</div>}
-              </div>
-              <div className="muted" style={{ fontSize: 12.5 }}>منتجات روستوز بتتباع بمسح QR العلبة بس.</div>
+              <input value={kq} onChange={(e) => setKq(e.target.value)} placeholder="دوّر على صنف بالاسم…" style={{ height: 44 }} />
+              {!kq.trim() && kfam && (
+                <div className="row" style={{ gap: 8, alignItems: "center" }}>
+                  <button className="btn" onClick={() => setKfam(null)}>→ الأقسام</button>
+                  <b style={{ fontSize: 17 }}>{kfam === "__top" ? "الأكتر بيع" : kfam}</b>
+                </div>
+              )}
+              {!kq.trim() && !kfam && (
+                <div className="cats2">
+                  <button className="cat2" onClick={() => setKfam("__top")}><span className="cat2-img" style={{ background: "var(--y)", display: "grid", placeItems: "center", fontSize: 30, fontWeight: 800, color: "#0d0d0d" }}>★</span><b>الأكتر بيع</b></button>
+                  {fams.map((x) => (
+                    <button key={x.f} className="cat2" onClick={() => setKfam(x.f)}>
+                      <span className="cat2-img">{x.img ? <img src={x.img} alt="" loading="lazy" /> : <span style={{ fontSize: 28 }}>🛒</span>}</span>
+                      <b>{x.f}</b>
+                    </button>
+                  ))}
+                  {!fams.length && <div className="muted">بيحمّل الأقسام…</div>}
+                </div>
+              )}
+              {(!!kq.trim() || !!kfam) && (
+                <div className="tiles2">
+                  {keyItems.map((it) => (
+                    <button key={it.id} className="tile2" onClick={() => tapItem(it)}>
+                      <span className="tile2-img">{photoOf.get(it.id) ? <img src={photoOf.get(it.id)!} alt="" loading="lazy" /> : null}</span>
+                      <b>{it.name}</b>
+                      <span className="muted num">{f2(it.price)}{isKg(it) ? " / كجم" : ""}</span>
+                    </button>
+                  ))}
+                  {!keyItems.length && <div className="muted">{kfam === "__top" ? "الأصناف اللي بتتباع كتير هتظهر هنا لوحدها" : "مفيش أصناف"}</div>}
+                </div>
+              )}
               <div className="row" style={{ gap: 8, marginTop: 6 }}>
                 <button className="btn" onClick={() => { setDrwErr(null); setDrw({ kind: "in", amount: "", reason: "", pin: "" }); }}>إيداع في الدرج</button>
                 <button className="btn" onClick={() => { setDrwErr(null); setDrw({ kind: "out", amount: "", reason: "", pin: "" }); }}>صرف من الدرج</button>
