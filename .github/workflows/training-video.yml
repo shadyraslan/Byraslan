@@ -38,6 +38,7 @@ jobs:
           TRAIN_PW: ${{ github.event.inputs.pw }}
           OUT: ${{ github.workspace }}/out
           PROJECT: "5"
+          SELL: "1"
         run: |
           V=${{ github.event.inputs.video }}
           if [ "${V#pos}" != "$V" ]; then node scripts/training/pos-shots.cjs $V; elif [ "${V#pm}" != "$V" ]; then node scripts/training/pm-shots.cjs $V; else node scripts/training/record.cjs $V; fi
