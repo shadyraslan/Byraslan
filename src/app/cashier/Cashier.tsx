@@ -1140,54 +1140,66 @@ export default function Cashier() {
         return (
           <div className="receipt onlyprint rc2" dir="rtl">
             <style id="rc-page">{"@page{size:80mm 200mm;margin:0}"}</style>
-            <div className="blk logo"><img src="/logo.png" alt="By Raslan" /><div className="no ltr">{no}</div></div>
-            <div className="c b" style={{ marginTop: 4 }}>التاريخ <span className="ltr">{dt.toLocaleDateString("en-CA", { timeZone: "Africa/Cairo" }).replaceAll("-", "/")} {dt.toLocaleTimeString("en-GB", { timeZone: "Africa/Cairo", hour: "2-digit", minute: "2-digit" })}</span> · فرع {shift.loc_name}</div>
-            {(rec.delivery_fee ?? 0) > 0 && <div className="c b" style={{ textDecoration: "underline", margin: "3px 0" }}>بيانات التوصيل</div>}
-            {row("العميل :", rec.cust_name ?? (rec as Done).bal_name ?? null)}
-            {row("التليفون :", rec.cust_phone ?? null)}
-            {row("العنوان :", rec.delivery_addr ?? null)}
+            {/* نفس تصميم byraslan_thermal_receipt اللي شادي رفعه */}
+            <div className="blk hd"><div className="brand">باي رسلان</div><div className="en">B Y   R A S L A N</div><div className="tag">لحوم ودواجن طازجة — جودة مضمونة</div></div>
+            <div className="blk strip ltr">INV-{no}{(rec.delivery_fee ?? 0) > 0 ? " · Delivery" : ""}</div>
+            <div className="tot lt"><span>التاريخ</span><span className="ltr">{dt.toLocaleDateString("en-CA", { timeZone: "Africa/Cairo" }).replaceAll("-", "/")}</span></div>
+            <div className="tot lt"><span>الوقت</span><span className="ltr">{dt.toLocaleTimeString("en-GB", { timeZone: "Africa/Cairo", hour: "2-digit", minute: "2-digit" })}</span></div>
+            {((rec.delivery_fee ?? 0) > 0 || rec.cust_name || rec.cust_phone) && (
+              <div className="dbox">
+                {(rec.delivery_fee ?? 0) > 0 && <div className="cap">بيانات التوصيل</div>}
+                {(rec.cust_name ?? (rec as Done).bal_name) && <div className="big">{rec.cust_name ?? (rec as Done).bal_name}</div>}
+                {rec.cust_phone && <div className="big ltr" style={{ textAlign: "right" }}>{rec.cust_phone}</div>}
+                {rec.delivery_addr && <><div className="cap2">العنوان</div><div className="b">{rec.delivery_addr}</div></>}
+              </div>)}
             <div className="sep" />
             <table>
               <thead><tr><th style={{ textAlign: "right" }}>الصنف</th><th>الوزن</th><th>كمية</th><th>السعر</th><th>إجمالي</th></tr></thead>
               <tbody>{rec.lines.map((l, i) => { const kg = !Number.isInteger(l.qty) || l.unit === "كجم" || !!l.box_sn; return (
                 <tr key={i}>
-                  <td className="b">{l.name}{l.box_sn ? <div style={{ fontWeight: 600, fontSize: 9.5 }}>علبة #{l.box_sn}</div> : null}{l.gift ? <div style={{ fontWeight: 700, fontSize: 9.5 }}>هدية</div> : null}</td>
-                  <td className="ltr">{kg ? `${f2(l.qty)} ${l.unit}` : "—"}</td>
+                  <td className="b">{l.name}{l.box_sn ? <div className="sub">علبة #{l.box_sn}</div> : null}{l.gift ? <div className="sub">هدية</div> : null}</td>
+                  <td className="ltr">{kg ? `${l.qty} ${l.unit}` : "—"}</td>
                   <td className="ltr">{kg ? 1 : l.qty}</td>
-                  <td className="ltr">{f2(l.gift ? l.list_price ?? 0 : l.unit_price)}</td>
+                  <td className="ltr">{f2(l.gift ? l.list_price ?? 0 : l.unit_price)}{kg ? `/${l.unit}` : ""}</td>
                   <td className="ltr b">{f2(r2(l.qty * l.unit_price))}</td>
                 </tr>); })}</tbody>
             </table>
             <div className="sep" />
-            <div className="tot"><span>إجمالي الأصناف</span><span className="ltr">{f2(sub)}</span></div>
-            {rec.discount > 0 && <div className="tot"><span>خصم{rec.promo_code ? ` (${rec.promo_code})` : ""}</span><span className="ltr">({f2(rec.discount)})</span></div>}
-            {!!rec.points_off && <div className="tot"><span>خصم النقاط ({rec.points} نقطة)</span><span className="ltr">({f2(rec.points_off)})</span></div>}
-            {(rec.delivery_fee ?? 0) > 0 && <div className="tot"><span>رسوم التوصيل</span><span className="ltr">{f2(rec.delivery_fee ?? 0)}</span></div>}
-            <div className="blk grand"><span>إجمالي المستحق</span><span className="ltr">{f2(rec.total)}</span></div>
-            <div className="b" style={{ padding: "4px 2mm 0" }}>طريقة الدفع</div>
+            <div className="tot lt"><span>إجمالي الأصناف</span><span className="ltr">{f2(sub)} ج</span></div>
+            {(rec.discount > 0 || !!rec.points_off) && <div className="tot lt"><span>إجمالي الخصم{rec.promo_code ? ` (${rec.promo_code})` : ""}</span><span className="ltr">− {f2(r2(rec.discount + (rec.points_off ?? 0)))} ج</span></div>}
+            {(rec.delivery_fee ?? 0) > 0 && <div className="tot lt"><span>رسوم التوصيل</span><span className="ltr">{f2(rec.delivery_fee ?? 0)} ج</span></div>}
+            <div className="blk grand"><span>الإجمالي المستحق</span><span className="ltr">{f2(rec.total)} ج</span></div>
+            <div className="cap" style={{ padding: "6px 2mm 0" }}>طريقة الدفع</div>
             <div className="pays">
               <span className={used.has("cash") ? "pm on" : "pm"}>كاش{used.size > 1 && rec.cash > 0 ? ` ${f2(r2(rec.cash - rec.change))}` : ""}</span>
-              {rec.pay_detail?.length ? rec.pay_detail.map((p, i) => <span key={i} className="pm on">{accName(p)} {f2(p.amount)}{p.ref ? ` · ${p.ref}` : ""}</span>) : <span className={used.has("card") ? "pm on" : "pm"}>فيزا{rec.card > 0 && used.size > 1 ? ` ${f2(rec.card)}` : ""}</span>}
+              {rec.pay_detail?.length ? rec.pay_detail.map((p, i) => <span key={i} className="pm on">{accName(p)} {f2(p.amount)}{p.ref ? ` · ${p.ref}` : ""}</span>) : <><span className={used.has("card") ? "pm on" : "pm"}>فيزا{rec.card > 0 && used.size > 1 ? ` ${f2(rec.card)}` : ""}</span><span className="pm">إنستاباي</span><span className="pm">محفظة</span></>}
               {!!rec.credit && <span className="pm on">آجل {f2(rec.credit)}</span>}
             </div>
-            {!!rec.credit && <div className="tot"><span>آجل على {rec.credit_name ?? "حساب العميل"}</span><span className="ltr">{f2(rec.credit)}</span></div>}
-            {!!(rec as Done).bal_use && <div className="tot"><span>من رصيد {(rec as Done).bal_name}</span><span className="ltr">{f2((rec as Done).bal_use!)}</span></div>}
-            {!!(rec as Done).bal_due && <div className="tot"><span>فاضل على {(rec as Done).bal_name}</span><span className="ltr">{f2((rec as Done).bal_due!)}</span></div>}
-            {!!(rec as Done).bal_over && <div className="tot"><span>اتساب رصيد لـ {(rec as Done).bal_name}</span><span className="ltr">{f2((rec as Done).bal_over!)}</span></div>}
-            <div className="sep" />
-            <div className="tot"><span>المدفوع</span><span className="ltr">{f2(r2(rec.total + rec.change))}</span></div>
-            <div className="tot"><span>الباقي</span><span className="ltr">{f2(rec.change)}</span></div>
-            {!!rec.points_earn && <div className="tot"><span>كسبت نقاط</span><span className="ltr">+{rec.points_earn}</span></div>}
+            {!!rec.credit && <div className="tot lt"><span>آجل على {rec.credit_name ?? "حساب العميل"}</span><span className="ltr">{f2(rec.credit)} ج</span></div>}
+            {!!(rec as Done).bal_use && <div className="tot lt"><span>من رصيد {(rec as Done).bal_name}</span><span className="ltr">{f2((rec as Done).bal_use!)} ج</span></div>}
+            {!!(rec as Done).bal_due && <div className="tot lt"><span>فاضل على {(rec as Done).bal_name}</span><span className="ltr">{f2((rec as Done).bal_due!)} ج</span></div>}
+            {!!(rec as Done).bal_over && <div className="tot lt"><span>اتساب رصيد لـ {(rec as Done).bal_name}</span><span className="ltr">{f2((rec as Done).bal_over!)} ج</span></div>}
+            <div className="dots" />
+            <div className="tot"><span>المدفوع</span><span className="ltr">{f2(r2(rec.total + rec.change))} ج</span></div>
+            <div className="dots" />
+            <div className="tot"><span>الباقي</span><span className="ltr">{f2(rec.change)} ج</span></div>
+            {!!rec.points_earn && <div className="tot lt"><span>كسبت نقاط</span><span className="ltr">+{rec.points_earn}</span></div>}
             {!!rec.credit && <div style={{ marginTop: 8, borderTop: "1px dashed #000", paddingTop: 12, textAlign: "center" }}>توقيع المستلم: ..................</div>}
-            {/^\d+$/.test(no) && <div className="bc" dangerouslySetInnerHTML={{ __html: barcodeSvg(no, 44, 1.3) }} />}
-            <div className="c b ltr" style={{ letterSpacing: 3 }}>{no}</div>
+            <div className="sep" />
+            <div className="b" style={{ padding: "0 2mm" }}>فرع {shift.loc_name}</div>
+            <div className="sep" />
+            {/^\d+$/.test(no) && <div className="bc" dangerouslySetInnerHTML={{ __html: barcodeSvg(no, 40, 1.3) }} />}
+            <div className="c ltr" style={{ letterSpacing: 3, fontSize: 10 }}>INV-{no}-{dt.getFullYear()}</div>
+            <div className="sep" />
             <div className="blk foot">
-              {cfg.thanks && <div className="big">{cfg.thanks}</div>}
+              <div className="big">{cfg.thanks || "شكراً لثقتكم في باي رسلان"}</div>
+              <div className="line" />
               {cfg.policy && <div>{cfg.policy}</div>}
-              {cfg.cs_phone && <div className="b">خدمة العملاء <span className="ltr">{cfg.cs_phone}</span></div>}
-              {cfg.tax_no && <div className="b">ملف ضريبي <span className="ltr">{cfg.tax_no}</span></div>}
-              {cfg.cr_no && <div className="b">س ت <span className="ltr">{cfg.cr_no}</span></div>}
-              <div style={{ fontSize: 10, marginTop: 4 }}>الكاشير: {me.name}</div>
+              <div className="line" />
+              {cfg.cs_phone && <div>خدمة العملاء: <span className="ltr">{cfg.cs_phone}</span></div>}
+              {(cfg.cr_no || cfg.tax_no) && <div>س.ت: <span className="ltr">{cfg.cr_no}</span> | ملف ضريبي: <span className="ltr">{cfg.tax_no}</span></div>}
+              <div style={{ fontSize: 10 }}>الكاشير: {me.name}</div>
+              <div className="b" style={{ marginTop: 6, letterSpacing: 2 }}>باي رسلان</div>
             </div>
           </div>);
       })()}

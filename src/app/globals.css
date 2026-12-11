@@ -227,3 +227,14 @@ html,body{max-width:100%;overflow-x:hidden}
 .rc2{page:rc80}
 @page rc80{size:80mm auto;margin:0}
 @media print{.rc2{break-inside:auto}}
+/* تصميم byraslan_thermal_receipt */
+.rc2 .hd{padding:10px 0 6px;border-radius:0}.rc2 .hd .brand{font-size:20px;font-weight:900}.rc2 .hd .en{font-size:9px;letter-spacing:3px;color:#bbb}.rc2 .hd .tag{font-size:9.5px;color:#999}
+.rc2 .strip{font-weight:800;letter-spacing:2px;padding:3px 0;border-radius:0;border-top:1px solid #333}
+.rc2 .lt span:first-child{font-weight:600}
+.rc2 .dbox{background:#f3f3f3;padding:6px 3mm;margin-top:4px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.rc2 .dbox .cap{text-align:right}.rc2 .cap{font-size:9.5px;color:#666;font-weight:800;letter-spacing:1px}.rc2 .cap2{font-size:9px;color:#777;margin-top:3px}
+.rc2 .dbox .big{font-size:13px;font-weight:900}
+.rc2 td .sub{font-weight:500;font-size:9px;color:#555}
+.rc2 .dots{border-top:1px dotted #999;margin:2px 2mm}
+.rc2 .foot .line{border-top:1px solid #555;margin:5px 0}
+.rc2 .blk.grand{border-radius:0}
