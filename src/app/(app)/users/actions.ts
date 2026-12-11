@@ -74,3 +74,37 @@ export async function removeStaff(fd: FormData) {
   if (error) redirect(`/users?err=${encodeURIComponent(msg(error))}`);
   redirect(`/users?ok=${encodeURIComponent("الحساب اتحذف")}`);
 }
+
+/** كذا صلاحية مرة واحدة (من مربعات الاختيار) — كل واحدة بقواعد secure_grant */
+export async function grantMany(fd: FormData) {
+  await need("users.manage");
+  const sb = await supabaseServer();
+  const user = String(fd.get("user_id"));
+  const list = fd.getAll("perm").map(String).filter(Boolean);
+  if (!list.length) redirect(`/users?err=${encodeURIComponent("علّم على صلاحية واحدة على الأقل")}#u-${user}`);
+  const amt = String(fd.get("max_amount") || "").trim();
+  const until = String(fd.get("until") || "").trim() || null;
+  const { data: labels } = await sb.from("permissions").select("id,label").in("id", list);
+  const bad: string[] = [];
+  for (const p of list) {
+    const { error } = await sb.rpc("secure_grant", { p_target: user, p_perm: p, p_until: until, p_max_amount: amt ? Number(amt) : null });
+    if (error) bad.push(`${labels?.find((l) => l.id === p)?.label ?? p}: ${msg(error)}`);
+  }
+  revalidatePath("/users");
+  if (bad.length) redirect(`/users?err=${encodeURIComponent(`اتدّى ${list.length - bad.length} من ${list.length} — ومادّتش: ${bad.join(" · ")}`)}#u-${user}`);
+  redirect(`/users?ok=${encodeURIComponent(`اتدّت ${list.length} صلاحية`)}#u-${user}`);
+}
+
+/** رجّع حساب اتحذف (للمالك): يرجع شغال باسمه وصلاحياته القديمة، من غير ما يتعمل من الأول */
+export async function restoreStaff(fd: FormData) {
+  const me = await getMe();
+  if (!me?.isOwner) redirect(`/users?err=${encodeURIComponent("الرجوع للمالك بس")}`);
+  const id = String(fd.get("id"));
+  const admin = supabaseAdmin();
+  if (admin) await admin.auth.admin.updateUserById(id, { ban_duration: "none" });
+  const db = admin ?? (await supabaseServer());
+  const { error } = await db.from("profiles").update({ active: true, deleted_at: null }).eq("id", id).eq("is_owner", false);
+  revalidatePath("/users");
+  if (error) redirect(`/users?err=${encodeURIComponent(msg(error))}`);
+  redirect(`/users?ok=${encodeURIComponent("الحساب رجع — يقدر يدخل بنفس اسم الدخول، ولو ناسي الرقم السري غيّره له")}#u-${id}`);
+}

@@ -1,6 +1,7 @@
 import { supabaseServer } from "@/lib/supabase/server";
 import { getMe, can } from "@/lib/perms";
-import { grant, grantGroup, revoke, revokeGroup, removeStaff } from "./actions";
+import { grantMany, revoke, revokeGroup, removeStaff, restoreStaff } from "./actions";
+import PermPicker from "./PermPicker";
 import { resetStaffPassword, setStaffActive, updateStaff, viewAs } from "./staff";
 import NewStaff, { WorkPlace } from "./NewStaff";
 
@@ -8,12 +9,13 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
   const sp = await searchParams;
   const me = await getMe();
   const sb = await supabaseServer();
-  const [{ data: users }, { data: perms }, { data: grants }, { data: locs }, { data: sups }] = await Promise.all([
+  const [{ data: users }, { data: perms }, { data: grants }, { data: locs }, { data: sups }, { data: gone }] = await Promise.all([
     sb.from("profiles").select("id,name,is_owner,phone,job,home_loc,active,login,work_place,supplier_id").is("deleted_at", null).eq("is_test", false).order("name"),
     sb.from("permissions").select("id,grp,label").order("grp"),
     sb.from("grants").select("user_id,perm,until,max_amount,granted_by"),
     sb.from("locations").select("id,name").eq("active", true).neq("type", "section").order("sort"),
     sb.from("suppliers").select("id,name").order("name"),
+    sb.from("profiles").select("id,name,job,login,deleted_at").not("deleted_at", "is", null).eq("is_test", false).order("deleted_at", { ascending: false }),
   ]);
   const sn = (id: number | null) => (sups ?? []).find((x) => x.id === id)?.name ?? "";
   const where = (u: { work_place?: string | null; home_loc: string | null; supplier_id?: number | null }) =>
@@ -30,7 +32,7 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
       {(users ?? []).map((u) => {
         const mine = (grants ?? []).filter((g) => g.user_id === u.id);
         return (
-          <div key={u.id} className="card">
+          <div key={u.id} id={`u-${u.id}`} className="card">
             <h2>{u.name} {u.is_owner && <span className="pill">المالك — كل الصلاحيات</span>}{u.active === false && <span className="pill" style={{ color: "var(--bad)" }}>موقوف</span>}</h2>
             <div className="muted" style={{ fontSize: 12.5 }}>{[u.job, where(u), u.login ? `اسم الدخول: ${u.login}` : "لسه مالوش اسم دخول"].filter(Boolean).join(" · ")}</div>
             {edit && !u.is_owner && (
@@ -64,19 +66,18 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
                   {!mine.length && <span className="muted">مالوش صلاحيات</span>}
                 </div>
                 {edit && (
-                  <form action={grant} className="row">
-                    <input type="hidden" name="user_id" value={u.id} />
-                    <label className="fld">صلاحية<select name="perm">{grps.map((g) => <optgroup key={g} label={g}>{(perms ?? []).filter((p) => p.grp === g).map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}</optgroup>)}</select></label>
-                    <label className="fld">لحد (اختياري)<input type="date" name="until" /></label>
-                    <label className="fld">حد المبلغ (اختياري)<input name="max_amount" inputMode="decimal" style={{ width: 110 }} /></label>
-                    <button className="btn pri">اديها</button>
-                  </form>
+                  <details style={{ marginTop: 4 }}>
+                    <summary className="btn" style={{ display: "inline-flex" }}>＋ اديله صلاحيات</summary>
+                    <form action={grantMany} style={{ marginTop: 8 }}>
+                      <input type="hidden" name="user_id" value={u.id} />
+                      <PermPicker perms={perms ?? []} have={mine.map((g) => g.perm as string)} />
+                    </form>
+                  </details>
                 )}
-                {edit && (
+                {edit && mine.length > 0 && (
                   <form className="row" style={{ marginTop: 6 }}>
                     <input type="hidden" name="user_id" value={u.id} />
-                    <label className="fld">مجموعة كاملة<select name="grp">{grps.map((g) => <option key={g} value={g}>{g} ({(perms ?? []).filter((p) => p.grp === g).length})</option>)}</select></label>
-                    <button className="btn" formAction={grantGroup}>اديله المجموعة كلها</button>
+                    <label className="fld">اسحب مجموعة كاملة<select name="grp">{grps.filter((g) => mine.some((m) => (perms ?? []).find((p) => p.id === m.perm)?.grp === g)).map((g) => <option key={g} value={g}>{g}</option>)}</select></label>
                     <button className="btn ghost" formAction={revokeGroup}>اسحب المجموعة</button>
                   </form>
                 )}
@@ -85,6 +86,18 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
           </div>
         );
       })}
+      {me?.isOwner && (gone ?? []).length > 0 && (
+        <details className="card">
+          <summary><b>🗑 حسابات اتحذفت ({(gone ?? []).length})</b> — رجّع أي حد بدل ما تعمله من الأول</summary>
+          {(gone ?? []).map((g) => (
+            <div key={g.id} className="row" style={{ padding: "6px 0", borderBottom: "1px dashed var(--line)", gap: 8 }}>
+              <span style={{ flex: 1 }}><b>{g.name}</b> <span className="muted" style={{ fontSize: 12.5 }}>{[g.job, g.login && `اسم الدخول: ${g.login}`, `اتحذف ${String(g.deleted_at).slice(0, 10)}`].filter(Boolean).join(" · ")}</span></span>
+              <form action={restoreStaff}><input type="hidden" name="id" value={g.id} /><button className="btn pri" style={{ height: 34 }}>↩️ رجّعه</button></form>
+            </div>
+          ))}
+          <div className="note">بيرجع بنفس اسم الدخول والصلاحيات اللي كانت معاه، وحركاته القديمة كلها زي ما هي.</div>
+        </details>
+      )}
     </>
   );
 }
