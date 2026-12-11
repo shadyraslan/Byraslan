@@ -42,6 +42,6 @@ async function run(name, opts, closeAtEnd) {
 }
 (async () => {
   for (const [nm, o, c] of [
-    ['desk', { viewport: { width: 1366, height: 860 }, deviceScaleFactor: 2 }, true]]) { try { await run(nm, o, c); } catch (e) { L(`${nm} CRASH ${String(e).slice(0, 400)}`); } }
+    ['desk', { viewport: { width: 1366, height: 860 }, deviceScaleFactor: 2 }, false]]) { try { await run(nm, o, c); } catch (e) { L(`${nm} CRASH ${String(e).slice(0, 400)}`); } }
   finish(); process.exit(0);
 })();
