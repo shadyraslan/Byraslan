@@ -225,3 +225,7 @@ html,body{max-width:100%;overflow-x:hidden}
   .rc2 .foot{padding:8px 3mm;margin-top:6px;font-size:11px;line-height:1.6}.rc2 .foot .big{font-size:14px;font-weight:900}
   .rc2 .bc{display:grid;justify-items:center;padding:6px 0 0}
 }
+/* الفاتورة بتتطبع على ورق كاشير ٨٠ مم صفحة واحدة بطولها (مش مقاس ملصق الـ ٦٠×٤٠ اللي فوق) */
+.rc2{page:rc80}
+@page rc80{size:80mm auto;margin:0}
+@media print{.rc2{break-inside:auto}}
