@@ -198,11 +198,15 @@ export default function Cashier() {
 
   // ---------- نسخة الفرع ----------
   const refreshMin = useRef(1);
-  const refreshSnap = useCallback(async (loc: string) => {
-    if (!navigator.onLine) return;
+  const snapBusy = useRef(false);
+  const refreshSnap = useCallback(async (loc: string, retry = 1): Promise<void> => {
+    if (!navigator.onLine || snapBusy.current) return;
+    snapBusy.current = true;
     sb.rpc("pos_ping", { p_loc: loc }).then(() => {}, () => {});
     const { data, error } = await sb.rpc("pos_snapshot", { p_loc: loc });
-    if (error || !data) return;
+    snapBusy.current = false;
+    // لو السيرفر اتأخر مرة: نجرب تاني بعد ٣ ثواني (من غير ما نبعت طلبين في نفس الوقت)
+    if (error || !data) { if (retry > 0) setTimeout(() => refreshSnap(loc, retry - 1), 3000); return; }
     const s = data as Snap;
     s.items = s.items.map((i) => ({ ...i, price: Number(i.price) }));
     s.boxes = s.boxes.map((b) => ({ ...b, weight: Number(b.weight) }));
