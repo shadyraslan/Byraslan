@@ -13,6 +13,7 @@ async function run(name, ctxOpts, full) {
   const b = await chromium.launch();
   const ctx = await b.newContext({ ...ctxOpts, locale: 'ar-EG' });
   const p = await ctx.newPage();
+  p.setDefaultTimeout(10000);
   p.on('pageerror', (e) => L(`${name} PAGEERROR: ${e.message}`));
   p.on('console', (m) => m.type() === 'error' && L(`${name} console: ${m.text()}`));
   let n = 0;
@@ -87,7 +88,7 @@ async function run(name, ctxOpts, full) {
     }
     await p.keyboard.press('Escape');
     // شيل الأصناف قبل القفل
-    while (await p.locator('.ln button[aria-label="شيل"]').count()) await p.locator('.ln button[aria-label="شيل"]').first().click();
+    for (let k = 0; k < 20 && await p.locator('.ln button[aria-label="شيل"]').count(); k++) await p.locator('.ln button[aria-label="شيل"]').first().click().catch(() => {});
     // القفل
     await c('button:has-text("اقفل الوردية")'); await p.waitForTimeout(3000);
     const rows = p.locator('.den-row input');
