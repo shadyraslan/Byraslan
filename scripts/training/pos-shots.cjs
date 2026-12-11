@@ -32,8 +32,8 @@ async function run(name, ctxOpts) {
   log.push(`${name} text: ${(await p.locator('body').innerText()).slice(0, 600).replace(/\n+/g, ' / ')}`);
   if (process.env.SELL === '1') {
     const c = async (sel) => { try { await p.locator(sel).first().click({ timeout: 8000 }); return true; } catch (e) { log.push(`${name} click fail ${sel}: ${e.message.split('\n')[0]}`); return false; } };
-    if (await p.locator('text=افتح الوردية').count() > 1) { await c('button:has-text("افتح الوردية")'); await p.waitForTimeout(4000); }
-    else await c('button:has-text("كمّل في الوردية دي")');
+    if (!(await p.locator('button:has-text("كمّل في الوردية دي")').count())) { await c('button:has-text("افتح الوردية")'); await p.waitForTimeout(4000); }
+    if (await p.locator('button:has-text("كمّل في الوردية دي")').count()) await c('button:has-text("كمّل في الوردية دي")');
     await p.waitForTimeout(3000);
     await shot('sell'); 
     await c('.chip:has-text("كل الأصناف")'); await shot('all-items');
