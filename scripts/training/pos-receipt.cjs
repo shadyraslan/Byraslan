@@ -4,7 +4,7 @@ const fs = require('fs');
 const { execSync } = require('child_process');
 const BASE = process.env.BASE || 'https://byraslan.vercel.app';
 const OUT = process.env.OUT || 'out';
-const V = process.argv[2] || 'posr1';
+const V = process.argv[2] || 'posr2';
 const dir = `${OUT}/${V}`; fs.mkdirSync(dir, { recursive: true });
 const T0 = Date.now(); const log = []; const L = (s) => { s = `[${Math.round((Date.now() - T0) / 1000)}s] ${s}`; log.push(s); console.log(s); };
 const finish = () => { fs.writeFileSync(`${dir}/log.txt`, log.join('\n')); execSync(`tar -cf ${OUT}/${V}.tar -C ${OUT} ${V}`); };
@@ -35,6 +35,7 @@ async function run(name, opts, closeAtEnd) {
   L(`${name} receipt present: ${await p.locator('.rc2').count()}`);
   await p.emulateMedia({ media: 'print' }); await p.waitForTimeout(800);
   if (await p.locator('.rc2').count()) await p.locator('.rc2').screenshot({ path: `${dir}/${name}-receipt.png` });
+  try { const buf = await p.pdf({ path: `${dir}/${name}-print.pdf`, preferCSSPageSize: true, printBackground: true }); const pages = (buf.toString('latin1').match(/\/Type\s*\/Page[^s]/g) || []).length; L(`${name} PRINT PAGES = ${pages}`); } catch (e) { L(`${name} pdf fail ${e.message}`); }
   await p.emulateMedia({ media: 'screen' });
   if (closeAtEnd) { for (let k = 0; k < 20 && await p.locator('.ln button[aria-label="شيل"]').count(); k++) await p.locator('.ln button[aria-label="شيل"]').first().click().catch(() => {});
     await p.locator('button:has-text("اقفل الوردية")').first().click().catch(() => {}); await p.waitForTimeout(2500); await p.locator('button:has-text("اقفل الوردية — ")').click().catch(() => L('no close btn')); await p.waitForTimeout(3000); L(`${name} closed`); }
