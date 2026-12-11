@@ -1143,8 +1143,7 @@ export default function Cashier() {
             {/* نفس تصميم byraslan_thermal_receipt اللي شادي رفعه */}
             <div className="blk hd"><div className="brand">باي رسلان</div><div className="en">B Y   R A S L A N</div><div className="tag">لحوم ودواجن طازجة — جودة مضمونة</div></div>
             <div className="blk strip ltr">INV-{no}{(rec.delivery_fee ?? 0) > 0 ? " · Delivery" : ""}</div>
-            <div className="tot lt"><span>التاريخ</span><span className="ltr">{dt.toLocaleDateString("en-CA", { timeZone: "Africa/Cairo" }).replaceAll("-", "/")}</span></div>
-            <div className="tot lt"><span>الوقت</span><span className="ltr">{dt.toLocaleTimeString("en-GB", { timeZone: "Africa/Cairo", hour: "2-digit", minute: "2-digit" })}</span></div>
+            <div className="tot lt"><span>فرع {shift.loc_name}</span><span className="ltr">{dt.toLocaleDateString("en-CA", { timeZone: "Africa/Cairo" }).replaceAll("-", "/")}  {dt.toLocaleTimeString("en-GB", { timeZone: "Africa/Cairo", hour: "2-digit", minute: "2-digit" })}</span></div>
             {((rec.delivery_fee ?? 0) > 0 || rec.cust_name || rec.cust_phone) && (
               <div className="dbox">
                 {(rec.delivery_fee ?? 0) > 0 && <div className="cap">بيانات التوصيل</div>}
@@ -1179,27 +1178,17 @@ export default function Cashier() {
             {!!(rec as Done).bal_use && <div className="tot lt"><span>من رصيد {(rec as Done).bal_name}</span><span className="ltr">{f2((rec as Done).bal_use!)} ج</span></div>}
             {!!(rec as Done).bal_due && <div className="tot lt"><span>فاضل على {(rec as Done).bal_name}</span><span className="ltr">{f2((rec as Done).bal_due!)} ج</span></div>}
             {!!(rec as Done).bal_over && <div className="tot lt"><span>اتساب رصيد لـ {(rec as Done).bal_name}</span><span className="ltr">{f2((rec as Done).bal_over!)} ج</span></div>}
-            <div className="dots" />
-            <div className="tot"><span>المدفوع</span><span className="ltr">{f2(r2(rec.total + rec.change))} ج</span></div>
-            <div className="dots" />
-            <div className="tot"><span>الباقي</span><span className="ltr">{f2(rec.change)} ج</span></div>
+            <div className="tot"><span>المدفوع <span className="ltr">{f2(r2(rec.total + rec.change))}</span></span><span>الباقي <span className="ltr">{f2(rec.change)}</span></span></div>
             {!!rec.points_earn && <div className="tot lt"><span>كسبت نقاط</span><span className="ltr">+{rec.points_earn}</span></div>}
             {!!rec.credit && <div style={{ marginTop: 8, borderTop: "1px dashed #000", paddingTop: 12, textAlign: "center" }}>توقيع المستلم: ..................</div>}
             <div className="sep" />
-            <div className="b" style={{ padding: "0 2mm" }}>فرع {shift.loc_name}</div>
-            <div className="sep" />
             {/^\d+$/.test(no) && <div className="bc" dangerouslySetInnerHTML={{ __html: barcodeSvg(no, 40, 1.3) }} />}
-            <div className="c ltr" style={{ letterSpacing: 3, fontSize: 10 }}>INV-{no}-{dt.getFullYear()}</div>
-            <div className="sep" />
+            <div className="c ltr" style={{ letterSpacing: 2, fontSize: 9.5 }}>INV-{no}</div>
             <div className="blk foot">
               <div className="big">{cfg.thanks || "شكراً لثقتكم في باي رسلان"}</div>
-              <div className="line" />
-              {cfg.policy && <div>{cfg.policy}</div>}
-              <div className="line" />
-              {cfg.cs_phone && <div>خدمة العملاء: <span className="ltr">{cfg.cs_phone}</span></div>}
-              {(cfg.cr_no || cfg.tax_no) && <div>س.ت: <span className="ltr">{cfg.cr_no}</span> | ملف ضريبي: <span className="ltr">{cfg.tax_no}</span></div>}
-              <div style={{ fontSize: 10 }}>الكاشير: {me.name}</div>
-              <div className="b" style={{ marginTop: 6, letterSpacing: 2 }}>باي رسلان</div>
+              {cfg.policy && <div className="pol">{cfg.policy}</div>}
+              <div>{cfg.cs_phone && <>خدمة العملاء <span className="ltr">{cfg.cs_phone}</span></>}{cfg.cs_phone && (cfg.cr_no || cfg.tax_no) ? " · " : ""}{cfg.cr_no && <>س.ت <span className="ltr">{cfg.cr_no}</span></>}{cfg.tax_no && <> · ض <span className="ltr">{cfg.tax_no}</span></>}</div>
+              <div style={{ fontSize: 9, opacity: 0.8 }}>الكاشير: {me.name}</div>
             </div>
           </div>);
       })()}
