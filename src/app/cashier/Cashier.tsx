@@ -422,7 +422,7 @@ export default function Cashier() {
       if (e.key === "F2") { e.preventDefault(); if (lines.length) setPayOpen(true); }
       else if (e.key === "F4") { e.preventDefault(); hold(); }
       else if (e.key === "F8") { e.preventDefault(); custRef.current?.focus(); }
-      else if (e.key === "Escape") { setPayOpen(false); setWAsk(null); }
+      else if (e.key === "Escape") { setPayOpen(false); setWAsk(null); setDrw(null); setPinBox(null); }
     };
     window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k);
   }); 
@@ -1054,7 +1054,7 @@ export default function Cashier() {
               </div>); })()}
           <button className="btn pri" style={{ height: 50 }} disabled={!online || working} onClick={closeShift}>اقفل الوردية — الكاش ده يتضاف لعهدتي</button>
           {(closeErr || !online) && <div className="badmsg">{closeErr ?? OFF}</div>}
-          <div className="muted" style={{ fontSize: 13 }}>القفل مش محتاج عدّ الدرج: الكاش اللي اتحصّل في الوردية بيتسجّل عهدة عليك لحد ما تسلّمه.</div>
+          <div className="muted" style={{ fontSize: 13 }}>الكاش المتوقع في الوردية بيتسجّل عهدة عليك لحد ما تسلّمه، والعجز أو الزيادة في العدّ بيظهروا في تقرير الوردية.</div>
         </div>
       )}
 
