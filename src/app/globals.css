@@ -188,3 +188,7 @@ html,body{max-width:100%;overflow-x:hidden}
 .paybox2{width:min(640px,100%)}
 @media (max-width:900px){.pos2-grid{grid-template-columns:1fr}.inv .lines{max-height:none}.tiles2{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}.sheet-bg{align-items:flex-end;padding:0}.sheet-box{border-radius:20px 20px 0 0;max-height:92vh}}
 .paym{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.den{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.den-row{display:flex;gap:6px;align-items:center}.den-row .btn{height:36px;width:36px;padding:0}.den-row input{width:56px;height:36px;text-align:center}
+.den-chip{min-width:46px;height:34px;border-radius:8px;background:var(--sunk);display:grid;place-items:center;font-weight:800}
+@media (max-width:600px){.den{grid-template-columns:1fr}}
