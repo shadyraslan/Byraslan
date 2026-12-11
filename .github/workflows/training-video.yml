@@ -44,7 +44,7 @@ jobs:
           SELL: "1"
         run: |
           V=${{ github.event.inputs.video }}
-          if [ "${V#posf}" != "$V" ]; then node scripts/training/pos-full.cjs $V; elif [ "${V#pos}" != "$V" ]; then node scripts/training/pos-shots.cjs $V; elif [ "${V#pm}" != "$V" ]; then node scripts/training/pm-shots.cjs $V; else node scripts/training/record.cjs $V; fi
+          if [ "${V#posl}" != "$V" ]; then node scripts/training/pos-layout.cjs $V; elif [ "${V#posf}" != "$V" ]; then node scripts/training/pos-full.cjs $V; elif [ "${V#pos}" != "$V" ]; then node scripts/training/pos-shots.cjs $V; elif [ "${V#pm}" != "$V" ]; then node scripts/training/pm-shots.cjs $V; else node scripts/training/record.cjs $V; fi
       - name: Encrypt and push
         run: |
           V=${{ github.event.inputs.video }}
