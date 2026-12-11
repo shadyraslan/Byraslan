@@ -14,6 +14,8 @@ async function run(name, ctxOpts, full) {
   const ctx = await b.newContext({ ...ctxOpts, locale: 'ar-EG' });
   const p = await ctx.newPage();
   p.setDefaultTimeout(10000);
+  // أمان: الاختبار عمره ما يسجّل فاتورة بيع حقيقية — أي pos_sync فيه فواتير بيتقفل قبل ما يوصل
+  await ctx.route('**/rest/v1/rpc/pos_sync', (route) => { let b = {}; try { b = JSON.parse(route.request().postData() || '{}'); } catch {} if ((b.p_sales || []).length) { L(`${name} BLOCKED a real sale (test safety)`); return route.abort(); } return route.continue(); });
   p.on('pageerror', (e) => L(`${name} PAGEERROR: ${e.message}`));
   p.on('console', (m) => m.type() === 'error' && L(`${name} console: ${m.text()}`));
   let n = 0;
@@ -62,7 +64,7 @@ async function run(name, ctxOpts, full) {
   L(`${name} pay accounts: ${accLabels.map((x) => x.split('\n')[0]).join(' | ')}`);
   await shot('pay');
   const accInputs = p.locator('.paym input');
-  if (await accInputs.count() > 2) { await accInputs.nth(2).fill('10'); await c('.paybox2 button.btn.pri:has-text("ادفع")'); await p.waitForTimeout(800); await msg('pay without ref'); await shot('pay-noref'); await accInputs.nth(2).fill(''); }
+  if (await accInputs.count() > 2) { await accInputs.nth(1).fill('10'); await c('.paybox2 button.btn.pri:has-text("ادفع")'); await p.waitForTimeout(800); await msg('pay without ref'); await shot('pay-noref'); await accInputs.nth(1).fill(''); }
   await p.keyboard.press('Escape'); await p.waitForTimeout(500);
   if (full) {
     // الدرج

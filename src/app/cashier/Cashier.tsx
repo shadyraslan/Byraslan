@@ -412,7 +412,7 @@ export default function Cashier() {
   const addKg = () => {
     const w = Number(wAsk?.w.replace(",", "."));
     if (!wAsk || !(w > 0)) return;
-    addLine({ item_id: wAsk.it.id, name: wAsk.it.name, unit: wAsk.it.unit, box_sn: null, qty: Math.round(w * 1000) / 1000, unit_price: wAsk.it.price });
+    addLine({ item_id: wAsk.it.id, name: wAsk.it.name, unit: "كجم", box_sn: null, qty: Math.round(w * 1000) / 1000, unit_price: wAsk.it.price });
     setWAsk(null);
   };
   const custRef = useRef<HTMLInputElement>(null);
