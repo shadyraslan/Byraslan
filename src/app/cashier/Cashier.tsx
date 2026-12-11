@@ -1141,7 +1141,7 @@ export default function Cashier() {
           <div className="receipt onlyprint rc2" dir="rtl">
             <style id="rc-page">{"@page{size:80mm 200mm;margin:0}"}</style>
             {/* نفس تصميم byraslan_thermal_receipt اللي شادي رفعه */}
-            <div className="blk hd"><div className="brand">باي رسلان</div><div className="en">B Y   R A S L A N</div><div className="tag">لحوم ودواجن طازجة — جودة مضمونة</div></div>
+            <div className="blk hd"><div className="brand">باي رسلان</div><div className="en">BY RASLAN</div><div className="tag">لحوم ودواجن طازجة — جودة مضمونة</div></div>
             <div className="blk strip ltr">INV-{no}{(rec.delivery_fee ?? 0) > 0 ? " · Delivery" : ""}</div>
             <div className="tot lt"><span>فرع {shift.loc_name}</span><span className="ltr">{dt.toLocaleDateString("en-CA", { timeZone: "Africa/Cairo" }).replaceAll("-", "/")}  {dt.toLocaleTimeString("en-GB", { timeZone: "Africa/Cairo", hour: "2-digit", minute: "2-digit" })}</span></div>
             {((rec.delivery_fee ?? 0) > 0 || rec.cust_name || rec.cust_phone) && (

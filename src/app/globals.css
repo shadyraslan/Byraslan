@@ -240,12 +240,12 @@ html,body{max-width:100%;overflow-x:hidden}
 .rc2 .blk.grand{border-radius:0}
 /* مضغوطة: من غير مسافات فاضية */
 .rc2{line-height:1.3!important}
-.rc2 .hd{padding:6px 0 3px}.rc2 .hd .brand{font-size:18px;line-height:1.2}.rc2 .hd .en{font-size:8px}.rc2 .hd .tag{font-size:9px}
+.rc2 .hd{padding:6px 0 3px}.rc2 .hd .brand{font-size:18px;line-height:1.2}.rc2 .hd .en{font-size:8px;letter-spacing:4px;direction:ltr}.rc2 .hd .tag{font-size:9px}
 .rc2 .strip{padding:2px 0;font-size:11px}
 .rc2 .tot{padding:1px 2mm}
 .rc2 .sep{margin:3px 0}
 .rc2 .dbox{padding:4px 3mm;margin-top:2px}
-.rc2 td{padding:2px 1px!important}.rc2 th{padding:2px 1px}
+.rc2 td{padding:2px 1px!important}.rc2 th{padding:2px 3px;font-size:9.5px}
 .rc2 .grand{padding:4px 3mm;font-size:15px;margin-top:3px}
 .rc2 .pays{padding:3px 2mm}.rc2 .pm{padding:0 5px;font-size:10.5px}
 .rc2 .bc{padding:3px 0 0}
