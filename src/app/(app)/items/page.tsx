@@ -5,14 +5,52 @@ import { getMe, can } from "@/lib/perms";
 import { addFamily, addItem, updateFamily, updateItem, deleteFamily, moveFamily } from "./actions";
 import FamImage from "./FamImage";
 
+async function ItemCards({ famIds, q, arm, t, page, base }: { famIds: number[] | null; q: string; arm: string; t: string; page: number; base: string }) {
+  const PER = 120;
+  const sb = await supabaseServer();
+  let iq = sb.from("items").select("id,name,unit,photo,code,active", { count: "exact" }).is("deleted_at", null).order("name").order("id");
+  if (famIds) iq = iq.in("family_id", famIds);
+  if (arm) iq = iq.eq("arm", arm);
+  if (t === "products") iq = iq.eq("kind", "product").neq("arm", "market");
+  else if (t === "raw") iq = iq.in("kind", ["raw", "semi", "mix", "pack"]);
+  else if (t === "market") iq = iq.eq("arm", "market");
+  for (const w of q.trim().split(/\s+/).filter(Boolean)) iq = /^\d{4,}$/.test(w) ? iq.eq("code", w) : iq.ilike("name", `%${w.replace(/[%_,()]/g, "")}%`);
+  const { data: I, count } = await iq.range((page - 1) * PER, page * PER - 1);
+  const pages = Math.max(1, Math.ceil((count ?? 0) / PER));
+  const pl = (n: number) => `${base}${base.includes("?") ? "&" : "?"}${new URLSearchParams({ ...(q ? { q } : {}), p: String(n) })}`;
+  return (
+    <>
+      <div className="muted" style={{ margin: "6px 0" }}><b className="num">{count ?? 0}</b> صنف</div>
+      <div className="itemgrid">
+        {(I ?? []).map((i) => (
+          <Link key={i.id} href={`/items/${i.id}`} className="itemcard" style={{ opacity: i.active ? 1 : 0.55 }}>
+            <span className="itemimg">{i.photo ? <img src={i.photo} alt="" loading="lazy" /> : <span className="muted" style={{ fontSize: 12 }}>مالوش صورة</span>}</span>
+            <b>{i.name}</b>
+            <span className="muted num" style={{ fontSize: 12 }}>{i.code ?? ""} · {i.unit}{i.active ? "" : " · واقف"}</span>
+          </Link>
+        ))}
+      </div>
+      {!I?.length && <div className="card muted">مفيش أصناف هنا</div>}
+      {pages > 1 && (
+        <div className="row" style={{ gap: 8, margin: "12px 0", alignItems: "center" }}>
+          {page > 1 && <Link className="btn sm ghost" href={pl(page - 1)}>السابقة</Link>}
+          <span className="muted num">{page} / {pages}</span>
+          {page < pages && <Link className="btn sm" href={pl(page + 1)}>الجاية</Link>}
+        </div>
+      )}
+    </>
+  );
+}
+
 const KIND: Record<string, string> = { product: "منتج نهائي", semi: "نص مصنع", raw: "خامة", mix: "خلطة", pack: "تغليف" };
 
 const ARM: Record<string, string> = { rostos: "روستو", market: "رسلان ماركت", oricci: "أوريتشي" };
 
 const TABS: [string, string][] = [["", "الكل"], ["products", "منتجات"], ["raw", "خامات"], ["market", "منتجات سوبر ماركت"]];
 
-export default async function Items({ searchParams }: { searchParams: Promise<{ q?: string; arm?: string; t?: string; msg?: string }> }) {
-  const { q = "", arm = "", t = "", msg = "" } = await searchParams;
+export default async function Items({ searchParams }: { searchParams: Promise<{ q?: string; arm?: string; t?: string; msg?: string; v?: string; fam?: string; p?: string }> }) {
+  const { q = "", arm = "", t = "", msg = "", v = "", fam: famP = "", p: pP = "" } = await searchParams;
+  const table = v === "table";
   const me = await getMe();
   const sb = await supabaseServer();
   // الأصناف بقت كتير (أكتر من ١٥ ألف): من غير بحث بنجيب أول CAP بس، والبحث بيتعمل في الداتابيز
@@ -37,7 +75,7 @@ export default async function Items({ searchParams }: { searchParams: Promise<{ 
     for (let from = 0; from < max; from += 1000) { const { data } = await page(from); out.push(...(data ?? [])); if ((data ?? []).length < 1000) break; }
     return out.slice(0, max);
   };
-  const [{ data: fams }, items, { data: stk }, { data: isup }] = await Promise.all([sb.from("families").select("id,name,parent_id,arm,tag,icon,color,sort,image").order("sort").order("name"), loadAll(), sb.from("stock_by_location").select("item_id,qty,boxes"), sb.from("item_suppliers").select("item_id").limit(20000)]);
+  const [{ data: fams }, items, { data: stk }, { data: isup }] = await Promise.all([sb.from("families").select("id,name,parent_id,arm,tag,icon,color,sort,image").order("sort").order("name"), table ? loadAll() : Promise.resolve([] as Awaited<ReturnType<typeof loadAll>>), sb.from("stock_by_location").select("item_id,qty,boxes"), sb.from("item_suppliers").select("item_id").limit(20000)]);
   const BOUGHT = new Set((isup ?? []).map((x) => Number(x.item_id)));
   const ST = new Map<number, { q: number; b: number }>();
   for (const r of stk ?? []) { const x = ST.get(r.item_id as number) ?? { q: 0, b: 0 }; x.q += Number(r.qty); x.b += Number(r.boxes); ST.set(r.item_id as number, x); }
@@ -58,6 +96,44 @@ export default async function Items({ searchParams }: { searchParams: Promise<{ 
       <div className="top"><h1>الأصناف والعائلات</h1><a className="btn pri" href="/items/import" style={{ display: "inline-grid", placeItems: "center" }}>⬆⬇ إكسل: نزّل / ارفع الأصناف والأسعار</a></div>
       <div className="row" style={{ marginBottom: 10 }}>{TABS.map(([k, l]) => <Link key={k} href={`/items?t=${k}${arm ? `&arm=${arm}` : ""}`} className={t === k ? "btn pri" : "btn"} style={{ display: "inline-grid", placeItems: "center" }}>{l}</Link>)}<Link className="btn" href="/stock/low" style={{ display: "inline-grid", placeItems: "center", marginInlineStart: "auto" }}>النواقص</Link><Link className="btn" href="/stock/expiry" style={{ display: "inline-grid", placeItems: "center" }}>الصلاحية</Link></div>
       <div className="row" style={{ marginBottom: 10, gap: 6 }}>{[["", "كل الأذرع"], ...Object.entries(ARM)].map(([k, n]) => <Link key={k} href={`/items?${new URLSearchParams({ ...(t ? { t } : {}), ...(k ? { arm: k } : {}) })}`} className={arm === k ? "btn pri" : "btn"} style={{ display: "inline-grid", placeItems: "center" }}>{n}</Link>)}</div>
+      <div className="row" style={{ marginBottom: 10, gap: 6 }}>
+        <Link href={`/items?${new URLSearchParams({ ...(t ? { t } : {}), ...(arm ? { arm } : {}) })}`} className={!table ? "btn pri" : "btn"} style={{ display: "inline-grid", placeItems: "center" }}>🖼️ بالصور والأقسام</Link>
+        <Link href={`/items?${new URLSearchParams({ v: "table", ...(t ? { t } : {}), ...(arm ? { arm } : {}) })}`} className={table ? "btn pri" : "btn"} style={{ display: "inline-grid", placeItems: "center" }}>☰ جدول وتعديل العائلات</Link>
+      </div>
+      {!table && (() => {
+        // نفس طريقة «صور الأصناف»: الأقسام فوق بصورها، ولما تدوس على قسم تيجي أصنافه بالصور
+        const famId = Number(famP) || null;
+        const cur = (fams ?? []).find((f) => f.id === famId) ?? null;
+        const top = cur ? (cur.parent_id ? (fams ?? []).find((f) => f.id === cur.parent_id) ?? cur : cur) : null;
+        const subs = top ? (fams ?? []).filter((f) => f.parent_id === top.id) : [];
+        const shown = tops.filter((f) => (!arm || f.arm === arm) && (f.sort ?? 0) < 900);
+        const href = (o: Record<string, string>) => `/items?${new URLSearchParams({ ...(t ? { t } : {}), ...(arm ? { arm } : {}), ...o })}`;
+        return (
+          <>
+            <div className="famgrid">
+              {shown.map((f) => (
+                <Link key={f.id} href={href({ fam: String(f.id) })} className={top?.id === f.id ? "famtile on" : "famtile"}>
+                  <span className="famimg" style={{ background: f.color ?? "#FFF5F0" }}>{f.image ? <img src={f.image} alt="" loading="lazy" /> : <span style={{ fontSize: 30 }}>{f.icon ?? "🛒"}</span>}</span>
+                  <b>{f.name}</b>
+                </Link>
+              ))}
+            </div>
+            {top && (
+              <div className="row" style={{ gap: 6, margin: "10px 0", flexWrap: "wrap" }}>
+                <Link className={cur?.id === top.id ? "btn sm" : "btn sm ghost"} href={href({ fam: String(top.id) })}>كل {top.name}</Link>
+                {subs.map((f) => <Link key={f.id} className={cur?.id === f.id ? "btn sm" : "btn sm ghost"} href={href({ fam: String(f.id) })}>{f.name}</Link>)}
+              </div>
+            )}
+            {(cur || ws.length) ? <ItemCards famIds={cur ? (top && cur.id === top.id ? [top.id, ...subs.map((x) => x.id)] : [cur.id]) : null} q={q} arm={arm} t={t} page={Math.max(1, Number(pP) || 1)} base={href(cur ? { fam: String(cur.id) } : {})} /> : <div className="card muted">اختار قسم من فوق عشان تشوف أصنافه بالصور، أو دوّر بالاسم من تحت.</div>}
+            <form className="row" style={{ gap: 8, margin: "10px 0" }}>
+              {t && <input type="hidden" name="t" value={t} />}{arm && <input type="hidden" name="arm" value={arm} />}
+              <input name="q" defaultValue={q} placeholder="دوّر على صنف بالاسم أو الكود أو الباركود" style={{ flex: 1, minWidth: 0 }} />
+              <button className="btn">دوّر</button>
+            </form>
+          </>
+        );
+      })()}
+      {table && <>
       <div className="card" style={{ overflowX: "auto" }}>
         <h2>العائلات في التطبيق</h2>
         <div className="muted" style={{ fontSize: 13 }}>العائلة الرئيسية بتظهر قسم في التطبيق بالأيقونة واللون دول وبالترتيب ده. الصنف بيظهر للعميل بس لو ليه <a href="/prices?ch=app"><b>سعر أونلاين</b></a> في الفرع.</div>
@@ -110,6 +186,7 @@ export default async function Items({ searchParams }: { searchParams: Promise<{ 
         barcodes: ((i.item_barcodes ?? []) as { code: string }[]).map((b) => b.code), qty: ST.get(i.id)?.q ?? 0, boxes: ST.get(i.id)?.b ?? 0,
         arm: i.arm, kind: i.kind, family: fName(i.family_id), bought: BOUGHT.has(i.id), tags: i.tags ?? [], plu: i.scale_plu == null ? null : String(i.scale_plu), shelf: i.shelf_days == null ? null : Number(i.shelf_days),
       }))} />
+      </>}
       {edit && (
         <div className="grid2">
           <form action={addItem} className="card">

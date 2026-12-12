@@ -254,3 +254,16 @@ html,body{max-width:100%;overflow-x:hidden}
 .rc2 .hd .tag{font-size:10px;color:#ddd;font-weight:700;letter-spacing:.5px}
 .rc2 td .sv{font-weight:600;font-size:9.5px;color:#444}
 .rc2 .saved{text-align:center;font-weight:900;font-size:12px;border:1.5px dashed #000;margin:4px 2mm;padding:2px 0}
+/* الأصناف بالصور والأقسام (زي صفحة صور الأصناف) */
+.famgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:12px;margin-bottom:6px}
+.famtile{display:grid;gap:6px;text-align:center;color:var(--ink);text-decoration:none}
+.famtile .famimg{aspect-ratio:1;border-radius:16px;overflow:hidden;border:2px solid var(--line);display:grid;place-items:center}
+.famtile.on .famimg{border-color:var(--y);box-shadow:0 0 0 3px var(--y)}
+.famtile .famimg img{width:100%;height:100%;object-fit:cover}
+.famtile b{font-size:13px;line-height:1.35}
+.itemgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.itemcard{display:grid;gap:4px;padding:8px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);text-decoration:none;align-content:start}
+.itemcard .itemimg{aspect-ratio:1;border-radius:10px;background:#fff;display:grid;place-items:center;overflow:hidden}
+.itemcard .itemimg img{width:100%;height:100%;object-fit:contain}
+.itemcard b{font-size:13.5px;line-height:1.35}
+@media (max-width:600px){.famgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.itemgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
