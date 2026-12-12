@@ -110,7 +110,7 @@ export default async function Items({ searchParams }: { searchParams: Promise<{ 
         const href = (o: Record<string, string>) => `/items?${new URLSearchParams({ ...(t ? { t } : {}), ...(arm ? { arm } : {}), ...o })}`;
         return (
           <>
-            <div className="famgrid">
+            <div className={top ? "famgrid strip" : "famgrid"}>
               {shown.map((f) => (
                 <Link key={f.id} href={href({ fam: String(f.id) })} className={top?.id === f.id ? "famtile on" : "famtile"}>
                   <span className="famimg" style={{ background: f.color ?? "#FFF5F0" }}>{f.image ? <img src={f.image} alt="" loading="lazy" /> : <span style={{ fontSize: 30 }}>{f.icon ?? "🛒"}</span>}</span>

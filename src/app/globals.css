@@ -267,3 +267,8 @@ html,body{max-width:100%;overflow-x:hidden}
 .itemcard .itemimg img{width:100%;height:100%;object-fit:contain}
 .itemcard b{font-size:13.5px;line-height:1.35}
 @media (max-width:600px){.famgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.itemgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* لما تختار قسم: الأقسام تبقى شريط صغير بيتسحب، عشان الأصناف تبان على طول */
+.famgrid.strip{display:flex;overflow-x:auto;gap:10px;padding-bottom:6px;scrollbar-width:thin}
+.famgrid.strip .famtile{flex:0 0 78px}
+.famgrid.strip .famtile .famimg{border-radius:12px}
+.famgrid.strip .famtile b{font-size:11.5px}
