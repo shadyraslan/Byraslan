@@ -4,6 +4,7 @@ import { supabaseServer } from "@/lib/supabase/server";
 import { getMe, can } from "@/lib/perms";
 import { addFamily, addItem, updateFamily, updateItem, deleteFamily, moveFamily } from "./actions";
 import FamImage from "./FamImage";
+import PhotoCard from "./google/Card";
 
 async function ItemCards({ famIds, q, arm, t, page, base }: { famIds: number[] | null; q: string; arm: string; t: string; page: number; base: string }) {
   const PER = 120;
@@ -23,11 +24,9 @@ async function ItemCards({ famIds, q, arm, t, page, base }: { famIds: number[] |
       <div className="muted" style={{ margin: "6px 0" }}><b className="num">{count ?? 0}</b> صنف</div>
       <div className="itemgrid">
         {(I ?? []).map((i) => (
-          <Link key={i.id} href={`/items/${i.id}`} className="itemcard" style={{ opacity: i.active ? 1 : 0.55 }}>
-            <span className="itemimg">{i.photo ? <img src={i.photo} alt="" loading="lazy" /> : <span className="muted" style={{ fontSize: 12 }}>مالوش صورة</span>}</span>
-            <b>{i.name}</b>
-            <span className="muted num" style={{ fontSize: 12 }}>{i.code ?? ""} · {i.unit}{i.active ? "" : " · واقف"}</span>
-          </Link>
+          <div key={i.id} style={{ opacity: i.active ? 1 : 0.6 }}>
+            <PhotoCard id={i.id} name={i.name} fam={null} cur={i.photo} href={`/items/${i.id}`} sub={`${i.code ?? ""} · ${i.unit}${i.active ? "" : " · واقف"}`} />
+          </div>
         ))}
       </div>
       {!I?.length && <div className="card muted">مفيش أصناف هنا</div>}

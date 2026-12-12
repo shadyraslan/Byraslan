@@ -5,7 +5,8 @@ import { squareImage } from "@/lib/squareImage";
 import { fetchImage, setManualPhoto, skipItem, clearPhoto } from "./actions";
 
 /** كارت صنف من غير صورة: «دوّر في جوجل» بيفتح صور جوجل في تاب جديد، والموظف يلزق الصورة (أو لينكها) هنا */
-export default function Card({ id, name, fam, cur }: { id: number; name: string; fam: string | null; cur?: string | null }) {
+export default function Card({ id, name, fam, cur, href, sub }: { id: number; name: string; fam: string | null; cur?: string | null; href?: string; sub?: string }) {
+  const [saved, setSaved] = useState(false);
   const [state, setState] = useState<"idle" | "busy" | "done" | "skip">(cur ? "done" : "idle");
   const [photo, setPhoto] = useState<string | null>(cur ?? null);
   const [err, setErr] = useState<string | null>(null);
@@ -19,7 +20,7 @@ export default function Card({ id, name, fam, cur }: { id: number; name: string;
     if (error) throw new Error(error.message);
     const u = sb.storage.from("items").getPublicUrl(path).data.publicUrl;
     await setManualPhoto(id, u);
-    setPhoto(u); setState("done");
+    setPhoto(u); setState("done"); setSaved(true);
   };
 
   const fromUrl = async (url: string) => {
@@ -69,7 +70,8 @@ export default function Card({ id, name, fam, cur }: { id: number; name: string;
       <div style={{ aspectRatio: "1", background: "#fff", borderRadius: 8, display: "grid", placeItems: "center", border: photo ? "none" : "1px dashed var(--line)" }}>
         {photo ? <img src={photo} alt="" style={{ width: "100%", height: "100%", objectFit: "contain" }} /> : <span className="muted" style={{ fontSize: 12 }}>{state === "busy" ? "بيترفع…" : "مفيش صورة"}</span>}
       </div>
-      <div style={{ fontSize: 13, fontWeight: 700, minHeight: 36, marginTop: 6 }}>{name}</div>
+      <div style={{ fontSize: 13, fontWeight: 700, minHeight: 36, marginTop: 6 }}>{href ? <a href={href} style={{ color: "inherit" }}>{name}</a> : name}</div>
+      {sub && <div className="muted num" style={{ fontSize: 11.5 }}>{sub}</div>}
       {fam && <div className="muted" style={{ fontSize: 11.5 }}>{fam}</div>}
       {state !== "done" && (
         <>
@@ -89,9 +91,9 @@ export default function Card({ id, name, fam, cur }: { id: number; name: string;
       )}
       {state === "done" && (
         <div className="row" style={{ gap: 6, marginTop: 6, alignItems: "center" }}>
-          <span className="okmsg" style={{ fontSize: 12.5, flex: 1 }}>✓ اتحفظت</span>
+          {saved ? <span className="okmsg" style={{ fontSize: 12.5, flex: 1 }}>✓ اتحفظت</span> : <span style={{ flex: 1 }} />}
           <button className="btn sm ghost" onClick={() => setState("idle")}>غيّر الصورة</button>
-          <button className="btn sm ghost" onClick={async () => { await clearPhoto(id); setPhoto(null); setState("idle"); }}>امسحها</button>
+          <button className="btn sm ghost" onClick={async () => { if (!confirm("تمسح صورة «" + name + "»؟ هتقدر تحط غيرها من جوجل على طول.")) return; await clearPhoto(id); setPhoto(null); setSaved(false); setState("idle"); }}>امسحها</button>
         </div>
       )}
       {err && <div className="badmsg" style={{ fontSize: 12, marginTop: 4 }}>{err}</div>}
