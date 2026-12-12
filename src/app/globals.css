@@ -261,12 +261,12 @@ html,body{max-width:100%;overflow-x:hidden}
 .famtile.on .famimg{border-color:var(--y);box-shadow:0 0 0 3px var(--y)}
 .famtile .famimg img{width:100%;height:100%;object-fit:cover}
 .famtile b{font-size:13px;line-height:1.35}
-.itemgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:10px}
+.itemgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px}
 .itemcard{display:grid;gap:4px;padding:8px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--ink);text-decoration:none;align-content:start}
 .itemcard .itemimg{aspect-ratio:1;border-radius:10px;background:#fff;display:grid;place-items:center;overflow:hidden}
 .itemcard .itemimg img{width:100%;height:100%;object-fit:contain}
 .itemcard b{font-size:13.5px;line-height:1.35}
-@media (max-width:600px){.famgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.itemgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){.famgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 /* لما تختار قسم: الأقسام تبقى شريط صغير بيتسحب، عشان الأصناف تبان على طول */
 .famgrid.strip{display:flex;overflow-x:auto;gap:10px;padding-bottom:6px;scrollbar-width:thin}
 .famgrid.strip .famtile{flex:0 0 78px}
