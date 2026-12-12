@@ -44,7 +44,7 @@ jobs:
           SELL: "1"
         run: |
           V=${{ github.event.inputs.video }}
-          if [ "${V#itm}" != "$V" ]; then node scripts/training/items-shots.cjs $V; elif [ "${V#posr}" != "$V" ]; then node scripts/training/pos-receipt.cjs $V; elif [ "${V#posl}" != "$V" ]; then node scripts/training/pos-layout.cjs $V; elif [ "${V#posf}" != "$V" ]; then node scripts/training/pos-full.cjs $V; elif [ "${V#pos}" != "$V" ]; then node scripts/training/pos-shots.cjs $V; elif [ "${V#pm}" != "$V" ]; then node scripts/training/pm-shots.cjs $V; else node scripts/training/record.cjs $V; fi
+          if [ "${V#itmp}" != "$V" ]; then node scripts/training/items-photo-test.cjs $V; elif [ "${V#itm}" != "$V" ]; then node scripts/training/items-shots.cjs $V; elif [ "${V#posr}" != "$V" ]; then node scripts/training/pos-receipt.cjs $V; elif [ "${V#posl}" != "$V" ]; then node scripts/training/pos-layout.cjs $V; elif [ "${V#posf}" != "$V" ]; then node scripts/training/pos-full.cjs $V; elif [ "${V#pos}" != "$V" ]; then node scripts/training/pos-shots.cjs $V; elif [ "${V#pm}" != "$V" ]; then node scripts/training/pm-shots.cjs $V; else node scripts/training/record.cjs $V; fi
       - name: Encrypt and push
         run: |
           V=${{ github.event.inputs.video }}
