@@ -18,7 +18,7 @@ async function cap(p, text, sel) {
   await p.evaluate(({ text, sel }) => {
     let c = document.getElementById('__cap');
     if (!c) { c = document.createElement('div'); c.id = '__cap'; document.body.appendChild(c); }
-    c.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:22px;z-index:2147483647;max-width:88vw;background:rgba(10,10,10,.88);color:#fff;font:700 24px/1.55 Cairo,Tahoma,sans-serif;padding:12px 26px;border-radius:16px;border:2px solid #F5C800;direction:rtl;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.35);white-space:pre-line';
+    c.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:14px;pointer-events:none;z-index:2147483647;max-width:88vw;background:rgba(10,10,10,.88);color:#fff;font:700 24px/1.55 Cairo,Tahoma,sans-serif;padding:12px 26px;border-radius:16px;border:2px solid #F5C800;direction:rtl;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.35);white-space:pre-line';
     c.textContent = text; c.style.display = text ? 'block' : 'none';
     document.querySelectorAll('.__hl').forEach((e) => e.remove());
     if (sel) {
