@@ -19,7 +19,14 @@ export default function Home() {
   const [refreshing, setRefreshing] = useState(false);
   useEffect(() => { registerPush(); }, []);
   const [nAppr, setNAppr] = useState(0);
-  const loadAppr = useCallback(async () => { const { data } = await sb.rpc("my_approvals"); setNAppr(Array.isArray(data) ? data.length : 0); }, []);
+  const [perms, setPerms] = useState<string[]>([]);
+  const loadAppr = useCallback(async () => {
+    const [{ data }, { data: p }] = await Promise.all([sb.rpc("my_approvals"), sb.rpc("my_perms")]);
+    setNAppr(Array.isArray(data) ? data.length : 0); setPerms((p ?? []) as string[]);
+  }, []);
+  // كل واحد يشوف الشاشات اللي تخصّه حسب صلاحياته
+  const has = (...k: string[]) => perms.includes("*") || k.some((x) => perms.includes(x));
+  const approver = has("hr.leaves", "hr.attendance", "acc.approve", "col.approve", "prices.edit", "replenish.approve", "projects.all") || !!h?.is_manager || nAppr > 0;
   useFocusEffect(useCallback(() => { loadAppr(); }, [loadAppr]));
   if (err) return <View style={{ flex: 1, padding: 24, paddingTop: ins.top + 40, gap: 12 }}><Err t={err} /><Btn title="خروج" onPress={() => sb.auth.signOut()} /></View>;
   if (!h) return <View style={{ flex: 1, backgroundColor: C.black }} />;
@@ -91,7 +98,7 @@ export default function Home() {
           <Tile ic="star-outline" t="تقييمي" s="تقييم الأداء" onPress={() => router.push("/appraisal")} />
           <Tile ic="alert-circle-outline" t="جزاءاتي" s="حسب اللايحة" onPress={() => router.push("/penalties")} />
           <Tile ic="receipt-outline" t="كشف حسابي" s="ليك وعليك" onPress={() => router.push("/ledger")} />
-          <Tile ic="checkmark-done-outline" t="موافقاتي" s={nAppr ? `${nAppr} في انتظارك` : "لا يوجد شيء الآن"} badge={nAppr} onPress={() => router.push("/approvals")} />
+          {approver && <Tile ic="checkmark-done-outline" t="موافقاتي" s={nAppr ? `${nAppr} في انتظارك` : "لا يوجد شيء الآن"} badge={nAppr} onPress={() => router.push("/approvals")} />}
           {h.is_manager && <Tile ic="people-outline" t="فريقي" s="ساعاتهم والأذون" onPress={() => router.push("/team")} />}
           <Tile ic="chatbubbles-outline" t="رسايل الإدارة" s={h.unread ? `${h.unread} جديدة` : "لا يوجد جديد"} badge={h.unread} onPress={() => router.push("/messages")} />
           {h.is_driver && <Tile ic="car-outline" t="رحلاتي" s="التحميل والفروع" onPress={() => router.push("/trips")} />}
