@@ -177,8 +177,12 @@ const VIDEOS = {
   const b = await chromium.launch();
   const ctx = await b.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1.5, locale: 'ar-EG', timezoneId: 'Africa/Cairo' });
   const p = await ctx.newPage();
-  await VIDEOS[which](p);
+  const logs = [];
+  const _log = console.log; console.log = (...a) => { logs.push(a.join(' ')); _log(...a); };
+  p.on('pageerror', (e) => logs.push('PAGEERROR ' + e.message));
+  try { await VIDEOS[which](p); } catch (e) { logs.push('CRASH ' + String(e && e.stack || e).slice(0, 1500)); try { await p.screenshot({ path: path.join(out, which, 'crash.png') }); } catch {} }
   await b.close();
+  fs.writeFileSync(path.join(out, which, 'log.txt'), logs.join('\n') || 'ok');
   // صور + مدد ← فيديو واحد
   const list = path.join(out, which + '.txt');
   fs.writeFileSync(list, frames.map((x) => `file '${x.f}'\nduration ${x.sec}`).join('\n') + `\nfile '${frames[frames.length - 1].f}'\n`);
@@ -186,4 +190,9 @@ const VIDEOS = {
   execFileSync('ffmpeg', ['-y', '-f', 'concat', '-safe', '0', '-i', list, '-vf', 'scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2,fps=30,format=yuv420p', '-c:v', 'libx264', '-crf', '20', '-preset', 'veryfast', '-movflags', '+faststart', tmp], { stdio: 'inherit' });
   fs.renameSync(tmp, path.join(out, which + '.mp4'));
   console.log('done', which, frames.length, 'frames');
+  // الفيديو + اللوج في ملف واحد
+  const pk = path.join(out, 'pack_' + which); fs.mkdirSync(pk, { recursive: true });
+  fs.copyFileSync(path.join(out, which + '.mp4'), path.join(pk, which + '.mp4')); fs.copyFileSync(path.join(out, which, 'log.txt'), path.join(pk, 'log.txt'));
+  if (fs.existsSync(path.join(out, which, 'crash.png'))) fs.copyFileSync(path.join(out, which, 'crash.png'), path.join(pk, 'crash.png'));
+  execFileSync('tar', ['-cf', path.join(out, which + '.tar'), '-C', pk, '.']);
 })();
