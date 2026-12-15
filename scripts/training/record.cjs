@@ -42,6 +42,104 @@ async function typeIn(p, sel, text, masked) {
 }
 
 const VIDEOS = {
+  // إدارة المشاريع — للكوردينيتور: يفتح مشروع، يوزّع، يتابع، ويقفل
+  async vpm1(p) {
+    const T = async (fn) => { try { await fn(); } catch (e) { console.log('step skipped:', String(e).split('\n')[0]); } };
+    const iso = (d) => new Date(Date.now() + d * 864e5 + 2 * 3600e3).toISOString().slice(0, 10);
+    await card(p, 'إدارة المشاريع', 'فيديو الكوردينيتور — تفتح مشروع وتوزّعه وتتابعه لحد ما يخلص', 5);
+    await go(p, '/login');
+    await cap(p, 'ادخل السيستم باسم المستخدم والرقم السري بتوعك', 'input[autocomplete=username]'); await shot(p, 3);
+    await clearHl(p); await typeIn(p, 'input[autocomplete=username]', process.env.TRAIN_USER);
+    await typeIn(p, 'input[type=password]', process.env.TRAIN_PW, true); await cap(p, '');
+    await Promise.all([p.waitForURL((u) => !String(u).includes('/login'), { timeout: 60000 }).catch(() => {}), p.click('button.btn.pri')]);
+    await p.waitForTimeout(3000);
+    await go(p, '/projects');
+    await cap(p, 'من القايمة: «المشاريع». دي الصفحة اللي هتعيش فيها كل يوم'); await shot(p, 5);
+    await T(async () => { await cap(p, 'فوق: «شغلي» — كل حاجة مطلوبة منك أنت، مترتبة بالميعاد.\n«الأسبوع ده» و«متأخر» و«الكل»', '.chips'); await shot(p, 6); });
+    await T(async () => { await cap(p, 'وتحت: كروت المشاريع — كل كارت فيه نسبة الإنجاز واللي متأخر فيه', '.pc'); await shot(p, 5); });
+    await T(async () => { await cap(p, '«📅 التقويم» و«👥 الناس» — هنرجعلهم في الآخر', 'a[href="/projects/calendar"]'); await shot(p, 4); });
+
+    // ===== فتح مشروع =====
+    await clearHl(p);
+    await cap(p, 'نفتح مشروع جديد: دوس «＋ مشروع جديد»', 'button.b.y'); await shot(p, 3.5);
+    await clearHl(p); await cap(p, ''); await p.locator('button.b.y').first().click(); await p.waitForTimeout(1200);
+    await cap(p, 'الفتح ٣ خطوات: الأساسيات ← الفريق ← الخطة'); await shot(p, 4);
+    const sh = '.pm-sh .sh-bd';
+    await T(async () => { await cap(p, 'اسم المشروع — واضح وقصير', `${sh} input`); await shot(p, 2.5); await clearHl(p); await typeIn(p, `${sh} input >> nth=0`, '[تدريب] حملة رمضان على السوشيال'); });
+    await T(async () => { await cap(p, 'الهدف: لما المشروع يخلص، إيه اللي لازم يكون حصل؟ اكتبه برقم وميعاد', `${sh} textarea`); await shot(p, 3); await clearHl(p);
+      await p.fill(`${sh} textarea`, 'نزّل ١٢ بوست و٤ فيديوهات قبل أول رمضان، والطلبات من الأوفرز تزيد ٢٠٪'); await shot(p, 2.5); });
+    await T(async () => { await p.fill(`${sh} input[list="pm-depts"]`, 'التسويق'); await p.fill(`${sh} input[type=date] >> nth=0`, iso(0)); await p.fill(`${sh} input[type=date] >> nth=1`, iso(30));
+      await cap(p, 'القسم، ويبدأ إمتى، وآخر ميعاد — وتختار لون يميّزه'); await shot(p, 4); });
+    await clearHl(p); await p.locator('.pm-sh .sh-ft .b.k').click(); await p.waitForTimeout(800);
+    await cap(p, 'الخطوة ٢: الفريق. أنت مدير المشروع تلقائي.\nدوّر على الناس وضيفهم، ولكل واحد اختار دوره'); await shot(p, 5.5);
+    await T(async () => { await cap(p, 'مدير: يوزّع ويقبل التسليمات — عضو: يشتغل ويسلّم — متابع: يشوف بس', `${sh} .box`); await shot(p, 5.5); });
+    await clearHl(p); await p.locator('.pm-sh .sh-ft .b.k').click(); await p.waitForTimeout(800);
+    await cap(p, 'الخطوة ٣: الخطة. اختار قالب مراحل جاهز أو اكتب مراحلك'); await shot(p, 4);
+    await T(async () => { await p.locator(`${sh} .chip`).nth(2).click(); await p.waitForTimeout(500); await cap(p, 'اخترنا: تخطيط ← تصميم ← تنفيذ ← إطلاق — وتقدر تعدّل أي اسم', `${sh} .chips`); await shot(p, 4.5); });
+    await T(async () => { await clearHl(p); await cap(p, '«المخرجات» = الحاجات اللي لازم تتسلّم فعلًا. كل مخرج: مين المسؤول، وإمتى، وفي أنهي مرحلة، وأولويته');
+      await shot(p, 5.5);
+      const t = `${sh} .box input:not([type])`;
+      await p.fill(t, 'خطة المحتوى للشهر كله'); await p.locator(`${sh} .box select`).nth(0).selectOption({ index: 1 }); await p.fill(`${sh} .box input[type=date]`, iso(5));
+      await p.locator(`${sh} .box select`).nth(1).selectOption('0'); await p.locator(`${sh} .box select`).nth(2).selectOption('high'); await shot(p, 3.5);
+      await p.locator(`${sh} .box button.b.sm`).last().click(); await p.waitForTimeout(400);
+      await p.fill(t, 'تصميم ١٢ بوست'); await p.fill(`${sh} .box input[type=date]`, iso(12)); await p.locator(`${sh} .box select`).nth(1).selectOption('1'); await p.locator(`${sh} .box select`).nth(2).selectOption('normal');
+      await p.locator(`${sh} .box button.b.sm`).last().click(); await p.waitForTimeout(400);
+      await cap(p, 'ضفنا مخرجين. «＋ ضيف المخرج» لكل واحد — وتقدر تكمّل الخطة بعدين', `${sh} .box`); await shot(p, 4.5); });
+    await clearHl(p); await cap(p, 'وفي الآخر: «✓ افتح المشروع»', '.pm-sh .sh-ft .b.y'); await shot(p, 3);
+    await clearHl(p); await cap(p, '');
+    await Promise.all([p.waitForURL(/\/projects\/\d+/, { timeout: 30000 }).catch(() => {}), p.locator('.pm-sh .sh-ft .b.y').click()]);
+    await p.waitForTimeout(3500);
+    const pid = (p.url().match(/projects\/(\d+)/) || [])[1]; console.log('PROJECT_ID', pid);
+
+    // ===== صفحة المشروع =====
+    await cap(p, 'دي صفحة المشروع: الاسم والهدف، والدايرة = نسبة الإنجاز، وتحت عدد المخرجات واللي متأخر'); await shot(p, 6);
+    await T(async () => { await cap(p, 'التبويبات: المهام — الخطة — النقاش — الفريق — الملفات — النشاط', '.tabs'); await shot(p, 5); });
+    await T(async () => { await clearHl(p); await cap(p, '«المهام» لوحة: كل عمود حالة (لسه، شغال، اتسلّم، اتقبل…). المخرج بيتنقل لوحده مع الشغل', '.board'); await shot(p, 6); });
+    await T(async () => { await clearHl(p); await cap(p, 'دوس على أي مخرج يفتح تفاصيله', '.card2'); await shot(p, 3); await clearHl(p); await cap(p, ''); await p.locator('.card2').first().click(); await p.waitForTimeout(1200);
+      await cap(p, 'هنا التفاصيل والمسؤول والميعاد. والمسؤول بيقسّمه «خطوات» صغيرة'); await shot(p, 5);
+      await p.fill('.pm-sh input[placeholder^="＋ خطوة"]', 'أفكار البوستات الأسبوع الأول'); await p.press('.pm-sh input[placeholder^="＋ خطوة"]', 'Enter'); await p.waitForTimeout(1500);
+      await p.fill('.pm-sh input[placeholder^="＋ خطوة"]', 'مراجعة مع شادي'); await p.press('.pm-sh input[placeholder^="＋ خطوة"]', 'Enter'); await p.waitForTimeout(1500);
+      await cap(p, 'كل خطوة يخلّصها يعلّم عليها ✓'); await shot(p, 4);
+      if (await p.locator('.pm-sh button:has-text("بدأت فيه")').count()) { await cap(p, 'لما يبدأ يدوس «▶ بدأت فيه» — فأنت تعرف إن الشغل ماشي', '.pm-sh button:has-text("بدأت فيه")'); await shot(p, 4); await clearHl(p); await p.locator('.pm-sh button:has-text("بدأت فيه")').click(); await p.waitForTimeout(2000); }
+      if (await p.locator('.pm-sh textarea[placeholder="عملت إيه؟"]').count()) {
+        await cap(p, 'ولما يخلص: «📤 سلّم» — يكتب عمل إيه، ويرفع ملفات أو صور، أو يحط لينك', '.pm-sh textarea[placeholder="عملت إيه؟"]'); await shot(p, 5); await clearHl(p);
+        await p.fill('.pm-sh textarea[placeholder="عملت إيه؟"]', 'الخطة جاهزة: ٣٠ يوم، بوست كل يومين وفيديو كل أسبوع'); await shot(p, 2.5);
+        await p.locator('.pm-sh button.b.y:has-text("سلّم")').first().click(); await p.waitForTimeout(2500);
+        await cap(p, 'التسليم بيوصل لمدير المشروع إشعار، والمخرج يتنقل لـ«اتسلّم»'); await shot(p, 4.5); }
+      if (await p.locator('.pm-sh button:has-text("اقبل")').count()) {
+        await cap(p, 'وأنت كمدير: تقبله ✅ — أو ترجّعه للتعديل ↩️ بملاحظة واضحة', '.pm-sh button:has-text("اقبل")'); await shot(p, 5); await clearHl(p);
+        await p.locator('.pm-sh button:has-text("اقبل")').click(); await p.waitForTimeout(2500); await cap(p, 'اتقبل ✅ — والنسبة بتطلع لوحدها'); await shot(p, 3.5); }
+      await p.keyboard.press('Escape'); await p.waitForTimeout(800); await clearHl(p); await shot(p, 3); });
+    await T(async () => { await cap(p, 'مخرج جديد في أي وقت: زرار «＋» تحت', '.fab'); await shot(p, 3); await clearHl(p); await cap(p, ''); await p.locator('.fab').click(); await p.waitForTimeout(900);
+      await p.fill('.pm-sh .sh-bd input >> nth=0', 'تصوير ٤ فيديوهات'); await cap(p, 'اسم المخرج، والتفاصيل، والمسؤول، والميعاد، والمرحلة، والأولوية — وبعدين «حفظ»'); await shot(p, 5);
+      await p.locator('.pm-sh .sh-ft .b.y').click(); await p.waitForTimeout(2500); await shot(p, 2.5); });
+
+    await T(async () => { await p.locator('.tabs .chip:has-text("الخطة")').click(); await p.waitForTimeout(1500);
+      await cap(p, '«الخطة»: المراحل بتواريخها، والمعالم ◆ (لحظات مهمة زي «أول بوست نزل»)، والاجتماعات'); await shot(p, 6);
+      await p.locator('button:has-text("مَعلَم")').first().click(); await p.waitForTimeout(800); await p.fill('.pm-sh .sh-bd input >> nth=0', 'أول بوست نزل'); await shot(p, 3);
+      await p.locator('.pm-sh .sh-ft .b.y').click(); await p.waitForTimeout(2000);
+      await p.locator('button:has-text("ميعاد")').first().click(); await p.waitForTimeout(800); await p.fill('.pm-sh .sh-bd input >> nth=0', 'اجتماع متابعة أسبوعي');
+      await cap(p, 'اجتماع المتابعة بيظهر في تقويم كل الفريق'); await shot(p, 4); await p.locator('.pm-sh .sh-ft .b.y').click(); await p.waitForTimeout(2000); await shot(p, 3); });
+    await T(async () => { await p.locator('.tabs .chip:has-text("النقاش")').click(); await p.waitForTimeout(1200);
+      await cap(p, '«النقاش»: كل كلام المشروع في مكان واحد بدل الواتساب — وتقدر ترفع صور وملفات'); await shot(p, 5);
+      await p.fill('textarea[placeholder="اكتب رسالة…"]', 'يا جماعة الخطة اتقبلت ✅ نبدأ التصميم من بكرة'); await shot(p, 2.5);
+      await p.locator('button:has-text("ابعت")').first().click(); await p.waitForTimeout(2000); await shot(p, 3); });
+    await T(async () => { await p.locator('.tabs .chip:has-text("الفريق")').click(); await p.waitForTimeout(1200);
+      await cap(p, '«الفريق»: تضيف ناس، تغيّر دور حد، أو تشيله', 'button:has-text("ضيف ناس")'); await shot(p, 5); await clearHl(p); });
+    await T(async () => { await p.locator('.tabs .chip:has-text("الملفات")').click(); await p.waitForTimeout(1200); await cap(p, '«الملفات»: كل الملفات اللي اترفعت في المشروع'); await shot(p, 4); });
+    await T(async () => { await p.locator('.tabs .chip:has-text("النشاط")').click(); await p.waitForTimeout(1200); await cap(p, '«النشاط»: مين عمل إيه وإمتى — من أول ما المشروع اتفتح'); await shot(p, 5); });
+    await T(async () => { await cap(p, 'إعدادات المشروع ⚙️: تعدّل البيانات، أو توقّفه، أو تقفله «خلص» أو «اتلغى».\nالمشروع المقفول بيبقى للقراءة بس', 'button[aria-label="الإعدادات"]'); await shot(p, 6); await clearHl(p); });
+
+    // ===== المتابعة =====
+    await go(p, '/projects/calendar');
+    await cap(p, 'المتابعة كل يوم — «📅 التقويم»: مواعيد التسليم والمعالم والاجتماعات لكل المشاريع'); await shot(p, 6);
+    await go(p, '/projects/people');
+    await cap(p, '«👥 الناس»: كل واحد معاه كام مخرج، وكام متأخر — تعرف مين مضغوط ومين فاضي'); await shot(p, 6);
+    await go(p, '/projects');
+    await cap(p, 'روتين الكوردينيتور:\n١) الصبح: «متأخر» — كلّم صاحبه  ٢) راجع التسليمات واقبل أو رجّع\n٣) آخر الأسبوع: اجتماع المتابعة'); await shot(p, 8);
+    await cap(p, 'والسيستم بيبعت لوحده تذكير الصبح بالمطلوب، وتنبيه بالليل باللي اتأخر'); await shot(p, 5);
+    await card(p, 'خلصنا ✓', 'افتح مشروعك الأول وجرّب', 4);
+  },
   async v1(p) {
     await card(p, 'أول دخول والشاشة الرئيسية', 'فيديو ١ — خدمة العملاء');
     await go(p, '/login');
