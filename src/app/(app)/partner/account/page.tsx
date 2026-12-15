@@ -36,7 +36,7 @@ export default async function Account({ searchParams }: { searchParams: Promise<
       <form className="card row" style={{ alignItems: "end" }}>
         <label className="fld">الشريك<select name="p" defaultValue={pid}>{(ps ?? []).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
         <label className="fld">من<input type="date" name="from" defaultValue={from} /></label>
-        <label className="fld">لحد<input type="date" name="to" defaultValue={to} /></label>
+        <label className="fld">حتى<input type="date" name="to" defaultValue={to} /></label>
         <button className="btn">اعرض</button>
         {pid > 0 && <a className="btn" href={`/accounts/ledger?t=partner&id=${pid}`}>كارت الحساب بالتفاصيل</a>}
       </form>

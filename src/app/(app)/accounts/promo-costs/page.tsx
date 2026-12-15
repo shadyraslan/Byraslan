@@ -53,7 +53,7 @@ export default async function PromoCosts({ searchParams }: { searchParams: Promi
       <form className="card row">
         <input type="hidden" name="by" value={by} />
         <label className="fld">من<input type="date" name="from" defaultValue={from} /></label>
-        <label className="fld">لحد<input type="date" name="to" defaultValue={to} /></label>
+        <label className="fld">حتى<input type="date" name="to" defaultValue={to} /></label>
         <label className="fld">الفرع<select name="loc" defaultValue={sp.loc ?? ""}><option value="">كل الفروع</option>{(locs ?? []).map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
         <button className="btn pri">اعرض</button>
         <span className="row" style={{ gap: 6, marginInlineStart: "auto" }}>{BY.map(([k, l]) => <Link key={k} href={q({ by: k })} className={by === k ? "btn pri" : "btn"} style={{ display: "inline-grid", placeItems: "center" }}>{l}</Link>)}</span>

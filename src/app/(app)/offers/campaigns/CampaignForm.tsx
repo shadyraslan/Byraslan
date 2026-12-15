@@ -14,11 +14,11 @@ export default function CampaignForm({ action, locs, c, colors }: { action: (fd:
       {c && <input type="hidden" name="id" value={c.id} />}
       <div className="row">
         <label className="fld" style={{ flex: 2 }}>الاسم (يظهر على الملصق والتطبيق)<input name="name" required defaultValue={c?.name ?? ""} placeholder="مهرجان الشتا، أسبوع الزيوت…" /></label>
-        <label className="fld" style={{ flex: 2 }}>جملة صغيرة<input name="subtitle" defaultValue={c?.subtitle ?? ""} placeholder="خصومات لحد 30%" /></label>
+        <label className="fld" style={{ flex: 2 }}>جملة صغيرة<input name="subtitle" defaultValue={c?.subtitle ?? ""} placeholder="خصومات حتى 30%" /></label>
       </div>
       <div className="row">
         <label className="fld">من<input type="datetime-local" name="starts" required defaultValue={local(c?.starts_at)} /></label>
-        <label className="fld">لحد<input type="datetime-local" name="ends" required defaultValue={local(c?.ends_at)} /></label>
+        <label className="fld">حتى<input type="datetime-local" name="ends" required defaultValue={local(c?.ends_at)} /></label>
         <div className="fld">لون الملصق<div className="row" style={{ gap: 6 }}>{COLORS.map(([x, t], i) => (
           <label key={x} title={t} style={{ display: "inline-grid", justifyItems: "center", gap: 2, fontSize: 11, cursor: "pointer" }}>
             <span style={{ display: "inline-grid", placeItems: "center", width: 30, height: 30, borderRadius: 8, background: x }}>

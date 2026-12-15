@@ -104,7 +104,7 @@ export default function ReturnBox({ shiftClient, loc, onDone, onClose, onExchang
                 <td><b>{l.name}</b><div className="muted" style={{ fontSize: 12 }}>{l.qty} {l.unit} × {f2(l.net_price)}{l.returned ? ` · رجع ${l.returned}` : ""}</div></td>
                 <td>{left > 0 && (l.box_sn
                   ? <label className="row" style={{ gap: 4 }}><input type="checkbox" checked={Number(q[l.line]) > 0} onChange={(e) => setQ({ ...q, [l.line]: e.target.checked ? String(l.qty) : "" })} /> رجّع العلبة</label>
-                  : <input value={q[l.line] ?? ""} onChange={(e) => setQ({ ...q, [l.line]: e.target.value })} placeholder={`لحد ${left}`} inputMode="decimal" dir="ltr" style={{ width: 80 }} />)}</td>
+                  : <input value={q[l.line] ?? ""} onChange={(e) => setQ({ ...q, [l.line]: e.target.value })} placeholder={`حتى ${left}`} inputMode="decimal" dir="ltr" style={{ width: 80 }} />)}</td>
                 <td>{Number(q[l.line]) > 0 && <select value={rs[l.line] ?? "stock"} onChange={(e) => setRs({ ...rs, [l.line]: e.target.value })} style={{ height: 34, fontSize: 13 }}>{FATE.map(([k, t]) => <option key={k} value={k}>{t}</option>)}</select>}</td>
               </tr>); })}</tbody></table>
           <div className="row" style={{ gap: 4 }}>{REASONS.map((x) => <button key={x} className={reason === x ? "btn pri" : "btn"} onClick={() => setReason(x)}>{x}</button>)}</div>

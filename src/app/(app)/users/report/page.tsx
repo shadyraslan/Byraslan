@@ -36,7 +36,7 @@ export default async function PermsReport({ searchParams }: { searchParams: Prom
     const st = state(g);
     return (
       <span>
-        {g.until ? <span style={{ color: st === "expired" ? "var(--bad)" : st === "soon" ? "#b7791f" : undefined }}>{st === "expired" ? "انتهت " : "لحد "}{g.until}</span> : <span className="muted">مفتوحة</span>}
+        {g.until ? <span style={{ color: st === "expired" ? "var(--bad)" : st === "soon" ? "#b7791f" : undefined }}>{st === "expired" ? "انتهت " : "حتى "}{g.until}</span> : <span className="muted">مفتوحة</span>}
         {g.max_amount != null ? <> · حد {Number(g.max_amount).toLocaleString("en-US")} ج</> : limited(g.perm) ? <span style={{ color: "#b7791f" }}> · من غير حد</span> : null}
       </span>
     );

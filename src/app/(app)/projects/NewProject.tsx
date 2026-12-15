@@ -27,7 +27,7 @@ export default function NewProject({ people, me, onClose }: { people: Person[]; 
   const toggle = (id: string) => setMem((m) => (m.some((x) => x.user === id) ? m.filter((x) => x.user !== id) : [...m, { user: id, role: "member" }]));
   const next = () => {
     if (step === 0 && f.name.trim().length < 2) return say("اكتب اسم المشروع", true);
-    if (step === 0 && f.due && f.starts && f.due < f.starts) return say("آخر ميعاد قبل البداية", true);
+    if (step === 0 && f.due && f.starts && f.due < f.starts) return say("آخر موعد قبل البداية", true);
     setStep(step + 1);
   };
   const addDl = () => {
@@ -67,7 +67,7 @@ export default function NewProject({ people, me, onClose }: { people: Person[]; 
           <datalist id="pm-depts">{["الموارد البشرية", "التسويق", "البرمجة", "التشغيل", "المصنع", "المشتريات", "الحسابات", "خدمة العملاء"].map((d) => <option key={d} value={d} />)}</datalist>
           <div className="row" style={{ flexWrap: "nowrap" }}>
             <label className="f" style={{ flex: 1 }}>يبدأ<input type="date" value={f.starts} onChange={(e) => setF({ ...f, starts: e.target.value })} /></label>
-            <label className="f" style={{ flex: 1 }}>آخر ميعاد<input type="date" value={f.due} onChange={(e) => setF({ ...f, due: e.target.value })} /></label>
+            <label className="f" style={{ flex: 1 }}>آخر موعد<input type="date" value={f.due} onChange={(e) => setF({ ...f, due: e.target.value })} /></label>
           </div>
           <div className="f" style={{ display: "grid", gap: 6, fontSize: 13, color: "var(--muted)", fontWeight: 600 }}>اللون
             <div className="row">{COLORS.map((c) => (

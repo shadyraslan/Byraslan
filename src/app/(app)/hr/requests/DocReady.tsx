@@ -22,7 +22,7 @@ export default function DocReady({ id, user }: { id: number; user: string }) {
   return (
     <form action={docDecide} className="row" style={{ gap: 4, alignItems: "center" }}>
       <input type="hidden" name="id" value={id} /><input type="hidden" name="file" value={file} />
-      <input name="reply" placeholder="رد للموظف (مثلاً: استلمها بكره من HR)" style={{ width: 220, height: 32 }} />
+      <input name="reply" placeholder="رد للموظف (مثلاً: استلمها غداً من HR)" style={{ width: 220, height: 32 }} />
       <label className="btn" style={{ height: 32, display: "inline-grid", placeItems: "center", cursor: "pointer" }}>
         {busy ? "جارٍ الرفع…" : file ? "✓ تم الرفع" : "📎 ارفع نسخة"}
         <input type="file" accept="application/pdf,image/*" hidden onChange={(e) => up(e.target.files?.[0])} />

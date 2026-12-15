@@ -68,7 +68,7 @@ export default async function ItemStats({ searchParams }: { searchParams: Promis
       <div className="top"><h1>نصيب كل صنف ومنحناه على السنة</h1></div>
       <form className="card row" style={{ alignItems: "end" }}>
         <label className="fld">من<input type="date" name="from" defaultValue={from} /></label>
-        <label className="fld">لحد<input type="date" name="to" defaultValue={to} /></label>
+        <label className="fld">حتى<input type="date" name="to" defaultValue={to} /></label>
         <label className="fld">الفرع<select name="loc" defaultValue={loc ?? ""}><option value="">كل الفروع</option>{(locs ?? []).map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
         <label className="fld">البراند<select name="arm" defaultValue={sp.arm ?? ""}><option value="">الكل</option>{Object.entries(ARM).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
         {item && <input type="hidden" name="item" value={item} />}

@@ -54,7 +54,7 @@ export default async function Settings() {
         <label className="row" style={{ gap: 8 }}><input type="checkbox" name="open" defaultChecked={g("online.open") !== false} style={{ width: 22, height: 22 }} /> استقبال الطلبات مفتوح</label>
         <div className="row">
           <label className="fld">أقل طلب (ج)<input name="min" defaultValue={String(g("online.min_order") ?? 300)} inputMode="numeric" dir="ltr" /></label>
-          <label className="fld">الطلب يبقى متأخر بعد (دقيقة)<input name="late" defaultValue={String(g("online.late_minutes") ?? 45)} inputMode="numeric" dir="ltr" /></label>
+          <label className="fld">يُعتبر الطلب متأخراً بعد (دقيقة)<input name="late" defaultValue={String(g("online.late_minutes") ?? 45)} inputMode="numeric" dir="ltr" /></label>
         </div>
         <div className="muted" style={{ fontSize: 13 }}>سعر التوصيل والفرع يُحددان من الحي في <a href="/zones"><b>مناطق التوصيل</b></a>.</div>
         <label className="fld" style={{ display: "grid" }}>ملاحظة الوزن للعميل<input name="note" defaultValue={String(g("online.weight_note") ?? "")} /></label>
@@ -112,7 +112,7 @@ export default async function Settings() {
         <h2 style={{ marginTop: 14 }}>المشتريات: أوامر الشراء الأوتوماتيك</h2>
         {(() => { const pa = (g("purchase.auto") ?? {}) as { on?: boolean; approve?: boolean; up_to?: number }; return (
           <div className="row">
-            <label className="row" style={{ gap: 6 }}><input type="checkbox" name="pa_on" defaultChecked={pa.on !== false} /> اعمل أمر شراء لوحده لما صنف يوصل للحد الأدنى</label>
+            <label className="row" style={{ gap: 6 }}><input type="checkbox" name="pa_on" defaultChecked={pa.on !== false} /> اعمل أمر شراء تلقائياً عندما يصل الصنف للحد الأدنى</label>
             <label className="row" style={{ gap: 6 }}><input type="checkbox" name="pa_appr" defaultChecked={pa.approve !== false} /> الأمر الأوتوماتيك يستنى اعتماد قبل ما يتبعت</label>
             <label className="fld">إذا لم يكن للصنف «كمية طلب»: اطلب حتى كم ضعف الحد الأدنى<input name="pa_up" type="number" min={1} step="0.5" defaultValue={Number(pa.up_to ?? 2)} /></label>
           </div>

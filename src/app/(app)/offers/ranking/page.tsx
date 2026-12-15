@@ -95,7 +95,7 @@ export default async function Ranking({ searchParams }: { searchParams: Promise<
               <label className="fld">أين<select name="family" defaultValue=""><option value="">كل الأقسام + «مختارات» في الرئيسية</option>{F.map((f) => <option key={f.id} value={f.id}>{f.parent_id ? `— ${f.name}` : f.name}</option>)}</select></label>
               <label className="fld">الترتيب (1 = الأول)<input name="rank" type="number" min={1} defaultValue={1} style={{ width: 80 }} /></label>
               <label className="fld">من<input name="from" type="date" /></label>
-              <label className="fld">لحد<input name="to" type="date" /></label>
+              <label className="fld">حتى<input name="to" type="date" /></label>
             </div>
             <div className="row" style={{ alignItems: "end" }}>
               <label className="fld">الشركة (لمكان العرض)<input name="company" placeholder="مثلاً: دومتي" /></label>

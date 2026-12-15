@@ -41,7 +41,7 @@ export default async function PriceChanges({ searchParams }: { searchParams: Pro
       <div className="crumbs"><Link href="/prices">الأسعار</Link> ‹ <span>أسعار تغيّرت من الاستلام</span></div>
       <div className="top"><h1>سعر الرف يتبع سعر الاستلام</h1><Link className="btn pri" href="/items/labels" style={{ display: "inline-grid", placeItems: "center" }}>اطبع ملصقات الأسعار الجديدة</Link></div>
       <div className="note" style={{ marginBottom: 12 }}>عند استلام صنف سوبر ماركت بتكلفة مختلفة، يتحرك سعر الرف بنفس النسبة ليبقى نفس هامش الربح (إذا نزلت التكلفة بعرض من المورد، ينزل السعر). {auto ? "السعر الجديد يُطبَّق تلقائياً" : "السعر الجديد ينتظر موافقتك هنا"} — من <Link href="/settings">الإعدادات</Link>.{ref ? <> عارض {ref} فقط — <Link href="/prices/changes">اعرض الكل</Link></> : null}</div>
-      {pend.length > 0 && <div className="card" style={{ overflowX: "auto", borderColor: "var(--y)" }}><h2>مستنية موافقتك</h2><table>{head}<tbody>{pend.map(row)}</tbody></table></div>}
+      {pend.length > 0 && <div className="card" style={{ overflowX: "auto", borderColor: "var(--y)" }}><h2>في انتظار موافقتك</h2><table>{head}<tbody>{pend.map(row)}</tbody></table></div>}
       <div className="card" style={{ overflowX: "auto" }}>
         <h2>آخر التغييرات</h2>
         <table>{head}<tbody>{done.map(row)}{!done.length && <tr><td colSpan={6} className="muted">لا يوجد شيء بعد</td></tr>}</tbody></table>

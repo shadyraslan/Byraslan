@@ -41,7 +41,7 @@ export default function Salary() {
             {bal.advances.map((a) => (
               <View key={a.id} style={{ backgroundColor: C.ySoft, borderRadius: 12, padding: 10 }}>
                 <T b>سلفة {money(a.amount)} — تم سداد {money(a.paid)}</T>
-                <T style={{ color: C.mid, fontSize: 13 }}>القسط {money(a.monthly)}{a.next ? ` · الجاي مع مرتب ${a.next.slice(0, 7)}` : ""}</T>
+                <T style={{ color: C.mid, fontSize: 13 }}>القسط {money(a.monthly)}{a.next ? ` · القادم مع مرتب ${a.next.slice(0, 7)}` : ""}</T>
               </View>
             ))}
             {!!bal.purchases && Number(bal.purchases.total) > 0 && (

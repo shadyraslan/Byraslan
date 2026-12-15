@@ -30,7 +30,7 @@ export default function CompBox({ saleId, orderId, customerId, shiftClient, open
     setBusy(false);
     if (error) return setMsg({ ok: false, t: error.message.replace(/^.*?ERROR:\s*/, "") });
     const d = data as { value: number; order?: number; balance?: number };
-    const t = kind === "money" ? `تم تسجيل تعويض ${d.value} ج${method === "balance" ? ` — رصيد العميل بقى ${d.balance} ج` : method === "cash" ? " — طلّعهم من الدرج للعميل" : " — حوّلهم للعميل"}` : d.order ? `تم إنشاء طلب ${kind === "gift" ? "هدية" : "تعويض"} #${d.order} ببلاش (قيمته ${d.value} ج) — سيُجهَّز ويُوصَّل عادي` : `تمت الإضافة على الطلب مجاناً (قيمته ${d.value} ج)`;
+    const t = kind === "money" ? `تم تسجيل تعويض ${d.value} ج${method === "balance" ? ` — أصبح رصيد العميل ${d.balance} ج` : method === "cash" ? " — طلّعهم من الدرج للعميل" : " — حوّلهم للعميل"}` : d.order ? `تم إنشاء طلب ${kind === "gift" ? "هدية" : "تعويض"} #${d.order} ببلاش (قيمته ${d.value} ج) — سيُجهَّز ويُوصَّل عادي` : `تمت الإضافة على الطلب مجاناً (قيمته ${d.value} ج)`;
     setMsg({ ok: true, t }); setAmt(""); setWhy(""); setLines([]); onDone?.(t);
   };
   const found = q.trim() ? items.filter((i) => i.name.includes(q.trim())).slice(0, 8) : [];
@@ -41,7 +41,7 @@ export default function CompBox({ saleId, orderId, customerId, shiftClient, open
         <div className="row">
           <label className="fld">المبلغ<input value={amt} onChange={(e) => setAmt(e.target.value)} inputMode="decimal" dir="ltr" style={{ width: 100 }} /></label>
           <label className="fld">طريقة وصوله للعميل<select value={method} onChange={(e) => setMethod(e.target.value)}>
-            <option value="balance">رصيد على حسابه (يتخصم من الجاي)</option>
+            <option value="balance">رصيد على حسابه (يُخصم من القادم)</option>
             {shiftClient && <option value="cash">كاش من الدرج الآن</option>}
             <option value="instapay">إنستاباي</option><option value="wallet">محفظة</option>
           </select></label>

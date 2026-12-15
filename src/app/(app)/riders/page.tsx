@@ -44,7 +44,7 @@ export default async function Riders({ searchParams }: { searchParams: Promise<{
       )}
       <div className="card" style={{ overflowX: "auto" }}>
         <table>
-          <thead><tr><th>الطيار</th><th>النوع</th><th>الفرع</th><th>معاه كاش</th><th>طلبات مستنية</th><th>سلّم آخر 7 أيام</th><th></th></tr></thead>
+          <thead><tr><th>الطيار</th><th>النوع</th><th>الفرع</th><th>معاه كاش</th><th>طلبات في الانتظار</th><th>سلّم آخر 7 أيام</th><th></th></tr></thead>
           <tbody>{R.map((r) => {
             const open = Cs.filter((c) => c.rider_id === r.id && !c.settled_at);
             const done = Cs.filter((c) => c.rider_id === r.id && c.settled_at);

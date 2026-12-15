@@ -39,7 +39,7 @@ export default async function Ledger({ searchParams }: { searchParams: Promise<{
         {t !== "customer" ? <label className="fld" style={{ flex: 1 }}>الطرف<select name="id" defaultValue={id}>{P.map((p) => <option key={String(p.id)} value={String(p.id)}>{p.name}</option>)}</select></label>
           : <label className="fld" style={{ flex: 1 }}>رقم العميل (من صفحة العملاء)<input name="id" defaultValue={id} dir="ltr" /></label>}
         <label className="fld">من<input type="date" name="from" defaultValue={from} /></label>
-        <label className="fld">لحد<input type="date" name="to" defaultValue={to} /></label>
+        <label className="fld">حتى<input type="date" name="to" defaultValue={to} /></label>
         <button className="btn pri">اعرض</button>
       </form>
       {error && <div className="badmsg">{error.message}</div>}

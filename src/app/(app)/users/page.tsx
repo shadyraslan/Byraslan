@@ -65,7 +65,7 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
                     <form key={g.perm} action={revoke} style={{ display: "inline" }}>
                       <input type="hidden" name="user_id" value={u.id} /><input type="hidden" name="perm" value={g.perm} />
                       <span className="pill" style={g.paused ? { opacity: 0.55, textDecoration: "line-through" } : undefined} title={g.paused ? "موقوفة" : ""}>
-                        {g.paused ? "⏸ " : ""}{(perms ?? []).find((p) => p.id === g.perm)?.label ?? g.perm}{g.until ? ` — لحد ${g.until}` : ""}
+                        {g.paused ? "⏸ " : ""}{(perms ?? []).find((p) => p.id === g.perm)?.label ?? g.perm}{g.until ? ` — حتى ${g.until}` : ""}
                         {edit && <button className="btn" formAction={pauseGrants} name="pause" value={g.paused ? "0" : "1"} title={g.paused ? "رجّعها" : "وقّفها من غير ما تتسحب"} style={{ height: 22, padding: "0 6px", textDecoration: "none" }}>{g.paused ? "▶" : "⏸"}</button>}
                         {edit && <button className="btn" style={{ height: 22, padding: "0 6px" }} title="اسحبها">×</button>}
                       </span>

@@ -38,7 +38,7 @@ export default async function Returns({ searchParams }: { searchParams: Promise<
       <div className="top"><h1>مرتجعات الكاشير</h1></div>
       <form className="row" style={{ marginBottom: 10 }}>
         <label className="fld">من<input type="date" name="from" defaultValue={from} /></label>
-        <label className="fld">لحد<input type="date" name="to" defaultValue={to} /></label>
+        <label className="fld">حتى<input type="date" name="to" defaultValue={to} /></label>
         <label className="fld">الفرع<select name="loc" defaultValue={sp.loc ?? ""}><option value="">كل الفروع</option>{(locs ?? []).map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
         <button className="btn">اعرض</button>
       </form>
@@ -67,8 +67,8 @@ export default async function Returns({ searchParams }: { searchParams: Promise<
       {can(me, "pos.return") && <div style={{ marginTop: 10 }}><ReturnBox /></div>}
       <div className="muted" style={{ marginTop: 8, fontSize: 13 }}>صلاحية «مرتجع فاتورة كاشير» تُمنح من صفحة الصلاحيات لأي شخص، بحد أقصى للمبلغ في المرة وتاريخ انتهاء. من لديه الصلاحية يجد زر «مرتجع» في الكاشير.</div>
       {can(me, "settings.edit")
-        ? <form action={saveDays} className="card row" style={{ alignItems: "end", marginTop: 8 }}><label className="fld">المرتجع مسموح لحد (يوم من الفاتورة)<input name="days" type="number" min={0} defaultValue={(cfg?.value as { max_days?: number } | null)?.max_days ?? 14} style={{ width: 90 }} /></label><button className="btn">حفظ</button></form>
-        : <div className="muted" style={{ fontSize: 13 }}>المرتجع مسموح لحد {(cfg?.value as { max_days?: number } | null)?.max_days ?? 14} يوم من الفاتورة.</div>}
+        ? <form action={saveDays} className="card row" style={{ alignItems: "end", marginTop: 8 }}><label className="fld">المرتجع مسموح حتى (يوم من الفاتورة)<input name="days" type="number" min={0} defaultValue={(cfg?.value as { max_days?: number } | null)?.max_days ?? 14} style={{ width: 90 }} /></label><button className="btn">حفظ</button></form>
+        : <div className="muted" style={{ fontSize: 13 }}>المرتجع مسموح حتى {(cfg?.value as { max_days?: number } | null)?.max_days ?? 14} يوم من الفاتورة.</div>}
     </>
   );
 }

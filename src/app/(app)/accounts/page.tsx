@@ -32,7 +32,7 @@ export default async function Accounts({ searchParams }: { searchParams: Promise
       <Tabs cur="/accounts" />
       <form className="card row">
         <label className="fld">من<input type="date" name="from" defaultValue={from} /></label>
-        <label className="fld">لحد<input type="date" name="to" defaultValue={to} /></label>
+        <label className="fld">حتى<input type="date" name="to" defaultValue={to} /></label>
         <button className="btn pri">اعرض</button>
       </form>
       <div className="kpis">

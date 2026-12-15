@@ -11,7 +11,7 @@ export default function ChangeForm() {
   const [err, setErr] = useState(""); const [busy, setBusy] = useState(false);
   async function submit(e: React.FormEvent) {
     e.preventDefault(); setErr("");
-    if (weak(a)) return setErr("الرقم السري لازم يبقى ٦ حروف أو أرقام على الأقل، ومايبقاش متسلسل (123456) ولا متكرر (111111)");
+    if (weak(a)) return setErr("الرقم السري يجب أن يكون ٦ حروف أو أرقام على الأقل، وغير متسلسل (123456) ولا متكرر (111111)");
     if (a !== b) return setErr("الرقمان غير متطابقين");
     setBusy(true);
     const sb = supabaseBrowser();

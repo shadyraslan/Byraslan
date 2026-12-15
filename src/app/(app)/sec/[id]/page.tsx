@@ -54,7 +54,7 @@ export default async function Section({ params }: { params: Promise<{ id: string
         {id === "orders" && <>
           <K href="/orders" label="طلبات مفتوحة الآن" v={n("open")} warn />
           <K href="/orders" label="طلبات اليوم" v={n("today")} sub={`${money(n("today_value"))} ج`} />
-          <K href="/bookings" label="حجوزات اليوم" v={n("bookings_today")} sub={`${n("bookings_next")} حجز جاي`} />
+          <K href="/bookings" label="حجوزات اليوم" v={n("bookings_today")} sub={`${n("bookings_next")} حجز قادم`} />
           <K href="/cs" label="عملاء مستنيين رد" v={n("tickets")} warn />
           <K href="/complaints" label="شكاوى مفتوحة" v={n("complaints")} warn />
         </>}
@@ -64,7 +64,7 @@ export default async function Section({ params }: { params: Promise<{ id: string
           <K href="/sales" label="ورديات مفتوحة" v={n("open_shifts")} />
           <K href="/offers" label="عروض شغالة" v={n("promos")} />
           <K href="/offers/campaigns" label="مهرجانات شغالة" v={n("campaigns_live")} />
-          <K href="/offers/campaigns" label="مهرجانات مستنية اعتماد" v={n("campaigns_pending")} warn />
+          <K href="/offers/campaigns" label="مهرجانات في انتظار الاعتماد" v={n("campaigns_pending")} warn />
           <K href="/offers/campaigns" label="ملصقات تتعلّق أو تتشال" v={n("labels_todo")} warn />
         </>}
         {id === "factory" && <>
@@ -78,13 +78,13 @@ export default async function Section({ params }: { params: Promise<{ id: string
         {id === "purchasing" && <>
           <K href="/purchasing" label="أوامر توريد مفتوحة" v={n("po_open")} />
           <K href="/purchasing" label="استلامات آخر 7 أيام" v={n("receipts_week")} />
-          <K href="/overrides" label="تجاوزات مستنية" v={n("overrides")} warn />
+          <K href="/overrides" label="تجاوزات في الانتظار" v={n("overrides")} warn />
           <K href="/purchasing/suppliers" label="الموردين" v={n("suppliers")} />
         </>}
         {id === "accounts" && <>
           <K href="/accounts" label="مبيعات الشهر" v={`${money(n("sales_month"))} ج`} />
           <K href="/accounts/expenses" label="مصروفات الشهر" v={`${money(n("exp_month"))} ج`} />
-          <K href="/accounts/expenses" label="مصروفات مستنية موافقة" v={n("exp_pending")} warn />
+          <K href="/accounts/expenses" label="مصروفات في انتظار الموافقة" v={n("exp_pending")} warn />
           <K href="/accounts/suppliers" label="علينا للموردين" v={`${money(n("payables"))} ج`} />
         </>}
         {id === "items" && <>
@@ -97,16 +97,16 @@ export default async function Section({ params }: { params: Promise<{ id: string
           <K href="/hr" label="داخل العمل الآن" v={n("present")} sub={`من ${n("staff")} موظف`} />
           <K href="/hr" label="حضروا اليوم" v={n("came_today")} />
           <K href="/hr" label="حضور في انتظار الموافقة" v={n("att_pending")} warn />
-          <K href="/hr/leaves" label="إجازات وسلف مستنية" v={n("leaves_pending")} warn />
-          <K href="/hr/shifts" label="أذون مستنية" v={n("permits_pending")} warn />
-          <K href="/hr/requests" label="أوراق واعتراضات مستنية" v={n("docs_pending") + n("disputes")} warn />
+          <K href="/hr/leaves" label="إجازات وسلف في الانتظار" v={n("leaves_pending")} warn />
+          <K href="/hr/shifts" label="أذون في الانتظار" v={n("permits_pending")} warn />
+          <K href="/hr/requests" label="أوراق واعتراضات في الانتظار" v={n("docs_pending") + n("disputes")} warn />
           <K href="/hr/penalties" label="جزاءات لم تُؤكَّد بعد" v={n("penalties_open")} warn />
           <K href="/hr/staffdocs" label="شهادات انتهت أو قاربت" v={n("docs_bad")} warn />
           <K href="/hr/presence" label="تأكيد تواجد فائت اليوم" v={n("presence_missed")} warn />
           <K href="/hr/assets" label="عهد عينية مع الموظفين" v={n("assets_out")} />
         </>}
         {id === "partner" && <>
-          <K href="/partner" label="ملفات مستنية اعتماد" v={n("drafts")} warn />
+          <K href="/partner" label="ملفات في انتظار الاعتماد" v={n("drafts")} warn />
           <K href="/partner" label="أسعار محتاجة مراجعة" v={n("review")} warn />
           <K href="/partner/dispatch" label="طلبات قيد التحضير" v={n("preparing")} />
           <K href="/partner/dispatch" label="جاهزة للكابتن" v={n("ready")} />

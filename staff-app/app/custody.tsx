@@ -109,7 +109,7 @@ export default function Custody() {
             </>}
             <Input value={note} onChangeText={setNote} placeholder={mode === "spend" ? "التفاصيل (مثلاً: بنزين العربية 3)" : "سلّمت لمين؟"} />
             <View style={{ flexDirection: "row", gap: 8 }}><Btn y title="سجّل" onPress={submit} busy={busy} style={{ flex: 1 }} /><Btn outline title="إلغاء" onPress={() => { setMode(null); reset(); }} /></View>
-            {mode === "spend" && <T style={{ color: C.mid, fontSize: 12.5 }}>لحد {money(d?.limit)} يُخصم مباشرة، وما يزيد عن ذلك ينتظر الموافقة.</T>}
+            {mode === "spend" && <T style={{ color: C.mid, fontSize: 12.5 }}>حتى {money(d?.limit)} يُخصم مباشرة، وما يزيد عن ذلك ينتظر الموافقة.</T>}
           </Card>
         )}
         <Err t={err} /><Ok t={ok} />

@@ -70,7 +70,7 @@ export default function PointsScreen() {
               <Card title="كيف تعمل">
                 <T style={{ fontSize: 13 }}>• كل {p.earn_per} ج = نقطة{p.tier === "vip" ? ` (وإنت VIP × ${p.vip_mult})` : ""} — تُضاف عند وصول الطلب إليك</T>
                 <T style={{ fontSize: 13 }}>• النقطة بـ {p.point_value} ج، وتستبدل من أول {p.min_redeem} نقطة في صفحة تأكيد الطلب</T>
-                <T style={{ fontSize: 13 }}>• تقدر تدفع بالنقاط لحد {p.max_pct}% من الطلب</T>
+                <T style={{ fontSize: 13 }}>• يمكنك الدفع بالنقاط حتى {p.max_pct}% من الطلب</T>
                 <T style={{ fontSize: 13 }}>• النقاط تنتهي بعد {p.expire_months} شهور، والأقدم يُصرف أولاً</T>
               </Card>
               <Card title="التاريخ">

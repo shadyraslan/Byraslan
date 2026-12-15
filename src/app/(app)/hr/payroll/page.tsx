@@ -7,7 +7,7 @@ import { adjustCancel, payrollAdjust, payrollApprove, payrollBack, payrollCalc, 
 
 type Line = { id: number; payslip_id: number; kind: string; code: string; label: string; amount: number; reason: string | null };
 type Slip = { id: number; user_id: string; gross: number; deductions: number; net: number; summary: Record<string, number | string>; received_at: string | null };
-const ST: Record<string, string> = { draft: "مسودة", sent: "مستنية الاعتماد", approved: "تم الاعتماد ✅" };
+const ST: Record<string, string> = { draft: "مسودة", sent: "في انتظار الاعتماد", approved: "تم الاعتماد ✅" };
 const f = (n: number) => Math.round(Number(n)).toLocaleString("en");
 const cairoMonth = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo", year: "numeric", month: "2-digit" }).format(new Date());
 
@@ -91,7 +91,7 @@ export default async function Payroll({ searchParams }: { searchParams: Promise<
                 </tr>
               ))}</tbody>
             </table>
-            <div className="muted">الحساب لحد {String(slips[0].summary.upto)} — الأيام التي ليس بها حضور ولا إجازة موافق عليها تُحسب غياباً.</div>
+            <div className="muted">الحساب حتى {String(slips[0].summary.upto)} — الأيام التي ليس بها حضور ولا إجازة موافق عليها تُحسب غياباً.</div>
           </div>
         </>
       )}

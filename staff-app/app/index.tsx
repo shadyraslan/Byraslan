@@ -56,7 +56,7 @@ export default function Home() {
             <T b style={{ color: isIn ? C.white : C.black, fontSize: 18, marginTop: 6, textAlign: "center" }}>{isIn ? "انصراف" : "حضور"}</T>
           </Pressable>
           {h.last?.status === "pending" && <Badge kind="wait" t="آخر تسجيل في انتظار موافقة المدير" />}
-          {(h.shift_today || h.shift_tomorrow) && <T style={{ color: C.mid, fontSize: 13, textAlign: "center" }}>{[h.shift_today && `اليوم: ${shiftLine(h.shift_today)}`, h.shift_tomorrow && `بكره: ${shiftLine(h.shift_tomorrow)}`].filter(Boolean).join("  ·  ")}</T>}
+          {(h.shift_today || h.shift_tomorrow) && <T style={{ color: C.mid, fontSize: 13, textAlign: "center" }}>{[h.shift_today && `اليوم: ${shiftLine(h.shift_today)}`, h.shift_tomorrow && `غداً: ${shiftLine(h.shift_tomorrow)}`].filter(Boolean).join("  ·  ")}</T>}
         </Card>
         <Presence />
         {!!h.today.length && (

@@ -33,7 +33,7 @@ export default function OrderFix({ order, status, customerId, lines, shiftClient
     const { data, error } = await sb.rpc("order_return", { p_id: order, p_lines: ls, p_reason: why, p_method: method, p_shift_client: shiftClient ?? null });
     setBusy(false); if (error) return err(error);
     const d = data as { total: number; balance: number };
-    const t = `تم تسجيل المرتجع ${d.total} ج — ${method === "balance" ? `رصيد العميل بقى ${d.balance} ج` : method === "cash" ? "طلّعهم من الدرج للعميل" : method === "credit" ? "خُصمت من حسابه الآجل" : "حوّلهم للعميل"}`;
+    const t = `تم تسجيل المرتجع ${d.total} ج — ${method === "balance" ? `أصبح رصيد العميل ${d.balance} ج` : method === "cash" ? "طلّعهم من الدرج للعميل" : method === "credit" ? "خُصمت من حسابه الآجل" : "حوّلهم للعميل"}`;
     setMsg({ ok: true, t }); setWhy(""); setRet({}); onDone(t);
   };
   const found = q.trim() ? items.filter((i) => i.name.includes(q.trim())).slice(0, 8) : [];

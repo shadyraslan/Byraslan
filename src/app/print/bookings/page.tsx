@@ -117,7 +117,7 @@ export default async function BookingsPrint({ searchParams }: { searchParams: Pr
       </div>
       <div className="hd">
         <div><h1>{type === "sum" ? "تجهيز الحجوزات — إجمالي" : "تجهيز الحجوزات — تفصيلي"}</h1>
-          <div className="sub">يوم التسليم: <b>{period}</b> · {branchName}{sp.slot ? ` · ميعاد ${sp.slot}` : ""}{famName ? ` · ${famName}` : ""}</div></div>
+          <div className="sub">يوم التسليم: <b>{period}</b> · {branchName}{sp.slot ? ` · موعد ${sp.slot}` : ""}{famName ? ` · ${famName}` : ""}</div></div>
         <div className="meta">تمت طباعة {printed}<br />{me?.name ?? ""}</div>
       </div>
       <div className="sum">

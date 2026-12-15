@@ -80,7 +80,7 @@ export default async function GL({ searchParams }: { searchParams: Promise<{ t?:
           <tr style={{ background: "var(--sunk)" }}><td><b>المصروفات</b></td><td><b><N v={X} /></b></td></tr>{lines(sec("5"))}
           <tr style={{ background: "var(--sunk)" }}><td><b>صافي الربح</b></td><td><b><N v={R - X} /></b></td></tr>
         </tbody></table>
-        <div className="muted" style={{ fontSize: 12.5, marginTop: 8 }}>من {from} لحد {to}. الإيرادات بعد المرتجعات والخصومات (سطورها بالسالب).</div>
+        <div className="muted" style={{ fontSize: 12.5, marginTop: 8 }}>من {from} حتى {to}. الإيرادات بعد المرتجعات والخصومات (سطورها بالسالب).</div>
       </div>
     );
   }
@@ -205,7 +205,7 @@ export default async function GL({ searchParams }: { searchParams: Promise<{ t?:
           </tbody></table>
         </div>
         <form action={rebuild} className="card row" style={{ alignItems: "end", gap: 8 }}>
-          <label className="fld">إعادة بناء القيود من<input type="date" name="from" /></label><label className="fld">لحد<input type="date" name="to" /></label>
+          <label className="fld">إعادة بناء القيود من<input type="date" name="from" /></label><label className="fld">حتى<input type="date" name="to" /></label>
           <button className="btn ghost">أعد البناء (الشهور المفتوحة فقط)</button>
         </form>
       </>
@@ -222,7 +222,7 @@ export default async function GL({ searchParams }: { searchParams: Promise<{ t?:
         <form className="card row" style={{ alignItems: "end", gap: 8, flexWrap: "wrap" }}>
           <input type="hidden" name="t" value={t} />{sp.acc && <input type="hidden" name="acc" value={sp.acc} />}
           {t !== "bs" && <label className="fld">من<input type="date" name="from" defaultValue={from} /></label>}
-          <label className="fld">{t === "bs" ? "في يوم" : "لحد"}<input type="date" name="to" defaultValue={to} /></label>
+          <label className="fld">{t === "bs" ? "في يوم" : "حتى"}<input type="date" name="to" defaultValue={to} /></label>
           <label className="fld">الفرع<select name="loc" defaultValue={sp.loc ?? ""}><option value="">كل الشركة</option>{(locs ?? []).map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
           <button className="btn pri">اعرض</button>
         </form>

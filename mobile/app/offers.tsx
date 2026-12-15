@@ -27,7 +27,7 @@ export default function Offers() {
         )}
         <View style={{ backgroundColor: C.y, borderRadius: 18, padding: 16, gap: 2 }}>
           <T w="x">🎟️ كود RASLAN10</T>
-          <T style={{ fontSize: 12.5 }}>خصم 10% على الطلب فوق 200 ج (لحد 50 ج) — اكتبه في السلة</T>
+          <T style={{ fontSize: 12.5 }}>خصم 10% على الطلب فوق 200 ج (حتى 50 ج) — اكتبه في السلة</T>
         </View>
         {camps.map((c) => {
           const items = c.items.map((ci) => { const m = (menu ?? []).find((x) => x.item_id === ci.item_id); return m ? { ...m, old_price: ci.old ?? m.old_price, pct: ci.old ? Math.round((1 - ci.price / ci.old) * 100) : m.pct } : null; }).filter((x): x is NonNullable<typeof x> => !!x);
@@ -37,7 +37,7 @@ export default function Offers() {
               <View style={{ backgroundColor: c.color, borderRadius: 18, padding: 16, gap: 2 }}>
                 <T w="x" style={{ color: "#fff", fontSize: 18 }}>{c.name}</T>
                 {!!c.subtitle && <T style={{ color: "#fff" }}>{c.subtitle}</T>}
-                <T style={{ color: "#fff", fontSize: 12, opacity: 0.9 }}>لحد {new Date(c.ends_at).toLocaleDateString("ar-EG", { day: "numeric", month: "long" })}</T>
+                <T style={{ color: "#fff", fontSize: 12, opacity: 0.9 }}>حتى {new Date(c.ends_at).toLocaleDateString("ar-EG", { day: "numeric", month: "long" })}</T>
               </View>
               <Grid items={items} />
             </View>

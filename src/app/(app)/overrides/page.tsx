@@ -42,7 +42,7 @@ export default async function Overrides() {
     <>
       <div className="top"><h1>التجاوزات</h1></div>
       <Tabs cur="/overrides" />
-      <h2>مستنية قرار ({pend.length})</h2>
+      <h2>في انتظار القرار ({pend.length})</h2>
       {pend.map((r) => <Item key={r.id} r={r} />)}
       {!pend.length && <div className="card muted">لا توجد طلبات في الانتظار</div>}
       <h2 style={{ marginTop: 16 }}>السجل</h2>

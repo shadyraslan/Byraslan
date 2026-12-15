@@ -45,7 +45,7 @@ export default async function Campaign({ params, searchParams }: { params: Promi
       {sp.ok && <div className="okmsg">{sp.ok}</div>}
       <div className="kpis">
         <div className="kpi" style={{ borderColor: c.color }}><span>الحالة</span><b style={{ fontSize: 16 }}>{ST[c.status]}</b></div>
-        <div className="kpi"><span>المدة</span><b style={{ fontSize: 15 }}>{d(c.starts_at)}</b><small>لحد {d(c.ends_at)}</small></div>
+        <div className="kpi"><span>المدة</span><b style={{ fontSize: 15 }}>{d(c.starts_at)}</b><small>حتى {d(c.ends_at)}</small></div>
         <div className="kpi"><span>الأصناف</span><b className="num">{v.items.length}</b><small>أقصى خصم {v.max_pct}%</small></div>
         <div className="kpi"><span>القنوات</span><b style={{ fontSize: 15 }}>{c.channels.map((x) => (x === "direct" ? "الكاشير" : "التطبيق")).join(" + ")}</b></div>
       </div>

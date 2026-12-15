@@ -24,7 +24,7 @@ export default function NewPo({ suppliers, items, locs }: { suppliers: { id: num
       <div className="row">
         <label className="fld">المورد<select value={sup} onChange={(e) => setSup(Number(e.target.value))}><option value={0}>—</option>{suppliers.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
         <label className="fld">مكان التوصيل<select value={loc} onChange={(e) => setLoc(e.target.value)}>{locs.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
-        <label className="fld">ميعاد الوصول<input type="date" value={exp} onChange={(e) => setExp(e.target.value)} /></label>
+        <label className="fld">موعد الوصول<input type="date" value={exp} onChange={(e) => setExp(e.target.value)} /></label>
         <label className="fld" style={{ flex: "1 1 200px" }}>ملاحظة<input value={note} onChange={(e) => setNote(e.target.value)} /></label>
       </div>
       {lines.map((l, i) => (

@@ -52,7 +52,7 @@ export default async function Custody({ searchParams }: { searchParams: Promise<
         </form>
       )}
       <div className="card" style={{ overflowX: "auto" }}>
-        <h2>مصروفات مستنية موافقة ({spends.length})</h2>
+        <h2>مصروفات في انتظار الموافقة ({spends.length})</h2>
         <table><tbody>{spends.map((m) => (
           <tr key={m.id}>
             <td><b>{PN.get(m.user_id)}</b><div className="muted">#{m.no} · {d(m.at)}</div></td>

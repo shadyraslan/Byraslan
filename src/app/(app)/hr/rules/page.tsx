@@ -44,7 +44,7 @@ export default async function Rules({ searchParams }: { searchParams: Promise<{ 
           <label className="fld">شرائح خصم الانصراف المبكر — كل سطر: من-إلى دقيقة = كم يوم
             <textarea name="early_tiers" rows={3} dir="ltr" defaultValue={(p.early_tiers ?? []).map((t) => `${t.from}-${t.to}=${t.days}`).join("\n")} style={{ maxWidth: 260 }} />
           </label>
-          <label className="row" style={{ gap: 8, marginTop: 8 }}><input type="checkbox" name="short" defaultChecked={p.shortage_to_payroll !== false} style={{ width: 22, height: 22 }} /> عجز العهدة يتخصم من المرتب لوحده</label>
+          <label className="row" style={{ gap: 8, marginTop: 8 }}><input type="checkbox" name="short" defaultChecked={p.shortage_to_payroll !== false} style={{ width: 22, height: 22 }} /> عجز العهدة يُخصم من المرتب تلقائياً</label>
         </div>
         <div className="card">
           <h2>التأمينات والضريبة</h2>
@@ -54,7 +54,7 @@ export default async function Rules({ searchParams }: { searchParams: Promise<{ 
             <F n="tax_exempt" l="الإعفاء الشخصي في السنة" v={p.tax_exempt} w={110} />
           </div>
           <div className="row">
-            <label className="fld">شرايح الضريبة السنوية — كل سطر: لحد = النسبة (والأخير: فوق = النسبة)
+            <label className="fld">شرائح الضريبة السنوية — كل سطر: حتى = النسبة (والأخير: أعلى من = النسبة)
               <textarea name="brackets" rows={7} dir="ltr" defaultValue={(p.tax_brackets ?? []).map(([u, r]) => `${u ?? "فوق"}=${r}`).join("\n")} style={{ width: 240 }} />
             </label>
             <label className="fld">فقدان الشرائح للدخل المرتفع — كل سطر: الدخل أعلى من = يفقد كم شريحة
@@ -71,15 +71,15 @@ export default async function Rules({ searchParams }: { searchParams: Promise<{ 
             <F n="sick" l="الإجازة المرضية تُدفع %" v={lv.sick_pay_pct} />
             <F n="max_salaries" l="أقصى سلفة = كم مرتب" v={ad.max_salaries} />
             <F n="max_inst" l="أقصى عدد أقساط" v={ad.max_installments} />
-            <F n="spend_limit" l="مصروف العهدة من غير موافقة لحد (ج)" v={cu.spend_limit} />
+            <F n="spend_limit" l="مصروف العهدة بدون موافقة حتى (ج)" v={cu.spend_limit} />
           </div>
           <div className="muted">السلفة التي تتجاوز "كم مرتب" تحتاج موافقة المالك. حد موافقة كل مدير على السلف والعهد والمكافآت يُحدَّد من صلاحياته في شاشة الموظفين.</div>
         </div>
         <div className="card">
           <h2>الورديات والأذون ومشتريات الموظفين</h2>
           <div className="row" style={{ alignItems: "end" }}>
-            <label className="fld">وردية اليوم تتحدد لحد الساعة (يوم قبلها)<input type="time" name="cutoff" defaultValue={sh.cutoff ?? "20:00"} /></label>
-            <label className="row" style={{ gap: 6 }}><input type="checkbox" name="notify" defaultChecked={sh.notify !== false} style={{ width: 20, height: 20 }} /> إشعار وردية بكره لكل موظف</label>
+            <label className="fld">وردية اليوم تُحدَّد حتى الساعة (في اليوم السابق)<input type="time" name="cutoff" defaultValue={sh.cutoff ?? "20:00"} /></label>
+            <label className="row" style={{ gap: 6 }}><input type="checkbox" name="notify" defaultChecked={sh.notify !== false} style={{ width: 20, height: 20 }} /> إشعار وردية الغد لكل موظف</label>
             <F n="max_permits" l="أقصى أذون مدفوعة في الشهر (0 = مفتوح)" v={pm.max_paid_month ?? 0} />
             <label className="row" style={{ gap: 6 }}><input type="checkbox" name="credit_on" defaultChecked={sc.on !== false} style={{ width: 20, height: 20 }} /> البيع للموظفين بالآجل</label>
             <F n="credit_limit" l="حد الآجل لكل موظف في الشهر (ج)" v={sc.limit_month ?? 2000} />

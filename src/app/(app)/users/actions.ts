@@ -65,7 +65,7 @@ export async function removeStaff(fd: FormData) {
   const me = await getMe();
   if (!me?.isOwner) redirect(`/users?err=${encodeURIComponent("الحذف للمالك فقط")}`);
   const id = String(fd.get("id"));
-  if (id === me!.id) redirect(`/users?err=${encodeURIComponent("مينفعش تحذف حسابك")}`);
+  if (id === me!.id) redirect(`/users?err=${encodeURIComponent("لا يمكنك حذف حسابك")}`);
   const admin = supabaseAdmin();
   if (admin) await admin.auth.admin.updateUserById(id, { ban_duration: "876000h" });
   const db = admin ?? (await supabaseServer());

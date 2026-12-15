@@ -67,7 +67,7 @@ export default function MarketDispatch({ locs, home }: { locs: { id: string; nam
           {!L.length && <div className="card muted">لا توجد طلبات فيها أصناف سوبر ماركت الآن. الحجوزات تظهر هنا من وقت تجهيزها (قبل موعدها بـ٣ ساعات).</div>}
           {L.some(done) && (
             <details className="card" style={{ margin: 0 }}>
-              <summary><b>✓ طلبات مكتملة ({L.filter(done).length})</b> <span className="muted" style={{ fontSize: 12 }}>مستنية الكاشير يستلمها</span></summary>
+              <summary><b>✓ طلبات مكتملة ({L.filter(done).length})</b> <span className="muted" style={{ fontSize: 12 }}>في انتظار استلام الكاشير</span></summary>
               <div style={{ display: "grid", gap: 6, marginTop: 6 }}>
                 {L.filter(done).map((x) => <button key={x.id} className="btn" style={{ justifyContent: "space-between", display: "flex", height: "auto", padding: "6px 10px" }} onClick={() => { setCur(x.id); setMsg(null); }}><b className="num">#{x.no}</b><span>{x.customer}</span></button>)}
               </div>

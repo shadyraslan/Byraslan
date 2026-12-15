@@ -108,7 +108,7 @@ export default async function Offers({ searchParams }: { searchParams: Promise<{
             <label className="fld">يُطبَّق<select name="mode" defaultValue={cur ? (cur.auto ? "auto" : "code") : "code"}><option value="code">ببروموكود</option><option value="auto">تلقائي على كل فاتورة</option></select></label>
             <label className="fld">الكود (فارغ = يُنشأ تلقائياً)<input name="code" dir="ltr" defaultValue={cur?.code ?? ""} style={{ textTransform: "uppercase", width: 130 }} /></label>
             <label className="fld">من<input type="datetime-local" name="starts" defaultValue={local(cur?.starts_at ?? null)} /></label>
-            <label className="fld">لحد<input type="datetime-local" name="ends" defaultValue={local(cur?.ends_at ?? null)} /></label>
+            <label className="fld">حتى<input type="datetime-local" name="ends" defaultValue={local(cur?.ends_at ?? null)} /></label>
             <label className="fld">عدد مرات كلي<input name="max_uses" inputMode="numeric" dir="ltr" defaultValue={cur?.max_uses ?? ""} style={{ width: 80 }} /></label>
             <label className="fld">لكل عميل<input name="max_per" inputMode="numeric" dir="ltr" defaultValue={cur?.max_per_customer ?? ""} style={{ width: 80 }} /></label>
           </div>
@@ -180,7 +180,7 @@ export default async function Offers({ searchParams }: { searchParams: Promise<{
           </div>
           <div className="row">
             <label className="fld">من<input type="datetime-local" name="starts" defaultValue={local(ocur?.starts_at ?? null)} /></label>
-            <label className="fld">لحد<input type="datetime-local" name="ends" defaultValue={local(ocur?.ends_at ?? null)} /></label>
+            <label className="fld">حتى<input type="datetime-local" name="ends" defaultValue={local(ocur?.ends_at ?? null)} /></label>
             <label className="fld">الترتيب<input name="sort" inputMode="numeric" dir="ltr" defaultValue={ocur?.sort ?? 0} style={{ width: 70 }} /></label>
             <label><input type="checkbox" name="active" defaultChecked={ocur ? ocur.active : true} /> شغال</label>
           </div>

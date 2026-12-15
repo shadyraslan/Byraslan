@@ -21,7 +21,7 @@ export default function BookingBox({ token, district, when, slot, canEdit, depos
     <div className="card" style={{ display: "grid", gap: 8, border: "2px solid #F5C800" }}>
       <b style={{ fontSize: 17 }}>📅 حجز يوم {new Date(when).toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long", timeZone: "Africa/Cairo" })} — الساعة {slot}</b>
       {deposit > 0 && <div>{depositPaid ? `✅ العربون ${deposit} ج تم دفعها` : `العربون المطلوب: ${deposit} ج`}</div>}
-      {canEdit && editUntil && <div className="muted">تقدر تعدّل لحد الساعة 12 بالليل — {new Date(new Date(editUntil).getTime() - 60000).toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long", timeZone: "Africa/Cairo" })}</div>}
+      {canEdit && editUntil && <div className="muted">يمكنك التعديل حتى الساعة 12 منتصف الليل — {new Date(new Date(editUntil).getTime() - 60000).toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long", timeZone: "Africa/Cairo" })}</div>}
       {canEdit ? (
         <div className="row" style={{ gap: 6 }}>
           <button className="btn" onClick={() => setOpen(open === "time" ? null : "time")}>🕒 غيّر الميعاد</button>

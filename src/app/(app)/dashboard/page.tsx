@@ -51,9 +51,9 @@ export default async function Home() {
         <K href="/orders" label="طلبات أونلاين مفتوحة" n={orders.count} warn />
         <K href="/bookings" label="حجوزات اليوم" n={books.count} />
         <K href="/cs" label="عملاء مستنيين رد" n={tickets.count} warn />
-        <K href="/accounts/expenses" label="مصروفات مستنية موافقتك" n={exps.count} warn />
-        <K href="/hr/leaves" label="إجازات وسلف مستنية" n={leaves.count} warn />
-        <K href="/hr/payroll" label="مرتبات مستنية الاعتماد" n={runs.count} warn />
+        <K href="/accounts/expenses" label="مصروفات في انتظار موافقتك" n={exps.count} warn />
+        <K href="/hr/leaves" label="إجازات وسلف في الانتظار" n={leaves.count} warn />
+        <K href="/hr/payroll" label="مرتبات في انتظار الاعتماد" n={runs.count} warn />
         <K href="/stock/count?s=submitted" label="جرد في انتظار اعتمادك" n={counts.count} warn />
         <K href="/partner" label="ملف شريك في انتظار الاعتماد" n={pups.count} warn />
         <K href="/cs/orders" label="عناوين بعيدة عن الفرع" n={farPins.count} warn />

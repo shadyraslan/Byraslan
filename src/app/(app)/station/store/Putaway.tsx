@@ -81,7 +81,7 @@ export default function Putaway({ boxes, stores, sections, items, log, waste }: 
         <Link className="b sm" href="/stock/stores">المخازن</Link>
       </div>
       <div className="chips">
-        <button className={`chip${tab === "boxes" ? " on" : ""}`} onClick={() => setTab("boxes")}>📦 علب مستنية <span className="n">{boxes.length}</span></button>
+        <button className={`chip${tab === "boxes" ? " on" : ""}`} onClick={() => setTab("boxes")}>📦 علب في الانتظار <span className="n">{boxes.length}</span></button>
         <button className={`chip${tab === "bulk" ? " on" : ""}`} onClick={() => setTab("bulk")}>⚖️ بالوزن من الأقسام{waste.length > 0 && <span className="n">{waste.length} هالك</span>}</button>
         <button className={`chip${tab === "log" ? " on" : ""}`} onClick={() => setTab("log")}>🕘 السجل</button>
       </div>
@@ -175,7 +175,7 @@ function Bulk({ sections, items, stores, to, say }: { sections: { id: string; na
           <button className={kind === "wip" ? "on" : ""} onClick={() => setKind("wip")}>⚙️ تحت التشغيل</button>
           <button className={kind === "waste" ? "on" : ""} onClick={() => setKind("waste")}>🗑 هالك</button>
         </div>
-        <label className="f">جاي من قسم
+        <label className="f">قادم من قسم
           <div className="chips" style={{ flexWrap: "wrap" }}>{sections.map((s) => <button key={s.id} className={`chip${sec === s.id ? " on" : ""}`} onClick={() => setSec(s.id)}>{s.name}</button>)}</div>
         </label>
         <label className="f">الصنف

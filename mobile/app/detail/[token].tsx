@@ -55,7 +55,7 @@ export default function Detail() {
           <View style={{ height: 1, backgroundColor: C.border }} />
           {!!Number(o.discount) && <Ln l="الخصم" v={`- ${money(Number(o.discount))}`} color={C.green} />}
           <Ln l="التوصيل" v={Number(o.fee) ? money(Number(o.fee)) : "مجاني"} />
-          <Ln l={o.total != null ? "الإجمالي" : "الإجمالي (لحد الوزن)"} v={money(orderTotal(o))} big />
+          <Ln l={o.total != null ? "الإجمالي" : "الإجمالي (حتى الوزن)"} v={money(orderTotal(o))} big />
         </Card>
         <Card title="إجراءات">
           {!["delivered", "cancelled"].includes(o.status) && <Act ic="🛵" bg={C.ySoft} t="تتبع الطلب" s="اعرف أين طلبك الآن" onPress={() => router.push(`/order/${token}`)} />}

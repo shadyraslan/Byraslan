@@ -55,7 +55,7 @@ export default async function BelowCost({ searchParams }: { searchParams: Promis
         <label className="fld">الفرع<select name="loc" defaultValue={loc ?? ""}><option value="">كل الفروع</option>{(L ?? []).map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
         {t === "now"
           ? <label className="fld">الفرق أكتر من<select name="min" defaultValue={String(min)}>{[0, 5, 10, 20, 50].map((v) => <option key={v} value={v}>{v ? `${v}%` : "أي فرق"}</option>)}</select></label>
-          : <><label className="fld">من<input type="date" name="from" defaultValue={from} /></label><label className="fld">لحد<input type="date" name="to" defaultValue={to} /></label></>}
+          : <><label className="fld">من<input type="date" name="from" defaultValue={from} /></label><label className="fld">حتى<input type="date" name="to" defaultValue={to} /></label></>}
         <button className="btn pri">اعرض</button>
       </form>
       {err && <div className="badmsg">{err}</div>}

@@ -29,7 +29,7 @@ export default async function Shifts({ searchParams }: { searchParams: Promise<{
       {rep?.error && <div className="badmsg">{rep.error.message}</div>}
       <div className="card" style={{ overflowX: "auto" }}>
         <table>
-          <thead><tr><th>الوردية</th><th>الموظف</th><th>الفرع</th><th>من</th><th>لحد</th><th>الكاش الذي معه</th><th></th></tr></thead>
+          <thead><tr><th>الوردية</th><th>الموظف</th><th>الفرع</th><th>من</th><th>حتى</th><th>الكاش الذي معه</th><th></th></tr></thead>
           <tbody>{(shifts ?? []).map((s) => (
             <tr key={s.id} style={id === s.id ? { background: "var(--sunk)" } : undefined}>
               <td className="num">#{s.id}</td><td>{P.get(s.cashier as string) ?? "—"}</td><td>{L.get(s.location_id as string) ?? s.location_id}</td>

@@ -194,7 +194,7 @@ export default function ProjectApp(d: Data) {
           </div>
 
           <div className="box">
-            <h3>المواعيد والاجتماعات {member && <button className="b sm" onClick={() => setSheet("event")}>＋ ميعاد</button>}</h3>
+            <h3>المواعيد والاجتماعات {member && <button className="b sm" onClick={() => setSheet("event")}>＋ موعد</button>}</h3>
             {evts.map((e) => (
               <div key={e.id} className="it" style={{ cursor: "default", opacity: new Date(e.starts) < new Date() ? 0.5 : 1 }}>
                 <span style={{ fontSize: 18 }}>📅</span>
@@ -354,7 +354,7 @@ function MsLine({ m }: { m: Ms }) {
     <div className="it" style={{ cursor: "default", flexWrap: "wrap" }}>
       <span style={{ fontSize: 20, color: m.reached_at ? "var(--good)" : late ? "var(--bad)" : "#d97706" }}>{m.reached_at ? "🏁" : "◆"}</span>
       <div className="sp" style={{ minWidth: 160 }}><div className="tt">{m.title}</div>
-        <div className="sub">{m.reached_at ? `تحقق ${when(m.reached_at)} — ${name(m.reached_by)}${m.note ? ` (${m.note})` : ""}` : `${m.due ? dd(m.due) : "من غير ميعاد"}${late ? " — متأخر" : ""}`}{phaseName(m.phase_id) ? ` — 📍 ${phaseName(m.phase_id)}` : ""}</div></div>
+        <div className="sub">{m.reached_at ? `تحقق ${when(m.reached_at)} — ${name(m.reached_by)}${m.note ? ` (${m.note})` : ""}` : `${m.due ? dd(m.due) : "بدون موعد"}${late ? " — متأخر" : ""}`}{phaseName(m.phase_id) ? ` — 📍 ${phaseName(m.phase_id)}` : ""}</div></div>
       {mgr && (m.reached_at
         ? <button className="b sm" onClick={() => act("milestone_reach", { p_id: m.id, p_reached: false, p_note: "" }, "أُعيد إلى غير متحقق")}>رجّعه</button>
         : <div className="row" style={{ flexWrap: "nowrap" }}><input placeholder="ملاحظة" value={note} onChange={(e) => setNote(e.target.value)} style={{ width: 120, minHeight: 34 }} />
@@ -390,7 +390,7 @@ function ItemSheet({ x, onClose }: { x: Del; onClose: () => void }) {
         <span className="sub">المسؤول</span>
         {mgr ? <select value={f.assignee} onChange={(e) => setF({ ...f, assignee: e.target.value })}><option value="">من غير مسؤول</option>{workers.map((m) => <option key={m.user_id} value={m.user_id}>{name(m.user_id)}</option>)}</select>
           : <span className="row">{x.assignee && <Av name={name(x.assignee)} size={26} />}{name(x.assignee) || "—"}</span>}
-        <span className="sub">آخر ميعاد</span>
+        <span className="sub">آخر موعد</span>
         {mgr ? <input type="date" value={f.due} onChange={(e) => setF({ ...f, due: e.target.value })} /> : <span className={isLate(x.due) && x.status !== "accepted" ? "tag bad" : ""}>{x.due ? dd(x.due) : "—"}</span>}
         {phases.length > 0 && <><span className="sub">المرحلة</span>
           {mgr ? <select value={f.phase} onChange={(e) => setF({ ...f, phase: e.target.value })}><option value="">من غير مرحلة</option>{phases.map((ph) => <option key={ph.id} value={ph.id}>{ph.name}</option>)}</select> : <span>{phaseName(x.phase_id) ?? "—"}</span>}</>}
@@ -459,13 +459,13 @@ function NewItem({ onClose }: { onClose: () => void }) {
   const save = (again: boolean) => act("deliverable_save", { p_id: null, p_project: p.id, p_title: f.title, p_details: f.details, p_assignee: f.assignee || null, p_due: f.due || null, p_sort: null, p_phase: f.phase ? Number(f.phase) : null }, "تمت الإضافة — ووصل إشعار للمسؤول",
     (id) => f.priority !== "normal" && act("deliverable_priority", { p_id: id, p_priority: f.priority })).then((ok) => ok && (again ? setF({ ...f, title: "", details: "" }) : onClose()));
   return (
-    <Sheet title="مخرج جديد" onClose={onClose} foot={<><button className="b" disabled={busy} onClick={() => save(true)}>حفظ وواحد كمان</button><span className="sp" /><button className="b y" disabled={busy} onClick={() => save(false)}>حفظ</button></>}>
+    <Sheet title="مخرج جديد" onClose={onClose} foot={<><button className="b" disabled={busy} onClick={() => save(true)}>حفظ وإضافة آخر</button><span className="sp" /><button className="b y" disabled={busy} onClick={() => save(false)}>حفظ</button></>}>
       <label className="f">ما الذي يجب تسليمه؟<input autoFocus value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="مثلاً: تصميم بوستر الافتتاح" /></label>
       <label className="f">التفاصيل<textarea value={f.details} onChange={(e) => setF({ ...f, details: e.target.value })} placeholder="المواصفات، المقاسات، أي شيء يحتاج المسؤول معرفته" /></label>
       <label className="f">المسؤول<select value={f.assignee} onChange={(e) => setF({ ...f, assignee: e.target.value })}><option value="">اختار من الفريق</option>{workers.map((m) => <option key={m.user_id} value={m.user_id}>{name(m.user_id)}</option>)}</select></label>
       {workers.length < 2 && <div className="sub">الفريق ما زال فارغاً — <a style={{ textDecoration: "underline", cursor: "pointer" }} onClick={() => { onClose(); setSheet("people"); }}>ضيف ناس الأول</a></div>}
       <div className="row" style={{ flexWrap: "nowrap" }}>
-        <label className="f" style={{ flex: 1 }}>آخر ميعاد<input type="date" value={f.due} onChange={(e) => setF({ ...f, due: e.target.value })} /></label>
+        <label className="f" style={{ flex: 1 }}>آخر موعد<input type="date" value={f.due} onChange={(e) => setF({ ...f, due: e.target.value })} /></label>
         {phases.length > 0 && <label className="f" style={{ flex: 1 }}>المرحلة<select value={f.phase} onChange={(e) => setF({ ...f, phase: e.target.value })}><option value="">من غير</option>{phases.map((ph) => <option key={ph.id} value={ph.id}>{ph.name}</option>)}</select></label>}
       </div>
       <div className="f" style={{ display: "grid", gap: 6, fontSize: 13, color: "var(--muted)", fontWeight: 600 }}>الأولوية
@@ -507,7 +507,7 @@ function EditProject({ onClose }: { onClose: () => void }) {
       <label className="f">القسم<input value={f.dept} onChange={(e) => setF({ ...f, dept: e.target.value })} /></label>
       <div className="row" style={{ flexWrap: "nowrap" }}>
         <label className="f" style={{ flex: 1 }}>يبدأ<input type="date" value={f.starts} onChange={(e) => setF({ ...f, starts: e.target.value })} /></label>
-        <label className="f" style={{ flex: 1 }}>آخر ميعاد<input type="date" value={f.due} onChange={(e) => setF({ ...f, due: e.target.value })} /></label>
+        <label className="f" style={{ flex: 1 }}>آخر موعد<input type="date" value={f.due} onChange={(e) => setF({ ...f, due: e.target.value })} /></label>
       </div>
       <div className="f" style={{ display: "grid", gap: 6, fontSize: 13, color: "var(--muted)", fontWeight: 600 }}>الحالة
         <div className="seg">{[["active", "شغال"], ["paused", "متوقف"], ["done", "انتهى"], ["cancelled", "ملغي"]].map(([k, l]) => <button key={k} className={f.status === k ? "on" : ""} onClick={() => setF({ ...f, status: k })}>{l}</button>)}</div></div>
@@ -525,7 +525,7 @@ function PhaseSheet({ onClose }: { onClose: () => void }) {
       <label className="f">اسم المرحلة<input autoFocus value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="مثلاً: التجهيزات" /></label>
       <div className="row" style={{ flexWrap: "nowrap" }}>
         <label className="f" style={{ flex: 1 }}>من<input type="date" value={f.starts} onChange={(e) => setF({ ...f, starts: e.target.value })} /></label>
-        <label className="f" style={{ flex: 1 }}>لحد<input type="date" value={f.due} onChange={(e) => setF({ ...f, due: e.target.value })} /></label>
+        <label className="f" style={{ flex: 1 }}>حتى<input type="date" value={f.due} onChange={(e) => setF({ ...f, due: e.target.value })} /></label>
       </div>
     </Sheet>
   );
@@ -548,12 +548,12 @@ function EventSheet({ onClose }: { onClose: () => void }) {
   const [f, setF] = useState({ title: "", day: todayStr(), from: "10:00", to: "", place: "" });
   const iso = (t: string) => `${f.day}T${t}:00+02:00`;
   return (
-    <Sheet title="ميعاد أو اجتماع" onClose={onClose} foot={<button className="b y" disabled={busy} onClick={() => act("project_event_save", { p_id: null, p_project: p.id, p_title: f.title, p_starts: iso(f.from), p_ends: f.to ? iso(f.to) : null, p_place: f.place, p_remove: false }, "تم التحديد — وصل إشعار للفريق").then((ok) => ok && onClose())}>حدده</button>}>
+    <Sheet title="موعد أو اجتماع" onClose={onClose} foot={<button className="b y" disabled={busy} onClick={() => act("project_event_save", { p_id: null, p_project: p.id, p_title: f.title, p_starts: iso(f.from), p_ends: f.to ? iso(f.to) : null, p_place: f.place, p_remove: false }, "تم التحديد — وصل إشعار للفريق").then((ok) => ok && onClose())}>حدده</button>}>
       <label className="f">إيه؟<input autoFocus value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="اجتماع متابعة، مراجعة التصميم…" /></label>
       <label className="f">اليوم<input type="date" value={f.day} onChange={(e) => setF({ ...f, day: e.target.value })} /></label>
       <div className="row" style={{ flexWrap: "nowrap" }}>
         <label className="f" style={{ flex: 1 }}>من<input type="time" value={f.from} onChange={(e) => setF({ ...f, from: e.target.value })} /></label>
-        <label className="f" style={{ flex: 1 }}>لحد<input type="time" value={f.to} onChange={(e) => setF({ ...f, to: e.target.value })} /></label>
+        <label className="f" style={{ flex: 1 }}>حتى<input type="time" value={f.to} onChange={(e) => setF({ ...f, to: e.target.value })} /></label>
       </div>
       <label className="f">المكان أو لينك الاجتماع<input value={f.place} onChange={(e) => setF({ ...f, place: e.target.value })} /></label>
     </Sheet>

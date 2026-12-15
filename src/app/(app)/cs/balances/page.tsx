@@ -35,7 +35,7 @@ export default async function Balances({ searchParams }: { searchParams: Promise
         <form className="card row">
           <input type="hidden" name="t" value={t} />
           <label className="fld">من<input type="date" name="from" defaultValue={from} /></label>
-          <label className="fld">لحد<input type="date" name="to" defaultValue={to} /></label>
+          <label className="fld">حتى<input type="date" name="to" defaultValue={to} /></label>
           <button className="btn pri">اعرض</button>
         </form>
       )}

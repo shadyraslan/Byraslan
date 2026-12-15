@@ -50,7 +50,7 @@ export default function Hours() {
             {b.days.map((x) => <View key={x.day + x.name} style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}><T>{day(x.day)} · {x.name}</T><Badge kind={x.kind === "from_balance" ? "wait" : "ok"} t={DK[x.kind]} /></View>)}
           </Card>
         )}
-        <T style={{ color: C.mid, fontSize: 12.5 }}>الأرقام بنفس قواعد المرتب: ميعاد ورديتك، والإجازات المتوافق عليها، والأذون، والإجازات الرسمية.</T>
+        <T style={{ color: C.mid, fontSize: 12.5 }}>الأرقام بنفس قواعد المرتب: موعد ورديتك، والإجازات الموافق عليها، والأذون، والإجازات الرسمية.</T>
       </ScrollView>
     </View>
   );

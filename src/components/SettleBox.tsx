@@ -19,7 +19,7 @@ export default function SettleBox({ customerId, balance, shiftClient, onDone }: 
     setBusy(false);
     if (error) return setMsg({ ok: false, t: error.message.replace(/^.*?ERROR:\s*/, "") });
     const b = Number((data as { balance: number }).balance);
-    const t = `${dir === "in" ? "تم تسجيل دفع العميل" : "تم تسجيل الإرجاع للعميل"} ${Math.abs(a)} ج — ${b === 0 ? "حسابه بقى صفر ✓" : b > 0 ? `لماذا ${b} ج` : `ما زال عليه ${-b} ج`}`;
+    const t = `${dir === "in" ? "تم تسجيل دفع العميل" : "تم تسجيل الإرجاع للعميل"} ${Math.abs(a)} ج — ${b === 0 ? "أصبح حسابه صفراً ✓" : b > 0 ? `لماذا ${b} ج` : `ما زال عليه ${-b} ج`}`;
     setMsg({ ok: true, t }); setNote(""); onDone?.(b, t);
   };
   return (

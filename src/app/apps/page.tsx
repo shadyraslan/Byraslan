@@ -19,7 +19,7 @@ async function latest(): Promise<Record<string, { url: string; at: string } | un
 }
 
 const APPS = [
-  { key: "customer", name: "باي رسلان", tag: "للعملاء", desc: "اطلب من روستوز ورسلان ماركت وتابع طلبك لحد باب البيت." },
+  { key: "customer", name: "باي رسلان", tag: "للعملاء", desc: "اطلب من روستوز ورسلان ماركت وتابع طلبك حتى باب البيت." },
   { key: "staff", name: "باي رسلان — الموظفين", tag: "للموظفين والسواقين", desc: "الحضور، الورديات، المرتب، العهدة، الإجازات، والرسايل." },
 ] as const;
 

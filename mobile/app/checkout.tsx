@@ -100,7 +100,7 @@ export default function Checkout() {
           <Input value={name} onChangeText={setName} placeholder="الاسم" />
           <Input value={phone} onChangeText={setPhone} placeholder="رقم الموبايل 01xxxxxxxxx" keyboardType="phone-pad" style={{ textAlign: "left" }} />
         </Card>
-        <Card title="ميعاد التوصيل" icon="📅">
+        <Card title="موعد التوصيل" icon="📅">
           <View style={{ flexDirection: "row", gap: 8 }}>
             <Chip label="🚚 الآن" on={mode === "now"} onPress={() => setMode("now")} />
             <Chip label="📅 احجز لميعاد" on={mode === "book"} onPress={() => setMode("book")} />

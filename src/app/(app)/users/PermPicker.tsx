@@ -41,7 +41,7 @@ export default function PermPicker({ perms, have }: { perms: P[]; have: string[]
         );
       })}
       <div className="row" style={{ gap: 8, alignItems: "end" }}>
-        <label className="fld">لحد (اختياري)<input type="date" name="until" /></label>
+        <label className="fld">حتى (اختياري)<input type="date" name="until" /></label>
         <label className="fld">حد المبلغ (اختياري)<input name="max_amount" inputMode="decimal" style={{ width: 110 }} /></label>
         <button className="btn pri" disabled={!on.length}>اديله المختار ({on.length})</button>
       </div>

@@ -259,7 +259,7 @@ export default function Cashier() {
   }, [sb]);
   useEffect(() => { if (online) sync(); const t = setInterval(sync, 20000); return () => clearInterval(t); }, [online, sync]);
 
-  const OFF = "النت قاطع — البيع واقف لحد ما النت يرجع";
+  const OFF = "الإنترنت مقطوع — البيع متوقف حتى عودة الإنترنت";
   const [working, setWorking] = useState(false);
   const errText = (e: { message?: string } | null) => (e?.message ?? "حصلت مشكلة").replace(/^.*?ERROR:\s*/, "");
 
@@ -614,7 +614,7 @@ export default function Cashier() {
     if (st > total - k) return bad("المبلغ على حساب الموظف أكبر من الباقي من الفاتورة");
     if (stInfo && st > stInfo.available) return bad(`المتاح للموظف ${f2(stInfo.available)} ج فقط`);
     if (crPhone && !crInfo) return bad("دوّر على عميل الآجل برقمه الأول");
-    if (crInfo?.blocked) return bad(`مينفعش آجل: ${crInfo.blocked}`);
+    if (crInfo?.blocked) return bad(`لا يمكن البيع آجل: ${crInfo.blocked}`);
     if (crInfo && cr > crInfo.available) return bad(`المتاح آجل للعميل ${f2(crInfo.available)} ج فقط`);
     if (cr + st > total - k) return bad("الآجل أكبر من الباقي من الفاتورة");
     if (ptCode && !ptInfo) return bad("تأكد من كود النقاط أولاً");
@@ -682,7 +682,7 @@ export default function Cashier() {
       {me && <span style={{ fontWeight: 700 }}>👤 {me.name}</span>}
       {shift && <span style={{ background: "#f5c800", color: "#0d0d0d", borderRadius: 99, padding: "2px 12px", fontWeight: 800 }}>فرع {shift.loc_name} · وردية من {new Date(shift.opened_at).toDateString() === new Date().toDateString() ? hhmm(shift.opened_at) : new Date(shift.opened_at).toLocaleString("ar-EG", { day: "numeric", month: "numeric", hour: "numeric", minute: "2-digit" })}</span>}
       <span style={{ marginInlineStart: "auto", padding: "3px 12px", borderRadius: 99, fontWeight: 700, fontSize: 13, background: online ? "#16a34a" : "#dc2626" }}>{online ? "متصل" : "النت قاطع — البيع واقف"}</span>
-      {!!outbox.length && <span style={{ fontSize: 13, color: "#f5c800" }}>{syncing ? "جارٍ الرفع…" : `${outbox.length} فاتورة قديمة مستنية ترتفع`}</span>}
+      {!!outbox.length && <span style={{ fontSize: 13, color: "#f5c800" }}>{syncing ? "جارٍ الرفع…" : `${outbox.length} فاتورة قديمة في انتظار الرفع`}</span>}
       {snap && <span style={{ fontSize: 12, color: "#888" }}>الأسعار والعلب: {hhmm(snap.at)}</span>}
       {install && <button className="btn" style={{ height: 32 }} onClick={() => { install.prompt(); setInstall(null); }}>ثبّت على الجهاز</button>}
     </div>
@@ -698,7 +698,7 @@ export default function Cashier() {
         {stale && (
           <div className="card" style={{ display: "grid", gap: 10, borderColor: "#FFD21F" }}>
             <b>لديك وردية ما زالت مفتوحة في {stale.loc_name}</b>
-            <div style={{ opacity: 0.8 }}>فُتحت {new Date(stale.opened_at).toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" })} — الكاش أولها {f2(stale.opening_cash)}. مينفعش تفتح وردية جديدة قبل ما تقفلها.</div>
+            <div style={{ opacity: 0.8 }}>فُتحت {new Date(stale.opened_at).toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" })} — الكاش أولها {f2(stale.opening_cash)}. لا يمكن فتح وردية جديدة قبل إغلاقها.</div>
             <button className="btn pri" style={{ height: 48 }} onClick={() => resumeShift(stale)}>أكمل في هذه الوردية</button>
             <div style={{ fontSize: 13, opacity: 0.7 }}>إذا أردت العمل في فرع آخر: أكمل فيها، أغلقها من «قفل الوردية»، ثم افتح الجديدة.</div>
           </div>
@@ -1021,7 +1021,7 @@ export default function Cashier() {
                   {snap?.can_due && <label className="row" style={{ gap: 6 }}><input type="checkbox" checked={bDue} onChange={(e) => { setBDue(e.target.checked); if (e.target.checked) setBKeep(false); }} /> دفع أقل — يُسجَّل الباقي عليه (اكتب ما دفعه في خانة الكاش)</label>}
                   {bUseAmt > 0 && <div className="muted">سيُخصم من رصيده {f2(bUseAmt)} ج</div>}
                   {bOverAmt > 0 && <div className="okmsg">سيبقى رصيداً للعميل: {f2(bOverAmt)} ج (لن يأخذ باقياً)</div>}
-                  {bDueAmt > 0 && <div className="badmsg">سيُسجَّل على العميل: {f2(bDueAmt)} ج لحد ما يسدّد</div>}
+                  {bDueAmt > 0 && <div className="badmsg">سيُسجَّل على العميل: {f2(bDueAmt)} ج حتى يسدّد</div>}
                   {bInfo.balance !== 0 && online && (
                     <details style={{ marginTop: 4 }}>
                       <summary style={{ cursor: "pointer", fontWeight: 700 }}>سوّي رصيده من غير فاتورة</summary>
@@ -1057,7 +1057,7 @@ export default function Cashier() {
                 <tr key={s.client_id}>
                   <td className="num">{s.no ? `#${s.no}` : s.local_no}</td><td className="num">{hhmm(s.at)}</td><td className="num"><b>{f2(s.total)}</b></td>
                   <td className="num">{f2(s.cash - s.change)} / {f2(s.card)}</td>
-                  <td>{s.voided ? <span style={{ color: "var(--bad)" }}>⛔ ملغية — {s.voided}</span> : s.no ? (s.conflicts?.length ? <span style={{ color: "var(--bad)" }}>{s.conflicts.join("، ")}</span> : "متسجّلة ✓") : <span style={{ color: "#b7791f" }}>مستنية تترفع</span>}</td>
+                  <td>{s.voided ? <span style={{ color: "var(--bad)" }}>⛔ ملغية — {s.voided}</span> : s.no ? (s.conflicts?.length ? <span style={{ color: "var(--bad)" }}>{s.conflicts.join("، ")}</span> : "متسجّلة ✓") : <span style={{ color: "#b7791f" }}>في انتظار الرفع</span>}</td>
                   <td>
                     <div className="row" style={{ gap: 4 }}>
                       <button className="btn" style={{ height: 30 }} onClick={() => { setRec(s); setTimeout(printReceipt, 50); }}>اطبع مرة أخرى</button>

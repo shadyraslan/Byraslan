@@ -18,7 +18,7 @@ export const dd = (d: string | null | undefined) => {
   const t = todayStr();
   if (d === t) return "اليوم";
   const diff = Math.round((Date.parse(d) - Date.parse(t)) / 864e5);
-  if (diff === 1) return "بكره";
+  if (diff === 1) return "غداً";
   if (diff === -1) return "أمس";
   return `${d.slice(8, 10)}/${d.slice(5, 7)}`;
 };

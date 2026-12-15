@@ -33,7 +33,7 @@ export default async function Statement({ params }: { params: Promise<{ id: stri
             <tr key={i}><td className="num">{new Date(r.at).toLocaleDateString("en-CA")}</td><td className="num">{r.ref}</td><td>{r.note}</td>
               <td className="num">{+r.debit ? Math.round(+r.debit).toLocaleString("en-US") : ""}</td><td className="num">{+r.credit ? Math.round(+r.credit).toLocaleString("en-US") : ""}</td>
               <td className="num"><b>{Math.round(r.run).toLocaleString("en-US")}</b></td></tr>
-          ))}{!rows.length && <tr><td colSpan={6} className="muted">مفيش حركة</td></tr>}</tbody>
+          ))}{!rows.length && <tr><td colSpan={6} className="muted">لا توجد حركة</td></tr>}</tbody>
         </table>
       </div>
     </>

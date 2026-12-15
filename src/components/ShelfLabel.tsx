@@ -63,7 +63,7 @@ export function ShelfLabel({ d, branch, offer }: { d: LabelData; branch?: string
   return (
     <div className={`lbl shelf${offer ? " offer" : ""}`} style={offer ? ({ ["--oc" as string]: offer.color }) : undefined}>
       <div className="bar">
-        {offer ? <><span className="tag">عرض</span><span>{offer.name}{offer.until ? ` · لحد ${offer.until}` : ""}</span><span className="lgbox"><img className="lg" src="/logo-label.png" alt="By Raslan" /></span></>
+        {offer ? <><span className="tag">عرض</span><span>{offer.name}{offer.until ? ` · حتى ${offer.until}` : ""}</span><span className="lgbox"><img className="lg" src="/logo-label.png" alt="By Raslan" /></span></>
           : <><img className="lg" src="/logo-label.png" alt="By Raslan" /><span style={{ color: "#fff", fontWeight: 500, fontSize: "2.8mm" }}>{branch}</span></>}
       </div>
       <div className="mid">

@@ -55,7 +55,7 @@ export default function ItemsTable({ rows, q0, capped, edit, ARM, KIND }: { rows
             {!L.length && <tr><td colSpan={8} className="muted">{q ? "لا يوجد صنف بهذه الحروف" : "لا توجد أصناف بعد"}</td></tr>}
           </tbody>
         </table>
-        {L.length > n && <div style={{ textAlign: "center", marginTop: 10 }}><button className="btn" onClick={() => setN(n + PAGE)}>اعرض أكتر ({L.length - n} كمان)</button></div>}
+        {L.length > n && <div style={{ textAlign: "center", marginTop: 10 }}><button className="btn" onClick={() => setN(n + PAGE)}>عرض المزيد ({L.length - n} أخرى)</button></div>}
       </div>
     </>
   );

@@ -189,7 +189,7 @@ export function ProductCard({ m, width }: { m: MenuItem; width?: number }) {
 }
 
 export function Grid({ items, step = 30 }: { items: MenuItem[]; step?: number }) {
-  // بنرسم أول 30 بس وبعدين «اعرض أكتر» — رسم آلاف المنتجات مرة واحدة كان بيبطّأ التطبيق جدًا
+  // بنرسم أول 30 بس وبعدين «عرض المزيد» — رسم آلاف المنتجات مرة واحدة كان بيبطّأ التطبيق جدًا
   const [n, setN] = useState(step);
   const sig = `${items.length}:${items[0]?.item_id ?? ""}`;
   useEffect(() => { setN(step); }, [sig, step]);
@@ -206,7 +206,7 @@ export function Grid({ items, step = 30 }: { items: MenuItem[]; step?: number })
       ))}
       {items.length > n && (
         <Pressable onPress={() => setN((x) => x + step * 2)} style={{ alignSelf: "center", backgroundColor: C.black, borderRadius: 14, paddingHorizontal: 22, paddingVertical: 11, marginTop: 4 }}>
-          <T w="x" style={{ color: C.y, fontSize: 13 }}>اعرض أكتر ({items.length - n} منتج كمان)</T>
+          <T w="x" style={{ color: C.y, fontSize: 13 }}>عرض المزيد ({items.length - n} منتج آخر)</T>
         </Pressable>
       )}
     </View>

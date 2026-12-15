@@ -36,7 +36,7 @@ const suggest = (e: string): string =>
   : /الاسم فاضي/.test(e) ? "اكتب اسم الصنف"
   : /duplicate key|unique/i.test(e) ? "هذا الكود مسجّل على صنف آخر: غيّر الكود أو اكتب كود الصنف الصحيح"
   : /invalid input syntax for type (numeric|integer)|numeric/i.test(e) ? "توجد خانة أرقام (السعر / التكلفة / الرصيد / الصلاحية / حد الطلب) مكتوب فيها نص: اكتب رقماً فقط"
-  : /invalid input syntax for type boolean/i.test(e) ? "عمود «شغال» لازم يبقى «أيوه» أو «لا»"
+  : /invalid input syntax for type boolean/i.test(e) ? "عمود «فعّال» يجب أن يكون «نعم» أو «لا»"
   : /violates foreign key|location/i.test(e) ? "اسم الفرع في عنوان العمود غير صحيح: نزّل القالب مرة أخرى وانسخ العناوين منه"
   : "راجع هذا السطر وصحّحه وارفعه مرة أخرى";
 
@@ -82,7 +82,7 @@ export default function Importer({ items, locs, lists }: { items: Item[]; locs: 
       } });
     }
     enqueue("رفع الصور", jobs);
-    setImgMsg(`${jobs.length ? `جارٍ رفع ${jobs.length} صورة في الخلفية — تقدر تكمّل شغلك في أي شاشة، والتقدّم ظاهر تحت` : "مفيش صور اتربطت بأصناف"}${miss.length ? ` — لم يُربط ${miss.length}: ${miss.slice(0, 8).join("، ")}${miss.length > 8 ? "…" : ""} (اسم الصورة لازم يبقى الباركود أو كود الصنف أو كود الميزان)` : ""}`);
+    setImgMsg(`${jobs.length ? `جارٍ رفع ${jobs.length} صورة في الخلفية — تقدر تكمّل شغلك في أي شاشة، والتقدّم ظاهر تحت` : "مفيش صور اتربطت بأصناف"}${miss.length ? ` — لم يُربط ${miss.length}: ${miss.slice(0, 8).join("، ")}${miss.length > 8 ? "…" : ""} (اسم الصورة يجب أن يكون الباركود أو كود الصنف أو كود الميزان)` : ""}`);
   };
   // الصور اللي اترفعت قبل كده: نفس الظبط (بيشتغل في الخلفية)
   const fixAll = () => {
@@ -241,7 +241,7 @@ export default function Importer({ items, locs, lists }: { items: Item[]; locs: 
       </div>
       <div className="card">
         <h2>📷 صور المنتجات بالجملة</h2>
-        <div className="muted">اختار كل الصور مرة واحدة — اسم كل صورة لازم يبقى <b>الباركود</b> الخاص بالصنف، أو كود الصنف، أو كود الميزان (PLU)، مثلاً <span dir="ltr">6221234567890.jpg</span>. الصورة تظهر في التطبيق فوراً.</div>
+        <div className="muted">اختر كل الصور مرة واحدة — اسم كل صورة يجب أن يكون <b>الباركود</b> الخاص بالصنف، أو كود الصنف، أو كود الميزان (PLU)، مثلاً <span dir="ltr">6221234567890.jpg</span>. الصورة تظهر في التطبيق فوراً.</div>
         <label className="btn pri" style={{ marginTop: 8, display: "inline-grid", placeItems: "center", cursor: "pointer" }}>اختار الصور<input type="file" accept="image/*" multiple hidden onChange={(e) => bulkImages(e.target.files)} /></label>
         <button className="btn" style={{ marginTop: 8, marginInlineStart: 8 }} onClick={fixAll}>⤢ ظبّط مقاس كل الصور الموجودة ({items.filter((i) => i.photo).length})</button>
         <div className="muted" style={{ fontSize: 12.5, marginTop: 4 }}>أي صورة تُرفع تُضبط تلقائياً: تُزال الحواف البيضاء الزائدة، ويوضع المنتج في منتصف مربع أبيض بهامش ثابت، حتى تظهر كل المنتجات بنفس الحجم في التطبيق. الخلفية نفسها لا تُزال.</div>

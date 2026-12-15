@@ -47,7 +47,7 @@ export default async function Requests({ searchParams }: { searchParams: Promise
                   <input name="amount" placeholder="تسوية ج" inputMode="decimal" dir="ltr" style={{ width: 80, height: 32 }} />
                   <Choice name="ok" style={{ height: 32 }} opts={[{ v: "1", label: "اقبل", pri: true }, { v: "0", label: "ارفض" }]} />
                 </form>
-              ) : <span>{x.status === "accepted" ? `تم القبول${x.amount ? ` · تسوية ${x.amount} ج الشهر الجاي` : ""}` : "تم الرفض"}<div className="muted">{x.reply}</div></span>}</td>
+              ) : <span>{x.status === "accepted" ? `تم القبول${x.amount ? ` · تسوية ${x.amount} ج الشهر القادم` : ""}` : "تم الرفض"}<div className="muted">{x.reply}</div></span>}</td>
             </tr>
           ))}</tbody></table>
           {!D.length && <div className="muted">لا توجد اعتراضات</div>}

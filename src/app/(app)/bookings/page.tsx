@@ -103,7 +103,7 @@ export default async function Bookings({ searchParams }: { searchParams: Promise
       <form className="card">
         <div className="row" style={{ alignItems: "end" }}>
           <label className="fld">من<input type="date" name="from" defaultValue={from} /></label>
-          <label className="fld">لحد<input type="date" name="to" defaultValue={to} /></label>
+          <label className="fld">حتى<input type="date" name="to" defaultValue={to} /></label>
           <label className="fld">التاريخ بـ<select name="by" defaultValue={by}><option value="day">يوم التسليم</option><option value="created">يوم الحجز</option></select></label>
           {sel("branch", (locs ?? []).map((l) => [l.id as string, l.name as string]), "الفرع")}
           {sel("district", (dists ?? []).map((d) => [String(d.id), d.name as string]), "المنطقة")}
@@ -119,7 +119,7 @@ export default async function Bookings({ searchParams }: { searchParams: Promise
           {sel("fam", (fams ?? []).map((x) => [String(x.id), x.name as string]), "العائلة")}
           <label className="fld">الموبايل<input name="phone" defaultValue={sp.phone ?? ""} dir="ltr" style={{ width: 120 }} /></label>
           <label className="fld">القيمة من<input name="min" defaultValue={sp.min ?? ""} dir="ltr" style={{ width: 80 }} /></label>
-          <label className="fld">لحد<input name="max" defaultValue={sp.max ?? ""} dir="ltr" style={{ width: 80 }} /></label>
+          <label className="fld">حتى<input name="max" defaultValue={sp.max ?? ""} dir="ltr" style={{ width: 80 }} /></label>
           <label className="fld">سبب الإلغاء فيه<input name="reason" defaultValue={sp.reason ?? ""} style={{ width: 120 }} /></label>
           <label className="fld">جمّع بـ<select name="group" defaultValue={g}>{GROUPS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
           <button className="btn pri">اعرض</button>

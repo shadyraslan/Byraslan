@@ -46,7 +46,7 @@ export default async function LedgerPrint({ searchParams }: { searchParams: Prom
       `}</style>
       <div className="noprint"><PrintBtn /></div>
       <div className="hd">
-        <div><h1>كشف حساب {T[t] ?? ""}: {party?.company || party?.name || ""}</h1><div className="sub">من {d(from)} لحد {d(to)}{party?.phone ? ` · ${party.phone}` : ""}</div></div>
+        <div><h1>كشف حساب {T[t] ?? ""}: {party?.company || party?.name || ""}</h1><div className="sub">من {d(from)} حتى {d(to)}{party?.phone ? ` · ${party.phone}` : ""}</div></div>
         <img src="/logo.png" alt="By Raslan" />
       </div>
       {error && <div>{error.message}</div>}

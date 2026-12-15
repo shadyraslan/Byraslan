@@ -35,7 +35,7 @@ export default async function Leaves() {
       <div className="top"><h1>الإجازات والسلف</h1></div>
       <Tabs cur="/hr/leaves" />
       <div className="card" style={{ overflowX: "auto" }}>
-        <h2>مستنية رد ({R.filter((r) => r.status === "pending").length})</h2>
+        <h2>في انتظار الرد ({R.filter((r) => r.status === "pending").length})</h2>
         <table><thead><tr><th>الموظف</th><th>النوع</th><th>المدة</th><th>السبب</th><th></th></tr></thead>
           <tbody>{R.filter((r) => r.status === "pending").map((r) => <Row key={r.id} r={r} />)}</tbody></table>
         {!can2 && <div className="muted">الموافقة محتاجة صلاحية "الإجازات والسلف" — والسلف بحد مبلغ.</div>}

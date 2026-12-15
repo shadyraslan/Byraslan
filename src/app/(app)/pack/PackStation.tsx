@@ -96,7 +96,7 @@ export default function PackStation({ ready }: { ready: Ready[] }) {
         <div className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
           <label style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 13 }}>
             <input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} style={{ height: 18, width: 18 }} />
-            اطبع الاستيكر لوحده بعد كل علبة
+            اطبع الاستيكر منفصلاً بعد كل علبة
           </label>
           <span className="muted" style={{ fontSize: 12.5 }}>{pending ? "جارٍ التسجيل…" : `${boxes.length} علبة في هذه الوردية`}</span>
         </div>

@@ -31,7 +31,7 @@ export default async function Track({ params }: { params: Promise<{ token: strin
           <div className="muted">فرع {o.branch}</div>
           {o.lines.map((l, i) => <div key={i} className="row" style={{ justifyContent: "space-between" }}><span>{l.name} <span className="num">{l.prepared > 0 ? l.prepared : l.qty} {l.unit}</span></span><b className="num">{Math.round(lineTotal(l))}</b></div>)}
           <div className="row" style={{ justifyContent: "space-between" }}><span>التوصيل</span><b className="num">{o.fee}</b></div>
-          <div className="row" style={{ justifyContent: "space-between", fontSize: 18 }}><span>{final ? "الإجمالي" : "الإجمالي (تقريبي لحد الوزن)"}</span><b className="num">{Math.round(final ? Number(o.total) : sub + Number(o.fee))} ج</b></div>
+          <div className="row" style={{ justifyContent: "space-between", fontSize: 18 }}><span>{final ? "الإجمالي" : "الإجمالي (تقريبي حتى الوزن)"}</span><b className="num">{Math.round(final ? Number(o.total) : sub + Number(o.fee))} ج</b></div>
         </div>
         <div className="row" style={{ justifyContent: "space-between" }}><span className="muted" style={{ fontSize: 13 }}>احفظ هذا الرابط لتتابع طلبك</span><a className="btn" href={`/help?o=${token}`}>💬 مشكلة في الطلب؟</a></div>
       </div>

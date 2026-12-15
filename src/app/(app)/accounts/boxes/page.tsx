@@ -51,7 +51,7 @@ export default async function BoxProfit({ searchParams }: { searchParams: Promis
           <form className="card row" style={{ alignItems: "end", gap: 8 }}>
             {sp.sn && <input type="hidden" name="sn" value={sp.sn} />}
             <label className="fld">أوامر من<input type="date" name="from" defaultValue={from} /></label>
-            <label className="fld">لحد<input type="date" name="to" defaultValue={to} /></label>
+            <label className="fld">حتى<input type="date" name="to" defaultValue={to} /></label>
             <button className="btn">اعرض</button>
           </form>
           <div className="card" style={{ overflowX: "auto" }}>

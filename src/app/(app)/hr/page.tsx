@@ -45,7 +45,7 @@ export default async function Hr() {
       </div>
       {!!(pend ?? []).length && (
         <div className="card">
-          <h2>استثناءات مستنية قرار</h2>
+          <h2>استثناءات في انتظار القرار</h2>
           {((pend ?? []) as A[]).map((a) => (
             <div key={a.id} className="row" style={{ borderBottom: "1px solid var(--line)", paddingBottom: 8, alignItems: "flex-start" }}>
               <div style={{ flex: "1 1 260px" }}>
@@ -76,7 +76,7 @@ export default async function Hr() {
                 <td className="num">{first ? t(first.at) : <span className="muted">—</span>}</td>
                 <td>{last ? <span style={{ color: isIn ? "var(--good)" : undefined }}>{isIn ? "🟢 حاضر" : "🔴 انصرف"} <span className="num">{t(last.at)}</span>{last.status === "pending" ? " · في الانتظار" : ""}</span> : "—"}</td>
                 <td>{last?.location_id ? `${LN.get(last.location_id)}${last.distance_m != null ? ` · ${last.distance_m}م` : ""}` : "—"}</td>
-                <td>{canDecide && <form action={resetDevice}><input type="hidden" name="user" value={p.id} /><button className="btn" style={{ height: 30, fontSize: 12 }} title="الموظف غيّر موبايله: أول تسجيل جاي يتسجّل كموبايله الجديد">موبايل جديد</button></form>}</td>
+                <td>{canDecide && <form action={resetDevice}><input type="hidden" name="user" value={p.id} /><button className="btn" style={{ height: 30, fontSize: 12 }} title="الموظف غيّر موبايله: أول تسجيل قادم يُسجَّل كموبايله الجديد">موبايل جديد</button></form>}</td>
               </tr>
             ))}
           </tbody>

@@ -42,7 +42,7 @@ export default async function Purchasing({ searchParams }: { searchParams: Promi
         <div className="card" style={{ overflowX: "auto", borderColor: "var(--y)" }}>
           <h2>أصناف وصلت للحد الأدنى</h2>
           <table>
-            <thead><tr><th>الصنف</th><th>أين</th><th>الرصيد / الحد</th><th>جاي في أوامر</th><th>سيُطلب</th><th>المورد</th></tr></thead>
+            <thead><tr><th>الصنف</th><th>أين</th><th>الرصيد / الحد</th><th>قادم في أوامر</th><th>سيُطلب</th><th>المورد</th></tr></thead>
             <tbody>{N.map((n) => (
               <tr key={`${n.item_id}|${n.loc}`}>
                 <td>{n.name}</td><td>{n.loc_name}</td>

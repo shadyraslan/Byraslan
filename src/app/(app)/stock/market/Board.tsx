@@ -62,12 +62,12 @@ export default function Board() {
   const setPartner = async (it: It, b: Br, v: string) => {
     if (!b.ploc || v === "") return;
     const { error } = await supabaseBrowser().rpc("stock_set", { p_item: it.id, p_loc: b.ploc, p_qty: Number(v), p_reason: "تعديل من صفحة كميات السوبر ماركت" });
-    setMsg(error ? `❌ ${it.name}: ${error.message.replace(/^.*?ERROR:\s*/, "")}` : `✓ ${it.name}: رصيد ${b.pname} بقى ${v}`);
+    setMsg(error ? `❌ ${it.name}: ${error.message.replace(/^.*?ERROR:\s*/, "")}` : `✓ ${it.name}: رصيد ${b.pname} أصبح ${v}`);
     load();
   };
   const setFam = async (it: It, fam: string) => {
     const { error } = await supabaseBrowser().rpc("market_set_family", { p_item: it.id, p_family: fam ? Number(fam) : null });
-    setMsg(error ? `❌ ${it.name}: ${error.message.replace(/^.*?ERROR:\s*/, "")}` : `✓ ${it.name}: القسم بقى ${famName(fam ? Number(fam) : null) || "من غير قسم"}`);
+    setMsg(error ? `❌ ${it.name}: ${error.message.replace(/^.*?ERROR:\s*/, "")}` : `✓ ${it.name}: أصبح القسم ${famName(fam ? Number(fam) : null) || "من غير قسم"}`);
     load();
   };
 

@@ -45,7 +45,7 @@ export default async function Pnl({ searchParams }: { searchParams: Promise<{ fr
       <form className="card row" style={{ alignItems: "end" }}>
         <label className="fld">الشهر<input type="month" name="m" defaultValue={m} /></label>
         <label className="fld">أو من<input type="date" name="from" defaultValue={sp.from ?? ""} /></label>
-        <label className="fld">لحد<input type="date" name="to" defaultValue={sp.to ?? ""} /></label>
+        <label className="fld">حتى<input type="date" name="to" defaultValue={sp.to ?? ""} /></label>
         <label className="fld">الفرع<select name="loc" defaultValue={sp.loc ?? ""}><option value="">كل الشركة</option>{(locs ?? []).map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
         <button className="btn pri">اعرض</button>
       </form>

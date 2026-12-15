@@ -35,7 +35,7 @@ export default async function Days({ searchParams }: { searchParams: Promise<{ o
             <label className="fld">النوع<select name="kind">{Object.entries(K).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
             <label className="fld">الاسم / السبب<input name="name" placeholder="صيانة المصنع، عيد الفطر…" required /></label>
             <label className="fld">من<input type="date" name="day" required /></label>
-            <label className="fld">لحد (اختياري)<input type="date" name="to" /></label>
+            <label className="fld">حتى (اختياري)<input type="date" name="to" /></label>
             <label className="fld">بديل الإجازة الرسمية الخاصة بـ<select name="for_day"><option value="">— للبديل فقط —</option>{holidays.map((h) => <option key={h.id} value={h.day}>{h.day} {h.name}</option>)}</select></label>
           </div>
           <div style={{ marginTop: 10 }}>

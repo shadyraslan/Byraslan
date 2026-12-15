@@ -13,7 +13,7 @@ type Line = { item: number; qty: string; price: string };
 
 const ST: Record<string, [string, string]> = { draft: ["مسودة", ""], confirmed: ["متأكدة — في خطة الإنتاج", "blue"], delivered: ["تم التسليم", "good"], cancelled: ["تم الإلغاء", "bad"] };
 const today = () => new Date(Date.now() + 2 * 3600e3).toISOString().slice(0, 10);
-const dd = (d: string) => { const t = today(); const df = Math.round((Date.parse(d) - Date.parse(t)) / 864e5); return df === 0 ? "اليوم" : df === 1 ? "بكره" : df === -1 ? "أمس" : `${d.slice(8, 10)}/${d.slice(5, 7)}`; };
+const dd = (d: string) => { const t = today(); const df = Math.round((Date.parse(d) - Date.parse(t)) / 864e5); return df === 0 ? "اليوم" : df === 1 ? "غداً" : df === -1 ? "أمس" : `${d.slice(8, 10)}/${d.slice(5, 7)}`; };
 const n = (x: number) => new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(x);
 
 /** طلبيات الجملة: الطلبيات (الجاية / اتسلّمت) + طلبية جديدة + العملاء */
@@ -117,7 +117,7 @@ function OrderForm({ o, custs, prods, have, busy, onSave, onNewCust }: { o: Orde
             : <button className="b" onClick={onNewCust}>＋ ضيف أول عميل جملة</button>}
         </label>
         <div className="row" style={{ flexWrap: "nowrap" }}>
-          <label className="f" style={{ flex: 1 }}>ميعاد التسليم<input type="date" value={day} onChange={(e) => setDay(e.target.value)} /></label>
+          <label className="f" style={{ flex: 1 }}>موعد التسليم<input type="date" value={day} onChange={(e) => setDay(e.target.value)} /></label>
           <label className="f" style={{ flex: 2 }}>ملاحظة<input value={note} onChange={(e) => setNote(e.target.value)} placeholder="مثلاً: التسليم الساعة ٨ الصبح" /></label>
         </div>
       </div>

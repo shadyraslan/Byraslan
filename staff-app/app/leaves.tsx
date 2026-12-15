@@ -79,7 +79,7 @@ export default function Leaves() {
           ) : (
             <View style={{ flexDirection: "row", gap: 8 }}>
               <View style={{ flex: 1 }}><T style={{ color: C.mid, fontSize: 12 }}>من</T><Input value={from} onChangeText={setFrom} placeholder="2026-11-20" style={{ textAlign: "left" }} /></View>
-              <View style={{ flex: 1 }}><T style={{ color: C.mid, fontSize: 12 }}>لحد</T><Input value={to} onChangeText={setTo} placeholder="2026-11-21" style={{ textAlign: "left" }} /></View>
+              <View style={{ flex: 1 }}><T style={{ color: C.mid, fontSize: 12 }}>حتى</T><Input value={to} onChangeText={setTo} placeholder="2026-11-21" style={{ textAlign: "left" }} /></View>
             </View>
           )}
           <Input value={note} onChangeText={setNote} placeholder="السبب (اختياري)" />
