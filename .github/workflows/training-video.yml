@@ -15,6 +15,12 @@ on:
       pw:
         description: "رقم سري مؤقت لحساب التدريب (بيتغيّر بعد التشغيل)"
         required: true
+      user2:
+        description: "حساب تجربة تاني (الموظف في فيديو المشاريع)"
+        default: ""
+      pw2:
+        description: "الرقم السري للحساب التاني"
+        default: ""
 
 permissions:
   contents: write
@@ -24,7 +30,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Mask
-        run: echo "::add-mask::${{ github.event.inputs.pw }}"
+        run: |
+          echo "::add-mask::${{ github.event.inputs.pw }}"
+          [ -n "${{ github.event.inputs.pw2 }}" ] && echo "::add-mask::${{ github.event.inputs.pw2 }}" || true
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
@@ -39,6 +47,8 @@ jobs:
           BASE: https://byraslan.vercel.app
           TRAIN_USER: ${{ github.event.inputs.user }}
           TRAIN_PW: ${{ github.event.inputs.pw }}
+          TRAIN_USER2: ${{ github.event.inputs.user2 }}
+          TRAIN_PW2: ${{ github.event.inputs.pw2 }}
           OUT: ${{ github.workspace }}/out
           PROJECT: "5"
           SELL: "1"

@@ -18,7 +18,7 @@ async function cap(p, text, sel) {
   await p.evaluate(({ text, sel }) => {
     let c = document.getElementById('__cap');
     if (!c) { c = document.createElement('div'); c.id = '__cap'; document.body.appendChild(c); }
-    c.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:14px;pointer-events:none;z-index:2147483647;max-width:88vw;background:rgba(10,10,10,.88);color:#fff;font:700 24px/1.55 Cairo,Tahoma,sans-serif;padding:12px 26px;border-radius:16px;border:2px solid #F5C800;direction:rtl;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.35);white-space:pre-line';
+    c.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:18px;pointer-events:none;z-index:2147483647;max-width:88vw;background:rgba(10,10,10,.88);color:#fff;font:700 22px/1.55 Cairo,Tahoma,sans-serif;padding:12px 26px;border-radius:16px;border:2px solid #F5C800;direction:rtl;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.35);white-space:pre-line';
     c.textContent = text; c.style.display = text ? 'block' : 'none';
     document.querySelectorAll('.__hl').forEach((e) => e.remove());
     if (sel) {
@@ -26,7 +26,8 @@ async function cap(p, text, sel) {
       let el = null; const m = sel.match(/^(.*):has-text\("(.*)"\)$/);
       try { el = m ? [...document.querySelectorAll(m[1] || '*')].find((x) => x.textContent.includes(m[2])) : document.querySelector(sel); } catch (e) { el = null; }
       if (el) { el.scrollIntoView({ block: 'center', inline: 'center' }); const r = el.getBoundingClientRect(); const h = document.createElement('div'); h.className = '__hl';
-        h.style.cssText = `position:fixed;left:${r.left - 8}px;top:${r.top - 8}px;width:${r.width + 16}px;height:${r.height + 16}px;border:4px solid #F5C800;border-radius:14px;box-shadow:0 0 0 9999px rgba(0,0,0,.28);z-index:2147483646;pointer-events:none`; document.body.appendChild(h); }
+        h.style.cssText = `position:fixed;left:${r.left - 8}px;top:${r.top - 8}px;width:${r.width + 16}px;height:${r.height + 16}px;border:4px solid #F5C800;border-radius:14px;box-shadow:0 0 0 9999px rgba(0,0,0,.28);z-index:2147483646;pointer-events:none`; document.body.appendChild(h);
+        if (r.bottom > innerHeight - 190) { c.style.bottom = 'auto'; c.style.top = '14px'; } }
     }
   }, { text, sel });
 }
@@ -44,8 +45,144 @@ async function typeIn(p, sel, text, masked) {
 }
 
 const VIDEOS = {
+  // إدارة المشاريع — للكوردينيتور: يوزّع المهام على الناس، يستلم منهم ويرجّع، ويرفع التقرير لشادي
+  async vpm1(p, b, ctx) {
+    p.setDefaultTimeout(15000);
+    const iso = (d) => new Date(Date.now() + d * 864e5 + 2 * 3600e3).toISOString().slice(0, 10);
+    const sh = '.pm-sh .sh-bd';
+    // صفحة الموظف في متصفح تاني — نفس الإطار والتسجيل
+    const ctx2 = await b.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1.5, locale: 'ar-EG', timezoneId: 'Africa/Cairo' });
+    const e = await ctx2.newPage(); e.setDefaultTimeout(15000);
+    e.on('pageerror', (x) => console.log('PAGEERROR(emp) ' + x.message));
+    const esc = async (q) => { for (let i = 0; i < 3 && await q.locator('.pm-sh').count(); i++) { await q.keyboard.press('Escape'); await q.waitForTimeout(500); } };
+    const T = async (q, fn) => { try { await fn(); } catch (err) { console.log('step skipped:', String(err).split('\n')[0]); await esc(q); await clearHl(q); } };
+    const login = async (q, user, pw, show) => {
+      await go(q, '/login');
+      if (show) { await cap(q, show, 'input[autocomplete=username]'); await shot(q, 3.5); await clearHl(q); await typeIn(q, 'input[autocomplete=username]', user); await typeIn(q, 'input[type=password]', pw, true); await cap(q, ''); }
+      else { await q.fill('input[autocomplete=username]', user); await q.fill('input[type=password]', pw); }
+      await Promise.all([q.waitForURL((u) => !String(u).includes('/login'), { timeout: 60000 }).catch(() => {}), q.click('button.btn.pri')]);
+      await q.waitForTimeout(3000);
+    };
+    const openItem = async (q, title) => { await q.locator(`.card2:has-text("${title}")`).first().click(); await q.waitForTimeout(2000); };
+    const who = async (q, text) => { await cap(q, text); await shot(q, 3.5); };
+
+    await card(p, 'إدارة المشاريع', 'الكوردينيتور: يوزّع المهام، يستلم الشغل، ويرفع التقرير لشادي', 5);
+    await card(p, 'الخطة في الفيديو', '١ توزيع المهام  ←  ٢ الموظف يستلم ويسلّم  ←  ٣ القبول أو الإرجاع  ←  ٤ التقرير لشادي', 6);
+
+    // ===== ١) الكوردينيتور يفتح المشروع ويوزّع =====
+    await login(p, process.env.TRAIN_USER, process.env.TRAIN_PW, 'أنت الكوردينيتور: ادخل باسم المستخدم والرقم السري الخاصين بك');
+    await go(p, '/projects');
+    await cap(p, 'من القائمة: «المشاريع». هنا كل شغلك اليومي'); await shot(p, 4.5);
+    await T(p, async () => { await cap(p, 'أعلى الصفحة «شغلي»: كل ما هو مطلوب منك أنت — «هذا الأسبوع» و«متأخر» و«الكل»', '.chips'); await shot(p, 5.5); });
+    await clearHl(p);
+    await cap(p, 'نفتح مشروعاً جديداً: اضغط «＋ مشروع جديد»', 'button.b.y'); await shot(p, 3.5);
+    await clearHl(p); await cap(p, ''); await p.locator('button.b.y').first().click(); await p.waitForTimeout(1200);
+    await cap(p, 'فتح المشروع ٣ خطوات: الأساسيات ← الفريق ← الخطة'); await shot(p, 4);
+    await T(p, async () => { await cap(p, 'اسم المشروع — واضح وقصير', `${sh} input`); await shot(p, 2.5); await clearHl(p); await typeIn(p, `${sh} input >> nth=0`, '[تدريب] حملة رمضان على السوشيال'); });
+    await T(p, async () => { await cap(p, 'الهدف: ما الذي يجب أن يتحقق عند انتهاء المشروع؟ اكتبه برقم وموعد', `${sh} textarea`); await shot(p, 3.5); await clearHl(p);
+      await p.fill(`${sh} textarea`, '١٢ بوست و٤ فيديوهات قبل أول رمضان، وزيادة طلبات العروض ٢٠٪'); await shot(p, 2.5); });
+    await T(p, async () => { await p.fill(`${sh} input[list="pm-depts"]`, 'التسويق'); await p.fill(`${sh} input[type=date] >> nth=0`, iso(0)); await p.fill(`${sh} input[type=date] >> nth=1`, iso(30));
+      await cap(p, 'القسم، وتاريخ البداية، وآخر موعد — ثم «التالي»'); await shot(p, 4); });
+    await clearHl(p); await p.locator('.pm-sh .sh-ft .b.k').click(); await p.waitForTimeout(1000);
+
+    await cap(p, 'الخطوة ٢: الفريق. أنت مدير المشروع تلقائياً.\nابحث عن كل شخص بالاسم واضغط عليه ليُضاف'); await shot(p, 5);
+    await T(p, async () => { await p.fill('.pm-sh input[placeholder^="🔍"]', 'موظف'); await p.waitForTimeout(600); await shot(p, 1.5);
+      await p.locator('.pm-sh .person:has-text("موظف تجربة")').first().click(); await p.waitForTimeout(600);
+      await cap(p, 'أضفنا «موظف تجربة» بدور «عضو»: يعمل ويسلّم', '.pm-sh .mrow:has-text("موظف تجربة")'); await shot(p, 4.5); });
+    await T(p, async () => { await clearHl(p); await p.fill('.pm-sh input[placeholder^="🔍"]', 'shady'); await p.waitForTimeout(600);
+      await p.locator('.pm-sh .person:has-text("shady")').first().click(); await p.waitForTimeout(600);
+      await p.locator('.pm-sh .mrow:has-text("shady") .seg button:has-text("مدير")').click(); await p.waitForTimeout(500);
+      await cap(p, 'وأضفنا شادي بدور «مدير»: كل تسليم في المشروع يصله إشعار به، وهو الذي يستلم تقريرك في النهاية', '.pm-sh .mrow:has-text("shady")'); await shot(p, 6); });
+    await T(p, async () => { await clearHl(p); await cap(p, 'الأدوار: مدير = يوزّع ويقبل · عضو = يعمل ويسلّم · متابع = عرض فقط'); await shot(p, 5); });
+    await clearHl(p); await p.locator('.pm-sh .sh-ft .b.k').click(); await p.waitForTimeout(1000);
+
+    await cap(p, 'الخطوة ٣: الخطة. اختر قالب مراحل جاهزاً أو اكتب مراحلك'); await shot(p, 4);
+    await T(p, async () => { await p.locator(`${sh} .chip`).nth(2).click(); await p.waitForTimeout(500); await cap(p, 'اخترنا: تخطيط ← تصميم ← تنفيذ ← إطلاق', `${sh} .chips`); await shot(p, 4); });
+    await T(p, async () => { await clearHl(p);
+      await cap(p, 'هنا التوزيع: كل «مخرج» = شيء يجب تسليمه، له مسؤول وموعد ومرحلة وأولوية'); await shot(p, 5.5);
+      const t = `${sh} input[placeholder^="مثلاً"]`; const sel = (i) => p.locator(`${sh} select`).nth(i);
+      const add = async (title, who2, d, ph, pr) => { await p.locator(t).last().fill(title); await sel(0).selectOption({ label: who2 }); await p.locator(`${sh} input[type=date]`).last().fill(iso(d));
+        await sel(1).selectOption(ph); await sel(2).selectOption(pr); await shot(p, 2.5); await p.locator(`${sh} button:has-text("＋ أضف المخرج"), ${sh} button:has-text("＋ ضيف المخرج")`).first().click(); await p.waitForTimeout(500); };
+      await add('خطة المحتوى للشهر', 'موظف تجربة', 3, '0', 'high');
+      await cap(p, 'المخرج الأول: «خطة المحتوى» على الموظف، أولوية «مهم»'); await shot(p, 3.5);
+      await add('تصميم ١٢ بوست', 'موظف تجربة', 10, '1', 'normal');
+      await add('تقرير الأسبوع لشادي', 'Claude (تجربة)', 7, '0', 'normal');
+      await cap(p, 'وزّعنا ٣ مخرجات: اثنان على الموظف، والتقرير الأسبوعي عليك أنت — وتسلّمه لشادي', `${sh} .box`); await shot(p, 6); });
+    await clearHl(p); await cap(p, 'وفي النهاية: «✓ افتح المشروع»', '.pm-sh .sh-ft .b.y'); await shot(p, 3);
+    await clearHl(p); await cap(p, '');
+    await Promise.all([p.waitForURL(/\/projects\/\d+/, { timeout: 30000 }).catch(() => {}), p.locator('.pm-sh .sh-ft .b.y').click()]);
+    await p.waitForTimeout(4000);
+    const pid = (p.url().match(/projects\/(\d+)/) || [])[1]; console.log('PROJECT_ID', pid);
+    await cap(p, 'صفحة المشروع: الدائرة = نسبة الإنجاز. وكل شخص وصله إشعار «🎯 مطلوب منك تسلّم» بمهمته وموعدها'); await shot(p, 6);
+    await T(p, async () => { await cap(p, '«المهام» لوحة: كل عمود حالة. المخرج ينتقل بين الأعمدة وحده مع الشغل', '.board'); await shot(p, 5.5); await clearHl(p); });
+
+    // ===== ٢) الموظف يستلم ويسلّم =====
+    await card(p, 'عند الموظف', 'نفس السيستم بحساب الموظف — هكذا يرى مهامه ويسلّمها', 4);
+    await login(e, process.env.TRAIN_USER2, process.env.TRAIN_PW2);
+    await go(e, '/projects');
+    await cap(e, 'الموظف يفتح «المشاريع» فيجد في «شغلي» كل ما عليه بمواعيده — من غير أن يسأل أحداً', '.chips'); await shot(e, 6); await clearHl(e);
+    await T(e, async () => { await go(e, `/projects/${pid}`); await openItem(e, 'خطة المحتوى');
+      await cap(e, 'يفتح المهمة: التفاصيل والموعد. أول شيء يضغط «▶ بدأت فيه» — فتعرف أنت أن الشغل بدأ', '.pm-sh button:has-text("بدأت فيه")'); await shot(e, 5); await clearHl(e);
+      await e.locator('.pm-sh button:has-text("بدأت فيه")').click(); await e.waitForTimeout(2000);
+      await e.fill('.pm-sh input[placeholder^="＋ خطوة"]', 'أفكار بوستات الأسبوع الأول'); await e.press('.pm-sh input[placeholder^="＋ خطوة"]', 'Enter'); await e.waitForTimeout(1500);
+      await e.fill('.pm-sh input[placeholder^="＋ خطوة"]', 'جدول النشر'); await e.press('.pm-sh input[placeholder^="＋ خطوة"]', 'Enter'); await e.waitForTimeout(1500);
+      await cap(e, 'ويقسّمها لخطوات صغيرة ويعلّم ✓ على كل خطوة يُنهيها'); await shot(e, 4);
+      await cap(e, 'عند الانتهاء: «📤 سلّم» — يكتب ما عمله ويرفع ملفاً أو صورة أو يضع لينك', '.pm-sh textarea[placeholder="عملت إيه؟"]'); await shot(e, 5); await clearHl(e);
+      await e.fill('.pm-sh textarea[placeholder="عملت إيه؟"]', 'الخطة جاهزة: ٣٠ يوماً، بوست كل يومين وفيديو كل أسبوع'); await e.fill('.pm-sh input[placeholder^="لينك"]', 'https://docs.google.com/spreadsheets/d/plan'); await shot(e, 3);
+      await e.locator('.pm-sh button.b.y:has-text("سلّم")').first().click(); await e.waitForTimeout(2500);
+      await cap(e, 'تم التسليم ✓ — ووصل إشعار للكوردينيتور ولشادي'); await shot(e, 4); await esc(e); });
+    await T(e, async () => { await openItem(e, 'تصميم ١٢ بوست');
+      await e.fill('.pm-sh textarea[placeholder="عملت إيه؟"]', 'التصميمات جاهزة — ١٢ بوست'); await e.fill('.pm-sh input[placeholder^="لينك"]', 'https://www.figma.com/file/ramadan'); await shot(e, 2.5);
+      await e.locator('.pm-sh button.b.y:has-text("سلّم")').first().click(); await e.waitForTimeout(2500); await esc(e);
+      await cap(e, 'وسلّم التصميم أيضاً. المخرجان الآن في عمود «في انتظار المراجعة»', '.board'); await shot(e, 5); await clearHl(e); });
+
+    // ===== ٣) الكوردينيتور يستلم: يقبل أو يرجّع =====
+    await card(p, 'تستلم الشغل', 'تقبله ✅ أو ترجعه للتعديل ↩️ بملاحظة واضحة', 4);
+    await go(p, '/projects');
+    await T(p, async () => { await cap(p, 'عندك الآن: «📥 تسليم في انتظار مراجعتك» — ووصلك إشعار بكل تسليم', '.chips'); await shot(p, 5); await clearHl(p); });
+    await go(p, `/projects/${pid}`);
+    await T(p, async () => { await openItem(p, 'خطة المحتوى');
+      await cap(p, 'افتح التسليم: تقرأ ما عمله وتفتح اللينك أو الملف', '.pm-sh b:has-text("التسليمات")'); await shot(p, 4.5); await clearHl(p);
+      await p.fill('.pm-sh textarea[placeholder^="ملاحظتك"]', 'ممتاز — ابدأ التنفيذ على هذه الخطة'); await shot(p, 2.5);
+      await cap(p, 'مطابق للمطلوب ← «✅ اقبل»', '.pm-sh button:has-text("اقبل")'); await shot(p, 3.5); await clearHl(p);
+      await p.locator('.pm-sh button:has-text("اقبل")').click(); await p.waitForTimeout(2500);
+      await cap(p, 'تم القبول ✅ — يصل الموظف إشعار، ونسبة إنجاز المشروع ترتفع وحدها'); await shot(p, 4.5); await esc(p); });
+    await T(p, async () => { await openItem(p, 'تصميم ١٢ بوست');
+      await p.fill('.pm-sh textarea[placeholder^="ملاحظتك"]', 'الألوان غير ألوان البراند — استخدم الأصفر والأسود، وكبّر اللوجو'); await shot(p, 2.5);
+      await cap(p, 'غير مطابق ← اكتب الملاحظة بالتحديد واضغط «↩️ رجّعه للتعديل» (الملاحظة إلزامية هنا)', '.pm-sh button:has-text("رجّعه للتعديل")'); await shot(p, 5); await clearHl(p);
+      await p.locator('.pm-sh button:has-text("رجّعه للتعديل")').click(); await p.waitForTimeout(2500); await esc(p);
+      await cap(p, 'رجع إلى عمود «رجع للتعديل» — والموظف وصلته ملاحظتك', '.board'); await shot(p, 4.5); await clearHl(p); });
+
+    // الموظف يعدّل ويسلّم مرة أخرى
+    await go(e, '/projects');
+    await T(e, async () => { await cap(e, 'عند الموظف: المهمة ظاهرة «رجع للتعديل» ومعها ملاحظتك', '.it:has-text("تصميم")'); await shot(e, 5); await clearHl(e);
+      await go(e, `/projects/${pid}`); await openItem(e, 'تصميم ١٢ بوست');
+      await e.fill('.pm-sh textarea[placeholder="عملت إيه؟"]', 'تم التعديل: ألوان البراند واللوجو أكبر'); await shot(e, 2.5);
+      await e.locator('.pm-sh button.b.y:has-text("سلّم")').first().click(); await e.waitForTimeout(2500);
+      await cap(e, 'عدّل وسلّم مرة أخرى — والتسليمات كلها محفوظة بالترتيب'); await shot(e, 4); await esc(e); });
+    await go(p, `/projects/${pid}`);
+    await T(p, async () => { await openItem(p, 'تصميم ١٢ بوست'); await p.fill('.pm-sh textarea[placeholder^="ملاحظتك"]', 'تمام كده ✅'); await p.locator('.pm-sh button:has-text("اقبل")').click(); await p.waitForTimeout(2500);
+      await cap(p, 'والآن مطابق ← قبلته ✅'); await shot(p, 3.5); await esc(p); await shot(p, 3); });
+
+    // ===== ٤) التقرير لشادي =====
+    await card(p, 'التقرير لشادي', 'تقريرك نفسه مخرج عليك — تسلّمه، وشادي يقبله أو يرجعه', 4.5);
+    await T(p, async () => { await openItem(p, 'تقرير الأسبوع');
+      await cap(p, 'افتح «تقرير الأسبوع لشادي» واكتب: ما الذي تم، وما المتأخر ولماذا، وما المطلوب منه', '.pm-sh textarea[placeholder="عملت إيه؟"]'); await shot(p, 5.5); await clearHl(p);
+      await p.fill('.pm-sh textarea[placeholder="عملت إيه؟"]', 'تم: خطة المحتوى وتصميم ١٢ بوست (اتقبلوا).\nالجاري: تصوير الفيديوهات — في الموعد.\nمطلوب منك: الموافقة على ميزانية الإعلانات.'); await shot(p, 4);
+      await p.locator('.pm-sh button.b.y:has-text("سلّم")').first().click(); await p.waitForTimeout(2500);
+      await cap(p, 'تم التسليم ✓ — شادي يصله إشعار «📥 تسليم في انتظار مراجعتك» فيقبله أو يرجعه بملاحظة'); await shot(p, 5.5); await esc(p); });
+    await T(p, async () => { await p.locator('.tabs .chip:has-text("النشاط")').click(); await p.waitForTimeout(1500);
+      await cap(p, '«النشاط»: من عمل ماذا ومتى — كل تسليم وقبول وإرجاع مسجّل'); await shot(p, 5.5); });
+    await go(p, '/projects/people');
+    await cap(p, '«👥 الناس»: كل شخص معه كم مخرج وكم متأخر، وآخر حركة له'); await shot(p, 5.5);
+    await go(p, '/projects');
+    await cap(p, 'روتينك اليومي:\n١) الصباح: «متأخر» — كلّم صاحبه  ٢) راجع التسليمات: اقبل أو أرجع\n٣) آخر الأسبوع: سلّم تقريرك لشادي'); await shot(p, 8);
+    await cap(p, 'والسيستم يرسل وحده تذكيراً صباحاً بالمطلوب، وملخصاً للمديرين الساعة ٩ مساءً بالمتأخر'); await shot(p, 5.5);
+    await card(p, 'انتهى الفيديو ✓', 'افتح مشروعك الأول ووزّع أول مهمة', 4);
+    await ctx2.close();
+  },
   // إدارة المشاريع — للكوردينيتور: يفتح مشروع، يوزّع، يتابع، ويقفل
-  async vpm1(p) {
+  async vpm_old(p) {
     const T = async (fn) => { try { await fn(); } catch (e) { console.log('step skipped:', String(e).split('\n')[0]); for (let i = 0; i < 2 && await p.locator('.pm-sh').count(); i++) { await p.keyboard.press('Escape'); await p.waitForTimeout(500); } await clearHl(p); } };
     p.setDefaultTimeout(12000);
     const iso = (d) => new Date(Date.now() + d * 864e5 + 2 * 3600e3).toISOString().slice(0, 10);
@@ -184,7 +321,7 @@ const VIDEOS = {
   const logs = [];
   const _log = console.log; console.log = (...a) => { logs.push(a.join(' ')); _log(...a); };
   p.on('pageerror', (e) => logs.push('PAGEERROR ' + e.message));
-  try { await (VIDEOS[which] || VIDEOS[which.replace(/\d+$/, '1')])(p); } catch (e) { logs.push('CRASH ' + String(e && e.stack || e).slice(0, 1500)); try { await p.screenshot({ path: path.join(out, which, 'crash.png') }); } catch {} }
+  try { await (VIDEOS[which] || VIDEOS[which.replace(/\d+$/, '1')])(p, b, ctx); } catch (e) { logs.push('CRASH ' + String(e && e.stack || e).slice(0, 1500)); try { await p.screenshot({ path: path.join(out, which, 'crash.png') }); } catch {} }
   await b.close();
   fs.writeFileSync(path.join(out, which, 'log.txt'), logs.join('\n') || 'ok');
   // صور + مدد ← فيديو واحد
