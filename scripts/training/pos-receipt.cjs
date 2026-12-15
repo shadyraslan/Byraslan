@@ -22,8 +22,8 @@ async function run(name, opts, closeAtEnd) {
   await p.fill('input[autocomplete=username]', process.env.TRAIN_USER); await p.fill('input[type=password]', process.env.TRAIN_PW);
   await Promise.all([p.waitForURL((u) => !String(u).includes('/login'), { timeout: 60000 }).catch(() => {}), p.locator('button.btn.pri').first().click()]);
   await p.goto(BASE + '/cashier', { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(4000);
-  if (await p.locator('button:has-text("كمّل في الوردية دي")').count()) await p.locator('button:has-text("كمّل في الوردية دي")').click();
-  else if (await p.locator('button:has-text("افتح الوردية")').count()) { await p.locator('button:has-text("افتح الوردية")').last().click(); await p.waitForTimeout(3000); if (await p.locator('button:has-text("كمّل في الوردية دي")').count()) await p.locator('button:has-text("كمّل في الوردية دي")').click(); }
+  if (await p.locator('button:has-text("أكمل في هذه الوردية")').count()) await p.locator('button:has-text("أكمل في هذه الوردية")').click();
+  else if (await p.locator('button:has-text("افتح الوردية")').count()) { await p.locator('button:has-text("افتح الوردية")').last().click(); await p.waitForTimeout(3000); if (await p.locator('button:has-text("أكمل في هذه الوردية")').count()) await p.locator('button:has-text("أكمل في هذه الوردية")').click(); }
   await p.locator('.cat2').nth(1).waitFor({ timeout: 40000 }).catch(() => L(`${name} no categories`));
   L(`${name} categories=${await p.locator('.cat2').count()}`);
   await over('cats'); await shot('cats'); await shot('cats-full', true);

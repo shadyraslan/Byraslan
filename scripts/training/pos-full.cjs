@@ -32,8 +32,8 @@ async function run(name, ctxOpts, full) {
     await p.goto(BASE + '/cashier', { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(4000);
   }
   L(`${name} logged in`);
-  if (await p.locator('button:has-text("كمّل في الوردية دي")').count()) await c('button:has-text("كمّل في الوردية دي")');
-  else { await c('button:has-text("افتح الوردية")'); await p.waitForTimeout(3000); if (await p.locator('button:has-text("كمّل في الوردية دي")').count()) await c('button:has-text("كمّل في الوردية دي")'); }
+  if (await p.locator('button:has-text("أكمل في هذه الوردية")').count()) await c('button:has-text("أكمل في هذه الوردية")');
+  else { await c('button:has-text("افتح الوردية")'); await p.waitForTimeout(3000); if (await p.locator('button:has-text("أكمل في هذه الوردية")').count()) await c('button:has-text("أكمل في هذه الوردية")'); }
   await p.locator('.chip:has-text("كل الأصناف")').first().click({ timeout: 20000 }).catch(() => L(`${name} FAIL no chips`));
   const ok = await p.locator('.tile2').first().waitFor({ timeout: 30000 }).then(() => true).catch(() => false);
   L(`${name} tiles loaded: ${ok} count=${await p.locator('.tile2').count()}`);
@@ -82,7 +82,7 @@ async function run(name, ctxOpts, full) {
     await drawer('صرف من الدرج', '300', 'مشتريات للفرع', 'out300-nopin');
     await drawer('صرف من الدرج', '300', 'مشتريات للفرع', 'out300-badpin').catch(() => {});
     await drawer('صرف من الدرج', '20', 'مواصلات', 'out20');
-    await drawer('فتح الدرج من غير بيع', '', 'فكة لعميل', 'nosale');
+    await drawer('فتح الدرج بدون بيع', '', 'فكة لعميل', 'nosale');
     // خصم بموافقة المدير برقم غلط
     await c('button.btn.pri:has-text("ادفع")'); await p.waitForTimeout(600);
     if (await c('summary:has-text("خصم بموافقة المدير")')) {
