@@ -7,6 +7,8 @@ const BASE = process.env.BASE || 'https://byraslan.vercel.app';
 const which = process.argv[2] || 'v1';
 const out = path.resolve(process.env.OUT || 'out'); fs.mkdirSync(path.join(out, which), { recursive: true });
 const frames = []; let n = 0;
+// شاشة أصغر × تكبير أكبر = كلام أكبر في الفيديو (الناتج دايمًا 1920×1080)
+const VW = +(process.env.VW || 960), VH = Math.round(VW * 9 / 16);
 
 async function shot(p, sec) {
   const f = path.join(out, which, String(n++).padStart(4, '0') + '.jpg');
@@ -18,7 +20,7 @@ async function cap(p, text, sel) {
   await p.evaluate(({ text, sel }) => {
     let c = document.getElementById('__cap');
     if (!c) { c = document.createElement('div'); c.id = '__cap'; document.body.appendChild(c); }
-    c.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:18px;pointer-events:none;z-index:2147483647;max-width:88vw;background:rgba(10,10,10,.88);color:#fff;font:700 22px/1.55 Cairo,Tahoma,sans-serif;padding:12px 26px;border-radius:16px;border:2px solid #F5C800;direction:rtl;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.35);white-space:pre-line';
+    c.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:18px;pointer-events:none;z-index:2147483647;max-width:94vw;background:rgba(10,10,10,.88);color:#fff;font:700 25px/1.5 Cairo,Tahoma,sans-serif;padding:10px 22px;border-radius:14px;border:2px solid #F5C800;direction:rtl;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.35);white-space:pre-line';
     c.textContent = text; c.style.display = text ? 'block' : 'none';
     document.querySelectorAll('.__hl').forEach((e) => e.remove());
     if (sel) {
@@ -27,7 +29,7 @@ async function cap(p, text, sel) {
       try { el = m ? [...document.querySelectorAll(m[1] || '*')].find((x) => x.textContent.includes(m[2])) : document.querySelector(sel); } catch (e) { el = null; }
       if (el) { el.scrollIntoView({ block: 'center', inline: 'center' }); const r = el.getBoundingClientRect(); const h = document.createElement('div'); h.className = '__hl';
         h.style.cssText = `position:fixed;left:${r.left - 8}px;top:${r.top - 8}px;width:${r.width + 16}px;height:${r.height + 16}px;border:4px solid #F5C800;border-radius:14px;box-shadow:0 0 0 9999px rgba(0,0,0,.28);z-index:2147483646;pointer-events:none`; document.body.appendChild(h);
-        if (r.bottom > innerHeight - 190) { c.style.bottom = 'auto'; c.style.top = '14px'; } }
+        if (r.bottom > innerHeight - 150) { c.style.bottom = 'auto'; c.style.top = '14px'; } }
     }
   }, { text, sel });
 }
@@ -51,7 +53,7 @@ const VIDEOS = {
     const iso = (d) => new Date(Date.now() + d * 864e5 + 2 * 3600e3).toISOString().slice(0, 10);
     const sh = '.pm-sh .sh-bd';
     // صفحة الموظف في متصفح تاني — نفس الإطار والتسجيل
-    const ctx2 = await b.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1.5, locale: 'ar-EG', timezoneId: 'Africa/Cairo' });
+    const ctx2 = await b.newContext({ viewport: { width: VW, height: VH }, deviceScaleFactor: 1920 / VW, locale: 'ar-EG', timezoneId: 'Africa/Cairo' });
     const e = await ctx2.newPage(); e.setDefaultTimeout(15000);
     e.on('pageerror', (x) => console.log('PAGEERROR(emp) ' + x.message));
     const esc = async (q) => { for (let i = 0; i < 3 && await q.locator('.pm-sh').count(); i++) { await q.keyboard.press('Escape'); await q.waitForTimeout(500); } };
@@ -318,7 +320,7 @@ const VIDEOS = {
 
 (async () => {
   const b = await chromium.launch();
-  const ctx = await b.newContext({ viewport: { width: 1280, height: 720 }, deviceScaleFactor: 1.5, locale: 'ar-EG', timezoneId: 'Africa/Cairo' });
+  const ctx = await b.newContext({ viewport: { width: VW, height: VH }, deviceScaleFactor: 1920 / VW, locale: 'ar-EG', timezoneId: 'Africa/Cairo' });
   const p = await ctx.newPage();
   const logs = [];
   const _log = console.log; console.log = (...a) => { logs.push(a.join(' ')); _log(...a); };
