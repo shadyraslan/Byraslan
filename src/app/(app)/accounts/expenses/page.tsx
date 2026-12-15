@@ -59,7 +59,7 @@ export default async function Expenses({ searchParams }: { searchParams: Promise
                 </td>
               </tr>
             ))}
-            {!R.length && <tr><td colSpan={8} className="muted">مفيش مصروفات في الشهر ده</td></tr>}
+            {!R.length && <tr><td colSpan={8} className="muted">لا توجد مصروفات في هذا الشهر</td></tr>}
           </tbody>
         </table>
       </div>

@@ -66,7 +66,7 @@ export default function Dispose({ locs, canWaste, canDonate, wdays }: { locs: Lo
       <div className="card" style={{ border: "2px solid var(--y)" }}>
         <h2>امسح العلب <span className="pill num">{boxes.length}</span></h2>
         <ScanInput onScan={onScan} placeholder="امسح QR العلبة أو اكتب رقمها" />
-        <button className="btn" onClick={all} disabled={pending || !loc} style={{ height: 44, justifySelf: "start" }}>📋 هات كل الأطباق اللي خلصت أو فاضلها {wdays} يوم أو أقل</button>
+        <button className="btn" onClick={all} disabled={pending || !loc} style={{ height: 44, justifySelf: "start" }}>📋 سجل كل الأطباق اللي خلصت أو فاضلها {wdays} يوم أو أقل</button>
         {msg && <div className={msg.ok ? "okmsg" : "badmsg"}>{msg.t}</div>}
         <div className="row" style={{ gap: 6 }}>{boxes.map((b) => <span key={b.sn} className="pill">#{b.sn} {b.item} <button className="btn" style={{ height: 22, padding: "0 6px", marginInlineStart: 4 }} onClick={() => setBoxes((L) => L.filter((x) => x.sn !== b.sn))}>✕</button></span>)}</div>
         <button className="btn pri" onClick={go} disabled={pending || !boxes.length} style={{ height: 48 }}>{kind === "waste" ? `سجّل ${boxes.length} علبة هالك` : `حوّل ${boxes.length} علبة للتبرعات`}</button>
