@@ -3,6 +3,9 @@ export type NavLink = { href: string; label: string; icon: string; color: string
 export type NavGroup = { id: string; title: string; icon: string; color: string; links: NavLink[] };
 
 export const NAV: NavGroup[] = [
+  { id: "live", title: "لايف", icon: "reports", color: "#e11d48", links: [
+    { href: "/live", label: "لايف: المبيعات والفلوس والإنتاج الآن", icon: "reports", color: "#e11d48", perms: ["acc.view", "pos.shift", "money.view", "prod.orders", "prod.pack", "stock.view", "stock.waste", "hr.attendance"] },
+  ] },
   { id: "projects", title: "المشاريع", icon: "reports", color: "#0f766e", links: [
     { href: "/projects", label: "المشاريع وشغلي", icon: "reports", color: "#0f766e" },
     { href: "/projects/calendar", label: "تقويم المشاريع", icon: "calendar", color: "#7c3aed" },
