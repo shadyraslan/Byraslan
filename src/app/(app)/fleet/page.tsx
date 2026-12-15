@@ -33,10 +33,10 @@ export default async function Fleet({ searchParams }: { searchParams: Promise<{ 
           <tbody>{V.map((v) => (
             <tr key={v.id} style={cur?.id === v.id ? { background: "color-mix(in srgb, var(--y) 12%, transparent)" } : undefined}>
               <td><a href={`?v=${v.id}`}><b>{v.name}</b></a>{v.plate && <div className="muted" style={{ fontSize: 12 }}>{v.plate}</div>}</td>
-              <td className="num">{n(v.km)}<div className="muted" style={{ fontSize: 11.5 }}>{d(v.km_at)}</div></td>
-              <td className="num">{v.oil_km != null ? `${n(v.oil_km)} كم` : "غير مسجّل"}<div className="muted" style={{ fontSize: 11.5 }}>كل {n(v.oil_every)} كم</div></td>
-              <td className="num" style={{ color: v.to_oil != null && v.to_oil < 500 ? "var(--bad)" : undefined, fontWeight: 700 }}>{v.to_oil == null ? "—" : v.to_oil < 0 ? `فات ${n(-v.to_oil)} كم ⚠️` : `${n(v.to_oil)} كم`}</td>
-              <td className="num">{v.fuel_month_l ? `${n(v.fuel_month_l)} لتر` : "—"}{v.fuel_month_amount ? <div className="muted" style={{ fontSize: 11.5 }}>{n(v.fuel_month_amount)} ج{v.fuel_month_km ? ` · ${n(v.fuel_month_km)} كم` : ""}</div> : null}</td>
+              <td>{n(v.km)}<div className="muted" style={{ fontSize: 11.5 }}>{d(v.km_at)}</div></td>
+              <td>{v.oil_km != null ? `${n(v.oil_km)} كم` : "غير مسجّل"}<div className="muted" style={{ fontSize: 11.5 }}>كل {n(v.oil_every)} كم</div></td>
+              <td style={{ color: v.to_oil != null && v.to_oil < 500 ? "var(--bad)" : undefined, fontWeight: 700 }}>{v.to_oil == null ? "—" : v.to_oil < 0 ? `فات ${n(-v.to_oil)} كم ⚠️` : `${n(v.to_oil)} كم`}</td>
+              <td>{v.fuel_month_l ? `${n(v.fuel_month_l)} لتر` : "—"}{v.fuel_month_amount ? <div className="muted" style={{ fontSize: 11.5 }}>{n(v.fuel_month_amount)} ج{v.fuel_month_km ? ` · ${n(v.fuel_month_km)} كم` : ""}</div> : null}</td>
               <td>{v.last_service ? <>{v.last_service.note}<div className="muted" style={{ fontSize: 11.5 }}>{d(v.last_service.at)}{v.last_service.amount ? ` · ${n(v.last_service.amount)} ج` : ""}</div></> : "—"}</td>
             </tr>))}
             {!V.length && <tr><td colSpan={6} className="muted">لا توجد عربيات — أضف أول عربية.</td></tr>}</tbody>
