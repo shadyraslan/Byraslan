@@ -41,7 +41,13 @@ export default function Gantt({ p, dels, phases, ms, name, open }: { p: Prj; del
         <div className="g-today" style={{ insetInlineStart: `calc(var(--lab) + (100% - var(--lab)) * ${pc(now) / 100})` }}><span>اليوم</span></div>
         {phases.map((ph) => (
           <div key={ph.id}>
-            <Row label={ph.name} sub={`${dm(ph.starts)} ← ${dm(ph.due)}`} from={t(ph.starts) ?? a} to={t(ph.due) ?? b - DAY} color="var(--ink)" strong />
+            {(() => {
+              // المرحلة من غير تواريخ: شريطها من أول مخرج فيها لآخر موعد
+              const D = dels.filter((d) => d.phase_id === ph.id);
+              const f = t(ph.starts) ?? (D.length ? Math.min(...D.map(start)) : null);
+              const e = t(ph.due) ?? (D.length ? Math.max(...D.map(end)) : null);
+              return <Row label={ph.name} sub={f != null ? `${dm(new Date(f).toISOString())} ← ${dm(e != null ? new Date(e).toISOString() : null)}` : "بدون مواعيد"} from={f} to={e} color={f != null ? "var(--ink)" : "transparent"} strong />;
+            })()}
             {dels.filter((d) => d.phase_id === ph.id).map((d) => (
               <Row key={d.id} label={d.title} sub={`${name(d.assignee) || "بدون مسؤول"} · ${dm(d.due)}`} from={start(d)} to={end(d)} color={D_ST[d.status]?.[1] ?? "var(--muted)"} faded={d.status === "accepted"} onClick={() => open(d.id)} />
             ))}
