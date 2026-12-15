@@ -22,7 +22,9 @@ async function cap(p, text, sel) {
     c.textContent = text; c.style.display = text ? 'block' : 'none';
     document.querySelectorAll('.__hl').forEach((e) => e.remove());
     if (sel) {
-      const el = document.querySelector(sel);
+      // يدعم 'selector:has-text("كلام")' زي Playwright
+      let el = null; const m = sel.match(/^(.*):has-text\("(.*)"\)$/);
+      try { el = m ? [...document.querySelectorAll(m[1] || '*')].find((x) => x.textContent.includes(m[2])) : document.querySelector(sel); } catch (e) { el = null; }
       if (el) { el.scrollIntoView({ block: 'center', inline: 'center' }); const r = el.getBoundingClientRect(); const h = document.createElement('div'); h.className = '__hl';
         h.style.cssText = `position:fixed;left:${r.left - 8}px;top:${r.top - 8}px;width:${r.width + 16}px;height:${r.height + 16}px;border:4px solid #F5C800;border-radius:14px;box-shadow:0 0 0 9999px rgba(0,0,0,.28);z-index:2147483646;pointer-events:none`; document.body.appendChild(h); }
     }
@@ -44,7 +46,8 @@ async function typeIn(p, sel, text, masked) {
 const VIDEOS = {
   // إدارة المشاريع — للكوردينيتور: يفتح مشروع، يوزّع، يتابع، ويقفل
   async vpm1(p) {
-    const T = async (fn) => { try { await fn(); } catch (e) { console.log('step skipped:', String(e).split('\n')[0]); } };
+    const T = async (fn) => { try { await fn(); } catch (e) { console.log('step skipped:', String(e).split('\n')[0]); for (let i = 0; i < 2 && await p.locator('.pm-sh').count(); i++) { await p.keyboard.press('Escape'); await p.waitForTimeout(500); } await clearHl(p); } };
+    p.setDefaultTimeout(12000);
     const iso = (d) => new Date(Date.now() + d * 864e5 + 2 * 3600e3).toISOString().slice(0, 10);
     await card(p, 'إدارة المشاريع', 'فيديو الكوردينيتور — تفتح مشروع وتوزّعه وتتابعه لحد ما يخلص', 5);
     await go(p, '/login');
