@@ -59,7 +59,7 @@ export default async function Sales({ searchParams }: { searchParams: Promise<{ 
         <div className="kpi"><span>متوسط الأوردر</span><b className="num">{n ? money((posTotal + onTotal) / n) : 0}</b></div>
       </div>
       <div className="card" style={{ overflowX: "auto" }}>
-        <h2>الورديات اللي اتفتحت اليوم ده</h2>
+        <h2>الورديات التي تم فتحها اليوم</h2>
         <table>
           <thead><tr><th>الفرع</th><th>الكاشير</th><th>فتح</th><th>قفل</th><th>الكاش اللي اتسجّل عهدة</th>{me?.isOwner && <th></th>}</tr></thead>
           <tbody>
@@ -70,12 +70,12 @@ export default async function Sales({ searchParams }: { searchParams: Promise<{ 
                 <td className="num">{h.status === "closed" && h.expected_cash != null ? money(Number(h.expected_cash) - Number(h.opening_cash ?? 0)) : "—"}</td>
                 {me?.isOwner && <td><Link className="btn" href={`/shifts?id=${h.id}`} style={{ height: 30, display: "inline-grid", placeItems: "center" }}>تقرير الوردية</Link></td>}
               </tr>))}
-            {!H.length && <tr><td colSpan={6} className="muted">مفيش ورديات اليوم ده</td></tr>}
+            {!H.length && <tr><td colSpan={6} className="muted">لا توجد ورديات اليوم</td></tr>}
           </tbody>
         </table>
       </div>
       <div className="card" style={{ overflowX: "auto" }}>
-        <h2>كل الأوردرات</h2>
+        <h2>كل الطلبات</h2>
         <table>
           <thead><tr><th>الرقم</th><th>الوقت</th><th>النوع</th><th>الفرع</th><th>العميل</th><th>التحصيل</th><th>الإجمالي</th></tr></thead>
           <tbody>
@@ -94,7 +94,7 @@ export default async function Sales({ searchParams }: { searchParams: Promise<{ 
                 <td className="num"><Link href={`/orders/${o.id}`}>#{o.no}</Link></td><td className="num">{hm(o.delivered_at)}</td><td>أونلاين</td><td>{ln(o.location_id)}</td>
                 <td>{o.customers?.name ?? "—"}</td><td>{PAY[o.pay_method] ?? o.pay_method}</td><td className="num"><b>{money(Number(o.total ?? 0))}</b></td>
               </tr>) }))].sort((a, b) => b.t.localeCompare(a.t)).map((x) => x.el)}
-            {!n && !S.length && <tr><td colSpan={7} className="muted">مفيش أوردرات اليوم ده</td></tr>}
+            {!n && !S.length && <tr><td colSpan={7} className="muted">لا توجد طلبات اليوم</td></tr>}
           </tbody>
         </table>
         <div className="note" style={{ marginTop: 8 }}>دوس على رقم الفاتورة عشان تشوف أصنافها، وعلى رقم الطلب عشان تفتح صفحته. طلب الأونلاين بيتحسب في اليوم اللي اتسلّم فيه للعميل، حتى لو خرج في وردية اليوم اللي قبله. الفواتير الملغية باينة بس مش محسوبة.</div>

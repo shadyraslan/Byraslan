@@ -83,7 +83,7 @@ export default function ReturnBox({ shiftClient, loc, onDone, onClose, onExchang
   return (
     <div className="card" style={{ display: "grid", gap: 8 }}>
       <div className="row" style={{ justifyContent: "space-between" }}><b>مرتجع فاتورة</b>{onClose && <button className="btn" onClick={onClose}>قفل</button>}</div>
-      <div className="row"><input value={no} onChange={(e) => setNo(e.target.value)} onKeyDown={(e) => e.key === "Enter" && find()} placeholder="رقم الفاتورة أو رقم الطلب الأونلاين" inputMode="text" dir="ltr" style={{ flex: 1 }} autoFocus /><button className="btn" onClick={find}>هات</button></div>
+      <div className="row"><input value={no} onChange={(e) => setNo(e.target.value)} onKeyDown={(e) => e.key === "Enter" && find()} placeholder="ادخل رقم الفاتورة أو رقم الطلب الأونلاين" inputMode="text" dir="ltr" style={{ flex: 1 }} autoFocus /><button className="btn" onClick={find}>بحث</button></div>
       {online && (
         <div className="note" style={{ display: "grid", gap: 6 }}>
           <b>ده طلب أونلاين #{online.no}</b>

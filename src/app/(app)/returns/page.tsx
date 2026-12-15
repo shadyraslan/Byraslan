@@ -45,8 +45,8 @@ export default async function Returns({ searchParams }: { searchParams: Promise<
       <div className="grid2" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))", marginBottom: 10 }}>
         <div className="card"><div className="muted">عدد المرتجعات</div><b style={{ fontSize: 22 }}>{L.length}</b></div>
         <div className="card"><div className="muted">قيمة المرتجع</div><b style={{ fontSize: 22 }}>{f2(sum("total"))}</b></div>
-        <div className="card"><div className="muted">كاش اترجع من الأدراج</div><b style={{ fontSize: 22 }}>{f2(sum("cash"))}</b></div>
-        <div className="card"><div className="muted">تالف مارجعش المخزن</div><b style={{ fontSize: 22, color: lost > 0 ? "#e11d48" : undefined }}>{f2(lost)}</b></div>
+        <div className="card"><div className="muted">كاش رجع من الدرج</div><b style={{ fontSize: 22 }}>{f2(sum("cash"))}</b></div>
+        <div className="card"><div className="muted">تالف لم يتم رجوعه للمخزن</div><b style={{ fontSize: 22, color: lost > 0 ? "#e11d48" : undefined }}>{f2(lost)}</b></div>
       </div>
       {reasons.length > 0 && <div className="card muted" style={{ marginBottom: 10 }}>الأسباب: {reasons.map(([k, v]) => `${k} ${f2(v)} ج`).join(" · ")}</div>}
       <div className="card" style={{ overflowX: "auto" }}>
