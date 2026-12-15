@@ -5,5 +5,5 @@ export const KINDS: Record<string, { label: string; ic: string }> = {
   instapay: { label: "إنستاباي", ic: "⚡" },
   pos: { label: "ماكينة فيزا", ic: "💳" },
   gateway: { label: "بوابة دفع (Paymob / فوري…)", ic: "🌐" },
-  other: { label: "حاجة تانية", ic: "💼" },
+  other: { label: "شيء آخر", ic: "💼" },
 };

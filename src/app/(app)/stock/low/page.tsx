@@ -16,7 +16,7 @@ export default async function Low({ searchParams }: { searchParams: Promise<{ ok
   const L = (data ?? []) as R[];
   const r3 = (n: number) => Math.round(Number(n) * 1000) / 1000;
   const act = (r: R) => {
-    if (r.cover && !r.cover.factory_short && r.cover.spare > 0 && r.cover.spare >= r.cover.need) return <span style={{ color: "var(--good)", fontWeight: 700 }}>✓ المصنع مغطّي ({r3(r.cover.spare)} {r.unit}) — هيتحمّل على العربية الجاية</span>;
+    if (r.cover && !r.cover.factory_short && r.cover.spare > 0 && r.cover.spare >= r.cover.need) return <span style={{ color: "var(--good)", fontWeight: 700 }}>✓ المصنع مغطّي ({r3(r.cover.spare)} {r.unit}) — ستُحمَّل على العربية القادمة</span>;
     if (r.auto_order) return <Link className="btn" href="/production">أمر إنتاج #{r.auto_order} شغال</Link>;
     if (r.make && r.kind === "product" && r.arm !== "market") return can(me, "prod.orders") ? <form action={quickOrder}><input type="hidden" name="item" value={r.item_id} /><input type="hidden" name="qty" value={r.make} /><input type="hidden" name="back" value="/stock/low" /><button className="btn pri">اعمل أمر إنتاج {r.make}</button></form> : <span className="muted">أمر إنتاج {r.make}</span>;
     if (r.kind === "product" && r.arm !== "market" && r.loc_type === "factory") return can(me, "prod.orders") ? <form action={quickOrder}><input type="hidden" name="item" value={r.item_id} /><input type="hidden" name="qty" value={Math.ceil(r.short)} /><input type="hidden" name="back" value="/stock/low" /><button className="btn pri">اعمل أمر إنتاج {Math.ceil(r.short)}</button></form> : <span className="muted">أمر إنتاج</span>;
@@ -28,7 +28,7 @@ export default async function Low({ searchParams }: { searchParams: Promise<{ ok
     <>
       <div className="top"><h1>النواقص {L.length ? `· ${L.length}` : ""}</h1></div>
       {sp.ok && <div className="okmsg">{sp.ok}</div>}{sp.err && <div className="badmsg">{sp.err}</div>}
-      <div className="muted" style={{ marginBottom: 10 }}>الحد الأدنى بيتحدد لكل صنف في كل مكان من صفحة الصنف. منتجات الفروع بتتطلب أوتوماتيك من المصنع («طلبات الفروع الأوتوماتيك») وتدخل خطة الإنتاج وقايمة التحميل. ولو للصنف «كمية إنتاج» في صفحته، أمر الإنتاج بيتعمل أوتوماتيك بالكمية دي أول ما يوصل للحد.</div>
+      <div className="muted" style={{ marginBottom: 10 }}>الحد الأدنى يُحدَّد لكل صنف في كل مكان من صفحة الصنف. منتجات الفروع تُطلب تلقائياً من المصنع («طلبات الفروع التلقائية») وتدخل خطة الإنتاج وقائمة التحميل. وإذا كان للصنف «كمية إنتاج» في صفحته، يُنشأ أمر الإنتاج تلقائياً بهذه الكمية بمجرد الوصول للحد.</div>
       <div className="card" style={{ overflowX: "auto" }}>
         <table>
           <thead><tr><th>الصنف</th><th>المكان</th><th>الرصيد</th><th>الحد الأدنى</th><th>كمية الإنتاج</th><th>الناقص</th><th>الاقتراح</th></tr></thead>
@@ -42,7 +42,7 @@ export default async function Low({ searchParams }: { searchParams: Promise<{ ok
               <td className="num" style={{ color: "var(--bad)", fontWeight: 800 }}>{r3(r.short)}</td>
               <td>{act(r)}</td>
             </tr>))}
-            {!L.length && <tr><td colSpan={7} className="muted">مفيش نواقص — أو لسه محدش حط حد أدنى للأصناف.</td></tr>}
+            {!L.length && <tr><td colSpan={7} className="muted">لا توجد نواقص — أو لم يضع أحد حداً أدنى للأصناف بعد.</td></tr>}
           </tbody>
         </table>
       </div>

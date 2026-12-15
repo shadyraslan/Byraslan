@@ -32,15 +32,15 @@ export async function savePromo(fd: FormData) {
   if (!row.families.length) (row as { families: number[] | null }).families = null;
   const id = Number(fd.get("id") || 0);
   const { error } = id ? await sb.from("promos").update(row).eq("id", id) : await sb.from("promos").insert(row);
-  if (error) return done(`err=${encodeURIComponent(error.message.includes("duplicate") ? "الكود ده مستخدم قبل كده" : error.message)}`);
-  done(`ok=${encodeURIComponent(auto ? "اتحفظ العرض" : `اتحفظ — الكود: ${code}`)}`);
+  if (error) return done(`err=${encodeURIComponent(error.message.includes("duplicate") ? "هذا الكود مستخدم من قبل" : error.message)}`);
+  done(`ok=${encodeURIComponent(auto ? "تم حفظ العرض" : `تم الحفظ — الكود: ${code}`)}`);
 }
 
 export async function togglePromo(fd: FormData) {
   await need("promo.edit");
   const sb = await supabaseServer();
   await sb.from("promos").update({ active: fd.get("on") === "1" }).eq("id", Number(fd.get("id")));
-  done("ok=" + encodeURIComponent("اتحفظ"));
+  done("ok=" + encodeURIComponent("تم الحفظ"));
 }
 
 /** البانرات وعروض الأصناف في التطبيق */
@@ -58,5 +58,5 @@ export async function saveOffer(fd: FormData) {
   const id = Number(fd.get("id") || 0);
   const { error } = id ? await sb.from("app_offers").update(row).eq("id", id) : await sb.from("app_offers").insert(row);
   if (error) return done(`err=${encodeURIComponent(error.message)}`);
-  done("ok=" + encodeURIComponent("اتحفظ") + "#app");
+  done("ok=" + encodeURIComponent("تم الحفظ") + "#app");
 }

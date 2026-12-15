@@ -32,7 +32,7 @@ export default async function Riders({ searchParams }: { searchParams: Promise<{
       <div className="top"><h1>الطيارين</h1></div>
       {sp.err && <div className="badmsg">{sp.err}</div>}
       {sp.ok && <div className="okmsg">{sp.ok}</div>}
-      <div className="muted" style={{ marginBottom: 10 }}>الطلب الكاش لما يتسلّم، فلوسه بتتسجّل على الطيار لحد ما يسلّمها — في وردية الكاشير (بتدخل الدرج) أو هنا بصلاحية. التقفيل اليومي مش بيستنى الطيار.</div>
+      <div className="muted" style={{ marginBottom: 10 }}>عند تسليم الطلب الكاش، تُسجَّل أمواله على الطيار حتى يسلّمها — في وردية الكاشير (تدخل الدرج) أو هنا بصلاحية. التقفيل اليومي لا ينتظر الطيار.</div>
       {(can(me, "riders.manage") || can(me, "orders.handle")) && (
         <form action={saveRider} className="card row" style={{ alignItems: "end" }}>
           <label className="fld">اسم الطيار<input name="name" required /></label>
@@ -66,20 +66,20 @@ export default async function Riders({ searchParams }: { searchParams: Promise<{
             );
           })}</tbody>
         </table>
-        {!R.length && <div className="muted">لسه مفيش طيارين — ضيفهم من فوق أو من شاشة الطلب وقت الخروج.</div>}
+        {!R.length && <div className="muted">لا يوجد طيارون بعد — أضفهم من الأعلى أو من شاشة الطلب وقت الخروج.</div>}
       </div>
       {can(me, "tudzi.manage") && (
         <div className="card" style={{ display: "grid", gap: 10 }}>
           <h2 style={{ margin: 0 }}>🛵 التوصيل بتودزي</h2>
           <div className="muted" style={{ fontSize: 13 }}>
-            لكل فرع: في تطبيق تودزي للمحل ← «حسابي» ← «اربط متجرك» ← WooCommerce ← اختار الفرع، وانسخ <b>رابط الـ Webhook</b> و<b>المفتاح (Secret)</b> وحطهم هنا.
-            بيتحفظوا في خزنة سرية ومش بيظهروا تاني. «أوتوماتيك» = الطلب يروح لتودزي أول ما الفرع يبدأ يجهّزه؛ من غيره الفرع بيدوس «ابعت لتودزي» بنفسه.
+            لكل فرع: في تطبيق تودزي للمحل ← «حسابي» ← «اربط متجرك» ← WooCommerce ← اختار الفرع، وانسخ <b>رابط الـ Webhook</b> و<b>المفتاح (Secret)</b> وضعهم هنا.
+            يُحفظون في خزنة سرية ولا يظهرون مرة أخرى. «تلقائي» = يذهب الطلب لتودزي بمجرد أن يبدأ الفرع تجهيزه؛ بدونه يضغط الفرع «أرسل لتودزي» بنفسه.
           </div>
           {TL.map((t) => (
             <form key={t.loc} action={saveTudzi} className="row" style={{ alignItems: "end", borderTop: "1px solid var(--line)", paddingTop: 8 }}>
               <input type="hidden" name="loc" value={t.loc} />
               <b style={{ minWidth: 110, alignSelf: "center" }}>{t.name} {t.ready ? "✅" : "—"}</b>
-              <label className="fld" style={{ flex: 2, minWidth: 220 }}>رابط الـ Webhook<input name="url" dir="ltr" placeholder={t.ready ? "محفوظ — اكتب جديد لو هتغيّره" : "https://…/functions/v1/store-hook/…"} /></label>
+              <label className="fld" style={{ flex: 2, minWidth: 220 }}>رابط الـ Webhook<input name="url" dir="ltr" placeholder={t.ready ? "محفوظ — اكتب جديداً إذا أردت تغييره" : "https://…/functions/v1/store-hook/…"} /></label>
               <label className="fld" style={{ flex: 1, minWidth: 160 }}>المفتاح<input name="key" type="password" dir="ltr" autoComplete="off" placeholder={t.ready ? "محفوظ" : ""} /></label>
               <label className="row" style={{ gap: 4 }}><input type="checkbox" name="auto" defaultChecked={t.auto} /> أوتوماتيك</label>
               <label className="row" style={{ gap: 4 }}><input type="checkbox" name="active" defaultChecked={t.ready ? t.active : true} /> شغال</label>
@@ -87,7 +87,7 @@ export default async function Riders({ searchParams }: { searchParams: Promise<{
             </form>
           ))}
           <form action={saveTudziCfg} className="row" style={{ alignItems: "end" }}>
-            <label className="fld">لو مفيش كابتن قبل خلال (دقيقة) نبّه الفرع<input name="fb" defaultValue={fb} inputMode="numeric" dir="ltr" style={{ width: 90 }} /></label>
+            <label className="fld">إذا لم يقبل كابتن خلال (دقيقة) نبّه الفرع<input name="fb" defaultValue={fb} inputMode="numeric" dir="ltr" style={{ width: 90 }} /></label>
             <button className="btn">احفظ</button>
           </form>
         </div>

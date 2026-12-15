@@ -57,21 +57,21 @@ export default async function GooglePhotos({ searchParams }: { searchParams: Pro
         {term && <Link className="btn ghost" href="/items/google">إلغاء</Link>}
       </form>
       <div className="card muted" style={{ fontSize: 13.5, lineHeight: 1.8 }}>
-        {term ? <>نتيجة البحث: <b className="num">{count ?? 0}</b> صنف. اللي ليه صورة تقدر تغيّرها أو تمسحها، واللي مالوش تضيف له.<br /></> : recent ? <>الصور اللي اتحطت بإيدكم (<b className="num">{count ?? 0}</b>)، الأحدث الأول. لو صورة غلط دوس «غيّر الصورة» أو «امسحها».<br /></> : <>فاضل <b className="num">{count ?? 0}</b> صنف من غير صورة{skipped ? " (اللي اتعلّم عليهم «مش لاقي»)" : ""}. لو رفعت صورة غلط: «الصور اللي اتحطت» تحت.</>}
-        <b>من الموبايل:</b> دوس «دوّر في جوجل» (بيفتح صفحة جديدة) ← افتح صورة على خلفية بيضا ومن غير علامة مائية وبنفس الحجم والطعم ← اضغط عليها مطوّل ← «تنزيل الصورة» ← ارجع للصفحة دي ودوس «ارفع الصورة اللي نزّلتها».
-        <br /><b>من الكمبيوتر:</b> كليك يمين على الصورة ← «نسخ الصورة» ← دوس «الصق».
-        الصورة بتتظبط لوحدها (خلفية بيضا والمنتج في النص) وتظهر في التطبيق على طول.
+        {term ? <>نتيجة البحث: <b className="num">{count ?? 0}</b> صنف. ما له صورة يمكنك تغييرها أو حذفها، وما ليس له يمكنك إضافتها.<br /></> : recent ? <>الصور المضافة يدوياً (<b className="num">{count ?? 0}</b>)، الأحدث أولاً. إذا كانت الصورة خاطئة اضغط «غيّر الصورة» أو «امسحها».<br /></> : <>متبقٍ <b className="num">{count ?? 0}</b> صنف من غير صورة{skipped ? " (المعلَّم عليها «لم أجد»)" : ""}. إذا رفعت صورة خاطئة: «الصور المضافة» بالأسفل.</>}
+        <b>من الموبايل:</b> اضغط «ابحث في جوجل» (يفتح صفحة جديدة) ← افتح صورة على خلفية بيضاء وبدون علامة مائية وبنفس الحجم والطعم ← اضغط عليها مطوّلاً ← «تنزيل الصورة» ← ارجع لهذه الصفحة واضغط «ارفع الصورة التي نزّلتها».
+        <br /><b>من الكمبيوتر:</b> كليك يمين على الصورة ← «نسخ الصورة» ← اضغط «الصق».
+        الصورة تُضبط تلقائياً (خلفية بيضاء والمنتج في المنتصف) وتظهر في التطبيق فوراً.
       </div>
       <div className="row" style={{ gap: 8, margin: "8px 0", flexWrap: "wrap" }}>
         <Link className={`btn sm ${!fam ? "" : "ghost"}`} href={link({ fam: null, p: 1 })}>كل الأقسام</Link>
         {tops.map((t) => <Link key={t.id} className={`btn sm ${fam === t.id ? "" : "ghost"}`} href={link({ fam: t.id, p: 1 })}>{t.name}</Link>)}
-        <Link className={`btn sm ${recent ? "" : "ghost"}`} href={link({ recent: recent ? null : 1, skipped: null, p: 1 })}>{recent ? "← رجوع للقايمة" : "🖼️ الصور اللي اتحطت (غيّر أو امسح)"}</Link>
-        <Link className={`btn sm ${skipped ? "" : "ghost"}`} href={link({ skipped: skipped ? null : 1, recent: null, p: 1 })}>{skipped ? "← رجوع للقايمة" : "اللي مالقيناش ليهم صورة"}</Link>
+        <Link className={`btn sm ${recent ? "" : "ghost"}`} href={link({ recent: recent ? null : 1, skipped: null, p: 1 })}>{recent ? "← رجوع للقايمة" : "🖼️ الصور المضافة (غيّر أو امسح)"}</Link>
+        <Link className={`btn sm ${skipped ? "" : "ghost"}`} href={link({ skipped: skipped ? null : 1, recent: null, p: 1 })}>{skipped ? "← رجوع للقايمة" : "أصناف لم نجد لها صورة"}</Link>
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(min(100%,230px),1fr))", gap: 10 }}>
         {(I ?? []).map((i) => <Card key={i.id} id={i.id} name={i.name} cur={all ? i.photo : null} fam={i.family_id ? fname.get(i.family_id) ?? null : null} />)}
       </div>
-      {!I?.length && <div className="card muted">مفيش أصناف من غير صورة هنا 👌</div>}
+      {!I?.length && <div className="card muted">لا توجد أصناف بدون صورة هنا 👌</div>}
       {pages > 1 && (
         <div className="row" style={{ gap: 8, margin: "12px 0", alignItems: "center" }}>
           {page > 1 && <Link className="btn sm ghost" href={link({ p: page - 1 })}>السابقة</Link>}

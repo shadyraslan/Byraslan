@@ -38,7 +38,7 @@ export default async function Stock({ searchParams }: { searchParams: Promise<{ 
       </div>
       <form className="card row">
         <label className="fld">الموقع<select name="loc" defaultValue={loc}><option value="">كل المواقع</option>{(locs ?? []).map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
-        <label className="fld">السوبر ماركت<select name="m" defaultValue={m}><option value="">كل الأصناف</option><option value="own">سوبر ماركت بتاعنا</option><option value="partner">سوبر ماركت الشريك</option></select></label>
+        <label className="fld">السوبر ماركت<select name="m" defaultValue={m}><option value="">كل الأصناف</option><option value="own">السوبر ماركت الخاص بنا</option><option value="partner">سوبر ماركت الشريك</option></select></label>
         <button className="btn">اعرض</button>
       </form>
       <div className="card" style={{ overflowX: "auto" }}>
@@ -58,11 +58,11 @@ export default async function Stock({ searchParams }: { searchParams: Promise<{ 
                 })}
               </tr>
             ))}
-            {!items.length && <tr><td colSpan={L.length + 1} className="muted">مفيش رصيد لسه — أول علبة بتتغلّف بتظهر هنا</td></tr>}
+            {!items.length && <tr><td colSpan={L.length + 1} className="muted">لا يوجد رصيد بعد — أول علبة تُغلَّف تظهر هنا</td></tr>}
           </tbody>
         </table>
       </div>
-      <div className="note">الرصيد محسوب من دفتر الحركات: كل تغليف وتحويل وبيع وهالك سطر، ومفيش رقم بيتكتب باليد. علب روستو بتتعدّ بالطبق برقمها المميز — دوس على الرقم تشوف كل طبق وحالته وآخر تغيير حصله.</div>
+      <div className="note">الرصيد محسوب من دفتر الحركات: كل تغليف وتحويل وبيع وهالك سطر، ولا يُكتب أي رقم يدوياً. علب روستو تُعدّ بالطبق برقمها المميز — اضغط على الرقم لترى كل طبق وحالته وآخر تغيير عليه.</div>
     </>
   );
 }

@@ -30,7 +30,7 @@ export default async function Credit({ searchParams }: { searchParams: Promise<{
   type It = { id: number; at: string; due: string | null; source: string; note: string | null; invoice_total: number | null; on_credit: number; part: boolean; paid: number; remaining: number; late: boolean };
   const items: It[] = cur ? (((await sb.rpc("credit_items", { p_cust: cur.customer_id })).data ?? []) as It[]).reverse() : [];
   const tot = { bal: all.reduce((s, a) => s + Number(a.balance), 0), od: all.reduce((s, a) => s + Number(a.overdue), 0), lim: all.reduce((s, a) => s + Number(a.limit), 0) };
-  const wa = (a: A) => `https://wa.me/2${a.phone.replace(/\D/g, "").replace(/^2/, "")}?text=${encodeURIComponent(`أهلاً ${a.company ?? a.name ?? ""}، ده تذكير من باي رسلان: رصيد حسابكم ${money(a.balance)} ج${a.overdue > 0 ? `، منه ${money(a.overdue)} ج متأخر من ${a.oldest_due}` : ""}. شكراً لتعاملكم معانا.`)}`;
+  const wa = (a: A) => `https://wa.me/2${a.phone.replace(/\D/g, "").replace(/^2/, "")}?text=${encodeURIComponent(`أهلاً ${a.company ?? a.name ?? ""}، هذا تذكير من باي رسلان: رصيد حسابكم ${money(a.balance)} ج${a.overdue > 0 ? `، منه ${money(a.overdue)} ج متأخر من ${a.oldest_due}` : ""}. شكراً لتعاملكم معانا.`)}`;
   return (
     <>
       <div className="top"><h1>حسابات الآجل</h1></div>
@@ -38,7 +38,7 @@ export default async function Credit({ searchParams }: { searchParams: Promise<{
       {sp.ok && <div className="okmsg">{sp.ok}</div>}
       <div className="grid2" style={{ gridTemplateColumns: "repeat(auto-fit,minmax(160px,1fr))", marginBottom: 10 }}>
         <div className="card"><div className="muted">عدد الحسابات</div><b style={{ fontSize: 22 }}>{all.length}</b></div>
-        <div className="card"><div className="muted">إجمالي اللي لينا</div><b style={{ fontSize: 22 }}>{money(tot.bal)}</b></div>
+        <div className="card"><div className="muted">إجمالي ما لنا</div><b style={{ fontSize: 22 }}>{money(tot.bal)}</b></div>
         <div className="card" style={tot.od > 0 ? { borderColor: "#e11d48" } : undefined}><div className="muted">متأخر</div><b style={{ fontSize: 22, color: tot.od > 0 ? "#e11d48" : undefined }}>{money(tot.od)}</b></div>
         <div className="card"><div className="muted">مجموع الحدود</div><b style={{ fontSize: 22 }}>{money(tot.lim)}</b></div>
       </div>
@@ -63,7 +63,7 @@ export default async function Credit({ searchParams }: { searchParams: Promise<{
                 {a.balance > 0 && <a className="btn" href={wa(a)} target="_blank" rel="noreferrer">تذكير واتساب</a>}
               </td>
             </tr>))}
-            {!L.length && <tr><td colSpan={9} className="muted">مفيش حسابات</td></tr>}
+            {!L.length && <tr><td colSpan={9} className="muted">لا توجد حسابات</td></tr>}
           </tbody>
         </table>
       </div>
@@ -73,9 +73,9 @@ export default async function Credit({ searchParams }: { searchParams: Promise<{
           <div className="row" style={{ justifyContent: "space-between" }}><h2 style={{ margin: 0 }}>{cur.company ?? cur.name}</h2><Link className="btn" href="/credit">قفل</Link></div>
           <div className="muted">الرصيد {money(cur.balance)} ج · المتاح {money(cur.available)} ج{cur.blocked ? ` · ${cur.blocked}` : ""}</div>
           <div style={{ overflowX: "auto" }}>
-            <b>أصل المديونية</b> <span className="muted" style={{ fontSize: 12.5 }}>— السداد بيتوزّع على الأقدم الأول</span>
+            <b>أصل المديونية</b> <span className="muted" style={{ fontSize: 12.5 }}>— السداد يُوزَّع على الأقدم أولاً</span>
             <table style={{ marginTop: 6 }}>
-              <thead><tr><th>جاية من</th><th>التاريخ</th><th>الفاتورة</th><th>اللي اتشال آجل</th><th>اتسدّد</th><th>الباقي</th><th>الاستحقاق</th></tr></thead>
+              <thead><tr><th>جاية من</th><th>التاريخ</th><th>الفاتورة</th><th>المسحوب آجل</th><th>تم السداد</th><th>الباقي</th><th>الاستحقاق</th></tr></thead>
               <tbody>{items.filter((x) => x.remaining > 0.01 || sp.all === "1").map((x) => (
                 <tr key={x.id} style={{ color: x.late ? "#e11d48" : undefined }}>
                   <td><b>{x.source}</b>{x.note ? <div className="muted" style={{ fontSize: 12 }}>{x.note}</div> : null}</td>
@@ -86,10 +86,10 @@ export default async function Credit({ searchParams }: { searchParams: Promise<{
                   <td className="num"><b>{money(x.remaining)}</b></td>
                   <td>{x.due ?? "—"}{x.late ? " · متأخر" : ""}</td>
                 </tr>))}
-                {!items.some((x) => x.remaining > 0.01) && <tr><td colSpan={7} className="muted">مفيش مديونية مفتوحة</td></tr>}
+                {!items.some((x) => x.remaining > 0.01) && <tr><td colSpan={7} className="muted">لا توجد مديونية مفتوحة</td></tr>}
               </tbody>
             </table>
-            <Link className="muted" style={{ fontSize: 12.5 }} href={`/credit?c=${cur.customer_id}${sp.all === "1" ? "" : "&all=1"}`}>{sp.all === "1" ? "اعرض المفتوح بس" : "اعرض اللي اتسدّد كمان"}</Link>
+            <Link className="muted" style={{ fontSize: 12.5 }} href={`/credit?c=${cur.customer_id}${sp.all === "1" ? "" : "&all=1"}`}>{sp.all === "1" ? "اعرض المفتوح فقط" : "اعرض المسدّد أيضاً"}</Link>
           </div>
           {can(me, "credit.collect") && (
             <form action={collect} className="row" style={{ alignItems: "end" }}>

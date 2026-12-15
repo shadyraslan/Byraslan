@@ -64,5 +64,5 @@ export async function quickOrder(fd: FormData) {
   revalidatePath("/production"); revalidatePath("/production/plan"); revalidatePath("/stock/low"); revalidatePath("/station");
   const { redirect } = await import("next/navigation");
   const back = String(fd.get("back") || "/production/plan");
-  redirect(`${back}?${error ? `err=${encodeURIComponent(dbMsg(error.message))}` : `ok=${encodeURIComponent(`اتعمل أمر إنتاج رقم ${data} — ظهر في تابلت أول غرفة`)}`}`);
+  redirect(`${back}?${error ? `err=${encodeURIComponent(dbMsg(error.message))}` : `ok=${encodeURIComponent(`تم إنشاء أمر إنتاج رقم ${data} — ظهر في تابلت أول غرفة`)}`}`);
 }

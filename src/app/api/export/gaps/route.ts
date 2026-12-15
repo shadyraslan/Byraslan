@@ -34,7 +34,7 @@ export async function POST(req: Request) {
   sum.columns = [{ header: "القسم", key: "s", width: 28 }, { header: "عدد المنتجات الناقصة", key: "n", width: 20 }];
   for (const s of sections) sum.addRow({ s, n: rows.filter((r) => r.section === s).length });
   sum.addRow({});
-  sum.addRow({ s: "المصدر: كتالوجات محمود الفار وبن سليمان وبست واي (كارفور بيرفض السحب). المنتج بيتحسب ناقص لو مفيش صنف عندنا بنفس الماركة والطعم والحجم وأغلب الاسم." });
+  sum.addRow({ s: "المصدر: كتالوجات محمود الفار وبن سليمان وبست واي (كارفور يرفض السحب). المنتج يُحسب ناقصاً إذا لم يوجد صنف عندنا بنفس الماركة والطعم والحجم وأغلب الاسم." });
 
   for (const s of sections) {
     const ws = wb.addWorksheet(s.replace(/[:\\/?*[\]]/g, " ").slice(0, 31), { views: [{ rightToLeft: true, state: "frozen", ySplit: 1 }] });

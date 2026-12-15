@@ -23,7 +23,7 @@ export default function ManualEntry({ accounts, locs }: { accounts: Acc[]; locs:
     const lines = rows.filter((r) => r.account && (num(r.debit) || num(r.credit))).map((r) => ({ account: r.account, debit: num(r.debit), credit: num(r.credit), note: r.note || undefined }));
     const r = await postManual(day, memo, lines, loc || null);
     setBusy(false);
-    if (r.ok) { setMsg({ ok: true, t: `✓ اتسجل قيد #${r.id}` }); setRows([blank(), blank()]); setMemo(""); }
+    if (r.ok) { setMsg({ ok: true, t: `✓ تم تسجيل قيد #${r.id}` }); setRows([blank(), blank()]); setMemo(""); }
     else setMsg({ ok: false, t: r.error });
   };
   return (

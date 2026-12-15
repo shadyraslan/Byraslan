@@ -31,7 +31,7 @@ export default function AddressForm() {
     if (!p) { setPinMsg("مقدرناش نحدد مكانك — اسمح للتطبيق بالمكان، أو اختار الفرع الأقرب ليك تحت"); setPick(true); return; }
     setPin(p);
     const s = await spotOf(p.lat, p.lng); setSpot(s);
-    if (s.ok && s.district) { setDId(s.district); setPinMsg(`📍 اتحدد مكانك · فرع ${s.branch_name} · ${s.km} كم · التوصيل ${s.fee ? money(s.fee) : "مجاني"}`); }
+    if (s.ok && s.district) { setDId(s.district); setPinMsg(`📍 تم تحديد مكانك · فرع ${s.branch_name} · ${s.km} كم · التوصيل ${s.fee ? money(s.fee) : "مجاني"}`); }
     else { setDId(null); setPinMsg(whyNot(s)); }
   };
   const save = () => { if (!dId) return; saveAddress({ id: old?.id, label, district_id: dId, address: address.trim(), floor: floor.trim(), apt: apt.trim(), landmark: landmark.trim(), is_default: def, lat: pin?.lat, lng: pin?.lng }); router.back(); };
@@ -40,12 +40,12 @@ export default function AddressForm() {
       <BlackHead title={old ? "تعديل العنوان" : "عنوان جديد"} />
       <ScrollView contentContainerStyle={{ padding: 18, paddingBottom: 120 + ins.bottom, gap: 12 }} keyboardShouldPersistTaps="handled">
         <Card title="نوع العنوان">
-          <View style={{ flexDirection: "row", gap: 8 }}>{["البيت", "الشغل", "تاني"].map((l) => <Chip key={l} label={l} on={label === l} onPress={() => setLabel(l)} />)}</View>
+          <View style={{ flexDirection: "row", gap: 8 }}>{["البيت", "الشغل", "أخرى"].map((l) => <Chip key={l} label={l} on={label === l} onPress={() => setLabel(l)} />)}</View>
         </Card>
         <Card title="مكانك">
-          <Btn y title={pin ? "📍 حدّد مكاني تاني" : "📍 حدّد مكاني"} onPress={locate} />
+          <Btn y title={pin ? "📍 حدّد مكاني مرة أخرى" : "📍 حدّد مكاني"} onPress={locate} />
           {!!pinMsg && <T style={{ color: spot && !spot.ok ? C.red : C.mid, fontSize: 12 }}>{pinMsg}</T>}
-          {!pinMsg && d?.branch && <T style={{ color: C.mid, fontSize: 12 }}>هيوصلك من فرع {d.branch_name}</T>}
+          {!pinMsg && d?.branch && <T style={{ color: C.mid, fontSize: 12 }}>سيصلك من فرع {d.branch_name}</T>}
           {(pick || (!pin && !dId)) && !!config?.auto_districts?.length && (
             <View style={{ gap: 6 }}>
               <T w="b" style={{ fontSize: 12 }}>أو اختار الفرع الأقرب ليك:</T>
@@ -59,7 +59,7 @@ export default function AddressForm() {
             <Input value={floor} onChangeText={setFloor} placeholder="الدور" style={{ flex: 1 }} />
             <Input value={apt} onChangeText={setApt} placeholder="الشقة" style={{ flex: 1 }} />
           </View>
-          <Input value={landmark} onChangeText={setLandmark} placeholder="علامة مميزة (جنب إيه / قصاد إيه)" />
+          <Input value={landmark} onChangeText={setLandmark} placeholder="علامة مميزة (بجوار / أمام ماذا)" />
           <Radio on={def} onPress={() => setDef(!def)}><T w="b">خليه العنوان الأساسي</T></Radio>
         </Card>
       </ScrollView>

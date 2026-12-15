@@ -9,11 +9,11 @@ export type CloseO = {
   discount: number; branch_discount: number; branch_discount_note: string | null; rider_note: string | null; rider_id: number | null;
   tudzi_state?: string | null; tudzi_courier?: { courier?: { name?: string; phone?: string; plate?: string; vehicle?: string } } | null; tudzi_track?: string | null; tudzi_error?: string | null;
 };
-const TZ: Record<string, string> = { sent: "اتبعت لتودزي…", searching: "بيدوّر على كابتن", accepted: "كابتن قبل وجاي الفرع", at_pickup: "الكابتن وصل الفرع", picked: "الكابتن استلم وفي الطريق",
-  done: "اتسلّم للعميل", cancelling: "بيتلغى من تودزي…", cancelled: "اتلغى من تودزي", nocourier: "مفيش كابتن قبل", failed: "تودزي ماقبلش الطلب", returned: "رجع مع الكابتن" };
+const TZ: Record<string, string> = { sent: "جارٍ الإرسال لتودزي…", searching: "جارٍ البحث عن كابتن", accepted: "كابتن قبل وجاي الفرع", at_pickup: "الكابتن وصل الفرع", picked: "الكابتن استلم وفي الطريق",
+  done: "تم التسليم للعميل", cancelling: "جارٍ الإلغاء من تودزي…", cancelled: "تم الإلغاء من تودزي", nocourier: "لم يقبل أي كابتن", failed: "تودزي لم يقبل الطلب", returned: "رجع مع الكابتن" };
 type Rider = { id: number; name: string; kind: string; location_id: string | null };
 const METHODS: [string, string][] = [["cash", "كاش"], ["instapay", "إنستاباي"], ["wallet", "محفظة"], ["card", "فيزا"], ["balance", "من رصيد العميل"]];
-const KIND: Record<string, string> = { own: "طيارنا", tudzi: "تودزي", other: "خارجي (مش تبعنا — الكاش بيتسجل عليه لحد ما يسلّمه)" };
+const KIND: Record<string, string> = { own: "طيارنا", tudzi: "تودزي", other: "خارجي (ليس تابعاً لنا — يُسجَّل الكاش عليه حتى يسلّمه)" };
 const r2 = (n: number) => Math.round(n * 100) / 100;
 
 export default function OrderClose({ o, onDone }: { o: CloseO; onDone: (msg: string) => void }) {
@@ -55,7 +55,7 @@ export default function OrderClose({ o, onDone }: { o: CloseO; onDone: (msg: str
     if (error) return setErr(error.message.replace(/^.*?ERROR:\s*/, ""));
     onDone(ok);
   };
-  const saveAdj = () => call(() => sb.rpc("order_adjust", { p_id: o.id, p_discount: Number(disc) || 0, p_note: why, p_waive_fee: waive, p_rider_note: rnote, p_fee: waive ? null : Number(feeIn || 0), p_clear_promo: clearPromo }), "اتحفظ");
+  const saveAdj = () => call(() => sb.rpc("order_adjust", { p_id: o.id, p_discount: Number(disc) || 0, p_note: why, p_waive_fee: waive, p_rider_note: rnote, p_fee: waive ? null : Number(feeIn || 0), p_clear_promo: clearPromo }), "تم الحفظ");
   const addRider = async () => {
     setBusy(true); setErr(null);
     const { data, error } = await sb.rpc("rider_save", { p_id: null, p_name: newR.name, p_phone: newR.phone, p_kind: newR.kind, p_loc: o.loc });
@@ -65,7 +65,7 @@ export default function OrderClose({ o, onDone }: { o: CloseO; onDone: (msg: str
   };
   // التقسيم: الصف الأخير بياخد الباقي لوحده
   const amounts = pays.map((p, i) => (i === pays.length - 1 ? r2(total - pays.slice(0, -1).reduce((a, x) => a + (Number(x.a) || 0), 0)) : Number(p.a) || 0));
-  const deliver = () => call(() => sb.rpc("order_deliver_pay", { p_id: o.id, p_pays: o.pay_method === "credit" ? [] : pays.map((p, i) => ({ method: p.m, amount: amounts[i] })) }), "اتسلّم واتحصّل");
+  const deliver = () => call(() => sb.rpc("order_deliver_pay", { p_id: o.id, p_pays: o.pay_method === "credit" ? [] : pays.map((p, i) => ({ method: p.m, amount: amounts[i] })) }), "تم التسليم والتحصيل");
 
   if (!open) return null;
   return (
@@ -85,7 +85,7 @@ export default function OrderClose({ o, onDone }: { o: CloseO; onDone: (msg: str
           {Number(o.discount || 0) > 0 && <label className="row" style={{ gap: 6 }}><input type="checkbox" checked={clearPromo} onChange={(e) => setClearPromo(e.target.checked)} /> الغي خصم التطبيق / البروموكود ({Number(o.discount)} ج)</label>}
           <label className="fld">ملاحظة للطيار<input value={rnote} onChange={(e) => setRnote(e.target.value)} placeholder="مثلاً: كلّم العميل قبل ما توصل" /></label>
           <button className="btn" disabled={busy} onClick={saveAdj} style={{ justifySelf: "start" }}>احفظ</button>
-          <div className="muted" style={{ fontSize: 12.5 }}>لو خدمة العملاء نسيت التوصيل اكتبه هنا. الخصم وإلغاء التوصيل وإلغاء خصم التطبيق بصلاحية — وبيتسجّل مين عملها. وممكن تعدّل حتى بعد ما الطلب يخرج مع الطيار، قبل التحصيل.</div>
+          <div className="muted" style={{ fontSize: 12.5 }}>إذا نسيت خدمة العملاء التوصيل اكتبه هنا. الخصم وإلغاء التوصيل وإلغاء خصم التطبيق بصلاحية — ويُسجَّل من قام بها. ويمكنك التعديل حتى بعد خروج الطلب مع الطيار، قبل التحصيل.</div>
         </div>
       </details>
 
@@ -100,13 +100,13 @@ export default function OrderClose({ o, onDone }: { o: CloseO; onDone: (msg: str
           {o.tudzi_error && <div className="badmsg">{o.tudzi_error}</div>}
           <div className="row">
             {!tzLive && o.tudzi_state !== "done" && ["new", "accepted", "preparing", "ready"].includes(o.status) && tz?.ready && (
-              <button className="btn pri" disabled={busy} onClick={() => call(() => sb.rpc("tudzi_send_now", { p_order: o.id }), "اتبعت لتودزي")}>{o.tudzi_state ? "ابعته لتودزي تاني" : "ابعت لتودزي"}</button>
+              <button className="btn pri" disabled={busy} onClick={() => call(() => sb.rpc("tudzi_send_now", { p_order: o.id }), "تم الإرسال لتودزي")}>{o.tudzi_state ? "أرسله لتودزي مرة أخرى" : "أرسل لتودزي"}</button>
             )}
             {["sent", "searching", "accepted", "at_pickup"].includes(o.tudzi_state ?? "") && (
-              <button className="btn" disabled={busy} onClick={() => call(() => sb.rpc("tudzi_cancel_now", { p_order: o.id, p_reason: "" }), "اتطلب الإلغاء من تودزي")}>الغيه من تودزي</button>
+              <button className="btn" disabled={busy} onClick={() => call(() => sb.rpc("tudzi_cancel_now", { p_order: o.id, p_reason: "" }), "تم طلب الإلغاء من تودزي")}>الغيه من تودزي</button>
             )}
           </div>
-          {tzLive && <div className="muted" style={{ fontSize: 12.5 }}>الحالة بتتحدّث لوحدها كل دقيقة. لما الكابتن يستلم الطلب بيخرج، ولما يسلّمه الطلب بيتقفل والكاش بيتسجّل على الكابتن.</div>}
+          {tzLive && <div className="muted" style={{ fontSize: 12.5 }}>الحالة تتحدّث تلقائياً كل دقيقة. عندما يستلم الكابتن الطلب يخرج، وعندما يسلّمه يُغلق الطلب ويُسجَّل الكاش على الكابتن.</div>}
         </div>
       )}
 
@@ -120,7 +120,7 @@ export default function OrderClose({ o, onDone }: { o: CloseO; onDone: (msg: str
             </select>
             <button className="btn pri" disabled={busy || !rider} onClick={() => call(() => sb.rpc("order_out", { p_id: o.id, p_rider: Number(rider) }), "خرج مع الطيار")}>خرج مع الطيار</button>
           </div>
-          <details><summary className="muted">+ طيار مش في القايمة</summary>
+          <details><summary className="muted">+ طيار غير موجود في القائمة</summary>
             <div className="row" style={{ marginTop: 6 }}>
               <input placeholder="الاسم" value={newR.name} onChange={(e) => setNewR({ ...newR, name: e.target.value })} />
               <input placeholder="الموبايل" dir="ltr" inputMode="tel" value={newR.phone} onChange={(e) => setNewR({ ...newR, phone: e.target.value })} style={{ width: 140 }} />
@@ -135,10 +135,10 @@ export default function OrderClose({ o, onDone }: { o: CloseO; onDone: (msg: str
         <div className="card" style={{ display: "grid", gap: 8 }}>
           <div className="row" style={{ justifyContent: "space-between" }}><b>التحصيل</b><b className="num" style={{ fontSize: 20 }}>{total} ج</b></div>
           {(Number(disc) > 0 || Number(o.discount || 0) > 0) && <div className="row" style={{ gap: 6 }}>
-            {Number(disc) > 0 && <button className="btn" style={{ height: 30 }} disabled={busy} onClick={() => { setDisc("0"); setPct(""); call(() => sb.rpc("order_adjust", { p_id: o.id, p_discount: 0, p_note: "", p_waive_fee: waive, p_rider_note: rnote }), "الخصم اتلغى"); }}>الغي خصم الفرع ({disc} ج)</button>}
-            {Number(o.discount || 0) > 0 && <button className="btn" style={{ height: 30 }} disabled={busy} onClick={() => call(() => sb.rpc("order_adjust", { p_id: o.id, p_discount: Number(disc) || 0, p_note: why, p_waive_fee: waive, p_rider_note: rnote, p_clear_promo: true }), "خصم التطبيق اتلغى")}>الغي خصم التطبيق ({Number(o.discount)} ج)</button>}
+            {Number(disc) > 0 && <button className="btn" style={{ height: 30 }} disabled={busy} onClick={() => { setDisc("0"); setPct(""); call(() => sb.rpc("order_adjust", { p_id: o.id, p_discount: 0, p_note: "", p_waive_fee: waive, p_rider_note: rnote }), "تم إلغاء الخصم"); }}>الغي خصم الفرع ({disc} ج)</button>}
+            {Number(o.discount || 0) > 0 && <button className="btn" style={{ height: 30 }} disabled={busy} onClick={() => call(() => sb.rpc("order_adjust", { p_id: o.id, p_discount: Number(disc) || 0, p_note: why, p_waive_fee: waive, p_rider_note: rnote, p_clear_promo: true }), "تم إلغاء خصم التطبيق")}>الغي خصم التطبيق ({Number(o.discount)} ج)</button>}
           </div>}
-          {o.pay_method === "credit" ? <div className="muted">الطلب ده آجل على حساب العميل — مفيش تحصيل دلوقتي.</div> : (
+          {o.pay_method === "credit" ? <div className="muted">هذا الطلب آجل على حساب العميل — لا يوجد تحصيل الآن.</div> : (
             <>
               {pays.map((p, i) => (
                 <div key={i} className="row">
@@ -149,12 +149,12 @@ export default function OrderClose({ o, onDone }: { o: CloseO; onDone: (msg: str
                   {pays.length > 1 && <button className="btn" style={{ height: 32 }} onClick={() => setPays(pays.filter((_, j) => j !== i))}>✕</button>}
                 </div>
               ))}
-              {pays.length < 4 && <button className="btn" style={{ justifySelf: "start" }} onClick={() => setPays([{ m: "cash", a: "" }, ...pays])}>+ قسّم على طريقة تانية</button>}
+              {pays.length < 4 && <button className="btn" style={{ justifySelf: "start" }} onClick={() => setPays([{ m: "cash", a: "" }, ...pays])}>+ قسّم على طريقة أخرى</button>}
               {amounts.some((a) => a < 0) && <div className="badmsg">المبالغ أكبر من الإجمالي</div>}
-              <div className="muted" style={{ fontSize: 12.5 }}>الكاش بيتسجّل على الطيار لحد ما يسلّمه في الفرع.</div>
+              <div className="muted" style={{ fontSize: 12.5 }}>يُسجَّل الكاش على الطيار حتى يسلّمه في الفرع.</div>
             </>
           )}
-          <button className="btn pri" disabled={busy || amounts.some((a) => a < 0)} onClick={deliver} style={{ height: 46 }}>اتسلّم واتحصّل</button>
+          <button className="btn pri" disabled={busy || amounts.some((a) => a < 0)} onClick={deliver} style={{ height: 46 }}>تم التسليم والتحصيل</button>
         </div>
       )}
       {err && <div className="badmsg">{err}</div>}

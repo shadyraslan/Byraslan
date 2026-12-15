@@ -24,7 +24,7 @@ export default async function Specs({ searchParams }: { searchParams: Promise<{ 
   return (
     <>
       <div className="top"><h1>كارت الصنف</h1></div>
-      <div className="note" style={{ marginBottom: 10 }}>كروت الأصناف للخامات والأصناف اللي بتتباع بالوزن بس. أصناف السوبر ماركت منتجات جاهزة مالهاش كارت: بتتستلم بالسعر وتدخل المخزون على طول.</div>
+      <div className="note" style={{ marginBottom: 10 }}>بطاقات الأصناف للخامات والأصناف التي تُباع بالوزن فقط. أصناف السوبر ماركت منتجات جاهزة ليس لها بطاقة: تُستلم بالسعر وتدخل المخزون مباشرة.</div>
       <Tabs cur="/purchasing/specs" />
       {sp.err && <div className="badmsg">{sp.err}</div>}
       <form action={newSpecItem} className="card row" style={{ alignItems: "end" }}>
@@ -42,7 +42,7 @@ export default async function Specs({ searchParams }: { searchParams: Promise<{ 
             {(items ?? []).map((i) => {
               const s = S.get(Number(i.id)), c = C.get(Number(i.id));
               const sups = (isup ?? []).filter((x) => Number(x.item_id) === Number(i.id)).sort((a, b) => a.rank - b.rank);
-              const st = !s ? ["مفيش مواصفة", "var(--bad)"] : !c ? ["مش معتمدة", "var(--bad)"] : s.dirty ? [`معتمدة v${c.version} — فيه تعديل مستني`, "#b7791f"] : [`معتمدة v${c.version}`, "var(--ok)"];
+              const st = !s ? ["لا توجد مواصفة", "var(--bad)"] : !c ? ["غير معتمدة", "var(--bad)"] : s.dirty ? [`معتمدة v${c.version} — يوجد تعديل في الانتظار`, "#b7791f"] : [`معتمدة v${c.version}`, "var(--ok)"];
               return (
                 <tr key={i.id}>
                   <td><Link href={`/purchasing/specs/${i.id}`}><b>{i.name}</b></Link> <span className="muted" style={{ fontSize: 12 }}>{KIND[i.kind as string] ?? i.kind}{i.arm === "market" ? " · سوبر ماركت" : ""}</span></td>

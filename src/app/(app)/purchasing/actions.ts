@@ -135,7 +135,7 @@ export async function newSpecItem(fd: FormData) {
     sold_by: unit === "قطعة" ? "piece" : "weight",
   }).select("id").single();
   const { redirect } = await import("next/navigation");
-  if (error || !data) redirect(`/purchasing/specs?err=${encodeURIComponent(error?.message.includes("duplicate") ? "فيه صنف بالاسم ده" : "الصنف ماتعملش")}`);
+  if (error || !data) redirect(`/purchasing/specs?err=${encodeURIComponent(error?.message.includes("duplicate") ? "يوجد صنف بهذا الاسم" : "لم يتم إنشاء الصنف")}`);
   redirect(`/purchasing/specs/${data!.id}`);
 }
 

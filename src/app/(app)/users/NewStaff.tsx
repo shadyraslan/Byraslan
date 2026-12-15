@@ -29,15 +29,15 @@ export default function NewStaff({ locs, sups }: { locs: L[]; sups: L[] }) {
       <h2>موظف جديد</h2>
       <div className="row">
         <label className="fld">الاسم<input name="name" required value={name} onChange={(e) => setName(e.target.value)} /></label>
-        <label className="fld">اسم المستخدم (بيدخل بيه)<input name="login" required value={login ?? name} onChange={(e) => setLogin(e.target.value)} /></label>
-        <label className="fld">الرقم السري (مش متسلسل ولا متكرر)<input name="password" dir="ltr" required minLength={4} /></label>
+        <label className="fld">اسم المستخدم (يدخل به)<input name="login" required value={login ?? name} onChange={(e) => setLogin(e.target.value)} /></label>
+        <label className="fld">الرقم السري (غير متسلسل ولا متكرر)<input name="password" dir="ltr" required minLength={4} /></label>
         <label className="fld">الموبايل (اختياري)<input name="phone" inputMode="tel" dir="ltr" /></label>
         <label className="fld">الوظيفة<input name="job" placeholder="مثلًا: كاشير رشدي" /></label>
         <WorkPlace locs={locs} sups={sups} />
-        <label className="fld">صلاحيات جاهزة<select name="role"><option value="">— من غير (هتديله بعدين) —</option>{ROLES.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}</select></label>
+        <label className="fld">صلاحيات جاهزة<select name="role"><option value="">— بدون (ستمنحه لاحقاً) —</option>{ROLES.map((r) => <option key={r.id} value={r.id}>{r.label}</option>)}</select></label>
         <button className="btn pri" disabled={pending}>{pending ? "…" : "+ اعمل الحساب"}</button>
       </div>
-      {res && (res.ok ? <div className="okmsg">اتعمل الحساب — يدخل باسم المستخدم «{res.name}» والرقم السري</div> : <div className="badmsg">{res.error}</div>)}
+      {res && (res.ok ? <div className="okmsg">تم إنشاء الحساب — يدخل باسم المستخدم «{res.name}» والرقم السري</div> : <div className="badmsg">{res.error}</div>)}
     </form>
   );
 }

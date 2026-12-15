@@ -26,13 +26,13 @@ export default async function Plan({ searchParams }: { searchParams: Promise<{ o
   return (
     <>
       <div className="top"><h1>خطة الإنتاج {todo.length ? `· ${todo.length} صنف محتاج يتعمل` : ""}</h1></div>
-      <div className="muted" style={{ marginTop: -6, marginBottom: 10 }}>المطلوب يتعمل = طلبات الفروع (من «طلبات الفروع الأوتوماتيك») + الحد الأدنى لمخزون المصنع − الجاهز في المصنع − أوامر الإنتاج الشغالة. أمر الإنتاج بيتعمل بإيد اللي معاه صلاحية «أوامر الإنتاج»، والناتج بيتوزّع على الفروع وقت تحميل العربية.</div>
+      <div className="muted" style={{ marginTop: -6, marginBottom: 10 }}>المطلوب إنتاجه = طلبات الفروع (من «طلبات الفروع التلقائية») + الحد الأدنى لمخزون المصنع − الجاهز في المصنع − أوامر الإنتاج الجارية. أمر الإنتاج يُنشئه يدوياً من لديه صلاحية «أوامر الإنتاج»، والناتج يُوزَّع على الفروع وقت تحميل العربية.</div>
       {error && <div className="badmsg">{error.message}</div>}
       {sp.ok && <div className="okmsg">{sp.ok}</div>}
       {sp.err && <div className="badmsg">{sp.err}</div>}
       <div className="card" style={{ overflowX: "auto" }}>
         <table>
-          <thead><tr><th>المنتج</th><th>طلبات الفروع</th><th>حد المصنع</th><th>جاهز في المصنع</th><th>بيتعمل</th><th>المطلوب يتعمل</th><th></th></tr></thead>
+          <thead><tr><th>المنتج</th><th>طلبات الفروع</th><th>حد المصنع</th><th>جاهز في المصنع</th><th>قيد الإنتاج</th><th>المطلوب يتعمل</th><th></th></tr></thead>
           <tbody>{P.map((p) => (
             <tr key={p.item_id}>
               <td><Link href={`/items/${p.item_id}`}><b>{p.name}</b></Link>{p.next && <div className="muted" style={{ fontSize: 12 }}>أول عربية: {t(p.next)}</div>}</td>
@@ -41,17 +41,17 @@ export default async function Plan({ searchParams }: { searchParams: Promise<{ o
               <td className="num">{r3(p.stock)}</td>
               <td className="num">{p.running_n ? `${r3(p.running)} (${p.running_n} أمر)` : "—"}</td>
               <td className="num" style={{ color: p.make > 0 ? "var(--bad)" : "var(--good)", fontWeight: 800 }}>{p.make > 0 ? `${r3(p.make)} ${p.unit}` : "متغطّي ✓"}</td>
-              <td>{p.make > 0 && (!p.route ? <span className="muted">مالوش مشوار على الغرف — <Link href="/production/routes">حدده</Link></span>
+              <td>{p.make > 0 && (!p.route ? <span className="muted">ليس له مسار على الغرف — <Link href="/production/routes">حدده</Link></span>
                 : can(me, "prod.orders") ? <form action={quickOrder} className="row" style={{ gap: 4 }}><input type="hidden" name="item" value={p.item_id} /><input type="hidden" name="back" value="/production/plan" /><input name="qty" defaultValue={Math.ceil(p.make)} inputMode="decimal" dir="ltr" style={{ width: 70, height: 34 }} /><button className="btn pri" style={{ height: 34 }}>اعمل أمر إنتاج</button></form> : null)}</td>
             </tr>))}
-            {!P.length && <tr><td colSpan={7} className="muted">مفيش طلبات من الفروع ولا حد أدنى للمصنع — كله متغطّي.</td></tr>}
+            {!P.length && <tr><td colSpan={7} className="muted">لا توجد طلبات من الفروع ولا حد أدنى للمصنع — كل شيء مغطّى.</td></tr>}
           </tbody>
         </table>
       </div>
       {noMin.length > 0 && (
         <div className="card" style={{ borderColor: "var(--bad)" }}>
-          <h2>منتجات مالهاش حد أدنى في أي مكان ({noMin.length})</h2>
-          <div className="muted" style={{ marginBottom: 6 }}>دول مش هيتطلبوا لوحدهم ولا هيدخلوا الخطة لحد ما تحطلهم حد أدنى في الفروع (أو في المصنع) من صفحة الصنف.</div>
+          <h2>منتجات ليس لها حد أدنى في أي مكان ({noMin.length})</h2>
+          <div className="muted" style={{ marginBottom: 6 }}>هذه لن تُطلب تلقائياً ولن تدخل الخطة حتى تضع لها حداً أدنى في الفروع (أو في المصنع) من صفحة الصنف.</div>
           <div className="row" style={{ gap: 6 }}>{noMin.map((i) => <Link key={i.id} className="pill" href={`/items/${i.id}`}>{i.name}</Link>)}</div>
         </div>
       )}

@@ -47,8 +47,8 @@ export default async function BelowCost({ searchParams }: { searchParams: Promis
           : <Xlsx name={`مبيعات-تحت-التكلفة-${from}-${to}`} rows={S.map((r) => ({ "التاريخ": new Date(r.at).toLocaleString("ar-EG", { timeZone: "Africa/Cairo" }), "النوع": r.kind, "المستند": r.ref, "الفرع": ln(r.location_id), "الصنف": r.name, "الكمية": r.qty, "اتباع بـ": r.price, "التكلفة": r.cost, "الخسارة": r.loss }))} />}
       </div>
       <div className="row" style={{ gap: 6, marginBottom: 10 }}>
-        <Link className={`btn sm ${t === "now" ? "" : "ghost"}`} href={q({ t: "now" })}>الأسعار والعروض دلوقتي</Link>
-        <Link className={`btn sm ${t === "sold" ? "" : "ghost"}`} href={q({ t: "sold" })}>اللي اتباع تحت التكلفة</Link>
+        <Link className={`btn sm ${t === "now" ? "" : "ghost"}`} href={q({ t: "now" })}>الأسعار والعروض الآن</Link>
+        <Link className={`btn sm ${t === "sold" ? "" : "ghost"}`} href={q({ t: "sold" })}>الذي تم بيعه تحت التكلفة</Link>
       </div>
       <form className="card row" style={{ alignItems: "end" }}>
         <input type="hidden" name="t" value={t} />
@@ -84,9 +84,9 @@ export default async function BelowCost({ searchParams }: { searchParams: Promis
                 </div>
               );
             })}
-            {!items.length && <div className="muted" style={{ padding: 16 }}>مفيش ولا صنف سعره أقل من تكلفته 👌</div>}
+            {!items.length && <div className="muted" style={{ padding: 16 }}>لا يوجد صنف سعره أقل من تكلفته 👌</div>}
           </div>
-          <div className="note" style={{ marginTop: 10 }}>التكلفة = متوسط تكلفة الصنف الفعلية (بتتحدث مع كل استلام من مورد أو إنتاج). الفرق الكبير جداً غالباً معناه إن التكلفة أو السعر متسجل غلط، مش بيع بخسارة فعلاً. العروض المستنية الاعتماد ظاهرة هنا كمان عشان تتراجع قبل ما تتفعّل.</div>
+          <div className="note" style={{ marginTop: 10 }}>التكلفة = متوسط تكلفة الصنف الفعلية (تتحدث مع كل استلام من مورد أو إنتاج). الفرق الكبير جداً غالباً معناه أن التكلفة أو السعر مسجّل خطأ، وليس بيعاً بخسارة فعلاً. العروض التي في انتظار الاعتماد ظاهرة هنا أيضاً لمراجعتها قبل تفعيلها.</div>
         </>
       )}
 
@@ -98,7 +98,7 @@ export default async function BelowCost({ searchParams }: { searchParams: Promis
           </div>
           <div className="card" style={{ overflowX: "auto", marginTop: 12 }}>
             <table>
-              <thead><tr><th>التاريخ</th><th>المستند</th><th>الفرع</th><th>الصنف</th><th>الكمية</th><th>اتباع بـ</th><th>التكلفة</th><th>الخسارة</th></tr></thead>
+              <thead><tr><th>التاريخ</th><th>المستند</th><th>الفرع</th><th>الصنف</th><th>الكمية</th><th>تم البيع بـ</th><th>التكلفة</th><th>الخسارة</th></tr></thead>
               <tbody>
                 {S.map((r, i) => (
                   <tr key={i}>
@@ -107,11 +107,11 @@ export default async function BelowCost({ searchParams }: { searchParams: Promis
                     <td className="num">{m2(r.qty)}</td><td className="num">{m2(r.price)}</td><td className="num">{m2(r.cost)}</td><td className="num bc-bad">{m2(r.loss)}</td>
                   </tr>
                 ))}
-                {!S.length && <tr><td colSpan={8} className="muted">مفيش بيع تحت التكلفة في الفترة دي 👌</td></tr>}
+                {!S.length && <tr><td colSpan={8} className="muted">لا يوجد بيع تحت التكلفة في هذه الفترة 👌</td></tr>}
               </tbody>
             </table>
           </div>
-          <div className="note" style={{ marginTop: 10 }}>سعر البيع هنا بعد خصم السطر في الكاشير. خصم الفاتورة كلها والهدايا مش محسوبين هنا (الهدايا في «مصروفات العروض والهدايا»).</div>
+          <div className="note" style={{ marginTop: 10 }}>سعر البيع هنا بعد خصم السطر في الكاشير. خصم الفاتورة كلها والهدايا غير محسوبين هنا (الهدايا في «مصروفات العروض والهدايا»).</div>
         </>
       )}
       <style>{`

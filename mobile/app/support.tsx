@@ -34,7 +34,7 @@ export default function Support() {
         <View style={{ backgroundColor: C.black, borderRadius: 22, padding: 24, alignItems: "center", gap: 6 }}>
           <Text style={{ fontSize: 44 }}>🎧</Text>
           <T w="x" style={{ color: C.white, fontSize: 19, textAlign: "center" }}>كيف نقدر نساعدك؟</T>
-          <T style={{ color: "#999", fontSize: 12, textAlign: "center" }}>فريقنا متاح عشان يخدمك</T>
+          <T style={{ color: "#999", fontSize: 12, textAlign: "center" }}>فريقنا متاح لخدمتك</T>
         </View>
         <T w="x" style={{ fontSize: 15 }}>محتاج إيه؟</T>
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 10 }}>
@@ -53,8 +53,8 @@ export default function Support() {
           </Pressable>
         ))}
         <T w="x" style={{ fontSize: 15, marginTop: 6 }}>تواصل معنا</T>
-        <Row ic="💬" bg={C.greenSoft} t="واتساب" sub={wa ? "رد خلال دقائق" : "الرقم هيتحط قريب"} onPress={wa ? () => Linking.openURL(`https://wa.me/${wa.startsWith("0") ? "2" + wa : wa}`) : undefined} />
-        <Row ic="📞" bg="#EEF4FF" t="مكالمة هاتفية" sub={ph ? s.phone! : "الرقم هيتحط قريب"} onPress={ph ? () => Linking.openURL(`tel:${ph}`) : undefined} />
+        <Row ic="💬" bg={C.greenSoft} t="واتساب" sub={wa ? "رد خلال دقائق" : "سيُضاف الرقم قريباً"} onPress={wa ? () => Linking.openURL(`https://wa.me/${wa.startsWith("0") ? "2" + wa : wa}`) : undefined} />
+        <Row ic="📞" bg="#EEF4FF" t="مكالمة هاتفية" sub={ph ? s.phone! : "سيُضاف الرقم قريباً"} onPress={ph ? () => Linking.openURL(`tel:${ph}`) : undefined} />
         <T w="x" style={{ fontSize: 15, marginTop: 6 }}>أسئلة شائعة</T>
         {(s.faq ?? []).map(([q, a], i) => (
           <Pressable key={i} onPress={() => setOpen(open === i ? null : i)} style={{ backgroundColor: C.white, borderWidth: 1, borderColor: C.border, borderRadius: 14, padding: 14, gap: 6 }}>

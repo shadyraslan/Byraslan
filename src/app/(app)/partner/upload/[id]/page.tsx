@@ -6,7 +6,7 @@ import { mapCode, approveUpload } from "../../actions";
 
 type Row = { code: string; name: string; item_id: number | null; file_qty: number; sys_qty: number | null; price: number; old_price: number | null; cost: number; pct: number; flag: string | null };
 type V = { id: number; status: string; loc_name: string; partner: string; partner_id: number; at: string; rows: Row[]; missing: { item_id: number; name: string; sys_qty: number }[]; diff_alert_pct: number };
-const F: Record<string, [string, string]> = { new: ["صنف جديد — اربطه", "#FDECEC"], price: ["السعر اتغيّر", "#FFF7E6"], diff: ["فرق كبير", "#FFF7E6"] };
+const F: Record<string, [string, string]> = { new: ["صنف جديد — اربطه", "#FDECEC"], price: ["تغيّر السعر", "#FFF7E6"], diff: ["فرق كبير", "#FFF7E6"] };
 
 /** مطابقة ملف الصبح: السيستم × الملف × الفرق — اربط الجديد، عدّل لو لازم، واعتمد */
 export default async function UploadView({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ ok?: string; err?: string }> }) {
@@ -28,7 +28,7 @@ export default async function UploadView({ params, searchParams }: { params: Pro
       <div className="kpis">
         <div className="kpi"><span>أصناف في الملف</span><b className="num">{v.rows.length}</b></div>
         <div className={`kpi${n("new") ? " hl" : ""}`}><span>جديدة محتاجة ربط</span><b className="num">{n("new")}</b></div>
-        <div className="kpi"><span>سعرها اتغيّر</span><b className="num">{n("price")}</b></div>
+        <div className="kpi"><span>تغيّر سعرها</span><b className="num">{n("price")}</b></div>
         <div className="kpi"><span>فرق أكتر من {v.diff_alert_pct}%</span><b className="num">{n("diff")}</b></div>
         <div className="kpi"><span>اختفت من الملف</span><b className="num">{v.missing.length}</b></div>
       </div>
@@ -57,11 +57,11 @@ export default async function UploadView({ params, searchParams }: { params: Pro
             ))}
           </tbody>
         </table>
-        {!!v.missing.length && <div className="note">مش في الملف (رصيدها هيبقى صفر): {v.missing.map((m) => `${m.name} (${m.sys_qty})`).join("، ")}</div>}
+        {!!v.missing.length && <div className="note">غير موجودة في الملف (سيصبح رصيدها صفراً): {v.missing.map((m) => `${m.name} (${m.sys_qty})`).join("، ")}</div>}
       </div>
       {draft ? <button form="ap" className="btn pri" style={{ height: 48 }}>اعتمد الملف — الرصيد والأسعار والتكلفة يتحدّثوا</button>
-        : <div className="note">{v.status === "approved" ? "الملف ده اتعمد." : "الملف ده اتلغى (اترفع ملف أحدث)."}</div>}
-      {draft && n("new") > 0 && <div className="muted">الأصناف اللي مش مربوطة مش هتتحسب لحد ما تربطها.</div>}
+        : <div className="note">{v.status === "approved" ? "تم اعتماد هذا الملف." : "تم إلغاء هذا الملف (تم رفع ملف أحدث)."}</div>}
+      {draft && n("new") > 0 && <div className="muted">الأصناف غير المربوطة لن تُحسب حتى تربطها.</div>}
     </>
   );
 }

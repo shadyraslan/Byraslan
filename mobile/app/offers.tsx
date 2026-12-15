@@ -22,7 +22,7 @@ export default function Offers() {
         {config?.first_free && (
           <View style={{ backgroundColor: C.black, borderRadius: 18, padding: 16, flexDirection: "row", alignItems: "center", gap: 12 }}>
             <Text style={{ fontSize: 30 }}>⚡</Text>
-            <View style={{ flex: 1 }}><T w="x" style={{ color: C.y }}>توصيل مجاني على أول طلب</T><T style={{ color: "#999", fontSize: 12 }}>بيتحسب لوحده في السلة</T></View>
+            <View style={{ flex: 1 }}><T w="x" style={{ color: C.y }}>توصيل مجاني على أول طلب</T><T style={{ color: "#999", fontSize: 12 }}>يُحسب تلقائياً في السلة</T></View>
           </View>
         )}
         <View style={{ backgroundColor: C.y, borderRadius: 18, padding: 16, gap: 2 }}>
@@ -43,7 +43,7 @@ export default function Offers() {
             </View>
           );
         })}
-        {L.length ? <Grid items={L} /> : !camps.length ? <T style={{ color: C.mid }}>مفيش عروض على أصناف دلوقتي</T> : null}
+        {L.length ? <Grid items={L} /> : !camps.length ? <T style={{ color: C.mid }}>لا توجد عروض على أصناف الآن</T> : null}
       </ScrollView>
       <NavBar />
     </View>

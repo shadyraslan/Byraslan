@@ -8,7 +8,7 @@ import { C, day } from "@/lib/theme";
 
 const KINDS: [string, string][] = [["annual", "إجازة سنوية"], ["casual", "عارضة"], ["sick", "مرضي"], ["unpaid", "بدون مرتب"], ["advance", "سلفة"], ["early", "إذن انصراف بدري"], ["late", "إذن تأخير"]];
 type Pm = { id: number; day: string; kind: string; time: string | null; paid: boolean; status: string; reason: string | null };
-const ST: Record<string, ["ok" | "wait" | "bad", string]> = { pending: ["wait", "مستني"], approved: ["ok", "اتوافق"], rejected: ["bad", "اترفض"], cancelled: ["bad", "اتلغى"] };
+const ST: Record<string, ["ok" | "wait" | "bad", string]> = { pending: ["wait", "في الانتظار"], approved: ["ok", "تمت الموافقة"], rejected: ["bad", "تم الرفض"], cancelled: ["bad", "ملغي"] };
 type Req = { id: number; kind: string; from_date: string | null; to_date: string | null; amount: number | null; installments: number; note: string | null; status: string; at: string; decision_note: string | null };
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -39,24 +39,24 @@ export default function Leaves() {
   const send = async () => {
     setErr(null); setOk(null);
     if (pm) {
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(from)) return setErr("التاريخ لازم يبقى كده: 2026-11-20");
-      if (ptime && !/^\d{1,2}:\d{2}$/.test(ptime)) return setErr("الساعة لازم تبقى كده: 15:00");
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(from)) return setErr("التاريخ يجب أن يكون هكذا: 2026-11-20");
+      if (ptime && !/^\d{1,2}:\d{2}$/.test(ptime)) return setErr("الساعة يجب أن تكون هكذا: 15:00");
       if (!note.trim()) return setErr("اكتب السبب");
       setBusy(true);
       const { error } = await sb.rpc("permit_request", { p_day: from, p_kind: kind, p_time: ptime || null, p_reason: note });
       setBusy(false);
       if (error) return setErr(errMsg(error));
-      setOk("اتبعت للمدير — الرد هيوصلك إشعار"); setNote(""); setPtime(""); load();
+      setOk("تم الإرسال للمدير — سيصلك الرد كإشعار"); setNote(""); setPtime(""); load();
       return;
     }
     if (adv && !(Number(amount) > 0)) return setErr("اكتب مبلغ السلفة");
-    if (!adv && (!/^\d{4}-\d{2}-\d{2}$/.test(from) || !/^\d{4}-\d{2}-\d{2}$/.test(to) || to < from)) return setErr("التاريخ لازم يبقى كده: 2026-11-20، والنهاية بعد البداية");
+    if (!adv && (!/^\d{4}-\d{2}-\d{2}$/.test(from) || !/^\d{4}-\d{2}-\d{2}$/.test(to) || to < from)) return setErr("التاريخ يجب أن يكون هكذا: 2026-11-20، والنهاية بعد البداية");
     setBusy(true);
     const { data: u } = await sb.auth.getUser();
     const { error } = await sb.from("leave_requests").insert({ user_id: u.user?.id, kind, from_date: adv ? null : from, to_date: adv ? null : to, amount: adv ? Number(amount) : null, installments: adv ? Math.max(1, Math.round(Number(inst) || 1)) : 1, note: note.trim() || null });
     setBusy(false);
     if (error) return setErr(errMsg(error));
-    setOk("اتبعت الطلب — هيوصلك الرد هنا"); setNote(""); setAmount(""); load();
+    setOk("تم إرسال الطلب — سيصلك الرد هنا"); setNote(""); setAmount(""); load();
   };
   const cancel = async (id: number) => { await sb.from("leave_requests").update({ status: "cancelled" }).eq("id", id); load(); };
   return (
@@ -69,12 +69,12 @@ export default function Leaves() {
           {adv ? (
             <View style={{ flexDirection: "row", gap: 8 }}>
               <View style={{ flex: 2 }}><T style={{ color: C.mid, fontSize: 12 }}>المبلغ</T><Input value={amount} onChangeText={setAmount} placeholder="جنيه" keyboardType="numeric" style={{ textAlign: "left" }} /></View>
-              <View style={{ flex: 1 }}><T style={{ color: C.mid, fontSize: 12 }}>على كام قسط</T><Input value={inst} onChangeText={setInst} keyboardType="numeric" style={{ textAlign: "left" }} /></View>
+              <View style={{ flex: 1 }}><T style={{ color: C.mid, fontSize: 12 }}>على كم قسط</T><Input value={inst} onChangeText={setInst} keyboardType="numeric" style={{ textAlign: "left" }} /></View>
             </View>
           ) : pm ? (
             <View style={{ flexDirection: "row", gap: 8 }}>
               <View style={{ flex: 1 }}><T style={{ color: C.mid, fontSize: 12 }}>اليوم</T><Input value={from} onChangeText={setFrom} placeholder="2026-11-20" style={{ textAlign: "left" }} /></View>
-              <View style={{ flex: 1 }}><T style={{ color: C.mid, fontSize: 12 }}>{kind === "early" ? "هتمشي الساعة" : "هتوصل الساعة"}</T><Input value={ptime} onChangeText={setPtime} placeholder="15:00" style={{ textAlign: "left" }} /></View>
+              <View style={{ flex: 1 }}><T style={{ color: C.mid, fontSize: 12 }}>{kind === "early" ? "ستنصرف الساعة" : "ستصل الساعة"}</T><Input value={ptime} onChangeText={setPtime} placeholder="15:00" style={{ textAlign: "left" }} /></View>
             </View>
           ) : (
             <View style={{ flexDirection: "row", gap: 8 }}>
@@ -83,7 +83,7 @@ export default function Leaves() {
             </View>
           )}
           <Input value={note} onChangeText={setNote} placeholder="السبب (اختياري)" />
-          <Btn y title="ابعت الطلب" onPress={send} busy={busy} />
+          <Btn y title="أرسل الطلب" onPress={send} busy={busy} />
           <Err t={err} /><Ok t={ok} />
         </Card>
         {!!perms.length && <T b>الأذون</T>}
@@ -91,7 +91,7 @@ export default function Leaves() {
           <Card key={`p${p.id}`}>
             <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
               <T b>{p.kind === "early" ? "انصراف بدري" : "تأخير"} · {day(p.day)}{p.time ? ` · ${p.time.slice(0, 5)}` : ""}</T>
-              <Badge kind={p.status === "approved" ? "ok" : p.status === "pending" ? "wait" : "bad"} t={p.status === "approved" ? (p.paid ? "اتوافق من غير خصم" : "اتوافق بخصم") : p.status === "pending" ? "مستني" : "اترفض"} />
+              <Badge kind={p.status === "approved" ? "ok" : p.status === "pending" ? "wait" : "bad"} t={p.status === "approved" ? (p.paid ? "تمت الموافقة بدون خصم" : "تمت الموافقة بخصم") : p.status === "pending" ? "في الانتظار" : "تم الرفض"} />
             </View>
             {p.reason && <T style={{ color: C.mid }}>{p.reason}</T>}
           </Card>
@@ -109,7 +109,7 @@ export default function Leaves() {
             {r.status === "pending" && <T b style={{ color: C.red }} onPress={() => cancel(r.id)}>إلغاء الطلب</T>}
           </Card>
         ))}
-        {!list.length && <T style={{ color: C.mid }}>لسه مفيش طلبات</T>}
+        {!list.length && <T style={{ color: C.mid }}>لا توجد طلبات بعد</T>}
       </ScrollView>
     </View>
   );

@@ -51,7 +51,7 @@ export default async function Spec({ params }: { params: Promise<{ id: string }>
       <div className="card">
         <h2>براندات بديلة مقبولة</h2>
         {(alts ?? []).map((a) => <div key={a.id}>• <b>{a.brand}</b> {a.note && <span className="muted">— {a.note}</span>}</div>)}
-        {!alts?.length && <div className="muted">مفيش</div>}
+        {!alts?.length && <div className="muted">لا يوجد</div>}
         {edit && <form action={addAltBrand} className="row" style={{ marginTop: 8 }}>
           <input type="hidden" name="item" value={id} />
           <input name="brand" placeholder="البراند" required /><input name="note" placeholder="ملاحظة" style={{ flex: "1 1 200px" }} />
@@ -61,7 +61,7 @@ export default async function Spec({ params }: { params: Promise<{ id: string }>
       <div className="card">
         <h2>سجل الاعتماد</h2>
         {(vers ?? []).map((v) => <div key={v.version} className="num">v{v.version} — {new Date(v.approved_at).toLocaleDateString("ar-EG")} {v.what && <span>— {v.what}</span>}</div>)}
-        {!vers?.length && <div className="badmsg">المواصفة لسه ماتعتمدتش — الاستلام هيترفض لحد ما الجودة تعتمدها (أو تجاوز)</div>}
+        {!vers?.length && <div className="badmsg">المواصفة لم تُعتمد بعد — سيُرفض الاستلام حتى تعتمدها الجودة (أو تجاوز)</div>}
       </div>
     </div>
   );

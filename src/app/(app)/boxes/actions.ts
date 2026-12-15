@@ -15,7 +15,7 @@ export async function getBox(sn: number): Promise<Result<{ box: BoxCard }>> {
   const sb = await supabaseServer();
   const { data: b, error } = await sb.from("boxes").select("sn,weight,status,location_id,packed_at,expires_at,items(name,unit),locations(name)").eq("sn", sn).maybeSingle();
   if (error) return { ok: false, error: dbMsg(error.message) };
-  if (!b) return { ok: false, error: `العلبة #${sn} مش متسجّلة` };
+  if (!b) return { ok: false, error: `العلبة #${sn} غير مسجّلة` };
   const one = (v: unknown) => (Array.isArray(v) ? v[0] : v) as { name?: string; unit?: string } | null;
   const { data: h } = await sb.from("box_history").select("at,kind,qty,location_name,reason,by_name").eq("sn", sn).order("at");
   return {

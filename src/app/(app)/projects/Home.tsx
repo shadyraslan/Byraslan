@@ -41,7 +41,7 @@ export default function Home({ rows, work, people, me, all, scope }: { rows: PRo
   return (
     <div className="pm">
       <div className="hd">
-        <div><h1>المشاريع</h1><div className="sub">كل اللي مطلوب منك وكل مشروع أنت فيه</div></div>
+        <div><h1>المشاريع</h1><div className="sub">كل ما هو مطلوب منك وكل مشروع أنت فيه</div></div>
         <button className="b y" onClick={() => setOpen(true)}>＋ مشروع جديد</button>
       </div>
 
@@ -54,15 +54,15 @@ export default function Home({ rows, work, people, me, all, scope }: { rows: PRo
           </span>
         </h3>
         <div className="chips">
-          <button className={`chip${wf === "now" ? " on" : ""}`} onClick={() => setWf("now")}>الأسبوع ده <span className="n">{now.length}</span></button>
+          <button className={`chip${wf === "now" ? " on" : ""}`} onClick={() => setWf("now")}>هذا الأسبوع <span className="n">{now.length}</span></button>
           <button className={`chip${wf === "late" ? " on" : ""}`} onClick={() => setWf("late")} style={late.length && wf !== "late" ? { color: "var(--bad)", borderColor: "var(--bad)" } : undefined}>متأخر <span className="n">{late.length}</span></button>
           <button className={`chip${wf === "all" ? " on" : ""}`} onClick={() => setWf("all")}>الكل <span className="n">{items.length}</span></button>
-          {toReview > 0 && <span className="chip" style={{ cursor: "default", color: "#b45309", borderColor: "#d97706" }}>📥 {toReview} تسليم مستني مراجعتك</span>}
+          {toReview > 0 && <span className="chip" style={{ cursor: "default", color: "#b45309", borderColor: "#d97706" }}>📥 {toReview} تسليم في انتظار مراجعتك</span>}
         </div>
         {shown.map((i) => (
           <div key={i.key} className="it" style={{ ["--c" as string]: color.get(i.project_id) }}>
             {i.kind === "t" ? (
-              <button className="ck" title="خلصت" onClick={() => act("task_done", { p_id: i.id, p_done: true }, "خلصت ✓")}>✓</button>
+              <button className="ck" title="منتهية" onClick={() => act("task_done", { p_id: i.id, p_done: true }, "تم ✓")}>✓</button>
             ) : <span style={{ width: 26, textAlign: "center", fontSize: 18 }}>{i.kind === "d" ? "🎯" : "📅"}</span>}
             <Link className="sp" href={`/projects/${i.project_id}${i.kind === "d" ? `?item=${i.id}` : i.kind === "e" ? "?tab=plan" : ""}`}>
               <div className="tt">{i.title}</div>
@@ -75,16 +75,16 @@ export default function Home({ rows, work, people, me, all, scope }: { rows: PRo
             {i.due && <span className={`tag${isLate(i.due) && i.kind !== "e" ? " bad" : i.due === t ? " warn" : ""}`}>{i.kind === "e" ? new Date(work.events.find((e) => e.id === i.id)!.starts).toLocaleString("ar-EG", { timeZone: "Africa/Cairo", weekday: "short", hour: "numeric", minute: "2-digit" }) : dd(i.due)}</span>}
           </div>
         ))}
-        {!shown.length && <div className="empty">{wf === "late" ? "مفيش حاجة متأخرة عليك 👌" : items.length ? "مفيش حاجة الأسبوع ده." : "مفيش حاجة مطلوبة منك دلوقتي."}</div>}
+        {!shown.length && <div className="empty">{wf === "late" ? "لا يوجد شيء متأخر عليك 👌" : items.length ? "لا يوجد شيء هذا الأسبوع." : "لا يوجد شيء مطلوب منك الآن."}</div>}
       </div>
 
       <div className="row" style={{ margin: "18px 0 8px" }}>
         <h2 style={{ margin: 0, fontSize: 18 }}>{scope === "all" ? "كل المشاريع" : "مشاريعي"}</h2>
         <span className="sp" />
-        {all && <Link className="b sm" href={scope === "all" ? "/projects" : "/projects?f=all"}>{scope === "all" ? "مشاريعي بس" : "كل المشاريع"}</Link>}
+        {all && <Link className="b sm" href={scope === "all" ? "/projects" : "/projects?f=all"}>{scope === "all" ? "مشاريعي فقط" : "كل المشاريع"}</Link>}
       </div>
       <div className="chips">
-        {[["active", "شغالة"], ["paused", "متوقفة"], ["done", "خلصت"], ["any", "الكل"]].map(([k, l]) => (
+        {[["active", "شغالة"], ["paused", "متوقفة"], ["done", "منتهية"], ["any", "الكل"]].map(([k, l]) => (
           <button key={k} className={`chip${st === k ? " on" : ""}`} onClick={() => setSt(k)}>{l} <span className="n">{cnt(k)}</span></button>
         ))}
       </div>
@@ -101,9 +101,9 @@ export default function Home({ rows, work, people, me, all, scope }: { rows: PRo
             </div>
             <div className="row">
               {r.d_late + r.t_late > 0 && <span className="tag bad">⚠️ {r.d_late + r.t_late} متأخر</span>}
-              {r.d_waiting > 0 && <span className="tag warn">📥 {r.d_waiting} مستني مراجعة</span>}
+              {r.d_waiting > 0 && <span className="tag warn">📥 {r.d_waiting} في انتظار المراجعة</span>}
               {r.next_ms && <span className={`tag${r.ms_late ? " bad" : ""}`}>◆ {r.next_ms} {dd(r.next_ms_due)}</span>}
-              {r.status !== "active" && <span className="tag">{{ paused: "متوقف", done: "خلص ✓", cancelled: "اتلغى" }[r.status]}</span>}
+              {r.status !== "active" && <span className="tag">{{ paused: "متوقف", done: "انتهى ✓", cancelled: "ملغي" }[r.status]}</span>}
             </div>
             <div className="row" style={{ flexWrap: "nowrap" }}>
               <div className="avs">{r.team.slice(0, 5).map((u) => <Av key={u} name={pname.get(u) ?? "؟"} size={28} />)}{r.team.length > 5 && <span className="av" style={{ background: "var(--sunk)", color: "var(--ink)" }}>+{r.team.length - 5}</span>}</div>
@@ -117,8 +117,8 @@ export default function Home({ rows, work, people, me, all, scope }: { rows: PRo
       </div>
       {!P.length && (
         <div className="box empty">
-          <b>{rows.length ? "مفيش مشاريع هنا" : "ابدأ أول مشروع"}</b>
-          حدد الهدف، ضيف الفريق بأدوارهم، وقسّمه مخرجات بمواعيد — والسيستم يتابع مين سلّم ومين لأ.
+          <b>{rows.length ? "لا توجد مشاريع هنا" : "ابدأ أول مشروع"}</b>
+          حدد الهدف، أضف الفريق بأدوارهم، وقسّمه إلى مخرجات بمواعيد — والنظام يتابع من سلّم ومن لم يسلّم.
           <div style={{ marginTop: 12 }}><button className="b y" onClick={() => setOpen(true)}>＋ مشروع جديد</button></div>
         </div>
       )}

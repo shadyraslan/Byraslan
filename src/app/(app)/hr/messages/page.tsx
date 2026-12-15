@@ -23,7 +23,7 @@ export default async function Messages() {
       <Tabs cur="/hr/messages" />
       {can(me, "hr.messages") && (
         <form action={sendMessage} className="card" style={{ display: "grid", gap: 8 }}>
-          <h2>رسالة جديدة — بتظهر في تطبيق الموظفين</h2>
+          <h2>رسالة جديدة — تظهر في تطبيق الموظفين</h2>
           <input name="title" placeholder="العنوان" required />
           <textarea name="body" rows={4} placeholder="الرسالة" required />
           <div className="row">
@@ -31,7 +31,7 @@ export default async function Messages() {
             <label className="fld">المكان<select name="loc"><option value="">—</option>{(locs ?? []).map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
             <label className="fld">الشخص<select name="user"><option value="">—</option>{P.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
             <label className="row" style={{ gap: 6 }}><input type="checkbox" name="ack" style={{ width: 20, height: 20 }} /> محتاجة "قريت وموافق"</label>
-            <button className="btn pri">ابعت</button>
+            <button className="btn pri">إرسال</button>
           </div>
         </form>
       )}
@@ -46,7 +46,7 @@ export default async function Messages() {
             <div className="muted" style={{ fontSize: 13 }}>
               لـ {m.target === "all" ? "الكل" : m.target === "loc" ? `موظفين ${LN.get(m.location_id ?? "")}` : P.find((p) => p.id === m.user_id)?.name} · قرا {R.length} من {a.length}
               {m.needs_ack ? ` · وافق ${R.filter((r) => r.ack_at).length}` : ""}
-              {!!notRead.length && <> · لسه ماقراش: {notRead.map((p) => p.name).join("، ")}</>}
+              {!!notRead.length && <> · لم يقرأها بعد: {notRead.map((p) => p.name).join("، ")}</>}
             </div>
           </div>
         );

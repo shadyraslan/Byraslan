@@ -57,8 +57,8 @@ export default async function PermsReport({ searchParams }: { searchParams: Prom
       </div>
       <div className="lg-sum" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(150px,1fr))", gap: 10, marginBottom: 12 }}>
         <div className="card" style={{ margin: 0 }}><div className="muted">صلاحيات متدّية</div><b style={{ fontSize: 20 }}>{live.length}</b><div className="muted" style={{ fontSize: 12 }}>لـ {new Set(live.map((g) => g.user_id)).size} موظف + المالك ({owners.length}) معاه كله</div></div>
-        <div className="card" style={{ margin: 0, borderColor: expiring.length ? "#b7791f" : undefined }}><div className="muted">بتخلص خلال {soonDays} أيام</div><b style={{ fontSize: 20, color: expiring.length ? "#b7791f" : undefined }}>{expiring.length}</b></div>
-        <div className="card" style={{ margin: 0, borderColor: expired.length ? "var(--bad)" : undefined }}><div className="muted">خلصت (مش شغالة)</div><b style={{ fontSize: 20, color: expired.length ? "var(--bad)" : undefined }}>{expired.length}</b></div>
+        <div className="card" style={{ margin: 0, borderColor: expiring.length ? "#b7791f" : undefined }}><div className="muted">تنتهي خلال {soonDays} أيام</div><b style={{ fontSize: 20, color: expiring.length ? "#b7791f" : undefined }}>{expiring.length}</b></div>
+        <div className="card" style={{ margin: 0, borderColor: expired.length ? "var(--bad)" : undefined }}><div className="muted">منتهية (غير مفعّلة)</div><b style={{ fontSize: 20, color: expired.length ? "var(--bad)" : undefined }}>{expired.length}</b></div>
         <div className="card" style={{ margin: 0, borderColor: noLimit.length ? "#b7791f" : undefined }}><div className="muted">صلاحيات فلوس من غير حد</div><b style={{ fontSize: 20 }}>{noLimit.length}</b></div>
         <div className="card" style={{ margin: 0 }}><div className="muted">صلاحيات محدش معاه</div><b style={{ fontSize: 20 }}>{empty.length}</b><div className="muted" style={{ fontSize: 12 }}>غير المالك</div></div>
       </div>
@@ -91,7 +91,7 @@ export default async function PermsReport({ searchParams }: { searchParams: Prom
             const mine = live.filter((g) => g.user_id === u.id);
             return (
               <details key={u.id} style={{ borderTop: "1px solid var(--line)", padding: "8px 0" }}>
-                <summary><b>{u.name}</b> <span className="muted">· {u.job ?? ""} · {LN.get(u.home_loc ?? "") ?? "كل الفروع"} · {mine.length} صلاحية{mine.some((g) => state(g) === "soon") ? " · ⚠ فيه حاجة قرّبت تخلص" : ""}</span></summary>
+                <summary><b>{u.name}</b> <span className="muted">· {u.job ?? ""} · {LN.get(u.home_loc ?? "") ?? "كل الفروع"} · {mine.length} صلاحية{mine.some((g) => state(g) === "soon") ? " · ⚠ يوجد شيء قارب على الانتهاء" : ""}</span></summary>
                 <div style={{ display: "grid", gap: 3, marginTop: 6 }}>
                   {mine.map((g) => (
                     <div key={g.perm} className="row" style={{ justifyContent: "space-between", fontSize: 14 }}>
@@ -99,7 +99,7 @@ export default async function PermsReport({ searchParams }: { searchParams: Prom
                       <span>{cell(g)} <span className="muted">· اداها {nm(g.granted_by)}</span></span>
                     </div>
                   ))}
-                  {!mine.length && <div className="muted">مالوش صلاحيات</div>}
+                  {!mine.length && <div className="muted">ليس له صلاحيات</div>}
                 </div>
               </details>
             );

@@ -56,7 +56,7 @@ export default function Appraisal() {
             )}
           </Card>
         ))}
-        {list && !list.length && <T style={{ color: C.mid }}>لسه مفيش تقييمات معتمدة. أول ما تقييمك يتعتمد هيوصلك إشعار.</T>}
+        {list && !list.length && <T style={{ color: C.mid }}>لا توجد تقييمات معتمدة بعد. بمجرد اعتماد تقييمك سيصلك إشعار.</T>}
       </ScrollView>
     </View>
   );

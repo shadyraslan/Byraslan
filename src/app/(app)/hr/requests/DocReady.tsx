@@ -24,7 +24,7 @@ export default function DocReady({ id, user }: { id: number; user: string }) {
       <input type="hidden" name="id" value={id} /><input type="hidden" name="file" value={file} />
       <input name="reply" placeholder="رد للموظف (مثلاً: استلمها بكره من HR)" style={{ width: 220, height: 32 }} />
       <label className="btn" style={{ height: 32, display: "inline-grid", placeItems: "center", cursor: "pointer" }}>
-        {busy ? "بيترفع…" : file ? "✓ اترفعت" : "📎 ارفع نسخة"}
+        {busy ? "جارٍ الرفع…" : file ? "✓ تم الرفع" : "📎 ارفع نسخة"}
         <input type="file" accept="application/pdf,image/*" hidden onChange={(e) => up(e.target.files?.[0])} />
       </label>
       <Choice name="status" style={{ height: 32 }} opts={[{ v: "ready", label: "جاهزة", pri: true }, { v: "rejected", label: "ارفض" }]} />

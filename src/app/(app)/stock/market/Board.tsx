@@ -72,18 +72,18 @@ export default function Board() {
   };
 
   if (err) return <div className="badmsg">{err}</div>;
-  if (!d) return <div className="card muted">بيحمّل…</div>;
+  if (!d) return <div className="card muted">جارٍ التحميل…</div>;
   return (
     <>
       <div className="card row" style={{ alignItems: "end", position: "sticky", top: 0, zIndex: 3 }}>
         <label className="fld" style={{ flex: 2 }}>بحث (اسم أو كود)<input value={q} onChange={(e) => setQ(e.target.value)} placeholder="اكتب أي جزء من الاسم" autoFocus /></label>
         <label className="fld">القسم<select value={grp} onChange={(e) => setGrp(e.target.value)}><option value="">الكل</option>{groups.map((g) => <optgroup key={g.id} label={g.name}><option value={g.id}>{g.name} (كله)</option>{fams.filter((f) => f.parent === g.id).map((f) => <option key={f.id} value={f.id}>— {f.name}</option>)}</optgroup>)}</select></label>
         <label className="fld">الفرع<select value={br} onChange={(e) => setBr(e.target.value)}><option value="">كل الفروع</option>{d.branches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select></label>
-        <label className="fld">اعرض<select value={show} onChange={(e) => setShow(e.target.value)}><option value="">كل الأصناف</option><option value="noapp">مش ظاهر في التطبيق</option><option value="zero">رصيدنا صفر</option><option value="partner">بيتباع عند الشريك</option><option value="nofam">من غير قسم</option><option value="nosub">من غير قسم فرعي</option></select></label>
-        <div className="muted" style={{ fontSize: 12 }}>{rows.length} صنف · بيتحدّث كل {EVERY} ثانية · آخر تحديث {new Date(d.at).toLocaleTimeString("ar-EG", { timeZone: "Africa/Cairo" })}</div>
+        <label className="fld">اعرض<select value={show} onChange={(e) => setShow(e.target.value)}><option value="">كل الأصناف</option><option value="noapp">غير ظاهر في التطبيق</option><option value="zero">رصيدنا صفر</option><option value="partner">يُباع عند الشريك</option><option value="nofam">من غير قسم</option><option value="nosub">من غير قسم فرعي</option></select></label>
+        <div className="muted" style={{ fontSize: 12 }}>{rows.length} صنف · يُحدَّث كل {EVERY} ثانية · آخر تحديث {new Date(d.at).toLocaleTimeString("ar-EG", { timeZone: "Africa/Cairo" })}</div>
       </div>
       {msg && <div className={msg.startsWith("❌") ? "badmsg" : "okmsg"} style={{ marginBottom: 8 }}>{msg}</div>}
-      <div className="muted" style={{ fontSize: 13, marginBottom: 6 }}>«عندنا» = رصيد سوبر ماركتنا في الفرع، بيتغيّر بالاستلام والبيع والجرد بس. «الشريك» بيتعدّل يدوي هنا (اكتب الرقم واضغط Enter). «التطبيق» = اللي العميل شايفه متاح. الخانة اللي بتنوّر أصفر اتغيّرت دلوقتي.</div>
+      <div className="muted" style={{ fontSize: 13, marginBottom: 6 }}>«عندنا» = رصيد السوبر ماركت الخاص بنا في الفرع، يتغيّر بالاستلام والبيع والجرد فقط. «الشريك» يُعدَّل يدوياً هنا (اكتب الرقم واضغط Enter). «التطبيق» = ما يراه العميل متاحاً. الخانة التي تضيء بالأصفر تغيّرت الآن.</div>
       <div className="card" style={{ overflowX: "auto", padding: 0 }}>
         <table style={{ minWidth: 700 }}>
           <thead style={{ position: "sticky", top: 0 }}>
@@ -92,7 +92,7 @@ export default function Board() {
           </thead>
           <tbody>{rows.slice(0, 600).map((it) => (
             <tr key={it.id}>
-              <td style={{ minWidth: 200 }}><div className="row" style={{ gap: 8, flexWrap: "nowrap" }}>{it.photo ? <img src={it.photo} alt="" style={{ width: 34, height: 34, objectFit: "cover", borderRadius: 8 }} /> : <span style={{ width: 34 }} />}<div><b>{it.name}</b><div className="muted num" style={{ fontSize: 12 }}>{it.code ?? ""}{it.po ? " · شريك بس" : ""}</div></div></div></td>
+              <td style={{ minWidth: 200 }}><div className="row" style={{ gap: 8, flexWrap: "nowrap" }}>{it.photo ? <img src={it.photo} alt="" style={{ width: 34, height: 34, objectFit: "cover", borderRadius: 8 }} /> : <span style={{ width: 34 }} />}<div><b>{it.name}</b><div className="muted num" style={{ fontSize: 12 }}>{it.code ?? ""}{it.po ? " · شريك فقط" : ""}</div></div></div></td>
               <td>{d.can_fam
                 ? <select value={it.fam ?? ""} onChange={(e) => setFam(it, e.target.value)} style={{ height: 34, minWidth: 150 }}><option value="">— من غير قسم —</option>{groups.map((g) => <optgroup key={g.id} label={g.name}><option value={g.id}>{g.name}</option>{fams.filter((f) => f.parent === g.id).map((f) => <option key={f.id} value={f.id}>{f.name}</option>)}</optgroup>)}</select>
                 : <span>{famName(it.fam)}</span>}</td>
@@ -102,15 +102,15 @@ export default function Board() {
                 return [
                   <td key={`${k}o`} className="num" style={hl("o")}>{n(it.own[b.id])}</td>,
                   b.ploc ? <td key={`${k}p`} className="num" style={hl("p")}>{sells && d.can_edit
-                    ? <input key={`${it.par[b.ploc]?.q ?? ""}`} defaultValue={it.par[b.ploc]?.q ?? ""} inputMode="decimal" dir="ltr" placeholder={it.par[b.ploc]?.t ? "" : "مش متابَع"} style={{ width: 80, height: 32 }}
+                    ? <input key={`${it.par[b.ploc]?.q ?? ""}`} defaultValue={it.par[b.ploc]?.q ?? ""} inputMode="decimal" dir="ltr" placeholder={it.par[b.ploc]?.t ? "" : "غير متابَع"} style={{ width: 80, height: 32 }}
                         onKeyDown={(e) => { if (e.key === "Enter") setPartner(it, b, (e.target as HTMLInputElement).value); }} onBlur={(e) => { if (e.target.value !== String(it.par[b.ploc!]?.q ?? "")) setPartner(it, b, e.target.value); }} />
                     : sells ? n(it.par[b.ploc]?.q) : <span className="muted">—</span>}</td> : null,
-                  <td key={`${k}a`} className="num" style={{ ...hl("a"), color: it.app[b.id] > 0 ? undefined : "var(--bad)", fontWeight: 700 }}>{it.app[b.id] == null ? "مش ظاهر" : n(it.app[b.id])}</td>,
+                  <td key={`${k}a`} className="num" style={{ ...hl("a"), color: it.app[b.id] > 0 ? undefined : "var(--bad)", fontWeight: 700 }}>{it.app[b.id] == null ? "غير ظاهر" : n(it.app[b.id])}</td>,
                 ];
               })}
             </tr>))}</tbody>
         </table>
-        {rows.length > 600 && <div className="muted" style={{ padding: 8 }}>بيعرض أول 600 — اكتب في البحث أو اختار قسم.</div>}
+        {rows.length > 600 && <div className="muted" style={{ padding: 8 }}>يعرض أول 600 — اكتب في البحث أو اختر قسماً.</div>}
       </div>
     </>
   );

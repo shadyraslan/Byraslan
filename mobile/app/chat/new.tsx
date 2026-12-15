@@ -28,7 +28,7 @@ export default function NewTicket() {
   };
   const send = async () => {
     setErr(null);
-    if (phone.replace(/\D/g, "").length < 10) return setErr("اكتب رقم موبايلك عشان نوصلّك");
+    if (phone.replace(/\D/g, "").length < 10) return setErr("اكتب رقم موبايلك لنتواصل معك");
     if (!text.trim() && !photo) return setErr("اكتب رسالتك");
     setBusy(true);
     try {
@@ -64,13 +64,13 @@ export default function NewTicket() {
           <Input value={phone} onChangeText={setPhone} placeholder="رقم الموبايل" keyboardType="phone-pad" style={{ textAlign: "left" }} />
         </Card>
         <Card title="رسالتك">
-          <Input value={text} onChangeText={setText} placeholder={topic === "issue" ? "إيه اللي حصل؟" : "اكتب رسالتك"} multiline style={{ minHeight: 100, textAlignVertical: "top", paddingTop: 12 }} />
-          {photo ? <Pressable onPress={() => setPhoto(null)}><Image source={{ uri: photo }} style={{ width: "100%", height: 180, borderRadius: 12 }} /><T style={{ color: C.mid, fontSize: 12 }}>دوس على الصورة تشيلها</T></Pressable>
+          <Input value={text} onChangeText={setText} placeholder={topic === "issue" ? "ماذا حدث؟" : "اكتب رسالتك"} multiline style={{ minHeight: 100, textAlignVertical: "top", paddingTop: 12 }} />
+          {photo ? <Pressable onPress={() => setPhoto(null)}><Image source={{ uri: photo }} style={{ width: "100%", height: 180, borderRadius: 12 }} /><T style={{ color: C.mid, fontSize: 12 }}>اضغط على الصورة لحذفها</T></Pressable>
             : <Btn outline title="📷 ضيف صورة" onPress={pick} />}
         </Card>
         <Err t={err} />
       </ScrollView>
-      <BottomBar><Btn y title="ابعت" onPress={send} busy={busy} style={{ flex: 1 }} /></BottomBar>
+      <BottomBar><Btn y title="أرسل" onPress={send} busy={busy} style={{ flex: 1 }} /></BottomBar>
     </View>
   );
 }

@@ -31,14 +31,14 @@ type Issue = { err: string; fix: string };
 
 /** اقتراح تعديل لكل غلط بيرجع من السيستم */
 const suggest = (e: string): string =>
-  /موجود قبل كده/.test(e) ? "الصنف موجود: لو عايز تحدّثه اكتب كوده في عمود «الكود» (اللي ظاهر في الرسالة)، أو علّم «حدّث» قبل الرفع. لو صنف تاني فعلًا غيّر اسمه أو الباركود"
-  : /الباركود .* متسجّل على/.test(e) ? "الباركود ده على صنف تاني: اتأكد منه، أو امسحه من السطر ده"
+  /موجود قبل كده/.test(e) ? "الصنف موجود: إذا أردت تحديثه اكتب كوده في عمود «الكود» (الظاهر في الرسالة)، أو علّم «حدّث» قبل الرفع. إذا كان صنفاً آخر فعلاً غيّر اسمه أو الباركود"
+  : /الباركود .* متسجّل على/.test(e) ? "هذا الباركود مسجّل على صنف آخر: تأكد منه، أو احذفه من هذا السطر"
   : /الاسم فاضي/.test(e) ? "اكتب اسم الصنف"
-  : /duplicate key|unique/i.test(e) ? "الكود ده متسجّل على صنف تاني: غيّر الكود أو اكتب كود الصنف الصح"
-  : /invalid input syntax for type (numeric|integer)|numeric/i.test(e) ? "فيه خانة أرقام (السعر / التكلفة / الرصيد / الصلاحية / حد الطلب) مكتوب فيها كلام: اكتب رقم بس"
+  : /duplicate key|unique/i.test(e) ? "هذا الكود مسجّل على صنف آخر: غيّر الكود أو اكتب كود الصنف الصحيح"
+  : /invalid input syntax for type (numeric|integer)|numeric/i.test(e) ? "توجد خانة أرقام (السعر / التكلفة / الرصيد / الصلاحية / حد الطلب) مكتوب فيها نص: اكتب رقماً فقط"
   : /invalid input syntax for type boolean/i.test(e) ? "عمود «شغال» لازم يبقى «أيوه» أو «لا»"
-  : /violates foreign key|location/i.test(e) ? "اسم الفرع في عنوان العمود مش مظبوط: نزّل القالب تاني وانسخ العناوين منه"
-  : "راجع السطر ده وصحّحه وارفعه تاني";
+  : /violates foreign key|location/i.test(e) ? "اسم الفرع في عنوان العمود غير صحيح: نزّل القالب مرة أخرى وانسخ العناوين منه"
+  : "راجع هذا السطر وصحّحه وارفعه مرة أخرى";
 
 export default function Importer({ items, locs, lists }: { items: Item[]; locs: Loc[]; lists: Lists }) {
   const [rows, setRows] = useState<Record<string, unknown>[] | null>(null);
@@ -82,7 +82,7 @@ export default function Importer({ items, locs, lists }: { items: Item[]; locs: 
       } });
     }
     enqueue("رفع الصور", jobs);
-    setImgMsg(`${jobs.length ? `بيترفع ${jobs.length} صورة في الخلفية — تقدر تكمّل شغلك في أي شاشة، والتقدّم ظاهر تحت` : "مفيش صور اتربطت بأصناف"}${miss.length ? ` — ماتربطش ${miss.length}: ${miss.slice(0, 8).join("، ")}${miss.length > 8 ? "…" : ""} (اسم الصورة لازم يبقى الباركود أو كود الصنف أو كود الميزان)` : ""}`);
+    setImgMsg(`${jobs.length ? `جارٍ رفع ${jobs.length} صورة في الخلفية — تقدر تكمّل شغلك في أي شاشة، والتقدّم ظاهر تحت` : "مفيش صور اتربطت بأصناف"}${miss.length ? ` — لم يُربط ${miss.length}: ${miss.slice(0, 8).join("، ")}${miss.length > 8 ? "…" : ""} (اسم الصورة لازم يبقى الباركود أو كود الصنف أو كود الميزان)` : ""}`);
   };
   // الصور اللي اترفعت قبل كده: نفس الظبط (بيشتغل في الخلفية)
   const fixAll = () => {
@@ -98,7 +98,7 @@ export default function Importer({ items, locs, lists }: { items: Item[]; locs: 
       await setPhoto(it.id!, sb.storage.from("items").getPublicUrl(path).data.publicUrl);
       return null;
     } })));
-    setImgMsg(`بيتظبط ${L.length} صورة في الخلفية — التقدّم ظاهر تحت`);
+    setImgMsg(`جارٍ ضبط ${L.length} صورة في الخلفية — التقدّم ظاهر تحت`);
   };
   const headers = [...COLS.map((c) => c[0]), ...locs.flatMap((l) => [`مباشر: ${l.name}`, `تطبيق: ${l.name}`, `رصيد: ${l.name}`])];
   // قالب الخامات: اللي بيدخل المصنع (فراخ خام، توابل، تغليف…) — النوع «خامة» أو «تغليف» أو «خلطة»
@@ -163,12 +163,12 @@ export default function Importer({ items, locs, lists }: { items: Item[]; locs: 
         return o;
       });
       const src: number[] = []; const out = all.filter((o, i) => { const ok = String(o.name ?? "").trim() !== ""; if (ok) src.push(i); return ok; });
-      if (!out.length) throw new Error("مفيش صفوف فيها اسم صنف — اتأكد إن أول سطر هو عناوين الأعمدة زي القالب");
+      if (!out.length) throw new Error("لا توجد صفوف فيها اسم صنف — تأكد أن أول سطر هو عناوين الأعمدة مثل القالب");
       // مراجعة قبل الرفع: باركود متكرر في الملف أو رقمه غلط
       const seen = new Map<string, string>(); const w: string[] = [];
       for (const o of out) for (const b of String(o.barcodes ?? "").split(/[,،;\s]+/).filter(Boolean)) {
         if (seen.has(b)) w.push(`الباركود ${b} متكرر: "${seen.get(b)}" و"${o.name}"`); else seen.set(b, String(o.name));
-        if (/^\d{13}$/.test(b)) { const d = b.split("").map(Number); const c = (10 - (d.slice(0, 12).reduce((a, x, i) => a + x * (i % 2 ? 3 : 1), 0) % 10)) % 10; if (c !== d[12]) w.push(`الباركود ${b} ("${o.name}") رقمه الأخير مش مظبوط — اتأكد منه`); }
+        if (/^\d{13}$/.test(b)) { const d = b.split("").map(Number); const c = (10 - (d.slice(0, 12).reduce((a, x, i) => a + x * (i % 2 ? 3 : 1), 0) % 10)) % 10; if (c !== d[12]) w.push(`الباركود ${b} ("${o.name}") رقمه الأخير غير صحيح — تأكد منه`); }
         else if (/^\d+$/.test(b) && ![8, 12, 13, 14].includes(b.length)) w.push(`الباركود ${b} ("${o.name}") طوله ${b.length} رقم — غالبًا الإكسل شال أصفار من أوله`);
       }
       setWarn(w);
@@ -179,13 +179,13 @@ export default function Importer({ items, locs, lists }: { items: Item[]; locs: 
       out.forEach((o, k) => {
         const c = String(o.code ?? "").trim(); const arm = String(o.arm ?? "").trim();
         if (["زيت عباد الشمس 1 لتر", "طماطم (سايب)", "صدور فراخ متبلة"].includes(String(o.name).trim()) && ["1001", "1002", "M-001", "R-010"].includes(c))
-          flag(k, "ده سطر المثال اللي في النموذج", "امسح السطر ده من الملف");
+          flag(k, "هذا سطر المثال الموجود في النموذج", "امسح السطر ده من الملف");
         if (String(o.supplier ?? "").trim() === "اسم المورد") flag(k, "المورد مكتوب «اسم المورد»", "اكتب اسم المورد الحقيقي");
-        if (!c) { if (!arm || /ماركت|market/i.test(arm)) flag(k, "صنف سوبر ماركت من غير كود", "اكتب كود (أي رقم مش متكرر)"); return; }
+        if (!c) { if (!arm || /ماركت|market/i.test(arm)) flag(k, "صنف سوبر ماركت من غير كود", "اكتب كوداً (أي رقم غير مكرر)"); return; }
         if (codes.has(c)) { const j = codes.get(c)!; flag(k, `الكود ${c} متكرر في الملف (سطر ${src[j] + 2})`, "غيّر الكود في واحد من السطرين"); flag(j, `الكود ${c} متكرر في الملف (سطر ${src[k] + 2})`, "غيّر الكود في واحد من السطرين"); }
         else codes.set(c, k);
       });
-      setBlock(pre.size ? [`${pre.size} سطر فيهم غلط مش هيترفعوا، والباقي هيترفع عادي — بعد الرفع نزّل الشيت هتلاقي جنب كل سطر سببه واقتراح التعديل`] : []);
+      setBlock(pre.size ? [`${pre.size} سطر بها أخطاء لن تُرفع، والباقي سيُرفع عادي — بعد الرفع نزّل الشيت وستجد بجانب كل سطر سببه واقتراح التعديل`] : []);
       setSheet({ headers: hdr, raw, src, pre }); setRowErr(null);
       setRows(out); setFname(f.name);
     } catch (e) { setErr((e as Error).message); }
@@ -227,24 +227,24 @@ export default function Importer({ items, locs, lists }: { items: Item[]; locs: 
         <h2>١. نزّل الملف</h2>
         <div className="row">
           <button className="btn pri" onClick={() => download(true)}>⬇ نزّل الأصناف الموجودة (عدّل عليها)</button>
-          <button className="btn" onClick={() => download(false)}>⬇ قالب فاضي بمثال</button>
+          <button className="btn" onClick={() => download(false)}>⬇ قالب فارغ بمثال</button>
           <button className="btn" onClick={market}>⬇ قالب السوبرماركت (بالباركود)</button>
-          <button className="btn" onClick={raws}>⬇ قالب الخامات (اللي داخل المصنع)</button>
+          <button className="btn" onClick={raws}>⬇ قالب الخامات (الداخلة للمصنع)</button>
         </div>
-        <div className="muted" style={{ marginTop: 6 }}>القسم والقسم الفرعي والمورد والبراند والوحدة و«بيتباع بـ» و«شغال» بقت قوايم بتختار منها في الإكسل — مش بتتكتب باليد، عشان السيستم يقرا كل صنف ويحطه في مكانه. لو محتاج قسم أو مورد جديد ضيفه في السيستم الأول ونزّل الملف تاني.</div>
+        <div className="muted" style={{ marginTop: 6 }}>القسم والقسم الفرعي والمورد والبراند والوحدة و«يُباع بـ» و«فعّال» أصبحت قوائم تختار منها في الإكسل — لا تُكتب يدوياً، حتى يقرأ النظام كل صنف ويضعه في مكانه. إذا احتجت قسماً أو مورداً جديداً أضفه في النظام أولاً ونزّل الملف مرة أخرى.</div>
         <div className="muted" style={{ marginTop: 6 }}>
-          السوبرماركت: عمود «الكود» إجباري — أي رقم بشرط مايتكررش، وعليه بتترتبط صورة الصنف (اسم الصورة = الكود). الباركود اختياري: امسح باركود كل منتج في عمود الباركود (الإسكانر بيكتب في الخانة على طول). الصنف اللي بالقطعة ومالوش باركود السيستم بيعمله باركود داخلي (بيبدأ بـ 20) تطبعه من الملصقات، والسايب بالوزن بيتباع بكود الميزان.
-          لو رفعت نفس الباركود تاني الصنف بيتعدّل مش بيتكرر، والباركود المتسجّل على صنف تاني بيطلع غلط ومش بيتنقل. "رصيد: الفرع" بيظبط رصيد أول المدة (محتاج صلاحية التسويات).
-          كل صنف في سطر. الكود اختياري بس بيخلّي التعديل أدق. البراند: روستوز / ماركت / تودزي. بيتباع بـ: وزن / قطعة / علبة. أكتر من باركود: افصل بينهم بفاصلة.
-          السعر في عمود "كل الفروع" بيتحط لكل الفروع، وأعمدة "مباشر: الفرع" و"تطبيق: الفرع" لو فرع سعره مختلف. الأقسام اللي مش موجودة بتتعمل لوحدها، ولو كتبت القسم الفرعي بس بيروح للقسم الفرعي اللي بنفس الاسم.
+          السوبرماركت: عمود «الكود» إجباري — أي رقم بشرط ألا يتكرر، وعليه تُربط صورة الصنف (اسم الصورة = الكود). الباركود اختياري: امسح باركود كل منتج في عمود الباركود (الإسكانر يكتب في الخانة مباشرة). الصنف الذي يُباع بالقطعة وليس له باركود يعمل له النظام باركوداً داخلياً (يبدأ بـ 20) تطبعه من الملصقات، والسائب بالوزن يُباع بكود الميزان.
+          إذا رفعت نفس الباركود مرة أخرى يُعدَّل الصنف ولا يتكرر، والباركود المسجّل على صنف آخر يظهر كخطأ ولا يُنقل. "رصيد: الفرع" يضبط رصيد أول المدة (يحتاج صلاحية التسويات).
+          كل صنف في سطر. الكود اختياري لكنه يجعل التعديل أدق. البراند: روستوز / ماركت / تودزي. يُباع بـ: وزن / قطعة / علبة. أكثر من باركود: افصل بينها بفاصلة.
+          السعر في عمود "كل الفروع" يُطبَّق على كل الفروع، وأعمدة "مباشر: الفرع" و"تطبيق: الفرع" إذا كان سعر فرع مختلفاً. الأقسام غير الموجودة تُنشأ تلقائياً، وإذا كتبت القسم الفرعي فقط يذهب للقسم الفرعي الذي بنفس الاسم.
         </div>
       </div>
       <div className="card">
         <h2>📷 صور المنتجات بالجملة</h2>
-        <div className="muted">اختار كل الصور مرة واحدة — اسم كل صورة لازم يبقى <b>الباركود</b> بتاع الصنف، أو كود الصنف، أو كود الميزان (PLU)، مثلاً <span dir="ltr">6221234567890.jpg</span>. الصورة بتظهر في التطبيق على طول.</div>
+        <div className="muted">اختار كل الصور مرة واحدة — اسم كل صورة لازم يبقى <b>الباركود</b> الخاص بالصنف، أو كود الصنف، أو كود الميزان (PLU)، مثلاً <span dir="ltr">6221234567890.jpg</span>. الصورة تظهر في التطبيق فوراً.</div>
         <label className="btn pri" style={{ marginTop: 8, display: "inline-grid", placeItems: "center", cursor: "pointer" }}>اختار الصور<input type="file" accept="image/*" multiple hidden onChange={(e) => bulkImages(e.target.files)} /></label>
         <button className="btn" style={{ marginTop: 8, marginInlineStart: 8 }} onClick={fixAll}>⤢ ظبّط مقاس كل الصور الموجودة ({items.filter((i) => i.photo).length})</button>
-        <div className="muted" style={{ fontSize: 12.5, marginTop: 4 }}>أي صورة بتترفع بتتظبط لوحدها: الحواف البيضا الزيادة بتتشال، والمنتج بيتحط في نص مربع أبيض بهامش ثابت، عشان كل المنتجات تظهر بنفس الحجم في التطبيق. الخلفية نفسها مابتتشالش.</div>
+        <div className="muted" style={{ fontSize: 12.5, marginTop: 4 }}>أي صورة تُرفع تُضبط تلقائياً: تُزال الحواف البيضاء الزائدة، ويوضع المنتج في منتصف مربع أبيض بهامش ثابت، حتى تظهر كل المنتجات بنفس الحجم في التطبيق. الخلفية نفسها لا تُزال.</div>
         {imgMsg && <div className="okmsg" style={{ marginTop: 8 }}>{imgMsg}</div>}
       </div>
       <div className="card">
@@ -255,8 +255,8 @@ export default function Importer({ items, locs, lists }: { items: Item[]; locs: 
             <b>{fname}: {rows.length} صنف جاهز</b>
             <div className="muted" style={{ maxHeight: 160, overflow: "auto" }}>{rows.slice(0, 30).map((r, i) => <div key={i}>{String(r.name)} {r.price_direct ? `· ${r.price_direct} ج` : ""}</div>)}{rows.length > 30 ? "…" : ""}</div>
             {!!warn.length && <div className="badmsg" style={{ marginTop: 8, maxHeight: 160, overflow: "auto" }}><b>راجع قبل الرفع:</b>{warn.map((x, i) => <div key={i}>{x}</div>)}</div>}
-            <label className="row" style={{ gap: 6, margin: "8px 0" }}><input type="checkbox" checked={upd} onChange={(e) => setUpd(e.target.checked)} style={{ width: 20, height: 20 }} /> حدّث كمان الأصناف اللي مالهاش كود في الشيت (السطر اللي فيه <b>كود موجود</b> بيحدّث بيانات الصنف وسعره لوحده دايمًا؛ والسطر اللي من غير كود وباركوده أو اسمه موجود بيترفض إلا لو علّمت هنا)</label>
-            <label className="row" style={{ gap: 6, margin: "8px 0" }}><input type="checkbox" checked={hideDemo} onChange={(e) => setHideDemo(e.target.checked)} style={{ width: 20, height: 20 }} /> وقّف الأصناف التجريبية (بتختفي من التطبيق والكاشير، مش بتتمسح)</label>
+            <label className="row" style={{ gap: 6, margin: "8px 0" }}><input type="checkbox" checked={upd} onChange={(e) => setUpd(e.target.checked)} style={{ width: 20, height: 20 }} /> حدّث أيضاً الأصناف التي ليس لها كود في الشيت (السطر الذي فيه <b>كود موجود</b> يحدّث بيانات الصنف وسعره تلقائياً دائماً؛ والسطر الذي بدون كود وباركوده أو اسمه موجود يُرفض إلا إذا علّمت هنا)</label>
+            <label className="row" style={{ gap: 6, margin: "8px 0" }}><input type="checkbox" checked={hideDemo} onChange={(e) => setHideDemo(e.target.checked)} style={{ width: 20, height: 20 }} /> أوقف الأصناف التجريبية (تختفي من التطبيق والكاشير، ولا تُحذف)</label>
             {!!block.length && <div className="badmsg" style={{ marginTop: 8, maxHeight: 160, overflow: "auto" }}>{block.map((x, i) => <div key={i}>{x}</div>)}{[...(sheet?.pre.entries() ?? [])].slice(0, 30).map(([k, v]) => <div key={k}>سطر {(sheet?.src[k] ?? 0) + 2} ({String(rows[k]?.name ?? "")}): {v.err} ← {v.fix}</div>)}</div>}
             <button className="btn pri" onClick={upload} disabled={busy || rows.length === (sheet?.pre.size ?? 0)}>{busy ? "بيترفع…" : `ارفع ${rows.length - (sheet?.pre.size ?? 0)} صنف`}</button>
           </div>
@@ -264,13 +264,13 @@ export default function Importer({ items, locs, lists }: { items: Item[]; locs: 
         {err && <div className="badmsg" style={{ marginTop: 8 }}>{err}</div>}
         {res && (
           <div className="okmsg" style={{ marginTop: 8 }}>
-            اتضاف {res.added} · اتعدّل {res.updated} · أسعار {res.prices}{res.internal ? ` · باركود داخلي لـ ${res.internal} صنف` : ""}{res.stock ? ` · رصيد ${res.stock}` : ""}{res.hidden_demo ? ` · اتوقف ${res.hidden_demo} صنف تجريبي` : ""}
+            تمت إضافة {res.added} · تم تعديل {res.updated} · أسعار {res.prices}{res.internal ? ` · باركود داخلي لـ ${res.internal} صنف` : ""}{res.stock ? ` · رصيد ${res.stock}` : ""}{res.hidden_demo ? ` · تم إيقاف ${res.hidden_demo} صنف تجريبي` : ""}
             {!!res.internal && <div><a href="/items/labels">اطبع ملصقات الباركود الداخلي ←</a></div>}
-            {res.prices_skipped && <div>الأسعار ماتسجلتش — محتاج صلاحية الأسعار.</div>}
+            {res.prices_skipped && <div>لم تُسجَّل الأسعار — تحتاج صلاحية الأسعار.</div>}
           </div>
         )}
         {!!res?.errors.length && <div className="badmsg" style={{ marginTop: 8 }}>
-          <div className="row" style={{ justifyContent: "space-between" }}><b>{res.errors.length} سطر ماترفعش — الباقي اترفع</b><button className="btn" onClick={() => downloadChecked(false)}>⬇ نزّل الشيت وجنب كل سطر سبب الخطأ</button><button className="btn" onClick={() => downloadChecked(true)}>⬇ السطور الغلط بس</button></div>
+          <div className="row" style={{ justifyContent: "space-between" }}><b>{res.errors.length} سطر لم يُرفع — تم رفع الباقي</b><button className="btn" onClick={() => downloadChecked(false)}>⬇ نزّل الشيت وجنب كل سطر سبب الخطأ</button><button className="btn" onClick={() => downloadChecked(true)}>⬇ السطور الخاطئة فقط</button></div>
           <div style={{ maxHeight: 220, overflow: "auto" }}>{res.errors.map((e) => <div key={e.row}>سطر {e.row} ({e.name || "من غير اسم"}): {e.error}</div>)}</div></div>}
       </div>
     </>

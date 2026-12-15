@@ -8,7 +8,7 @@ import { decideExpense, addCategory } from "../actions";
 import Receipt from "./Photo";
 
 const FROM: Record<string, string> = { cash: "كاش", shift: "درج الوردية", bank: "بنك" };
-const ST: Record<string, [string, string]> = { ok: ["", ""], pending: ["مستني موافقة", "#b7791f"], rejected: ["مرفوض", "var(--bad)"] };
+const ST: Record<string, [string, string]> = { ok: ["", ""], pending: ["في انتظار الموافقة", "#b7791f"], rejected: ["مرفوض", "var(--bad)"] };
 
 export default async function Expenses({ searchParams }: { searchParams: Promise<{ m?: string }> }) {
   const me = await getMe();

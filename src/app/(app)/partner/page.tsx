@@ -59,7 +59,7 @@ export default async function Partner({ searchParams }: { searchParams: Promise<
                   <form key={x.location_id} action={savePartnerBranch} className="row" style={{ gap: 4, marginBottom: 4 }}>
                     <input type="hidden" name="loc" value={x.location_id} />
                     <b>{LN.get(x.location_id)}</b> ←
-                    <select name="branch" defaultValue={x.branch_id ?? ""} disabled={!man}><option value="">مش مربوط</option>{branches.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select>
+                    <select name="branch" defaultValue={x.branch_id ?? ""} disabled={!man}><option value="">غير مربوط</option>{branches.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select>
                     <select name="near" defaultValue={x.near ? "near" : "far"} disabled={!man}><option value="near">قريب (كابتن واحد)</option><option value="far">بعيد</option></select>
                     {man && <button className="btn" style={{ height: 28 }}>حفظ</button>}
                   </form>
@@ -74,17 +74,17 @@ export default async function Partner({ searchParams }: { searchParams: Promise<
 
       {!!(rev ?? []).length && (
         <div className="card">
-          <h2 style={{ marginTop: 0 }}>أسعار الشريك اتغيّرت — راجع سعر البيع</h2>
+          <h2 style={{ marginTop: 0 }}>أسعار الشريك تغيّرت — راجع سعر البيع</h2>
           <table><tbody>{(rev ?? []).map((r) => (
             <tr key={r.partner_id + r.code}><td>{IN.get(r.item_id ?? 0) ?? r.name}</td><td className="num">{money(Number(r.prev_price))} ← <b>{money(Number(r.price))}</b></td><td className="num">تكلفتنا {money(Number(r.cost))}</td>
-              <td className="row" style={{ gap: 4 }}><Link className="btn" href="/prices">التسعير</Link><form action={reviewed}><input type="hidden" name="partner" value={r.partner_id} /><input type="hidden" name="code" value={r.code} /><button className="btn">اتراجع</button></form></td></tr>
+              <td className="row" style={{ gap: 4 }}><Link className="btn" href="/prices">التسعير</Link><form action={reviewed}><input type="hidden" name="partner" value={r.partner_id} /><input type="hidden" name="code" value={r.code} /><button className="btn">تمت المراجعة</button></form></td></tr>
           ))}</tbody></table>
         </div>
       )}
 
       {!!(ups ?? []).length && (
         <div className="card"><h2 style={{ marginTop: 0 }}>آخر رفعات</h2>
-          <table><tbody>{(ups ?? []).map((u) => <tr key={u.id}><td><Link href={`/partner/upload/${u.id}`}>#{u.id}</Link></td><td>{LN.get(u.location_id)}</td><td>{u.status === "draft" ? "مسودة" : u.status === "approved" ? "اتعمدت" : "اتلغت"}</td><td className="muted">{new Date(u.at).toLocaleString("ar-EG", { timeZone: "Africa/Cairo" })}</td></tr>)}</tbody></table>
+          <table><tbody>{(ups ?? []).map((u) => <tr key={u.id}><td><Link href={`/partner/upload/${u.id}`}>#{u.id}</Link></td><td>{LN.get(u.location_id)}</td><td>{u.status === "draft" ? "مسودة" : u.status === "approved" ? "تم الاعتماد" : "تم الإلغاء"}</td><td className="muted">{new Date(u.at).toLocaleString("ar-EG", { timeZone: "Africa/Cairo" })}</td></tr>)}</tbody></table>
         </div>
       )}
 
@@ -112,12 +112,12 @@ export default async function Partner({ searchParams }: { searchParams: Promise<
           {!!P.length && (
             <div className="grid2">
               <form action={addPartnerBranch} className="card" style={{ display: "grid", gap: 8 }}>
-                <b>فرع شريك جديد (بيعمل مخزن وهمي)</b>
+                <b>فرع شريك جديد (يُنشئ مخزناً وهمياً)</b>
                 <select name="partner" required>{P.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
                 <input name="name" required placeholder="اسم الفرع، مثلاً: كارفور رشدي" />
                 <input name="city" placeholder="المدينة" />
                 <select name="branch" defaultValue=""><option value="">مربوط بفرع روستوز…</option>{branches.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select>
-                <select name="near"><option value="near">قريب — كابتن واحد بيعدّي على الاتنين</option><option value="far">بعيد — مدير الحركة يقرر لكل طلب</option></select>
+                <select name="near"><option value="near">قريب — كابتن واحد يمر على الاثنين</option><option value="far">بعيد — مدير الحركة يقرر لكل طلب</option></select>
                 <button className="btn pri">ضيف</button>
               </form>
               <div className="card">

@@ -47,7 +47,7 @@ export default function Notices() {
           </Card>
         )}
         {list && !list.length && !w?.on && (
-          <View style={{ alignItems: "center", marginTop: 50, gap: 8 }}><Text style={{ fontSize: 44 }}>🔔</Text><T style={{ color: C.mid }}>مفيش إشعارات لسه</T></View>
+          <View style={{ alignItems: "center", marginTop: 50, gap: 8 }}><Text style={{ fontSize: 44 }}>🔔</Text><T style={{ color: C.mid }}>لا توجد إشعارات بعد</T></View>
         )}
       </ScrollView>
     </View>

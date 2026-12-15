@@ -11,7 +11,7 @@ export default function Product() {
   const ins = useSafeAreaInsets();
   const { menu, cart, config, add, favs, toggleFav } = useApp();
   const m = (menu ?? []).find((x) => String(x.item_id) === id);
-  if (!m) return <View style={{ flex: 1, paddingTop: ins.top + 60, padding: 20 }}><T style={{ color: C.mid }}>المنتج ده مش متاح في فرعك</T><Btn title="رجوع" onPress={() => router.back()} style={{ marginTop: 16 }} /></View>;
+  if (!m) return <View style={{ flex: 1, paddingTop: ins.top + 60, padding: 20 }}><T style={{ color: C.mid }}>هذا المنتج غير متاح في فرعك</T><Btn title="رجوع" onPress={() => router.back()} style={{ marginTop: 16 }} /></View>;
   const q = cart[m.item_id] ?? 0;
   const out = m.available <= 0;
   const similar = (menu ?? []).filter((x) => x.family === m.family && x.item_id !== m.item_id).slice(0, 8);
@@ -42,11 +42,11 @@ export default function Product() {
           </View>
           <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginTop: 12, paddingVertical: 12, borderTopWidth: 1, borderBottomWidth: 1, borderColor: C.border }}>
             <T w="b" style={{ color: C.mid }}>{isPiece(m) ? "الكمية" : "الكمية (كيلو)"}</T>
-            {out ? <T w="b" style={{ color: C.red }}>خلص في فرعك</T> : <Qty m={m} big />}
+            {out ? <T w="b" style={{ color: C.red }}>نفد في فرعك</T> : <Qty m={m} big />}
           </View>
           <T w="x" style={{ fontSize: 15, marginTop: 10 }}>عن المنتج</T>
           <T style={{ color: "#666", lineHeight: 24 }}>
-            {isPiece(m) ? `${m.name} من رسلان ماركت، بيوصلك من أقرب فرع ليك.` : `${m.name} طازج يومياً من مصنع روستوز. ${config?.note || "السعر النهائي بيتحسب بالوزن الفعلي للعلبة"}، وتقدر تطلب بنص الكيلو.`}
+            {isPiece(m) ? `${m.name} من رسلان ماركت، يصلك من أقرب فرع لك.` : `${m.name} طازج يومياً من مصنع روستوز. ${config?.note || "السعر النهائي يُحسب بالوزن الفعلي للعلبة"}، وتقدر تطلب بنص الكيلو.`}
           </T>
           {!!similar.length && (
             <>
@@ -65,7 +65,7 @@ export default function Product() {
       </ScrollView>
       <BottomBar>
         <Btn title={q ? `في السلة (${q})` : "إضافة للسلة"} onPress={() => (q ? router.push("/cart") : add(m, 1))} disabled={out && !q} style={{ flex: 1 }} />
-        <Btn y title="اشتري دلوقتي" onPress={() => { if (!q) add(m, 1); router.push("/checkout"); }} disabled={out} style={{ flex: 1 }} />
+        <Btn y title="اشترِ الآن" onPress={() => { if (!q) add(m, 1); router.push("/checkout"); }} disabled={out} style={{ flex: 1 }} />
       </BottomBar>
     </View>
   );

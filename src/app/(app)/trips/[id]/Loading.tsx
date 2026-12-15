@@ -36,7 +36,7 @@ export default function Loading({ trip, branches, initial }: { trip: number; bra
       return;
     }
     const sn = boxSn(raw);
-    if (!sn) return bad(`"${raw}" مش ملصق علبة ولا صندوق`);
+    if (!sn) return bad(`"${raw}" ليس ملصق علبة ولا صندوق`);
     if (!cur) return bad("امسح الصندوق البلاستيك الأول");
     if (!cur.to) return bad(`اختار الصندوق ${cur.crate} لأنهي فرع الأول`);
     start(async () => {
@@ -105,20 +105,20 @@ export default function Loading({ trip, branches, initial }: { trip: number; bra
             })}>{b.name}</button>)}
           </div>
         )}
-        <ScanInput onScan={onScan} placeholder={!cur ? "امسح الصندوق" : "امسح العلبة أو اكتب رقمها (أو صندوق تاني)"} />
+        <ScanInput onScan={onScan} placeholder={!cur ? "امسح الصندوق" : "امسح العلبة أو اكتب رقمها (أو صندوقاً آخر)"} />
         {msg && <div className={msg.ok ? "okmsg" : "badmsg"}>{msg.t}</div>}
         {cur?.to && (
           <div className="row">
-            <button className="btn pri" onClick={() => { setMsg({ ok: true, t: `اتقفل ${cur.crate} — امسح الصندوق اللي بعده` }); setCur(null); }} style={{ height: 52, flex: "1 1 220px", fontSize: 16 }}>✓ الصندوق ده خلص — اللي بعده</button>
-            {!!c?.boxes.length && <button className="btn" onClick={undo} disabled={pending} style={{ height: 52 }}>↩ شيل آخر علبة</button>}
+            <button className="btn pri" onClick={() => { setMsg({ ok: true, t: `تم إغلاق ${cur.crate} — امسح الصندوق التالي` }); setCur(null); }} style={{ height: 52, flex: "1 1 220px", fontSize: 16 }}>✓ انتهى هذا الصندوق — التالي</button>
+            {!!c?.boxes.length && <button className="btn" onClick={undo} disabled={pending} style={{ height: 52 }}>↩ إزالة آخر علبة</button>}
           </div>
         )}
-        <div className="muted" style={{ fontSize: 12.5 }}>الصندوق بيتحدد لفرع واحد. العلبة لازم تكون في مخزون المصنع وصلاحيتها أكتر من يوم، وأي علبة اتحمّلت قبل كده بتترفض.</div>
+        <div className="muted" style={{ fontSize: 12.5 }}>الصندوق يُحدَّد لفرع واحد. العلبة يجب أن تكون في مخزون المصنع وصلاحيتها أكثر من يوم، وأي علبة تم تحميلها من قبل تُرفض.</div>
       </div>
 
       <div className="card">
         <h2>قايمة التحميل (طلبات الفروع)</h2>
-        {!list.length && <div className="muted">مفيش طلبات فروع عليها الدور — حمّل حسب التحويل اليدوي.</div>}
+        {!list.length && <div className="muted">لا توجد طلبات فروع عليها الدور — حمّل حسب التحويل اليدوي.</div>}
         {Object.entries(list.reduce<Record<string, LL[]>>((m, x) => ((m[x.loc_name] ??= []).push(x), m), {})).map(([b, L]) => (
           <div key={b} style={{ marginBottom: 8 }}>
             <b>{b}</b>
@@ -126,12 +126,12 @@ export default function Loading({ trip, branches, initial }: { trip: number; bra
               <tr key={x.item_id} style={{ background: x.left > 0.009 && x.ready > 0.009 ? "color-mix(in srgb, var(--bad) 8%, transparent)" : undefined }}>
                 <td>{x.name}</td>
                 <td className="num">مطلوب {x.req} {x.unit}</td>
-                <td className="num" style={{ color: x.left <= 0.009 ? "var(--good)" : undefined }}>اتحمّل {x.loaded} ({x.loaded_n} علبة){x.left <= 0.009 ? " ✓" : ""}</td>
-                <td className="num">{x.left > 0.009 ? (x.ready > 0.009 ? <b style={{ color: "var(--bad)" }}>فاضل {x.left} — جاهز في المصنع {x.ready} ({x.ready_n} علبة)</b> : <span className="muted">فاضل {x.left} — مش جاهز في المصنع</span>) : ""}</td>
+                <td className="num" style={{ color: x.left <= 0.009 ? "var(--good)" : undefined }}>تم تحميل {x.loaded} ({x.loaded_n} علبة){x.left <= 0.009 ? " ✓" : ""}</td>
+                <td className="num">{x.left > 0.009 ? (x.ready > 0.009 ? <b style={{ color: "var(--bad)" }}>متبقٍ {x.left} — جاهز في المصنع {x.ready} ({x.ready_n} علبة)</b> : <span className="muted">متبقٍ {x.left} — غير جاهز في المصنع</span>) : ""}</td>
               </tr>))}</tbody></table>
           </div>
         ))}
-        {shortReady.length > 0 && <input value={shortWhy} onChange={(e) => setShortWhy(e.target.value)} placeholder="سبب إن فيه حاجة جاهزة مش هتتحمّل (إجباري قبل الخروج)" />}
+        {shortReady.length > 0 && <input value={shortWhy} onChange={(e) => setShortWhy(e.target.value)} placeholder="سبب وجود شيء جاهز لن يُحمَّل (إجباري قبل الخروج)" />}
       </div>
 
       <div className="card">
@@ -141,9 +141,9 @@ export default function Loading({ trip, branches, initial }: { trip: number; bra
             <b>{ln(to)}</b>: {L.map((x) => <span key={x.crate} className="pill" style={{ marginInlineEnd: 6 }}>{x.crate} ({x.boxes.length})</span>)}
           </div>
         ))}
-        {!total && <div className="muted">لسه مفيش علب</div>}
-        <button className="btn pri" onClick={depart} disabled={pending || !total} style={{ height: 52, fontSize: 16 }}>🚚 العربية خرجت — ابعت التحويلات</button>
-        <div className="note">لما العربية تخرج بيتعمل تحويل لكل فرع "في الطريق". الفرع بيستلم بمسح الصندوق (بيستلم كل العلب اللي جواه مرة واحدة) أو العلب واحدة واحدة.</div>
+        {!total && <div className="muted">لا توجد علب بعد</div>}
+        <button className="btn pri" onClick={depart} disabled={pending || !total} style={{ height: 52, fontSize: 16 }}>🚚 خرجت العربية — أرسل التحويلات</button>
+        <div className="note">عند خروج العربية يُنشأ تحويل لكل فرع "في الطريق". الفرع يستلم بمسح الصندوق (يستلم كل العلب التي بداخله مرة واحدة) أو العلب واحدة تلو الأخرى.</div>
       </div>
     </>
   );

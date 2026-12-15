@@ -34,7 +34,7 @@ export default function SideNav({ groups, name, signOut }: { groups: NavGroup[];
         {hits ? (
           <>
             {hits.map((l) => <Link key={l.href} href={l.href} onClick={() => setQ("")}><Icon name={l.icon} size={18} fill={false} /> {l.label}</Link>)}
-            {!hits.length && <div className="grp">مفيش شاشة بالاسم ده</div>}
+            {!hits.length && <div className="grp">لا توجد شاشة بهذا الاسم</div>}
           </>
         ) : groups.map((g) => {
           const isOpen = exp === g.id;

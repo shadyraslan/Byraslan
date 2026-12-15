@@ -5,7 +5,7 @@ import Tabs from "../Tabs";
 import { decideLeave } from "../actions";
 
 const K: Record<string, string> = { annual: "سنوية", casual: "عارضة", sick: "مرضي", unpaid: "بدون مرتب", advance: "سلفة" };
-const S: Record<string, string> = { pending: "مستني", approved: "اتوافق", rejected: "اترفض", cancelled: "اتلغى" };
+const S: Record<string, string> = { pending: "في الانتظار", approved: "تمت الموافقة", rejected: "تم الرفض", cancelled: "ملغي" };
 type R = { id: number; user_id: string; kind: string; from_date: string | null; to_date: string | null; amount: number | null; installments: number; first_month: string | null; note: string | null; status: string; at: string; decision_note: string | null };
 
 export default async function Leaves() {

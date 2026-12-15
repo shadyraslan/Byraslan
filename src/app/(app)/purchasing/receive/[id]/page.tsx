@@ -27,7 +27,7 @@ export default async function ReceivePage({ params }: { params: Promise<{ id: st
   return (
     <>
       <div className="top"><h1>استلام PO-{P.no} — {P.suppliers?.name} ← {P.locations?.name}</h1></div>
-      {P.status === "draft" ? <div className="badmsg">الأمر ده أوتوماتيك ولسه مستني اعتماد المشتريات</div> : !["open", "partial"].includes(P.status) ? <div className="badmsg">أمر التوريد ده مش مفتوح</div>
+      {P.status === "draft" ? <div className="badmsg">هذا الأمر تلقائي وما زال في انتظار اعتماد المشتريات</div> : !["open", "partial"].includes(P.status) ? <div className="badmsg">أمر التوريد هذا غير مفتوح</div>
         : <Receive po={P.id} poNo={P.no} lines={lines} codes={(bc ?? []).map((b) => [String(b.code), Number(b.item_id)] as [string, number])} canLink={can(me, "barcode.link") || can(me, "items.edit")} approved={(ovs ?? []).map((o) => ({ id: Number(o.id), reason: o.reason as string }))} />}
     </>
   );

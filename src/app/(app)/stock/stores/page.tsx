@@ -9,7 +9,7 @@ type St = { id: string; name: string; type: string; store_kind: string | null; t
 const KINDS: [string, string, string][] = [
   ["raw_meat", "خامات فراخ ولحوم فريش", "🥩"], ["veg", "خضار", "🥬"], ["spice", "توابل", "🧂"], ["consumables", "مستهلكات", "📦"],
   ["wip", "إنتاج تحت التشغيل", "⚙️"], ["finished", "تام الصنع (جاهز للبيع)", "✅"], ["waste", "هالك وتبرعات", "🗑"],
-  ["cold", "ثلاجة / فريزر", "❄️"], ["receiving", "استلام مشتريات", "🚚"], ["other", "تاني", "🏷"],
+  ["cold", "ثلاجة / فريزر", "❄️"], ["receiving", "استلام مشتريات", "🚚"], ["other", "أخرى", "🏷"],
 ];
 const TEMP: Record<string, [string, string]> = { normal: ["عادي", "var(--muted)"], chill: ["تبريد", "#0891b2"], freeze: ["تجميد", "#2563eb"] };
 const kindOf = (k: string | null) => KINDS.find(([x]) => x === k) ?? KINDS[KINDS.length - 1];
@@ -22,7 +22,7 @@ async function createStore(fd: FormData) {
   const sb = await supabaseServer();
   const { error } = await sb.rpc("store_create", { p_name: String(fd.get("name") ?? ""), p_kind: String(fd.get("kind") ?? ""), p_temp: String(fd.get("temp") ?? "") });
   revalidatePath("/stock/stores");
-  redirect(error ? `/stock/stores?err=${encodeURIComponent(msg(error))}` : `/stock/stores?ok=${encodeURIComponent("اتفتح المخزن")}`);
+  redirect(error ? `/stock/stores?err=${encodeURIComponent(msg(error))}` : `/stock/stores?ok=${encodeURIComponent("تم فتح المخزن")}`);
 }
 async function updateStore(fd: FormData) {
   "use server";
@@ -33,7 +33,7 @@ async function updateStore(fd: FormData) {
     p_active: String(fd.get("active")) === "1",
   });
   revalidatePath("/stock/stores");
-  redirect(error ? `/stock/stores?err=${encodeURIComponent(msg(error))}` : `/stock/stores?ok=${encodeURIComponent("اتحفظ")}`);
+  redirect(error ? `/stock/stores?err=${encodeURIComponent(msg(error))}` : `/stock/stores?ok=${encodeURIComponent("تم الحفظ")}`);
 }
 
 /** مخازن المصنع: كل مخزن بنوعه ودرجة حرارته ورصيده — وفتح مخزن جديد */
@@ -81,7 +81,7 @@ export default async function Stores({ searchParams }: { searchParams: Promise<{
             <button className="btn pri">حفظ</button>
           </form>
         )}
-        <div className="muted" style={{ fontSize: 12 }}>{s.last_move ? `آخر حركة ${new Date(s.last_move).toLocaleString("ar-EG", { timeZone: "Africa/Cairo", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}` : "لسه مفيش حركة"}</div>
+        <div className="muted" style={{ fontSize: 12 }}>{s.last_move ? `آخر حركة ${new Date(s.last_move).toLocaleString("ar-EG", { timeZone: "Africa/Cairo", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}` : "لا توجد حركة بعد"}</div>
       </div>
     );
   };
@@ -89,7 +89,7 @@ export default async function Stores({ searchParams }: { searchParams: Promise<{
     ["الخامات والمستهلكات", ["raw_meat", "veg", "spice", "consumables", "receiving"]],
     ["الإنتاج", ["wip", "finished", "waste"]],
     ["الثلاجات والفريزرات", ["cold"]],
-    ["مخازن تانية", ["other"]],
+    ["مخازن أخرى", ["other"]],
   ];
   return (
     <>

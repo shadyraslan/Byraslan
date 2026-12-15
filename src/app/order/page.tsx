@@ -30,7 +30,7 @@ export default async function OrderPage({ searchParams }: { searchParams: Promis
   return (
     <div className="shop">
       <header className="shophead"><img src="/logo.png" alt="By Raslan" /><b>اطلب أونلاين</b><a href="/help" style={{ marginInlineStart: "auto", color: "inherit", fontSize: 14 }}>💬 خدمة العملاء</a></header>
-      <Shop districts={D} open={cfg.open !== false} minOrder={Number(cfg.min_order ?? 0)} channel={sp.ch === "phone" || sp.ch === "whatsapp" ? sp.ch : "web"} note={cfg.note ?? "السعر النهائي بيتحسب بالوزن الفعلي"} init={init} booking={{ on: bcfg.on !== false, days: Number(bcfg.days_ahead ?? 14) }} />
+      <Shop districts={D} open={cfg.open !== false} minOrder={Number(cfg.min_order ?? 0)} channel={sp.ch === "phone" || sp.ch === "whatsapp" ? sp.ch : "web"} note={cfg.note ?? "السعر النهائي يُحسب بالوزن الفعلي"} init={init} booking={{ on: bcfg.on !== false, days: Number(bcfg.days_ahead ?? 14) }} />
     </div>
   );
 }

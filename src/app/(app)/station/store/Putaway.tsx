@@ -43,16 +43,16 @@ export default function Putaway({ boxes, stores, sections, items, log, waste }: 
   const onScan = () => {
     const sn = boxSn(scan);
     setScan("");
-    if (!sn) return setToast({ t: "الكود ده مش كود علبة", err: true });
-    if (pick.includes(sn)) return setToast({ t: `#${sn} متختارة قبل كده` });
+    if (!sn) return setToast({ t: "هذا الكود ليس كود علبة", err: true });
+    if (pick.includes(sn)) return setToast({ t: `#${sn} تم اختيارها من قبل` });
     setPick((p) => [...p, sn]);
-    setToast({ t: boxes.some((b) => b.sn === sn) ? `✓ #${sn}` : `#${sn} — هتتنقل من مخزنها للمخزن اللي هتختاره` });
+    setToast({ t: boxes.some((b) => b.sn === sn) ? `✓ #${sn}` : `#${sn} — ستُنقل من مخزنها للمخزن الذي ستختاره` });
   };
   const go = () => start(async () => {
     const r = await putBoxes(pick, to);
     if (r.err) return setToast({ t: r.err, err: true });
     const sk = r.skipped ?? [];
-    setToast({ t: `اتسكّن ${r.moved} علبة في ${dst?.name}${sk.length ? ` — ${sk.length} ماتسكنتش: ${sk.map((s) => `#${s.sn} ${s.why}`).join("، ")}` : ""}`, err: sk.length > 0 && !r.moved });
+    setToast({ t: `تم تسكين ${r.moved} علبة في ${dst?.name}${sk.length ? ` — ${sk.length} لم يتم تسكينها: ${sk.map((s) => `#${s.sn} ${s.why}`).join("، ")}` : ""}`, err: sk.length > 0 && !r.moved });
     setPick(sk.map((s) => s.sn).filter((sn) => boxes.some((b) => b.sn === sn)));
     router.refresh();
     scanRef.current?.focus();
@@ -77,7 +77,7 @@ export default function Putaway({ boxes, stores, sections, items, log, waste }: 
   return (
     <div className="pm">
       <div className="hd">
-        <div><h1>🏬 التسكين</h1><div className="sub">العلب اللي اتغلّفت تتحط في مخزنها — وتحت التشغيل والهالك من الأقسام بالوزن</div></div>
+        <div><h1>🏬 التسكين</h1><div className="sub">العلب المغلّفة توضع في مخزنها — وتحت التشغيل والهالك من الأقسام بالوزن</div></div>
         <Link className="b sm" href="/stock/stores">المخازن</Link>
       </div>
       <div className="chips">
@@ -92,7 +92,7 @@ export default function Putaway({ boxes, stores, sections, items, log, waste }: 
             <h3>١. امسح العلب أو اختارها</h3>
             <input ref={scanRef} value={scan} onChange={(e) => setScan(e.target.value)} onKeyDown={(e) => e.key === "Enter" && onScan()}
               placeholder="📷 امسح كود العلبة هنا (أو اكتب رقمها واضغط Enter)" inputMode="numeric" style={{ fontSize: 17 }} />
-            <div className="sub" style={{ marginTop: 6 }}>تقدر كمان تمسح علبة في أي مخزن تاني جوه المصنع عشان تنقلها.</div>
+            <div className="sub" style={{ marginTop: 6 }}>يمكنك أيضاً مسح علبة في أي مخزن آخر داخل المصنع لنقلها.</div>
             {extra.length > 0 && <div className="row" style={{ marginTop: 8 }}>{extra.map((sn) => <span key={sn} className="tag blue">#{sn} نقل <a onClick={() => toggle(sn)} style={{ cursor: "pointer" }}>✕</a></span>)}</div>}
           </div>
 
@@ -114,15 +114,15 @@ export default function Putaway({ boxes, stores, sections, items, log, waste }: 
               </div>
             );
           })}
-          {!boxes.length && <div className="box empty"><b>مفيش علب مستنية تسكين 👌</b>كل اللي اتغلّف اتسكّن.</div>}
+          {!boxes.length && <div className="box empty"><b>لا توجد علب في انتظار التسكين 👌</b>كل ما تم تغليفه تم تسكينه.</div>}
 
           <div className="box">
-            <h3>٢. هتتحط فين؟</h3>
+            <h3>٢. أين ستوضع؟</h3>
             {StorePick({ only: ["finished", "cold", "wip", "waste", "other"] })}
           </div>
           <div style={{ position: "sticky", bottom: 12, zIndex: 30 }}>
             <button className="b y" style={{ width: "100%", minHeight: 58, fontSize: 17, boxShadow: "0 12px 26px -10px rgba(0,0,0,.6)" }} disabled={busy || !pick.length || !to} onClick={go}>
-              {busy ? "بيتسكّن…" : pick.length ? `سكّن ${pick.length} علبة${picked.length ? ` (${kg(picked.reduce((a, b) => a + Number(b.weight), 0))} كجم)` : ""} ← ${dst?.name ?? ""}` : "اختار علب الأول"}
+              {busy ? "جارٍ التسكين…" : pick.length ? `سكّن ${pick.length} علبة${picked.length ? ` (${kg(picked.reduce((a, b) => a + Number(b.weight), 0))} كجم)` : ""} ← ${dst?.name ?? ""}` : "اختار علب الأول"}
             </button>
           </div>
         </>
@@ -132,7 +132,7 @@ export default function Putaway({ boxes, stores, sections, items, log, waste }: 
 
       {tab === "log" && (
         <div className="box">
-          <h3>آخر اللي اتسكّن</h3>
+          <h3>آخر ما تم تسكينه</h3>
           {log.map((l, i) => (
             <div key={i} className="it" style={{ cursor: "default" }}>
               <div className="sp"><b>{l.item}</b> <span className="sub">{kg(Number(l.qty))} {l.unit}{l.box_sn ? ` — علبة #${l.box_sn}` : ""}</span>
@@ -140,7 +140,7 @@ export default function Putaway({ boxes, stores, sections, items, log, waste }: 
               <span className="sub" style={{ fontSize: 12, textAlign: "end" }}>{l.who ?? ""}<br />{tm(l.at)}</span>
             </div>
           ))}
-          {!log.length && <div className="empty">لسه مفيش تسكين.</div>}
+          {!log.length && <div className="empty">لا يوجد تسكين بعد.</div>}
         </div>
       )}
       {toast && <div className={`toast${toast.err ? " err" : ""}`}>{toast.t}</div>}
@@ -164,7 +164,7 @@ function Bulk({ sections, items, stores, to, say }: { sections: { id: string; na
     if (!item) return say("اختار الصنف", true);
     const r = await putBulk({ section: sec, item: item.id, qty: Number(qty), kind, to: dest, note });
     if (r.err) return say(r.err, true);
-    say(`اتسجّل ${qty} ${item.unit} ${kind === "wip" ? "تحت التشغيل" : "هالك"} في ${stores.find((s) => s.id === dest)?.name}`);
+    say(`تم تسجيل ${qty} ${item.unit} ${kind === "wip" ? "تحت التشغيل" : "هالك"} في ${stores.find((s) => s.id === dest)?.name}`);
     setQty(""); setNote(""); setItem(null); setQ("");
     router.refresh();
   });
@@ -194,12 +194,12 @@ function Bulk({ sections, items, stores, to, say }: { sections: { id: string; na
         </div>
       </div>
       <div className="box">
-        <h3>هيتحط فين؟</h3>
+        <h3>أين سيوضع؟</h3>
         <BulkPick stores={stores} dest={dest} setDest={setDest} />
       </div>
       <div style={{ position: "sticky", bottom: 12, zIndex: 30 }}>
         <button className="b y" style={{ width: "100%", minHeight: 58, fontSize: 17 }} disabled={busy || !item || !qty || !dest} onClick={save}>
-          {busy ? "بيتسجّل…" : `سجّل ${qty || "…"} ${item?.unit ?? ""} ${kind === "wip" ? "تحت التشغيل" : "هالك"} ← ${stores.find((s) => s.id === dest)?.name ?? ""}`}
+          {busy ? "جارٍ التسجيل…" : `سجّل ${qty || "…"} ${item?.unit ?? ""} ${kind === "wip" ? "تحت التشغيل" : "هالك"} ← ${stores.find((s) => s.id === dest)?.name ?? ""}`}
         </button>
       </div>
     </>
@@ -231,7 +231,7 @@ function WastePending({ waste, stores, say }: { waste: Waste[]; stores: Store[];
   if (!waste.length) return null;
   return (
     <div className="box" style={{ borderColor: "#d97706" }}>
-      <h3>🗑 هالك مستني استلام من الأقسام <span className="sub">{waste.length}</span></h3>
+      <h3>🗑 هالك في انتظار الاستلام من الأقسام <span className="sub">{waste.length}</span></h3>
       {waste.map((x) => {
         const k = `${x.order_id}-${x.step}`;
         return (
@@ -242,13 +242,13 @@ function WastePending({ waste, stores, say }: { waste: Waste[]; stores: Store[];
             <button className="b y sm" disabled={busy} onClick={() => start(async () => {
               const r = await putWaste(x.order_id, x.step, Number(w[k] ?? x.waste), ws);
               if (r.err) return say(r.err, true);
-              say(`اتستلم هالك ${x.section} في مخزن الهالك`);
+              say(`تم استلام هالك ${x.section} في مخزن الهالك`);
               router.refresh();
             })}>استلمت</button>
           </div>
         );
       })}
-      <div className="sub" style={{ marginTop: 6 }}>اوزن الهالك واكتب الوزن الحقيقي — لو مختلف عن اللي القسم كتبه بيتسجّل الفرق.</div>
+      <div className="sub" style={{ marginTop: 6 }}>ازن الهالك واكتب الوزن الحقيقي — إذا كان مختلفاً عمّا كتبه القسم يُسجَّل الفرق.</div>
     </div>
   );
 }

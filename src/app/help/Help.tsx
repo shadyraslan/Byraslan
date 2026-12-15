@@ -11,7 +11,7 @@ const TOPICS: [string, string, string][] = [
   ["track", "📦", "تتبّع طلبي"], ["issue", "⚠️", "مشكلة في طلب"], ["refund", "↩️", "استرجاع أو تعويض"],
   ["product", "🥩", "سؤال عن صنف أو سعر"], ["delivery", "🚚", "التوصيل والمواعيد"], ["agent", "🙋", "كلّم موظف"],
 ];
-const ST: Record<string, string> = { new: "اتبعتت", open: "بنتابعها", waiting: "مستنيين ردك", solved: "اتحلّت", closed: "اتقفلت" };
+const ST: Record<string, string> = { new: "تم الإرسال", open: "بنتابعها", waiting: "مستنيين ردك", solved: "تم الحل", closed: "تم الإقفال" };
 const t2 = (s: string) => new Date(s).toLocaleString("ar-EG", { hour: "numeric", minute: "2-digit", day: "numeric", month: "short" });
 const ls = { get: (k: string) => { try { return JSON.parse(localStorage.getItem(k) ?? "null"); } catch { return null; } }, set: (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
 
@@ -58,12 +58,12 @@ export default function Help({ support, openToken, orderToken }: { support: Sup;
     if (!photo) return null;
     const path = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${(photo.name.split(".").pop() || "jpg").toLowerCase()}`;
     const { error } = await sb.storage.from("support").upload(path, photo, { contentType: photo.type || "image/jpeg" });
-    if (error) throw new Error("الصورة ماترفعتش — جرّب تاني");
+    if (error) throw new Error("لم تُرفع الصورة — حاول مرة أخرى");
     return path;
   };
   const open = async () => {
     setErr(null);
-    if (me.phone.replace(/\D/g, "").length < 10) return setErr("اكتب رقم موبايلك عشان نقدر نوصلّك");
+    if (me.phone.replace(/\D/g, "").length < 10) return setErr("اكتب رقم موبايلك لنتمكن من التواصل معك");
     if (!text.trim() && !photo) return setErr("اكتب رسالتك");
     setBusy(true);
     try {
@@ -114,7 +114,7 @@ export default function Help({ support, openToken, orderToken }: { support: Sup;
       <div className="row" style={{ gap: 6, alignItems: "center" }}>
         <input value={text} onChange={(e) => setText(e.target.value)} placeholder="اكتب رسالتك…" style={{ flex: 1 }} onKeyDown={(e) => { if (e.key === "Enter") send(); }} />
         <label className="btn" style={{ cursor: "pointer" }}>📷<input type="file" accept="image/*" hidden onChange={(e) => setPhoto(e.target.files?.[0] ?? null)} /></label>
-        <button className="btn pri" onClick={send} disabled={busy}>ابعت</button>
+        <button className="btn pri" onClick={send} disabled={busy}>إرسال</button>
       </div>
       {photo && <div className="muted">📷 {photo.name}</div>}
       {err && <div className="badmsg">{err}</div>}
@@ -133,16 +133,16 @@ export default function Help({ support, openToken, orderToken }: { support: Sup;
       )}
       <input placeholder="اسمك" value={me.name} onChange={(e) => setMe({ ...me, name: e.target.value })} />
       <input placeholder="رقم موبايلك" inputMode="tel" dir="ltr" value={me.phone} onChange={(e) => setMe({ ...me, phone: e.target.value })} />
-      <textarea placeholder={topic === "issue" ? "إيه اللي حصل؟ (وصوّر لو تقدر)" : "اكتب رسالتك"} rows={4} value={text} onChange={(e) => setText(e.target.value)} />
+      <textarea placeholder={topic === "issue" ? "ماذا حدث؟ (وصوّر إذا أمكن)" : "اكتب رسالتك"} rows={4} value={text} onChange={(e) => setText(e.target.value)} />
       <label className="btn" style={{ cursor: "pointer", justifySelf: "start" }}>📷 {photo ? photo.name : "ضيف صورة"}<input type="file" accept="image/*" hidden onChange={(e) => setPhoto(e.target.files?.[0] ?? null)} /></label>
-      <button className="btn pri" style={{ height: 50 }} onClick={open} disabled={busy}>{busy ? "بيتبعت…" : "ابعت"}</button>
+      <button className="btn pri" style={{ height: 50 }} onClick={open} disabled={busy}>{busy ? "جارٍ الإرسال…" : "أرسل"}</button>
       {err && <div className="badmsg">{err}</div>}
     </div>
   );
 
   return (
     <div className="shopbody" style={{ display: "grid", gap: 12 }}>
-      <h2 style={{ margin: 0 }}>إزاي نقدر نساعدك؟ 👋</h2>
+      <h2 style={{ margin: 0 }}>كيف يمكننا مساعدتك؟ 👋</h2>
       {support.hours && <div className="muted">مواعيدنا: {support.hours}</div>}
       <div className="tiles">
         {TOPICS.map(([k, ic, l]) => (
@@ -177,7 +177,7 @@ export default function Help({ support, openToken, orderToken }: { support: Sup;
       )}
       <div className="row" style={{ gap: 8 }}>
         {support.whatsapp && <a className="btn" href={`https://wa.me/${support.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noreferrer">واتساب</a>}
-        {support.phone && <a className="btn" href={`tel:${support.phone}`}>اتصل بينا</a>}
+        {support.phone && <a className="btn" href={`tel:${support.phone}`}>اتصل بنا</a>}
       </div>
     </div>
   );

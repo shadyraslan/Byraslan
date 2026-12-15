@@ -38,12 +38,12 @@ export default async function Payments() {
       {a && <input type="hidden" name="id" value={a.id} />}
       <div className="grid2">
         <label className="fld">النوع<select name="kind" defaultValue={a?.kind ?? "wallet"}><option value="wallet">محفظة</option><option value="instapay">إنستاباي</option></select></label>
-        <label className="fld">الاسم اللي يظهر للكاشير<input name="name" defaultValue={a?.name ?? ""} placeholder="مثلًا: فودافون كاش رشدي" required /></label>
+        <label className="fld">الاسم الذي يظهر للكاشير<input name="name" defaultValue={a?.name ?? ""} placeholder="مثلًا: فودافون كاش رشدي" required /></label>
         <label className="fld">الرقم / العنوان (اختياري)<input name="number" defaultValue={a?.number ?? ""} dir="ltr" placeholder="01xxxxxxxxx أو name@instapay" /></label>
         <label className="fld">الترتيب<input name="sort" type="number" defaultValue={a?.sort ?? 0} /></label>
       </div>
       <div>
-        <div className="muted" style={{ fontSize: 13, marginBottom: 4 }}>الفروع (لو ماختارتش حاجة = كل الفروع)</div>
+        <div className="muted" style={{ fontSize: 13, marginBottom: 4 }}>الفروع (إذا لم تختر شيئاً = كل الفروع)</div>
         <div className="row" style={{ gap: 12 }}>{L.map((l) => <label key={l.id} className="row" style={{ gap: 4 }}><input type="checkbox" name="loc" value={l.id} defaultChecked={!!a?.locations?.includes(l.id)} /> {l.name}</label>)}</div>
       </div>
       <label className="row" style={{ gap: 6 }}><input type="checkbox" name="active" defaultChecked={a ? a.active : true} /> شغّال</label>
@@ -53,7 +53,7 @@ export default async function Payments() {
   return (
     <div style={{ display: "grid", gap: 14, maxWidth: 820 }}>
       <h1 style={{ margin: 0 }}>حسابات الدفع في الكاشير</h1>
-      <div className="muted">كل حساب إنستاباي أو محفظة هنا بيظهر للكاشير في نافذة الدفع باسمه، ولازم يتكتب معاه رقم العملية. وتقرير الوردية بيوريك اتحصّل كام على كل حساب.</div>
+      <div className="muted">كل حساب إنستاباي أو محفظة هنا يظهر للكاشير في نافذة الدفع باسمه، ويجب أن يُكتب معه رقم العملية. وتقرير الوردية يوضّح كم تم تحصيله على كل حساب.</div>
       {((accs ?? []) as Acc[]).map((a) => (
         <details key={a.id} className="card" style={{ margin: 0 }}>
           <summary style={{ cursor: "pointer", fontWeight: 800 }}>{a.kind === "wallet" ? "محفظة" : "إنستاباي"} — {a.name}{a.number ? ` (${a.number})` : ""}{a.active ? "" : " · واقف"}{a.locations?.length ? ` · ${a.locations.map((x) => L.find((l) => l.id === x)?.name ?? x).join("، ")}` : " · كل الفروع"}</summary>

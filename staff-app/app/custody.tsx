@@ -12,7 +12,7 @@ import { C, day, money } from "@/lib/theme";
 type Move = { id: number; no: number; kind: string; amount: number; received: number | null; status: string; cat: string | null; loc: string | null; note: string | null; reply: string | null; at: string; payroll_month: string | null };
 type Data = { balance: number; limit: number; moves: Move[] };
 const K: Record<string, string> = { give: "استلمت عهدة", shift: "كاش ورديتك", spend: "صرفت", return: "سلّمت الباقي", shortage: "عجز" };
-const ST: Record<string, ["ok" | "wait" | "bad", string]> = { ok: ["ok", "تمام"], pending: ["wait", "مستني"], rejected: ["bad", "مرفوض"] };
+const ST: Record<string, ["ok" | "wait" | "bad", string]> = { ok: ["ok", "تمام"], pending: ["wait", "في الانتظار"], rejected: ["bad", "مرفوض"] };
 // أنواع المصروفات اللي مينفعش تتصرف من العهدة
 const NOT = /مرتبات|إيجار|إهلاك/;
 
@@ -47,7 +47,7 @@ export default function Custody() {
   const reset = () => { setAmount(""); setCat(null); setNote(""); setPhoto(null); setLoc(null); };
   const snap = async () => {
     const p = await ImagePicker.requestCameraPermissionsAsync();
-    if (!p.granted) return setErr("محتاجين الكاميرا عشان تصوّر الفاتورة");
+    if (!p.granted) return setErr("نحتاج الكاميرا لتصوير الفاتورة");
     const r = await ImagePicker.launchCameraAsync({ quality: 0.45, allowsEditing: false });
     if (!r.canceled) setPhoto(r.assets[0].uri);
   };
@@ -68,11 +68,11 @@ export default function Custody() {
         const { data, error } = await sb.rpc("custody_spend", { p_amount: a, p_cat: cat, p_loc: loc ?? h?.home ?? null, p_note: note, p_photo: path });
         if (error) throw error;
         const r = data as { status: string };
-        setOk(r.status === "ok" ? "اتسجّل واتخصم من عهدتك" : `اتسجّل — فوق ${money(d?.limit)} فمستني موافقة المدير`);
+        setOk(r.status === "ok" ? "تم التسجيل والخصم من عهدتك" : `تم التسجيل — يتجاوز ${money(d?.limit)} فمستني موافقة المدير`);
       } else {
         const { error } = await sb.rpc("custody_return", { p_amount: a, p_note: note });
         if (error) throw error;
-        setOk("اتسجّل — مستني اللي استلم منك يأكّد المبلغ");
+        setOk("تم التسجيل — في انتظار تأكيد المستلم للمبلغ");
       }
       reset(); setMode(null); load();
     } catch (e) { setErr(errMsg(e)); }
@@ -85,7 +85,7 @@ export default function Custody() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}>
         <Assets />
         <Card style={{ backgroundColor: C.black, borderColor: C.black, alignItems: "center" }}>
-          <T style={{ color: "#999" }}>معاك دلوقتي</T>
+          <T style={{ color: "#999" }}>معك الآن</T>
           <T b style={{ color: Number(d?.balance) < 0 ? "#FF8A8A" : C.y, fontSize: 34 }}>{money(d?.balance)}</T>
           {Number(d?.balance) < 0 && <T style={{ color: "#ccc", fontSize: 12.5, textAlign: "center" }}>صرفت أكتر من العهدة — الفرق ليك على الشركة</T>}
         </Card>
@@ -105,11 +105,11 @@ export default function Custody() {
               <T style={{ color: C.mid, fontSize: 13 }}>على أنهي مكان؟</T>
               <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>{locs.map((l) => <Chip key={l.id} label={l.name} on={(loc ?? h?.home) === l.id} onPress={() => setLoc(l.id)} />)}</View>
               {photo ? <Image source={{ uri: photo }} style={{ width: "100%", height: 220, borderRadius: 12 }} resizeMode="cover" /> : null}
-              <Btn outline title={photo ? "صوّر تاني" : "📷 صوّر الفاتورة / الإيصال"} onPress={snap} />
+              <Btn outline title={photo ? "صوّر مرة أخرى" : "📷 صوّر الفاتورة / الإيصال"} onPress={snap} />
             </>}
             <Input value={note} onChangeText={setNote} placeholder={mode === "spend" ? "التفاصيل (مثلاً: بنزين العربية 3)" : "سلّمت لمين؟"} />
             <View style={{ flexDirection: "row", gap: 8 }}><Btn y title="سجّل" onPress={submit} busy={busy} style={{ flex: 1 }} /><Btn outline title="إلغاء" onPress={() => { setMode(null); reset(); }} /></View>
-            {mode === "spend" && <T style={{ color: C.mid, fontSize: 12.5 }}>لحد {money(d?.limit)} بيتخصم على طول، وأكتر من كده بيستنى موافقة.</T>}
+            {mode === "spend" && <T style={{ color: C.mid, fontSize: 12.5 }}>لحد {money(d?.limit)} يُخصم مباشرة، وما يزيد عن ذلك ينتظر الموافقة.</T>}
           </Card>
         )}
         <Err t={err} /><Ok t={ok} />
@@ -123,10 +123,10 @@ export default function Custody() {
             <T style={{ color: C.mid, fontSize: 13 }}>{[day(m.at), m.cat, m.loc, m.note].filter(Boolean).join(" · ")}</T>
             {m.kind === "return" && m.received != null && Number(m.received) !== Number(m.amount) && <T style={{ color: C.red, fontSize: 13 }}>قلت {money(m.amount)} واتستلم {money(m.received)}</T>}
             {m.reply && <T style={{ fontSize: 13 }}>الرد: {m.reply}</T>}
-            {m.payroll_month && <T style={{ color: C.mid, fontSize: 12 }}>اتخصم في مرتب {m.payroll_month.slice(0, 7)}</T>}
+            {m.payroll_month && <T style={{ color: C.mid, fontSize: 12 }}>خُصم من مرتب {m.payroll_month.slice(0, 7)}</T>}
           </Card>
         ))}
-        {d && !d.moves.length && <T style={{ color: C.mid }}>مفيش عهدة متسجّلة عليك</T>}
+        {d && !d.moves.length && <T style={{ color: C.mid }}>لا توجد عهدة مسجّلة عليك</T>}
       </ScrollView>
     </View>
   );

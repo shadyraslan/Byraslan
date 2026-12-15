@@ -62,7 +62,7 @@ export default async function GL({ searchParams }: { searchParams: Promise<{ t?:
           </tbody>
         </table>
         <div className={Math.abs(S("close_dr") - S("close_cr")) < 0.01 ? "okmsg" : "badmsg"} style={{ marginTop: 8 }}>
-          {Math.abs(S("close_dr") - S("close_cr")) < 0.01 ? "✓ الميزان متوازن: إجمالي المدين = إجمالي الدائن" : `الميزان مش متوازن — الفرق ${f(S("close_dr") - S("close_cr"))}`}
+          {Math.abs(S("close_dr") - S("close_cr")) < 0.01 ? "✓ الميزان متوازن: إجمالي المدين = إجمالي الدائن" : `الميزان غير متوازن — الفرق ${f(S("close_dr") - S("close_cr"))}`}
         </div>
       </div>
     );
@@ -92,10 +92,10 @@ export default async function GL({ searchParams }: { searchParams: Promise<{ t?:
     body = (
       <div className="card" style={{ overflowX: "auto", maxWidth: 720 }}>
         <table><tbody>
-          <tr style={{ background: "var(--sunk)" }}><td><b>الأصول (اللي نملكه)</b></td><td><b><N v={A} /></b></td></tr>{lines(sec("1"))}
-          <tr style={{ background: "var(--sunk)" }}><td><b>الخصوم (اللي علينا)</b></td><td><b><N v={L} /></b></td></tr>{lines(sec("2"))}
+          <tr style={{ background: "var(--sunk)" }}><td><b>الأصول (ما نملكه)</b></td><td><b><N v={A} /></b></td></tr>{lines(sec("1"))}
+          <tr style={{ background: "var(--sunk)" }}><td><b>الخصوم (ما علينا)</b></td><td><b><N v={L} /></b></td></tr>{lines(sec("2"))}
           <tr style={{ background: "var(--sunk)" }}><td><b>حقوق الملكية</b></td><td><b><N v={E + P} /></b></td></tr>{lines(sec("3"))}
-          <tr><td style={{ paddingInlineStart: 24 }}>أرباح الفترة (لسه ماتقفلتش)</td><td><N v={P} /></td></tr>
+          <tr><td style={{ paddingInlineStart: 24 }}>أرباح الفترة (لم تُقفل بعد)</td><td><N v={P} /></td></tr>
           <tr style={{ background: "var(--sunk)" }}><td><b>الخصوم + حقوق الملكية</b></td><td><b><N v={L + E + P} /></b></td></tr>
         </tbody></table>
         <div className={Math.abs(A - (L + E + P)) < 0.01 ? "okmsg" : "badmsg"} style={{ marginTop: 8 }}>{Math.abs(A - (L + E + P)) < 0.01 ? `✓ الميزانية متوازنة في ${to}` : `فرق ${f(A - (L + E + P))}`}</div>
@@ -123,7 +123,7 @@ export default async function GL({ searchParams }: { searchParams: Promise<{ t?:
                 <tr key={i}><td className="num">{r.day}</td><td><Link href={q({ t: "je", src: String(r.id) })}>#{r.id}</Link></td><td>{r.memo ?? SRC[r.src] ?? r.src}{r.party ? ` · ${r.party}` : ""}</td>
                   <td className="muted" style={{ fontSize: 12 }}>{r.acc === acc ? "" : name(r.acc)}</td><td><N v={r.dr} /></td><td><N v={r.cr} /></td><td><N v={r.bal} /></td></tr>
               ))}
-              {!g.rows.length && <tr><td colSpan={7} className="muted">مفيش حركة في الفترة دي</td></tr>}
+              {!g.rows.length && <tr><td colSpan={7} className="muted">لا توجد حركة في هذه الفترة</td></tr>}
             </tbody>
           </table>
         </div>
@@ -156,7 +156,7 @@ export default async function GL({ searchParams }: { searchParams: Promise<{ t?:
             </tbody></table>
           </div>
         ))}
-        {!E?.length && <div className="card muted">مفيش قيود</div>}
+        {!E?.length && <div className="card muted">لا توجد قيود</div>}
       </>
     );
   }
@@ -188,14 +188,14 @@ export default async function GL({ searchParams }: { searchParams: Promise<{ t?:
     );
   }
   if (t === "new") body = can(me, "acc.close") || can(me, "acc.post")
-    ? <><div className="card muted" style={{ fontSize: 13.5, lineHeight: 1.8 }}>القيود اليدوية للحاجات اللي مش عملية في السيستم: <b>الرصيد الافتتاحي</b> (فلوس الخزن والبنك يوم البداية قصاد رأس المال)، <b>الأصول الثابتة والإهلاك</b>، والتسويات. كل باقي الحركات بتتسجل لوحدها.</div><ManualEntry accounts={postable} locs={locs ?? []} /></>
+    ? <><div className="card muted" style={{ fontSize: 13.5, lineHeight: 1.8 }}>القيود اليدوية للعمليات غير المسجّلة في السيستم: <b>الرصيد الافتتاحي</b> (فلوس الخزن والبنك يوم البداية قصاد رأس المال)، <b>الأصول الثابتة والإهلاك</b>، والتسويات. باقي الحركات كلها تُسجَّل تلقائياً.</div><ManualEntry accounts={postable} locs={locs ?? []} /></>
     : <div className="card muted">محتاج صلاحية تسجيل القيود</div>;
   if (t === "close") {
     const closed = new Set((P ?? []).map((p) => String(p.month).slice(0, 7)));
     const months = Array.from({ length: 12 }, (_, i) => { const d = new Date(`${today.slice(0, 7)}-15T12:00:00`); d.setMonth(d.getMonth() - i); return d.toISOString().slice(0, 7); });
     body = (
       <>
-        <div className="card muted" style={{ fontSize: 13.5, lineHeight: 1.8 }}>الشهر المقفول قيوده بتتجمد: مفيش قيد يتضاف فيه ولا عملية قديمة تغيّره. لو احتجت تعدّل حاجة افتح الشهر الأول (بصلاحية «إقفال الشهر»).</div>
+        <div className="card muted" style={{ fontSize: 13.5, lineHeight: 1.8 }}>الشهر المقفول تتجمد قيوده: لا يمكن إضافة قيد فيه ولا تغييره بعملية قديمة. إذا احتجت تعديل شيء افتح الشهر أولاً (بصلاحية «إقفال الشهر»).</div>
         <div className="card" style={{ overflowX: "auto", maxWidth: 560 }}>
           <table><tbody>
             {months.map((m) => (
@@ -206,7 +206,7 @@ export default async function GL({ searchParams }: { searchParams: Promise<{ t?:
         </div>
         <form action={rebuild} className="card row" style={{ alignItems: "end", gap: 8 }}>
           <label className="fld">إعادة بناء القيود من<input type="date" name="from" /></label><label className="fld">لحد<input type="date" name="to" /></label>
-          <button className="btn ghost">أعد البناء (الشهور المفتوحة بس)</button>
+          <button className="btn ghost">أعد البناء (الشهور المفتوحة فقط)</button>
         </form>
       </>
     );

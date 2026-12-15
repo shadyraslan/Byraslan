@@ -25,12 +25,12 @@ export default async function Recipes() {
     <>
       <div className="crumbs"><Link href="/production">أوامر الإنتاج</Link> ‹ <span>الوصفات والتكلفة</span></div>
       <div className="top"><h1>وصفات المنتجات وتكلفة الإنتاج</h1></div>
-      <div className="note">لكل منتج: <b>كام كيلو (أو قطعة) من كل خامة بيطلع ١ كيلو منتج</b>، شاملة التصافي. مثال: صدور متبلة = ١٫١٨ كجم صدور + ٠٫٠٥ كجم تتبيلة + ١ علبة. لما أمر الإنتاج يخلص، السيستم بيسحب كل خامة من مخزنها بتكلفتها، ويحسب تكلفة الكيلو = الخامات + تكلفة التشغيل لكل كيلو، والتكلفة دي بتدخل في متوسط تكلفة المنتج والأرباح.</div>
+      <div className="note">لكل منتج: <b>كم كيلو (أو قطعة) من كل خامة يُنتج ١ كيلو منتج</b>، شاملة التصافي. مثال: صدور متبلة = ١٫١٨ كجم صدور + ٠٫٠٥ كجم تتبيلة + ١ علبة. عند انتهاء أمر الإنتاج، يسحب النظام كل خامة من مخزنها بتكلفتها، ويحسب تكلفة الكيلو = الخامات + تكلفة التشغيل لكل كيلو، وهذه التكلفة تدخل في متوسط تكلفة المنتج والأرباح.</div>
       {(can(me, "acc.close") || can(me, "acc.pnl")) && (
         <form action={saveOverhead} className="card row" style={{ alignItems: "end", gap: 8 }}>
           <label className="fld">تكلفة التشغيل لكل كيلو منتج (عمالة + كهرباء + غاز… تقديري)<input name="rate" defaultValue={rate} inputMode="decimal" dir="ltr" style={{ width: 100 }} /></label>
           <button className="btn">احفظ</button>
-          <span className="muted" style={{ fontSize: 12.5 }}>بتتحمل على المنتج وتتخصم من المصروفات (حساب 5299) عشان مايتحسبش مرتين.</span>
+          <span className="muted" style={{ fontSize: 12.5 }}>تُحمَّل على المنتج وتُخصم من المصروفات (حساب 5299) حتى لا تُحسب مرتين.</span>
         </form>
       )}
       {edit && <RecipeImport current={(rec ?? []).map((l) => {
@@ -38,7 +38,7 @@ export default async function Recipes() {
         const rw = (raws ?? []).find((r) => Number(r.id) === Number(l.raw_item_id));
         return { product: pr?.name ?? "", product_unit: pr?.unit ?? "كجم", raw: rw?.name ?? "", raw_unit: rw?.unit ?? "كجم", qty: Number(l.qty_per_unit), cost: rw?.cost != null ? Number(rw.cost) : null };
       }).filter((x) => x.product && x.raw)} />}
-      {!(raws ?? []).length && <div className="card badmsg">مفيش خامات متسجلة لسه — ضيف الخامات كأصناف نوعها «خامة» من الأصناف.</div>}
+      {!(raws ?? []).length && <div className="card badmsg">لا توجد خامات مسجّلة بعد — أضف الخامات كأصناف نوعها «خامة» من الأصناف.</div>}
       {(prods ?? []).map((p) => {
         const lines = (rec ?? []).filter((r) => Number(r.product_id) === Number(p.id));
         const est = lines.reduce((a, l) => a + Number(l.qty_per_unit) * (cost.get(Number(l.raw_item_id)) ?? 0), 0) + rate;
@@ -67,7 +67,7 @@ export default async function Recipes() {
       })}
       {!!done?.length && (
         <div className="card" style={{ overflowX: "auto" }}>
-          <h2 style={{ marginTop: 0 }}>آخر أوامر اتحسبت تكلفتها</h2>
+          <h2 style={{ marginTop: 0 }}>آخر أوامر تم حساب تكلفتها</h2>
           <table>
             <thead><tr><th>الأمر</th><th>المنتج</th><th>الناتج</th><th>الخامات</th><th>التشغيل</th><th>تكلفة الكيلو</th></tr></thead>
             <tbody>{done.map((o) => <tr key={o.no}><td className="num">{o.no}</td><td>{pname.get(Number(o.item_id)) ?? o.item_id}</td><td className="num">{f(Number(o.out_qty))}</td><td className="num">{f(Number(o.material_cost))}</td><td className="num">{f(Number(o.overhead_cost))}</td><td className="num"><b>{f(Number(o.unit_cost))}</b></td></tr>)}</tbody>

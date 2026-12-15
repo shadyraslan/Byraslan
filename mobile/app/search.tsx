@@ -41,7 +41,7 @@ export default function Search() {
       <ScrollView contentContainerStyle={{ padding: 18, paddingBottom: 120 + ins.bottom, gap: 14 }} keyboardShouldPersistTaps="handled">
         {!v && !!mine.length && (
           <View style={{ gap: 10 }}>
-            <T w="x">🛍️ اشتريته قبل كده</T>
+            <T w="x">🛍️ اشتريته من قبل</T>
             <Grid items={mine.slice(0, 12)} />
           </View>
         )}
@@ -68,7 +68,7 @@ export default function Search() {
           </View>
         )}
         {!!v && !!L.length && <T w="x">{L.length} نتيجة لـ «{q.trim()}»</T>}
-        {v && !L.length ? <T style={{ color: C.mid, textAlign: "center", marginTop: 30 }}>مفيش نتايج لـ "{q}"</T> : <Grid items={L} />}
+        {v && !L.length ? <T style={{ color: C.mid, textAlign: "center", marginTop: 30 }}>لا توجد نتائج لـ "{q}"</T> : <Grid items={L} />}
       </ScrollView>
       <NavBar />
     </View>

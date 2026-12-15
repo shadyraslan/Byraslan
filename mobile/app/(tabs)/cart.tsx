@@ -41,7 +41,7 @@ export default function Cart() {
             <View style={{ flex: 1, gap: 4 }}>
               <T w="x" style={{ fontSize: 13.5 }} numberOfLines={1}>{m.name}</T>
               <T style={{ color: C.mid, fontSize: 11.5 }}>{money(m.price)} / {m.unit}</T>
-              {m.available <= 0 && <T w="b" style={{ color: C.red, fontSize: 11.5 }}>خلص — شيله عشان تكمّل</T>}
+              {m.available <= 0 && <T w="b" style={{ color: C.red, fontSize: 11.5 }}>نفد — احذفه لتكمل</T>}
               <View style={{ alignSelf: "flex-start" }}><Qty m={m} /></View>
             </View>
             <View style={{ alignItems: "flex-end", gap: 10 }}>
@@ -64,7 +64,7 @@ export default function Cart() {
           {!!q?.service && <Ln l={`رسوم الخدمة (${q.service_pct ?? 0}٪)`} v={money(q.service)} />}
           <View style={{ height: 1, backgroundColor: C.border }} />
           <Ln l="الإجمالي" v={money(q?.total ?? sub + (district?.fee ?? 0))} big />
-          <T style={{ color: C.mid, fontSize: 11 }}>{config?.note || "السعر النهائي بيتحسب بالوزن الفعلي للعلبة"}</T>
+          <T style={{ color: C.mid, fontSize: 11 }}>{config?.note || "السعر النهائي يُحسب بالوزن الفعلي للعلبة"}</T>
         </Card>
         {sub < min && <View style={{ backgroundColor: "#FFF3CD", borderRadius: 14, padding: 12 }}><T w="b" style={{ color: "#7A5B00" }}>أقل طلب {money(min)} — ضيف بـ {money(min - sub)} كمان</T></View>}
       </ScrollView>

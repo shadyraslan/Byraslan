@@ -20,8 +20,8 @@ export default function Account() {
     <ScrollView contentContainerStyle={{ paddingBottom: 130 + ins.bottom }}>
       <View style={{ backgroundColor: C.black, paddingTop: ins.top + 24, paddingBottom: 24, alignItems: "center", gap: 6 }}>
         <View style={{ width: 72, height: 72, borderRadius: 36, backgroundColor: C.y, alignItems: "center", justifyContent: "center" }}><Text style={{ fontSize: 34 }}>👤</Text></View>
-        <T w="x" style={{ color: C.white, fontSize: 19, textAlign: "center" }}>{profile.name || "أهلاً بيك"}</T>
-        <T style={{ color: "#888", textAlign: "center", fontSize: 12.5 }}>{profile.phone || "ضيف اسمك ورقمك من «بياناتي»"}</T>
+        <T w="x" style={{ color: C.white, fontSize: 19, textAlign: "center" }}>{profile.name || "أهلاً بك"}</T>
+        <T style={{ color: "#888", textAlign: "center", fontSize: 12.5 }}>{profile.phone || "أضف اسمك ورقمك من «بياناتي»"}</T>
       </View>
       <View style={{ padding: 18, gap: 16 }}>
         {groups.map(([g, rows]) => (

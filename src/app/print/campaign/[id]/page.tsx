@@ -31,7 +31,7 @@ export default async function PrintCampaign({ params, searchParams }: { params: 
         <label>الفرع <select name="loc" defaultValue={v.loc}>{L.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
         <label>الشكل <select name="kind" defaultValue={kind}><option value="shelf">ملصق رف (96×32)</option><option value="sticker">ملصق منتج (40×26)</option></select></label>
         <label>نسخ لكل صنف <input name="n" type="number" min={1} defaultValue={n} style={{ width: 60 }} /></label>
-        <label>آخر ورقة <select name="fill" defaultValue={fill ? "1" : "0"}><option value="1">كمّلها بتكرار الأصناف</option><option value="0">سيبها زي ما هي</option></select></label>
+        <label>آخر ورقة <select name="fill" defaultValue={fill ? "1" : "0"}><option value="1">أكملها بتكرار الأصناف</option><option value="0">اتركها كما هي</option></select></label>
         <button>اعرض</button>
         <PrintBtn />
         <span style={{ color: "#666" }}>{list.length} ملصق على {pagesFor(sk, list.length)} ورقة A4 ({perPage(sk)} في الورقة) — للحفظ PDF اختار "Save as PDF"</span>

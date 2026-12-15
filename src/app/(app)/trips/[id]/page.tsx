@@ -30,8 +30,8 @@ export default async function TripPage({ params }: { params: Promise<{ id: strin
   return (
     <>
       <div className="crumbs"><Link href="/trips">العربيات</Link> ‹ <span>رحلة #{t.no}</span></div>
-      <div className="top"><h1>رحلة #{t.no} — {t.truck}{t.driver ? ` · ${t.driver}` : ""}</h1><span className="row" style={{ gap: 6 }}><span className="pill">{t.status === "loading" ? "بتتحمّل" : t.status === "cancelled" ? "اتلغت" : "خرجت"}</span>{t.status === "loading" && <CancelBox kind="trip" id={t.id} label="إلغاء الرحلة" after="/trips" />}</span></div>
-      {t.status === "cancelled" && <div className="badmsg">الرحلة اتلغت: {t.cancel_reason}</div>}
+      <div className="top"><h1>رحلة #{t.no} — {t.truck}{t.driver ? ` · ${t.driver}` : ""}</h1><span className="row" style={{ gap: 6 }}><span className="pill">{t.status === "loading" ? "قيد التحميل" : t.status === "cancelled" ? "تم الإلغاء" : "خرجت"}</span>{t.status === "loading" && <CancelBox kind="trip" id={t.id} label="إلغاء الرحلة" after="/trips" />}</span></div>
+      {t.status === "cancelled" && <div className="badmsg">تم إلغاء الرحلة: {t.cancel_reason}</div>}
       <div className="card row" style={{ gap: 8, alignItems: "center" }}>
         <b>الفروع:</b> {mine.map((b) => <span key={b.id} className="pill">{b.name}</span>)}
         {t.status === "loading" && <AddStop trip={t.id} options={all.filter((b) => !mine.some((m) => m.id === b.id))} />}
@@ -54,8 +54,8 @@ export default async function TripPage({ params }: { params: Promise<{ id: strin
                 {open.length ? <ArriveButton trip={t.id} loc={d} name={ln(d)} boxes={n} /> : <span className="pill" style={{ color: "var(--good)" }}>✓ وصلت {mineT[0]?.recv_at ? new Date(mineT[0].recv_at).toLocaleString("en-GB", { timeStyle: "short", dateStyle: "short" }) : ""}{miss ? ` · ناقص ${miss}` : ""}</span>}
               </div>);
           })}
-          {!dests.length && <div className="muted">مفيش تحويلات على الرحلة دي</div>}
-          <div className="note">الاستلام هنا تأكيد وصول بس: زرار واحد لكل فرع بيدخّل كل الأطباق اللي اتحمّلت له الرصيد. لو فيه طبق ناقص فعلاً اتعامل معاه من «تتبّع علبة».</div>
+          {!dests.length && <div className="muted">لا توجد تحويلات على هذه الرحلة</div>}
+          <div className="note">الاستلام هنا تأكيد وصول فقط: زر واحد لكل فرع يُدخل كل الأطباق المحمّلة له الرصيد. إذا كان هناك طبق ناقص فعلاً تعامل معه من «تتبّع علبة».</div>
         </div>
       )}
     </>

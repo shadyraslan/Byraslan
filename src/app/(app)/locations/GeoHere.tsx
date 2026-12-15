@@ -6,10 +6,10 @@ export default function GeoHere() {
       onClick={(e) => {
         const form = (e.currentTarget as HTMLButtonElement).form;
         const inp = form?.elements.namedItem("geo") as HTMLInputElement | null;
-        if (!navigator.geolocation || !inp) return alert("الموبايل ده مش بيدّي الموقع");
+        if (!navigator.geolocation || !inp) return alert("هذا الموبايل لا يعطي الموقع");
         navigator.geolocation.getCurrentPosition(
           (p) => { inp.value = `${p.coords.latitude.toFixed(6)}, ${p.coords.longitude.toFixed(6)}`; inp.focus(); },
-          () => alert("اسمح بالموقع للمتصفح وجرّب تاني"), { enableHighAccuracy: true, timeout: 15000 });
+          () => alert("اسمح للمتصفح بالوصول للموقع وحاول مرة أخرى"), { enableHighAccuracy: true, timeout: 15000 });
       }}>📍 مكاني</button>
   );
 }

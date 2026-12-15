@@ -51,7 +51,7 @@ export default async function Returns({ searchParams }: { searchParams: Promise<
       {reasons.length > 0 && <div className="card muted" style={{ marginBottom: 10 }}>الأسباب: {reasons.map(([k, v]) => `${k} ${f2(v)} ج`).join(" · ")}</div>}
       <div className="card" style={{ overflowX: "auto" }}>
         <table>
-          <thead><tr><th>رقم</th><th>الوقت</th><th>الفرع</th><th>الفاتورة</th><th>الأصناف</th><th>السبب</th><th>القيمة</th><th>رجع إزاي</th><th>مين</th></tr></thead>
+          <thead><tr><th>رقم</th><th>الوقت</th><th>الفرع</th><th>الفاتورة</th><th>الأصناف</th><th>السبب</th><th>القيمة</th><th>طريقة الإرجاع</th><th>مَن</th></tr></thead>
           <tbody>{L.map((r) => (
             <tr key={r.id}>
               <td>R-{r.no}</td><td>{new Date(r.at).toLocaleString("ar-EG", { day: "numeric", month: "numeric", hour: "numeric", minute: "2-digit" })}</td><td>{r.branch}</td><td>S-{r.sale_no}</td>
@@ -60,12 +60,12 @@ export default async function Returns({ searchParams }: { searchParams: Promise<
               <td style={{ fontSize: 12 }}>{[["كاش", r.cash], ["فيزا", r.card], ["آجل", r.credit], ["موظف", r.staff], ["نقاط", r.points]].filter(([, v]) => Number(v) > 0).map(([k, v]) => `${k} ${f2(Number(v))}`).join(" · ")}</td>
               <td className="muted">{r.who}</td>
             </tr>))}
-            {!L.length && <tr><td colSpan={9} className="muted">مفيش مرتجعات في الفترة دي</td></tr>}
+            {!L.length && <tr><td colSpan={9} className="muted">لا توجد مرتجعات في هذه الفترة</td></tr>}
           </tbody>
         </table>
       </div>
       {can(me, "pos.return") && <div style={{ marginTop: 10 }}><ReturnBox /></div>}
-      <div className="muted" style={{ marginTop: 8, fontSize: 13 }}>صلاحية «مرتجع فاتورة كاشير» بتتدّي من صفحة الصلاحيات لأي حد، بحد أقصى للمبلغ في المرة وتاريخ انتهاء. اللي معاه الصلاحية بيلاقي زرار «مرتجع» في الكاشير.</div>
+      <div className="muted" style={{ marginTop: 8, fontSize: 13 }}>صلاحية «مرتجع فاتورة كاشير» تُمنح من صفحة الصلاحيات لأي شخص، بحد أقصى للمبلغ في المرة وتاريخ انتهاء. من لديه الصلاحية يجد زر «مرتجع» في الكاشير.</div>
       {can(me, "settings.edit")
         ? <form action={saveDays} className="card row" style={{ alignItems: "end", marginTop: 8 }}><label className="fld">المرتجع مسموح لحد (يوم من الفاتورة)<input name="days" type="number" min={0} defaultValue={(cfg?.value as { max_days?: number } | null)?.max_days ?? 14} style={{ width: 90 }} /></label><button className="btn">حفظ</button></form>
         : <div className="muted" style={{ fontSize: 13 }}>المرتجع مسموح لحد {(cfg?.value as { max_days?: number } | null)?.max_days ?? 14} يوم من الفاتورة.</div>}

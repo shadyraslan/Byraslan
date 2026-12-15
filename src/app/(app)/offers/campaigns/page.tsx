@@ -7,7 +7,7 @@ import CampaignForm, { DEFAULT_COLORS, type LabelColor } from "./CampaignForm";
 
 type C = { id: number; name: string; subtitle: string | null; color: string; starts_at: string; ends_at: string; status: string; locations: string[] | null };
 export const dynamic = "force-dynamic";
-const ST: Record<string, string> = { draft: "مسودة", pending: "مستني اعتماد", approved: "متعمد — مستني ميعاده", live: "شغال دلوقتي", ended: "خلص", cancelled: "اتلغى" };
+const ST: Record<string, string> = { draft: "مسودة", pending: "في انتظار الاعتماد", approved: "معتمد — في انتظار موعده", live: "يعمل الآن", ended: "انتهى", cancelled: "ملغي" };
 const d = (s: string) => new Date(s).toLocaleString("ar-EG", { timeZone: "Africa/Cairo", day: "numeric", month: "numeric", hour: "numeric", minute: "2-digit" });
 
 /** مهرجانات التخفيضات: أصناف بسعر عرض لمدة — الأسعار بتتغيّر وترجع لوحدها، والملصقات والتطبيق بيتظبطوا معاها */
@@ -36,18 +36,18 @@ export default async function Campaigns({ searchParams }: { searchParams: Promis
             <span className="pill" style={c.status === "live" ? { background: c.color, color: "#fff" } : undefined}>{ST[c.status]}</span>
           </Link>
         ))}
-        {!L.length && <div className="card muted">لسه مفيش مهرجانات</div>}
+        {!L.length && <div className="card muted">لا توجد مهرجانات بعد</div>}
       </div>
       {can(me, "promo.edit") && <CampaignForm action={saveCampaign} locs={locs ?? []} colors={colors} />}
       {can(me, "promo.colors") && (
         <form action={saveColors} className="card" style={{ display: "grid", gap: 8 }}>
           <b>ألوان الملصقات ومعنى كل لون</b>
-          <div className="muted" style={{ fontSize: 13 }}>اللي هتحدده هنا هو اللي هيظهر في فورم المهرجان. سيب المعنى فاضي لو مش عايز تربط اللون بنوع عرض.</div>
+          <div className="muted" style={{ fontSize: 13 }}>ما تحدده هنا هو ما سيظهر في نموذج المهرجان. اترك المعنى فارغاً إذا لم ترد ربط اللون بنوع عرض.</div>
           {colors.map((x, i) => (
             <div key={i} className="row" style={{ gap: 8, alignItems: "center" }}>
               <input type="color" name="c" defaultValue={x.c} style={{ width: 44, height: 34, padding: 0, border: 0 }} />
               <input name="t" defaultValue={x.t} placeholder="المعنى (اختياري) — مثلاً: مهرجان كبير" style={{ flex: 1 }} maxLength={40} />
-              <label className="muted" style={{ fontSize: 13 }}><input type="checkbox" name="del" value={i} /> شيل</label>
+              <label className="muted" style={{ fontSize: 13 }}><input type="checkbox" name="del" value={i} /> إزالة</label>
             </div>))}
           <div className="row" style={{ gap: 8, alignItems: "center" }}>
             <label className="muted" style={{ fontSize: 13 }}><input type="checkbox" name="add" /> ضيف لون</label>

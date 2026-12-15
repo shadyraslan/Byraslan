@@ -13,7 +13,7 @@ export default function CampaignForm({ action, locs, c, colors }: { action: (fd:
       <b>{c ? "بيانات المهرجان" : "مهرجان جديد"}</b>
       {c && <input type="hidden" name="id" value={c.id} />}
       <div className="row">
-        <label className="fld" style={{ flex: 2 }}>الاسم (بيظهر على الملصق والتطبيق)<input name="name" required defaultValue={c?.name ?? ""} placeholder="مهرجان الشتا، أسبوع الزيوت…" /></label>
+        <label className="fld" style={{ flex: 2 }}>الاسم (يظهر على الملصق والتطبيق)<input name="name" required defaultValue={c?.name ?? ""} placeholder="مهرجان الشتا، أسبوع الزيوت…" /></label>
         <label className="fld" style={{ flex: 2 }}>جملة صغيرة<input name="subtitle" defaultValue={c?.subtitle ?? ""} placeholder="خصومات لحد 30%" /></label>
       </div>
       <div className="row">

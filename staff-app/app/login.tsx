@@ -24,7 +24,7 @@ export default function Login() {
       try { device = Platform.OS === "android" ? (Application.getAndroidId() ?? "dev") : ((await Application.getIosIdForVendorAsync()) ?? "dev"); } catch {}
       const r = await fetch(`${url}/api/staff-test-login`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ device }) });
       const j = (await r.json()) as { email?: string; password?: string; error?: string };
-      if (!r.ok || !j.email || !j.password) throw new Error(j.error ?? "ماقدرش يدخل");
+      if (!r.ok || !j.email || !j.password) throw new Error(j.error ?? "لم يتمكن من الدخول");
       const { error } = await sb.auth.signInWithPassword({ email: j.email, password: j.password });
       if (error) throw error;
     } catch (e) { setErr(errMsg(e)); } finally { setBusy(false); }
@@ -40,7 +40,7 @@ export default function Login() {
       <ScrollView contentContainerStyle={{ paddingTop: ins.top + 50, paddingHorizontal: 24, gap: 14 }} keyboardShouldPersistTaps="handled">
         <View style={{ width: 76, height: 76, borderRadius: 22, backgroundColor: C.y, alignItems: "center", justifyContent: "center" }}><T b style={{ fontSize: 34, textAlign: "center" }}>ر</T></View>
         <T b style={{ color: C.white, fontSize: 26 }}>باي رسلان — الموظفين</T>
-        <T style={{ color: "#999" }}>ادخل بموبايلك والرقم السري اللي المدير عملهولك</T>
+        <T style={{ color: "#999" }}>ادخل بموبايلك والرقم السري الذي أنشأه لك المدير</T>
         <Input value={phone} onChangeText={setPhone} placeholder="رقم الموبايل" keyboardType="phone-pad" style={{ textAlign: "left", backgroundColor: "#1C1C1C", borderColor: "#2A2A2A", color: C.white }} />
         <Input value={pin} onChangeText={setPin} placeholder="الرقم السري" secureTextEntry keyboardType="number-pad" style={{ textAlign: "left", backgroundColor: "#1C1C1C", borderColor: "#2A2A2A", color: C.white }} />
         <Btn y title="دخول" onPress={go} busy={busy} disabled={phone.replace(/\D/g, "").length < 8 || pin.length < 4} />

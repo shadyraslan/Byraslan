@@ -23,12 +23,12 @@ export default function Penalties() {
       <Head title="جزاءاتي" sub="حسب اللايحة" />
       <ScrollView contentContainerStyle={{ padding: 18, gap: 12, paddingBottom: 40 + ins.bottom }} refreshControl={<RefreshControl refreshing={false} onRefresh={load} />}>
         <Err t={err} />
-        {L && !L.length && <Card><T style={{ color: C.mid, textAlign: "center" }}>مفيش جزاءات — كمّل كده 👏</T></Card>}
+        {L && !L.length && <Card><T style={{ color: C.mid, textAlign: "center" }}>لا توجد جزاءات — استمر هكذا 👏</T></Card>}
         {(L ?? []).map((p) => (
           <Card key={p.id} style={{ opacity: p.status === "cancelled" ? 0.55 : 1 }}>
             <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
               <T b style={{ flex: 1 }}>{p.rule}</T>
-              <Badge kind={p.status === "issued" ? "wait" : p.status === "cancelled" ? "ok" : "bad"} t={p.status === "issued" ? "محتاج تأكيدك" : p.status === "cancelled" ? "اتلغى" : "اتأكّد"} />
+              <Badge kind={p.status === "issued" ? "wait" : p.status === "cancelled" ? "ok" : "bad"} t={p.status === "issued" ? "محتاج تأكيدك" : p.status === "cancelled" ? "ملغي" : "تم التأكيد"} />
             </View>
             <T>{p.reason}</T>
             <T style={{ color: C.mid, fontSize: 13 }}>{day(p.day)} · المرة {p.occurrence} · {A[p.action]}{p.action === "deduct" ? ` ${p.days} يوم` : ""}{p.by ? ` · ${p.by}` : ""}</T>
@@ -36,7 +36,7 @@ export default function Penalties() {
             {p.status === "issued" && <Btn y title="استلمت الجزاء" busy={busy === p.id} onPress={() => ack(p.id)} />}
           </Card>
         ))}
-        <T style={{ color: C.mid, fontSize: 12, textAlign: "center" }}>التأكيد معناه إنك استلمت الجزاء بس. لو عندك اعتراض كلّم مديرك أو ابعت من "رسايل الإدارة".</T>
+        <T style={{ color: C.mid, fontSize: 12, textAlign: "center" }}>التأكيد يعني أنك استلمت الجزاء فقط. إذا كان لديك اعتراض تواصل مع مديرك أو أرسل من "رسائل الإدارة".</T>
       </ScrollView>
     </View>
   );

@@ -8,7 +8,7 @@ import { decideAppraisal, saveAppraisal, saveAppraisalRules, saveTemplate } from
 
 type Item = { name: string; weight: number; target: number; unit?: string; lower?: boolean; actual?: number | null; note?: string; pct?: number | null };
 type A = { id: number; user_id: string; month: string; items: Item[]; score: number | null; grade: string | null; bonus_pct: number | null; bonus: number | null; status: string; mgr_comment: string | null; emp_comment: string | null; ack_at: string | null; by: string | null };
-const ST: Record<string, string> = { draft: "مسودة", submitted: "مستني الاعتماد", approved: "اتعتمد ✅", returned: "رجع للتعديل" };
+const ST: Record<string, string> = { draft: "مسودة", submitted: "في انتظار الاعتماد", approved: "تم الاعتماد ✅", returned: "رجع للتعديل" };
 const cairoMonth = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo", year: "numeric", month: "2-digit" }).format(new Date());
 
 export default async function Appraisals({ searchParams }: { searchParams: Promise<{ m?: string; ok?: string; err?: string }> }) {
@@ -43,12 +43,12 @@ export default async function Appraisals({ searchParams }: { searchParams: Promi
       <Flash sp={sp} />
       <div className="card row" style={{ alignItems: "center" }}>
         <Link className="btn" href={`/hr/appraisals?m=${prev.toISOString().slice(0, 7)}`}>→</Link><b className="num">{m}</b><Link className="btn" href={`/hr/appraisals?m=${next.toISOString().slice(0, 7)}`}>←</Link>
-        <span className="muted">النتيجة = متوسط (المحقق ÷ الهدف) بالأوزان، وأقصى حاجة لكل مؤشر {g.cap ?? 120}%. المؤشر اللي "أقل أحسن" (زي الهالك والشكاوى) بيتحسب بالعكس.</span>
+        <span className="muted">النتيجة = متوسط (المحقق ÷ الهدف) بالأوزان، وأقصى قيمة لكل مؤشر {g.cap ?? 120}%. المؤشر الذي "الأقل أفضل" (مثل الهالك والشكاوى) يُحسب بالعكس.</span>
       </div>
 
       {approver && !!pending.length && (
         <div className="card" style={{ overflowX: "auto" }}>
-          <h2>مستني الاعتماد ({pending.length})</h2>
+          <h2>في انتظار الاعتماد ({pending.length})</h2>
           <table><tbody>{pending.map((a) => (
             <tr key={a.id}>
               <td><b>{PN.get(a.user_id)}</b><div className="muted">قيّمه: {PN.get(a.by ?? "")}</div></td>
@@ -73,10 +73,10 @@ export default async function Appraisals({ searchParams }: { searchParams: Promi
             <details key={p.id} style={{ borderTop: "1px solid var(--line, #eee)", padding: "8px 0" }}>
               <summary className="row" style={{ justifyContent: "space-between", cursor: "pointer" }}>
                 <span><b>{p.name}</b> <span className="muted">{p.job}</span></span>
-                <span>{a ? <>{ST[a.status]}{a.score != null ? <b className="num"> · {a.score}% {a.grade}</b> : null}{a.status === "approved" ? (a.ack_at ? " · الموظف شافه ✓" : " · لسه ماشافوش") : null}</> : <span className="muted">لسه</span>}</span>
+                <span>{a ? <>{ST[a.status]}{a.score != null ? <b className="num"> · {a.score}% {a.grade}</b> : null}{a.status === "approved" ? (a.ack_at ? " · الموظف شافه ✓" : " · لم يطّلع عليها بعد") : null}</> : <span className="muted">لم يتم بعد</span>}</span>
               </summary>
               {a?.emp_comment && <div className="muted">تعليق الموظف: {a.emp_comment}</div>}
-              {!TM.get(p.job ?? "") && !a && <div className="muted">مفيش مؤشرات متسجّلة لوظيفة "{p.job || "—"}" — ضيفها تحت أو اكتبها هنا.</div>}
+              {!TM.get(p.job ?? "") && !a && <div className="muted">لا توجد مؤشرات مسجّلة لوظيفة "{p.job || "—"}" — ضيفها تحت أو اكتبها هنا.</div>}
               <form action={saveAppraisal}>
                 <input type="hidden" name="m" value={m} /><input type="hidden" name="user" value={p.id} /><input type="hidden" name="n" value={rows.length + 1} />
                 <table style={{ marginTop: 6 }}>
@@ -95,7 +95,7 @@ export default async function Appraisals({ searchParams }: { searchParams: Promi
                   ))}</tbody>
                 </table>
                 <label className="fld">تعليق المدير<input name="comment" defaultValue={a?.mgr_comment ?? ""} disabled={!editable} /></label>
-                {editable && <div className="row" style={{ marginTop: 6 }}><Choice name="submit" opts={[{ v: "0", label: "احفظ مسودة" }, { v: "1", label: "ابعت للاعتماد", pri: true }]} /></div>}
+                {editable && <div className="row" style={{ marginTop: 6 }}><Choice name="submit" opts={[{ v: "0", label: "احفظ مسودة" }, { v: "1", label: "أرسل للاعتماد", pri: true }]} /></div>}
               </form>
             </details>
           );

@@ -74,7 +74,7 @@ export default function Checkout() {
     if (a.lat != null && a.lng != null) await sb.rpc("order_set_pin", { p_token: r.token, p_lat: a.lat, p_lng: a.lng });
     if (mode === "book") {
       const { error: be } = await sb.rpc("booking_attach", { p_token: r.token, p_date: bdate, p_slot: bslot });
-      if (be) setErr(`الطلب اتسجّل بس الحجز ماتمش: ${errMsg(be)} — كلّم خدمة العملاء`);
+      if (be) setErr(`تم تسجيل الطلب لكن الحجز لم يتم: ${errMsg(be)} — كلّم خدمة العملاء`);
     }
     saveProfile({ name: nm, phone: d });
     addToken(r.token);
@@ -96,21 +96,21 @@ export default function Checkout() {
             <Pressable onPress={() => router.push("/address")} style={{ borderWidth: 1.5, borderStyle: "dashed", borderColor: C.border, borderRadius: 14, padding: 14, alignItems: "center" }}><T w="x">+ ضيف عنوانك (وحدد مكانك)</T></Pressable>
           )}
         </Card>
-        <Card title="بياناتك" icon="👤" right={config?.test_mode ? <T style={{ color: C.mid, fontSize: 11 }}>تجربة: مش إجباري</T> : undefined}>
+        <Card title="بياناتك" icon="👤" right={config?.test_mode ? <T style={{ color: C.mid, fontSize: 11 }}>تجربة: غير إجباري</T> : undefined}>
           <Input value={name} onChangeText={setName} placeholder="الاسم" />
           <Input value={phone} onChangeText={setPhone} placeholder="رقم الموبايل 01xxxxxxxxx" keyboardType="phone-pad" style={{ textAlign: "left" }} />
         </Card>
         <Card title="ميعاد التوصيل" icon="📅">
           <View style={{ flexDirection: "row", gap: 8 }}>
-            <Chip label="🚚 دلوقتي" on={mode === "now"} onPress={() => setMode("now")} />
+            <Chip label="🚚 الآن" on={mode === "now"} onPress={() => setMode("now")} />
             <Chip label="📅 احجز لميعاد" on={mode === "book"} onPress={() => setMode("book")} />
           </View>
           {mode === "book" && (
             <>
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>{days.map((d) => <Chip key={d} label={dn(d)} on={bdate === d} onPress={() => { setBdate(d); setBslot(""); }} />)}</ScrollView>
-              {bdate && !slots && <T style={{ color: C.mid }}>بيحمّل…</T>}
+              {bdate && !slots && <T style={{ color: C.mid }}>جارٍ التحميل…</T>}
               {slots && <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>{slots.filter((x) => x.ok).map((x) => <Chip key={x.slot} label={x.slot} on={bslot === x.slot} onPress={() => setBslot(x.slot)} yellow />)}</View>}
-              {slots && !slots.some((x) => x.ok) && <T style={{ color: C.mid, fontSize: 12 }}>مفيش مواعيد متاحة اليوم ده</T>}
+              {slots && !slots.some((x) => x.ok) && <T style={{ color: C.mid, fontSize: 12 }}>لا توجد مواعيد متاحة في هذا اليوم</T>}
             </>
           )}
         </Card>
@@ -119,13 +119,13 @@ export default function Checkout() {
         </Card>
         {pts?.on && pts.known && !pts.no_points && (
           <Card title="نقاطك" icon="⭐">
-            <T style={{ fontSize: 13 }}>معاك <T w="x">{pts.balance}</T> نقطة = {money(pts.value ?? 0)}</T>
-            {canRedeem ? <Radio icon="⭐" on={usePts} onPress={() => setUsePts(!usePts)}><T w="x" style={{ fontSize: 13.5 }}>استخدم نقاطك في الطلب ده{q?.points_off ? ` — خصم ${money(q.points_off)}` : ""}</T></Radio>
+            <T style={{ fontSize: 13 }}>معك <T w="x">{pts.balance}</T> نقطة = {money(pts.value ?? 0)}</T>
+            {canRedeem ? <Radio icon="⭐" on={usePts} onPress={() => setUsePts(!usePts)}><T w="x" style={{ fontSize: 13.5 }}>استخدم نقاطك في هذا الطلب{q?.points_off ? ` — خصم ${money(q.points_off)}` : ""}</T></Radio>
               : <T style={{ color: C.mid, fontSize: 12 }}>تقدر تستبدل من أول {pts.min_redeem} نقطة</T>}
             {!!q?.points_msg && usePts && <T style={{ color: C.mid, fontSize: 12 }}>{q.points_msg}</T>}
-            {!!q?.points_earn && <T style={{ color: C.green, fontSize: 12 }}>هتكسب {q.points_earn} نقطة لما الطلب يوصلك</T>}
+            {!!q?.points_earn && <T style={{ color: C.green, fontSize: 12 }}>ستكسب {q.points_earn} نقطة لما الطلب يوصلك</T>}
           </Card>)}
-        <Card title="لو صنف من الماركت مش موجود" icon="🔄">
+        <Card title="إذا كان صنف من الماركت غير موجود" icon="🔄">
           {([["replace", "بدّله بأقرب بديل على طول"], ["ask", "ابعتلي البديل أوافق عليه"], ["remove", "شيله من الطلب"]] as const).map(([k, l]) => <Radio key={k} on={subPref === k} onPress={() => setSubPref(k)}><T w="x" style={{ fontSize: 13.5 }}>{l}</T></Radio>)}
         </Card>
         <Card title="ملاحظات للمندوب" icon="📝">
@@ -140,7 +140,7 @@ export default function Checkout() {
           <Ln l="التوصيل" v={q ? (q.fee ? money(q.fee) : "مجاني") : "…"} color={q && !q.fee ? C.green : undefined} />
           {!!q?.service && <Ln l={`رسوم الخدمة (${q.service_pct ?? 0}٪)`} v={money(q.service)} />}
           <Ln l="الإجمالي" v={money(q?.total ?? 0)} big />
-          <T style={{ color: C.mid, fontSize: 11 }}>{config?.note || "السعر النهائي بيتحسب بالوزن الفعلي للعلبة"}</T>
+          <T style={{ color: C.mid, fontSize: 11 }}>{config?.note || "السعر النهائي يُحسب بالوزن الفعلي للعلبة"}</T>
         </Card>
         <Err t={err} />
       </ScrollView>

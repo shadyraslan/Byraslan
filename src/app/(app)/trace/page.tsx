@@ -10,7 +10,7 @@ async function recall(fd: FormData) {
   const q = String(fd.get("q"));
   const { data, error } = await sb.rpc("lot_recall", { p_code: q, p_reason: String(fd.get("reason") || "") });
   revalidatePath("/trace");
-  redirect(`/trace?q=${encodeURIComponent(q)}&${error ? `err=${encodeURIComponent(error.message.replace(/^.*?ERROR:\s*/, ""))}` : `ok=${encodeURIComponent(`اتسحب — ${(data as { boxes: number }).boxes} علبة اتوقفت عن البيع والفروع اتبلّغت`)}`}`);
+  redirect(`/trace?q=${encodeURIComponent(q)}&${error ? `err=${encodeURIComponent(error.message.replace(/^.*?ERROR:\s*/, ""))}` : `ok=${encodeURIComponent(`تم السحب — ${(data as { boxes: number }).boxes} علبة أُوقف بيعها وتم إبلاغ الفروع`)}`}`);
 }
 
 type Tr = {
@@ -20,7 +20,7 @@ type Tr = {
   sales: { kind: string; ref: string; at: string; branch: string | null; box: number; customer: string; status?: string }[];
 };
 type BL = { lot: string; item: string; supplier: string | null; received_at: string; status: string; order: number };
-const BS: Record<string, string> = { stock: "في المخزون", transit: "في التحويل", loaded: "في العربية", sold: "اتباعت", waste: "هالك", donated: "تبرعات", missing: "مفقودة", recalled: "متسحبة" };
+const BS: Record<string, string> = { stock: "في المخزون", transit: "في التحويل", loaded: "في العربية", sold: "تم بيعها", waste: "هالك", donated: "تبرعات", missing: "مفقودة", recalled: "متسحبة" };
 const d = (s: string) => new Date(s).toLocaleString("ar-EG", { timeZone: "Africa/Cairo", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 
 /** التتبّع: لوط ← أوامر الإنتاج ← العلب ← الفروع ← الفواتير والعملاء. أو علبة ← لوطاتها والمورد. وسحب لوط */
@@ -48,18 +48,18 @@ export default async function Trace({ searchParams }: { searchParams: Promise<{ 
 
       {boxSn != null && bl.length > 0 && (
         <div className="card">
-          <h2 style={{ marginTop: 0 }}>العلبة #{boxSn} اتعملت من:</h2>
+          <h2 style={{ marginTop: 0 }}>العلبة #{boxSn} مصنوعة من:</h2>
           {bl.map((l) => (
             <div key={l.lot} className="row" style={{ justifyContent: "space-between", borderTop: "1px solid var(--line)", padding: "6px 0" }}>
               <span><b dir="ltr">{l.lot}</b> · {l.item} · مورد: <b>{l.supplier ?? "—"}</b> · استلام {d(l.received_at)} · أمر إنتاج #{l.order}{l.status === "recalled" ? " · ⛔ متسحب" : ""}</span>
-              <Link className="btn" href={`/trace?q=${encodeURIComponent(l.lot)}`}>تتبّع اللوط ده</Link>
+              <Link className="btn" href={`/trace?q=${encodeURIComponent(l.lot)}`}>تتبّع هذا اللوط</Link>
             </div>
           ))}
           <Link href={`/boxes?sn=${boxSn}`} className="muted">حركة العلبة نفسها ←</Link>
         </div>
       )}
-      {boxSn != null && !bl.length && !tr && <div className="card muted">العلبة دي مالهاش لوطات متسجّلة (أمرها اتعمل قبل التتبّع أو أول غرفة ماسجّلتش اللوط).</div>}
-      {q && boxSn == null && !tr && <div className="card muted">مفيش لوط بالرقم ده.</div>}
+      {boxSn != null && !bl.length && !tr && <div className="card muted">هذه العلبة ليس لها لوطات مسجّلة (أمرها أُنشئ قبل التتبّع أو أول غرفة لم تسجّل اللوط).</div>}
+      {q && boxSn == null && !tr && <div className="card muted">لا يوجد لوط بهذا الرقم.</div>}
 
       {tr && (
         <>
@@ -72,37 +72,37 @@ export default async function Trace({ searchParams }: { searchParams: Promise<{ 
             <div className="row" style={{ gap: 14 }}>
               <span>أوامر إنتاج: <b>{tr.orders.length}</b></span>
               <span>علب: <b>{tr.boxes.length}</b></span>
-              <span>في المخزون دلوقتي: <b>{tr.boxes.filter((b) => ["stock", "transit", "loaded"].includes(b.status)).length}</b></span>
-              <span>اتباعت: <b>{tr.sales.length}</b></span>
+              <span>في المخزون الآن: <b>{tr.boxes.filter((b) => ["stock", "transit", "loaded"].includes(b.status)).length}</b></span>
+              <span>تم بيعها: <b>{tr.sales.length}</b></span>
               <span>عملاء معروفين: <b>{custs.length}</b></span>
             </div>
             {tr.lot.status !== "recalled" && can(me, "stock.recall") && (
               <details>
-                <summary style={{ color: "var(--bad)", fontWeight: 800 }}>⛔ سحب اللوط ده</summary>
+                <summary style={{ color: "var(--bad)", fontWeight: 800 }}>⛔ سحب هذا اللوط</summary>
                 <form action={recall} className="row" style={{ marginTop: 8 }}>
                   <input type="hidden" name="q" value={tr.lot.code} />
                   <input name="reason" required placeholder="سبب السحب (مثلاً: نتيجة تحليل، شكوى عميل)" style={{ flex: 1 }} />
-                  <button className="btn pri" style={{ background: "var(--bad)" }}>اسحب — وقف بيع كل علبه</button>
+                  <button className="btn pri" style={{ background: "var(--bad)" }}>اسحب — أوقف بيع كل علبه</button>
                 </form>
-                <div className="muted" style={{ fontSize: 12.5, marginTop: 4 }}>كل علبة من اللوط ده في أي فرع أو تحويل هتتوقف عن البيع وتتشال من المخزون، وكل الفروع هتاخد رسالة.</div>
+                <div className="muted" style={{ fontSize: 12.5, marginTop: 4 }}>كل علبة من هذا اللوط في أي فرع أو تحويل سيتوقف بيعها وتُزال من المخزون، وستصل رسالة لكل الفروع.</div>
               </details>
             )}
           </div>
           <div className="card" style={{ overflowX: "auto" }}>
-            <h3 style={{ marginTop: 0 }}>أوامر الإنتاج اللي دخل فيها</h3>
+            <h3 style={{ marginTop: 0 }}>أوامر الإنتاج التي دخل فيها</h3>
             {tr.orders.map((o) => <div key={o.id}>#{o.no} · {o.item} · {o.qty}{o.used ? ` · استخدم ${o.used}` : ""} · {d(o.at)}</div>)}
-            {!tr.orders.length && <div className="muted">لسه مادخلش إنتاج.</div>}
+            {!tr.orders.length && <div className="muted">لم يدخل إنتاجاً بعد.</div>}
           </div>
           <div className="card" style={{ overflowX: "auto" }}>
             <h3 style={{ marginTop: 0 }}>العلب ({tr.boxes.length})</h3>
-            <table><thead><tr><th>العلبة</th><th>الصنف</th><th>الوزن</th><th>فين</th><th>حالتها</th></tr></thead>
+            <table><thead><tr><th>العلبة</th><th>الصنف</th><th>الوزن</th><th>أين</th><th>حالتها</th></tr></thead>
               <tbody>{tr.boxes.map((b) => <tr key={b.sn} style={{ color: b.status === "recalled" ? "var(--bad)" : undefined }}><td className="num"><Link href={`/boxes?sn=${b.sn}`}>#{b.sn}</Link></td><td>{b.item}</td><td className="num">{b.weight}</td><td>{b.loc}</td><td>{BS[b.status] ?? b.status}</td></tr>)}</tbody></table>
           </div>
           <div className="card" style={{ overflowX: "auto" }}>
-            <h3 style={{ marginTop: 0 }}>اتباعت لمين ({tr.sales.length})</h3>
-            <table><thead><tr><th>الفاتورة / الطلب</th><th>إمتى</th><th>الفرع</th><th>العلبة</th><th>العميل</th></tr></thead>
-              <tbody>{tr.sales.map((s, i) => <tr key={i}><td>{s.kind} <b>{s.ref}</b></td><td>{d(s.at)}</td><td>{s.branch}</td><td className="num">#{s.box}</td><td dir="auto">{s.customer || <span className="muted">عميل كاشير (مش معروف)</span>}</td></tr>)}</tbody></table>
-            <div className="muted" style={{ fontSize: 12.5 }}>عملاء الكاشير بيتعرفوا لو اشتروا آجل أو بالنقاط؛ طلبات الأونلاين والتطبيق كلها معروفة.</div>
+            <h3 style={{ marginTop: 0 }}>بيعت لمن ({tr.sales.length})</h3>
+            <table><thead><tr><th>الفاتورة / الطلب</th><th>متى</th><th>الفرع</th><th>العلبة</th><th>العميل</th></tr></thead>
+              <tbody>{tr.sales.map((s, i) => <tr key={i}><td>{s.kind} <b>{s.ref}</b></td><td>{d(s.at)}</td><td>{s.branch}</td><td className="num">#{s.box}</td><td dir="auto">{s.customer || <span className="muted">عميل كاشير (غير معروف)</span>}</td></tr>)}</tbody></table>
+            <div className="muted" style={{ fontSize: 12.5 }}>عملاء الكاشير يُعرفون إذا اشتروا آجل أو بالنقاط؛ طلبات الأونلاين والتطبيق كلها معروفة.</div>
           </div>
         </>
       )}

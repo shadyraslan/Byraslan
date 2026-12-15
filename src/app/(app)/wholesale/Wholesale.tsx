@@ -11,9 +11,9 @@ export type Order = { id: number; no: number; customer_id: number; deliver_on: s
   wholesale_lines: { item_id: number; qty: number; price: number }[] };
 type Line = { item: number; qty: string; price: string };
 
-const ST: Record<string, [string, string]> = { draft: ["مسودة", ""], confirmed: ["متأكدة — في خطة الإنتاج", "blue"], delivered: ["اتسلّمت", "good"], cancelled: ["اتلغت", "bad"] };
+const ST: Record<string, [string, string]> = { draft: ["مسودة", ""], confirmed: ["متأكدة — في خطة الإنتاج", "blue"], delivered: ["تم التسليم", "good"], cancelled: ["تم الإلغاء", "bad"] };
 const today = () => new Date(Date.now() + 2 * 3600e3).toISOString().slice(0, 10);
-const dd = (d: string) => { const t = today(); const df = Math.round((Date.parse(d) - Date.parse(t)) / 864e5); return df === 0 ? "النهارده" : df === 1 ? "بكره" : df === -1 ? "امبارح" : `${d.slice(8, 10)}/${d.slice(5, 7)}`; };
+const dd = (d: string) => { const t = today(); const df = Math.round((Date.parse(d) - Date.parse(t)) / 864e5); return df === 0 ? "اليوم" : df === 1 ? "بكره" : df === -1 ? "أمس" : `${d.slice(8, 10)}/${d.slice(5, 7)}`; };
 const n = (x: number) => new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(x);
 
 /** طلبيات الجملة: الطلبيات (الجاية / اتسلّمت) + طلبية جديدة + العملاء */
@@ -63,10 +63,10 @@ export default function Wholesale({ custs, orders, prods, have, edit }: { custs:
         {o.note && <div className="sub" style={{ marginTop: 6 }}>📝 {o.note}</div>}
         {edit && ["draft", "confirmed"].includes(o.status) && (
           <div className="row" style={{ marginTop: 10 }}>
-            {o.status === "confirmed" && <button className="b g sm" disabled={busy || !ok} title={ok ? "" : "الجاهز في المصنع مش مكفّي"} onClick={() => confirm(`تسلّم طلبية #${o.no}؟ العلب هتتسحب من مخازن المصنع`) && act("wh_order_deliver", { p_id: o.id }, "اتسلّمت ✓")}>🚚 سلّم</button>}
+            {o.status === "confirmed" && <button className="b g sm" disabled={busy || !ok} title={ok ? "" : "الجاهز في المصنع غير كافٍ"} onClick={() => confirm(`تسلّم طلبية #${o.no}؟ ستُسحب العلب من مخازن المصنع`) && act("wh_order_deliver", { p_id: o.id }, "تم التسليم ✓")}>🚚 سلّم</button>}
             <button className="b sm" onClick={() => { setEditing(o); setTab("new"); }}>✏️ عدّل</button>
-            <button className="b r sm" disabled={busy} onClick={() => confirm("تلغي الطلبية؟") && act("wh_order_cancel", { p_id: o.id }, "اتلغت")}>الغي</button>
-            {!ok && o.status === "confirmed" && <span className="sub">لسه الجاهز مش مكفّي — هي في خطة الإنتاج</span>}
+            <button className="b r sm" disabled={busy} onClick={() => confirm("تلغي الطلبية؟") && act("wh_order_cancel", { p_id: o.id }, "تم الإلغاء")}>الغي</button>
+            {!ok && o.status === "confirmed" && <span className="sub">الجاهز ما زال غير كافٍ — هي في خطة الإنتاج</span>}
           </div>
         )}
       </div>
@@ -76,21 +76,21 @@ export default function Wholesale({ custs, orders, prods, have, edit }: { custs:
   return (
     <div className="pm">
       <div className="hd">
-        <div><h1>طلبيات الجملة</h1><div className="sub">الطلبية المتأكدة بتدخل خطة الإنتاج قبل ميعادها، والتسليم بيسحب العلب من مخازن المصنع</div></div>
+        <div><h1>طلبيات الجملة</h1><div className="sub">الطلبية المؤكدة تدخل خطة الإنتاج قبل موعدها، والتسليم يسحب العلب من مخازن المصنع</div></div>
         {edit && <button className="b y" onClick={() => { setEditing(null); setTab("new"); }}>＋ طلبية</button>}
       </div>
       <div className="chips">
         <button className={`chip${tab === "open" ? " on" : ""}`} onClick={() => setTab("open")}>الجاية <span className="n">{open.length}</span></button>
         {edit && <button className={`chip${tab === "new" ? " on" : ""}`} onClick={() => setTab("new")}>{editing ? `تعديل #${editing.no}` : "طلبية جديدة"}</button>}
-        <button className={`chip${tab === "done" ? " on" : ""}`} onClick={() => setTab("done")}>اتسلّمت / اتلغت <span className="n">{done.length}</span></button>
+        <button className={`chip${tab === "done" ? " on" : ""}`} onClick={() => setTab("done")}>تم تسليمها / إلغاؤها <span className="n">{done.length}</span></button>
         <button className={`chip${tab === "custs" ? " on" : ""}`} onClick={() => setTab("custs")}>العملاء <span className="n">{custs.length}</span></button>
         <Link className="chip" href="/production/plan">🏭 خطة الإنتاج</Link>
       </div>
 
-      {tab === "open" && (open.length ? <div className="grid">{open.map(card)}</div> : <div className="box empty"><b>مفيش طلبيات جاية</b>{edit && <button className="b y" style={{ marginTop: 10 }} onClick={() => setTab("new")}>＋ طلبية جديدة</button>}</div>)}
-      {tab === "done" && (done.length ? <div className="grid">{done.map(card)}</div> : <div className="box empty">لسه مفيش.</div>)}
+      {tab === "open" && (open.length ? <div className="grid">{open.map(card)}</div> : <div className="box empty"><b>لا توجد طلبيات قادمة</b>{edit && <button className="b y" style={{ marginTop: 10 }} onClick={() => setTab("new")}>＋ طلبية جديدة</button>}</div>)}
+      {tab === "done" && (done.length ? <div className="grid">{done.map(card)}</div> : <div className="box empty">لا يوجد شيء بعد.</div>)}
       {tab === "new" && edit && <OrderForm key={editing?.id ?? "new"} o={editing} custs={custs.filter((c) => c.active)} prods={prods} have={have} busy={busy}
-        onSave={(args) => act("wh_order_save", args, editing ? "اتعدّلت" : "اتسجّلت الطلبية — ودخلت خطة الإنتاج", () => { setEditing(null); setTab("open"); })}
+        onSave={(args) => act("wh_order_save", args, editing ? "تم التعديل" : "تم تسجيل الطلبية — ودخلت خطة الإنتاج", () => { setEditing(null); setTab("open"); })}
         onNewCust={() => setTab("custs")} />}
       {tab === "custs" && <Custs custs={custs} edit={edit} busy={busy} save={(args, ok) => act("wh_customer_save", args, ok)} />}
       {toast && <div className={`toast${toast.err ? " err" : ""}`}>{toast.t}</div>}
@@ -136,7 +136,7 @@ function OrderForm({ o, custs, prods, have, busy, onSave, onNewCust }: { o: Orde
         })}
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="🔍 ضيف منتج — اكتب اسمه" style={{ marginTop: 8 }} />
         {L.length > 0 && <div className="people" style={{ marginTop: 6 }}>{L.map((p) => <div key={p.id} className="person" onClick={() => { setLines([...lines, { item: p.id, qty: "", price: "" }]); setQ(""); }}><b className="sp">{p.name}</b><span className="sub">{p.unit}</span></div>)}</div>}
-        {!prods.length && <div className="sub">مفيش منتجات مصنع متسجلة — ضيفها من «الوصفات» (قالب الإكسل) أو من الأصناف.</div>}
+        {!prods.length && <div className="sub">لا توجد منتجات مصنع مسجّلة — أضفها من «الوصفات» (قالب الإكسل) أو من الأصناف.</div>}
       </div>
       <div className="row" style={{ position: "sticky", bottom: 12, zIndex: 30 }}>
         <button className="b" disabled={busy} onClick={() => save("draft")}>حفظ مسودة</button>
@@ -157,7 +157,7 @@ function Custs({ custs, edit, busy, save }: { custs: Cust[]; edit: boolean; busy
             {!c.active && <span className="tag">موقوف</span>}
           </div>
         ))}
-        {!custs.length && <div className="empty">لسه مفيش عملاء جملة.</div>}
+        {!custs.length && <div className="empty">لا يوجد عملاء جملة بعد.</div>}
       </div>
       {edit && (
         <div className="box" style={{ display: "grid", gap: 8 }}>
@@ -170,7 +170,7 @@ function Custs({ custs, edit, busy, save }: { custs: Cust[]; edit: boolean; busy
           <input value={f.note} onChange={(e) => setF({ ...f, note: e.target.value })} placeholder="ملاحظة (طريقة الدفع، المسؤول…)" />
           {f.id && <label className="row"><input type="checkbox" checked={f.active} onChange={(e) => setF({ ...f, active: e.target.checked })} style={{ width: "auto", minHeight: 0 }} /> شغال</label>}
           <div className="row">
-            <button className="b y" disabled={busy} onClick={() => { save({ p_id: f.id, p_name: f.name, p_phone: f.phone, p_address: f.address, p_note: f.note, p_active: f.active }, f.id ? "اتحفظ" : "اتضاف العميل"); setF({ id: null, name: "", phone: "", address: "", note: "", active: true }); }}>حفظ</button>
+            <button className="b y" disabled={busy} onClick={() => { save({ p_id: f.id, p_name: f.name, p_phone: f.phone, p_address: f.address, p_note: f.note, p_active: f.active }, f.id ? "تم الحفظ" : "تمت إضافة العميل"); setF({ id: null, name: "", phone: "", address: "", note: "", active: true }); }}>حفظ</button>
             {f.id && <button className="b" onClick={() => setF({ id: null, name: "", phone: "", address: "", note: "", active: true })}>جديد</button>}
           </div>
         </div>

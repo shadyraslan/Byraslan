@@ -7,7 +7,7 @@ import Rules from "./Rules";
 
 type Rq = { id: number; loc: string; item_id: number; trip_at: string; qty: number; auto_qty: number | null; status: string; edit_note: string | null; note: string | null; loaded_qty: number | null; loaded_at: string | null; calc: { stock?: number; daily?: number; expected?: number; min?: number; boxes?: number; booked?: number } | null; items: { name: string; unit: string } | null; locations: { name: string } | null };
 type Cl = { loc: string; loc_name: string; item_id: number; name: string; unit: string; min: number; stock: number; daily: number; transit: number; on_truck: number; earlier: number; booked: number; dep: string; arrive: string; expected: number; trig: boolean; need: number; boxes: number | null };
-const ST: Record<string, [string, string]> = { open: ["مفتوح", "#0ea5e9"], approved: ["اتعتمد", "#16a34a"], locked: ["اتقفل — هيتحمّل", "#7c3aed"], loaded: ["اتحمّل", "#16a34a"], missed: ["فات ميعاده", "#dc2626"], cancelled: ["اتلغى", "#737373"] };
+const ST: Record<string, [string, string]> = { open: ["مفتوح", "#0ea5e9"], approved: ["تم الاعتماد", "#16a34a"], locked: ["تم الإغلاق — سيُحمَّل", "#7c3aed"], loaded: ["تم التحميل", "#16a34a"], missed: ["فات ميعاده", "#dc2626"], cancelled: ["ملغي", "#737373"] };
 const t = (s: string) => new Date(s).toLocaleString("ar-EG", { timeZone: "Africa/Cairo", weekday: "short", hour: "numeric", minute: "2-digit" });
 const r3 = (n: number) => Math.round(Number(n) * 1000) / 1000;
 
@@ -18,13 +18,13 @@ export default async function Replenish({ searchParams }: { searchParams: Promis
   if (!["stock.view", "prod.orders", "trips.load", "replenish.manage", "replenish.approve"].some((p) => canSee(me, p))) redirect("/dashboard");
   const sb = await supabaseServer();
   const tab = sp.t ?? "now";
-  const tabs: [string, string][] = [["now", "الطلبات دلوقتي"], ["calc", "الحسبة صنف صنف"], ["past", "اللي فات"], ["rules", "القواعد ومواعيد العربيات"]];
+  const tabs: [string, string][] = [["now", "الطلبات الحالية"], ["calc", "الحسبة صنف صنف"], ["past", "السابقة"], ["rules", "القواعد ومواعيد العربيات"]];
   const { data: cfgRow } = await sb.from("settings").select("value").eq("key", "replenish").maybeSingle();
   const cfg = (cfgRow?.value ?? {}) as { on?: boolean; mode?: string; avg_days?: number; cover_days?: number; safety_pct?: number; cutoff_min?: number; approve?: string };
   const head = (
     <>
       <div className="top"><h1>طلبات الفروع الأوتوماتيك</h1></div>
-      <div className="muted" style={{ marginTop: -6, marginBottom: 10 }}>كل ٥ دقايق السيستم بيحسب لكل فرع: الرصيد + اللي في الطريق − البيع المتوقع لحد ما العربية الجاية توصل − الحجوزات. لو أقل من الحد الأدنى بيعمل طلب لوحده على العربية الجاية، والطلب بيدخل خطة الإنتاج وقايمة تحميل العربية.{cfg.on === false && <b style={{ color: "var(--bad)" }}> — متوقف دلوقتي من القواعد.</b>}</div>
+      <div className="muted" style={{ marginTop: -6, marginBottom: 10 }}>كل ٥ دقائق يحسب النظام لكل فرع: الرصيد + ما في الطريق − البيع المتوقع حتى وصول العربية القادمة − الحجوزات. إذا كان أقل من الحد الأدنى يعمل طلباً تلقائياً على العربية القادمة، ويدخل الطلب خطة الإنتاج وقائمة تحميل العربية.{cfg.on === false && <b style={{ color: "var(--bad)" }}> — متوقف الآن من القواعد.</b>}</div>
       <div className="row" style={{ gap: 6, marginBottom: 10 }}>{tabs.map(([k, l]) => <Link key={k} href={`?t=${k}`} className={tab === k ? "btn pri" : "btn"} style={{ display: "inline-grid", placeItems: "center" }}>{l}</Link>)}</div>
     </>
   );
@@ -42,7 +42,7 @@ export default async function Replenish({ searchParams }: { searchParams: Promis
         {head}
         <div className="card" style={{ overflowX: "auto" }}>
           <table>
-            <thead><tr><th>الفرع</th><th>الصنف</th><th>الرصيد</th><th>بيع اليوم</th><th>في الطريق</th><th>حجوزات</th><th>العربية الجاية</th><th>المتوقع وقت الوصول</th><th>الحد الأدنى</th><th>هيطلب</th></tr></thead>
+            <thead><tr><th>الفرع</th><th>الصنف</th><th>الرصيد</th><th>بيع اليوم</th><th>في الطريق</th><th>حجوزات</th><th>العربية الجاية</th><th>المتوقع وقت الوصول</th><th>الحد الأدنى</th><th>سيطلب</th></tr></thead>
             <tbody>{C.map((c) => (
               <tr key={c.loc + c.item_id} style={c.need > 0 ? { background: "color-mix(in srgb, var(--y) 12%, transparent)" } : undefined}>
                 <td>{c.loc_name}</td><td><Link href={`/items/${c.item_id}`}><b>{c.name}</b></Link></td>
@@ -50,11 +50,11 @@ export default async function Replenish({ searchParams }: { searchParams: Promis
                 <td>{t(c.dep)}</td><td className="num" style={{ color: c.expected < c.min ? "var(--bad)" : undefined, fontWeight: 700 }}>{r3(c.expected)}</td><td className="num">{r3(c.min)}</td>
                 <td className="num"><b>{c.need > 0 ? `${r3(c.need)} ${c.unit}` : "—"}</b>{c.boxes ? <div className="muted">≈ {c.boxes} علبة</div> : null}</td>
               </tr>))}
-              {!C.length && <tr><td colSpan={10} className="muted">مفيش أصناف ليها حد أدنى في الفروع — حط الحد الأدنى من صفحة الصنف.</td></tr>}
+              {!C.length && <tr><td colSpan={10} className="muted">لا توجد أصناف لها حد أدنى في الفروع — ضع الحد الأدنى من صفحة الصنف.</td></tr>}
             </tbody>
           </table>
         </div>
-        <div className="muted" style={{ fontSize: 12.5 }}>بيع اليوم = متوسط آخر {cfg.avg_days ?? 14} يوم. الطلب = (الحد الأدنى + بيع {cfg.cover_days ?? 1} يوم − المتوقع) + {cfg.safety_pct ?? 0}% أمان. المنتجات بس (السوبر ماركت والخامات من المشتريات).</div>
+        <div className="muted" style={{ fontSize: 12.5 }}>بيع اليوم = متوسط آخر {cfg.avg_days ?? 14} يوماً. الطلب = (الحد الأدنى + بيع {cfg.cover_days ?? 1} يوم − المتوقع) + {cfg.safety_pct ?? 0}% أمان. المنتجات فقط (السوبر ماركت والخامات من المشتريات).</div>
       </>
     );
   }
@@ -72,10 +72,10 @@ export default async function Replenish({ searchParams }: { searchParams: Promis
         <div key={g} className="card">
           <h2>{g} <span className="pill num">{L.length} صنف</span></h2>
           <table>
-            <thead><tr><th>الصنف</th><th>المطلوب</th>{active ? <th>الحسبة</th> : <th>اتحمّل</th>}<th>الحالة</th>{active && <th></th>}</tr></thead>
+            <thead><tr><th>الصنف</th><th>المطلوب</th>{active ? <th>الحسبة</th> : <th>تم التحميل</th>}<th>الحالة</th>{active && <th></th>}</tr></thead>
             <tbody>{L.map((r) => (
               <tr key={r.id}>
-                <td><b>{r.items?.name}</b>{r.edit_note && <div className="muted" style={{ fontSize: 12 }}>✏️ اتعدّل (كان {r3(r.auto_qty ?? 0)}): {r.edit_note}</div>}{r.note && <div className="muted" style={{ fontSize: 12 }}>{r.note}</div>}</td>
+                <td><b>{r.items?.name}</b>{r.edit_note && <div className="muted" style={{ fontSize: 12 }}>✏️ تم التعديل (كان {r3(r.auto_qty ?? 0)}): {r.edit_note}</div>}{r.note && <div className="muted" style={{ fontSize: 12 }}>{r.note}</div>}</td>
                 <td className="num"><b>{r3(r.qty)} {r.items?.unit}</b>{r.calc?.boxes ? <div className="muted">≈ {r.calc.boxes} علبة</div> : null}</td>
                 {active ? <td className="muted" style={{ fontSize: 12 }}>رصيد {r3(r.calc?.stock ?? 0)} · بيع اليوم {r3(r.calc?.daily ?? 0)} · متوقع {r3(r.calc?.expected ?? 0)} · حد {r3(r.calc?.min ?? 0)}{r.calc?.booked ? ` · حجوزات ${r3(r.calc.booked)}` : ""}</td>
                   : <td className="num" style={{ color: r.status === "loaded" && Number(r.loaded_qty) < Number(r.qty) * 0.9 ? "var(--bad)" : undefined }}>{r.status === "loaded" ? `${r3(r.loaded_qty ?? 0)} ${r.items?.unit}` : "—"}</td>}
@@ -85,7 +85,7 @@ export default async function Replenish({ searchParams }: { searchParams: Promis
           </table>
         </div>
       ))}
-      {!R.length && <div className="card muted">{active ? "مفيش طلبات مفتوحة دلوقتي — كل الفروع مغطّية لحد العربية الجاية (أو لسه محدش حط حد أدنى)." : "مفيش حاجة في آخر أسبوعين."}</div>}
+      {!R.length && <div className="card muted">{active ? "لا توجد طلبات مفتوحة الآن — كل الفروع مغطّاة حتى العربية القادمة (أو لم يضع أحد حداً أدنى بعد)." : "لا يوجد شيء في آخر أسبوعين."}</div>}
     </>
   );
 }

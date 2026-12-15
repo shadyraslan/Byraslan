@@ -24,7 +24,7 @@ export function Presence() {
       const { data, error } = await sb.rpc("presence_confirm", { p_id: p.id, p_lat: l.coords.latitude, p_lng: l.coords.longitude, p_acc: l.coords.accuracy });
       if (error) throw error;
       const r = data as { ok: boolean };
-      setMsg({ ok: r.ok, t: r.ok ? "اتأكّد إنك موجود ✅" : "اتسجّل — بس مكانك بعيد عن موقع الشغل" });
+      setMsg({ ok: r.ok, t: r.ok ? "تم تأكيد تواجدك ✅" : "تم التسجيل — لكن مكانك بعيد عن موقع العمل" });
       setP(null);
     } catch (e) { setMsg({ ok: false, t: errMsg(e) }); }
     setBusy(false);
@@ -32,7 +32,7 @@ export function Presence() {
   const left = p ? Math.max(0, Math.round((new Date(p.due_at).getTime() - Date.now()) / 60000)) : 0;
   return (
     <Card style={{ borderWidth: 2, borderColor: p ? C.y : C.border }}>
-      {p && <><T b style={{ fontSize: 17 }}>📍 أكّد إنك موجود</T><T style={{ color: C.mid }}>فاضل حوالي {left} دقيقة</T><Btn y title="أنا موجود" busy={busy} onPress={go} /></>}
+      {p && <><T b style={{ fontSize: 17 }}>📍 أكّد إنك موجود</T><T style={{ color: C.mid }}>متبقٍ حوالي {left} دقيقة</T><Btn y title="أنا موجود" busy={busy} onPress={go} /></>}
       {msg && (msg.ok ? <Ok t={msg.t} /> : <Err t={msg.t} />)}
     </Card>
   );
@@ -52,7 +52,7 @@ export function Assets() {
         <View key={a.id} style={{ borderTopWidth: 1, borderColor: C.border, paddingTop: 8, gap: 4, opacity: a.returned_at ? 0.55 : 1 }}>
           <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
             <T b>{a.name}{a.serial ? ` (${a.serial})` : ""}</T>
-            <Badge kind={a.returned_at ? "ok" : a.acked_at ? "y" : "wait"} t={a.returned_at ? `رجعت ${day(a.returned_at)}` : a.acked_at ? "معاك" : "أكّد الاستلام"} />
+            <Badge kind={a.returned_at ? "ok" : a.acked_at ? "y" : "wait"} t={a.returned_at ? `رجعت ${day(a.returned_at)}` : a.acked_at ? "معك" : "أكّد الاستلام"} />
           </View>
           <T style={{ color: C.mid, fontSize: 13 }}>من {day(a.given_at)} · قيمتها {money(a.value)}{a.note ? ` · ${a.note}` : ""}</T>
           {!a.acked_at && !a.returned_at && <Btn title="استلمتها" onPress={async () => { await sb.rpc("asset_ack", { p_id: a.id }); load(); }} />}
@@ -79,17 +79,17 @@ export function MyDocs() {
     try {
       const r = await ImagePicker.launchCameraAsync({ quality: 0.5 });
       if (r.canceled) return;
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(exp)) throw new Error("اكتب تاريخ الانتهاء كده: 2027-05-30");
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(exp)) throw new Error("اكتب تاريخ الانتهاء هكذا: 2027-05-30");
       const path = `${me}/docs/${type}-${Date.now()}.jpg`;
       const bytes = await (await fetch(r.assets[0].uri)).arrayBuffer();
       const { error: ue } = await sb.storage.from("hr").upload(path, bytes, { contentType: "image/jpeg" });
       if (ue) throw ue;
       const { error } = await sb.rpc("staff_doc_save", { p_user: me, p_type: type, p_number: null, p_expires: exp, p_photo: path, p_note: "رفعها الموظف" });
       if (error) throw error;
-      setMsg({ ok: true, t: "اترفعت — شئون العاملين هتراجعها" }); setUp(null); setExp(""); load();
+      setMsg({ ok: true, t: "تم الرفع — ستراجعها شئون العاملين" }); setUp(null); setExp(""); load();
     } catch (e) { setMsg({ ok: false, t: errMsg(e) }); }
   };
-  const ST: Record<string, ["ok" | "wait" | "bad", string]> = { ok: ["ok", "سارية"], soon: ["wait", "قرّبت تخلص"], expired: ["bad", "خلصت"], missing: ["bad", "مش موجودة"] };
+  const ST: Record<string, ["ok" | "wait" | "bad", string]> = { ok: ["ok", "سارية"], soon: ["wait", "قرّبت تخلص"], expired: ["bad", "منتهية"], missing: ["bad", "غير موجودة"] };
   return (
     <Card>
       <T b>مستنداتي</T>
@@ -98,7 +98,7 @@ export function MyDocs() {
           <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
             <T b>{d.type_name}</T><Badge kind={ST[d.state][0]} t={ST[d.state][1]} />
           </View>
-          {d.expires && <T style={{ color: C.mid, fontSize: 13 }}>بتخلص {day(d.expires)}{d.block && d.state !== "ok" ? " — لو خلصت مش هتقدر تسجّل حضور" : ""}</T>}
+          {d.expires && <T style={{ color: C.mid, fontSize: 13 }}>تنتهي {day(d.expires)}{d.block && d.state !== "ok" ? " — إذا انتهت لن تتمكن من تسجيل الحضور" : ""}</T>}
           {d.state !== "ok" && (up === d.type
             ? <View style={{ gap: 6 }}><Input value={exp} onChangeText={setExp} placeholder="تاريخ انتهاء الجديدة 2027-05-30" keyboardType="numbers-and-punctuation" /><Btn y title="صوّر الجديدة وابعت" onPress={() => send(d.type)} /></View>
             : <Btn title="رفع الجديدة" onPress={() => { setUp(d.type); setMsg(null); }} />)}

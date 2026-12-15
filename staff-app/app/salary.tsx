@@ -34,23 +34,23 @@ export default function Salary() {
           <Card>
             <T b>أرصدتي</T>
             <View style={{ flexDirection: "row", gap: 10 }}>
-              {[["باقي من السنوية", `${annualLeft} يوم`], ["العارضة", `${used("casual")} من ${bal.casual_total}`], ["مرضي السنة دي", `${used("sick")} يوم`]].map(([k, v]) => (
+              {[["باقي من السنوية", `${annualLeft} يوم`], ["العارضة", `${used("casual")} من ${bal.casual_total}`], ["مرضي هذا العام", `${used("sick")} يوم`]].map(([k, v]) => (
                 <View key={k} style={{ flex: 1, backgroundColor: C.off, borderRadius: 12, padding: 10 }}><T style={{ color: C.mid, fontSize: 12 }}>{k}</T><T b style={{ fontSize: 17 }}>{v}</T></View>
               ))}
             </View>
             {bal.advances.map((a) => (
               <View key={a.id} style={{ backgroundColor: C.ySoft, borderRadius: 12, padding: 10 }}>
-                <T b>سلفة {money(a.amount)} — اتسدّد {money(a.paid)}</T>
+                <T b>سلفة {money(a.amount)} — تم سداد {money(a.paid)}</T>
                 <T style={{ color: C.mid, fontSize: 13 }}>القسط {money(a.monthly)}{a.next ? ` · الجاي مع مرتب ${a.next.slice(0, 7)}` : ""}</T>
               </View>
             ))}
             {!!bal.purchases && Number(bal.purchases.total) > 0 && (
               <View style={{ backgroundColor: C.off, borderRadius: 12, padding: 10 }}>
                 <T b>مشتريات آجل: {money(bal.purchases.total)} <T style={{ color: C.mid, fontSize: 12.5 }}>(الحد {money(bal.purchases.limit)})</T></T>
-                <T style={{ color: C.mid, fontSize: 12.5 }}>هتتخصم من المرتب الجاي · {bal.purchases.list.map((x) => `#${x.no} ${money(x.amount)}`).join(" · ")}</T>
+                <T style={{ color: C.mid, fontSize: 12.5 }}>ستُخصم من المرتب القادم · {bal.purchases.list.map((x) => `#${x.no} ${money(x.amount)}`).join(" · ")}</T>
               </View>
             )}
-            {Number(bal.custody) !== 0 && <T style={{ color: C.mid }} onPress={() => router.push("/custody")}>العهدة اللي معاك: <T b>{money(bal.custody)}</T> ←</T>}
+            {Number(bal.custody) !== 0 && <T style={{ color: C.mid }} onPress={() => router.push("/custody")}>العهدة التي معك: <T b>{money(bal.custody)}</T> ←</T>}
           </Card>
         )}
         <T b>الشهور</T>
@@ -60,7 +60,7 @@ export default function Salary() {
               <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
                 <T b style={{ fontSize: 17 }}>{s.name}</T>
                 <View style={{ flexDirection: "row", gap: 6, alignItems: "center" }}>
-                  {s.disputes > 0 && <Badge kind="wait" t="اعتراض مستني" />}
+                  {s.disputes > 0 && <Badge kind="wait" t="اعتراض في الانتظار" />}
                   {!s.received && <Badge kind="y" t="جديد" />}
                   <Ionicons name="chevron-back" size={18} color={C.mid} />
                 </View>
@@ -71,7 +71,7 @@ export default function Salary() {
             </Card>
           </Pressable>
         ))}
-        {list && !list.length && <T style={{ color: C.mid }}>لسه مفيش مرتبات معتمدة. أول ما مرتب الشهر يتعتمد هيوصلك إشعار.</T>}
+        {list && !list.length && <T style={{ color: C.mid }}>لا توجد مرتبات معتمدة بعد. بمجرد اعتماد مرتب الشهر سيصلك إشعار.</T>}
       </ScrollView>
     </View>
   );

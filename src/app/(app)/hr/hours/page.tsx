@@ -27,19 +27,19 @@ export default async function Hours({ searchParams }: { searchParams: Promise<{ 
       <Tabs cur="/hr/hours" />
       <div className="card row" style={{ alignItems: "center" }}>
         <Link className="btn" href={`/hr/hours?m=${prev.toISOString().slice(0, 7)}`}>→</Link><b className="num">{m}</b><Link className="btn" href={`/hr/hours?m=${next.toISOString().slice(0, 7)}`}>←</Link>
-        <span className="muted">المطلوب لحد النهارده مقابل اللي اتشتغل فعلاً، واللي فاضل في الشهر — بنفس قواعد المرتب (الورديات، الإجازات، الأذون، الإجازات الرسمية).</span>
+        <span className="muted">المطلوب حتى اليوم مقابل ما تم العمل فعلاً، والمتبقي في الشهر — بنفس قواعد المرتب (الورديات، الإجازات، الأذون، الإجازات الرسمية).</span>
       </div>
       {error && <div className="badmsg">{error.message}</div>}
       <div className="kpis">
-        <div className="kpi"><span>اتشتغل (ساعة)</span><b className="num">{Math.round(tot.w)}</b></div>
-        <div className="kpi"><span>المطلوب لحد النهارده</span><b className="num">{Math.round(tot.d)}</b></div>
+        <div className="kpi"><span>ساعات العمل الفعلية</span><b className="num">{Math.round(tot.w)}</b></div>
+        <div className="kpi"><span>المطلوب حتى اليوم</span><b className="num">{Math.round(tot.d)}</b></div>
         <div className="kpi"><span>ناقص</span><b className="num" style={{ color: "var(--bad)" }}>{Math.round(tot.s)}</b></div>
         <div className="kpi"><span>إضافي</span><b className="num">{Math.round(tot.o)}</b></div>
         <div className="kpi"><span>أيام غياب</span><b className="num">{tot.ab}</b></div>
       </div>
       <div className="card" style={{ overflowX: "auto" }}>
         <table>
-          <thead><tr><th>الموظف</th><th>النهارده</th><th>أيام حضور</th><th>غياب</th><th>ساعات اتشتغلت</th><th>المطلوب لحد النهارده</th><th>ناقص</th><th>إضافي</th><th>تأخير</th><th>بدري</th><th>إجازات</th><th>أذون</th><th>فاضل في الشهر</th></tr></thead>
+          <thead><tr><th>الموظف</th><th>اليوم</th><th>أيام حضور</th><th>غياب</th><th>ساعات العمل</th><th>المطلوب حتى اليوم</th><th>ناقص</th><th>إضافي</th><th>تأخير</th><th>بدري</th><th>إجازات</th><th>أذون</th><th>المتبقي في الشهر</th></tr></thead>
           <tbody>{T.map((r) => (
             <tr key={r.id}>
               <td><b>{r.name}</b><div className="muted" style={{ fontSize: 12 }}>{[r.job, r.loc].filter(Boolean).join(" · ")}</div></td>
@@ -53,12 +53,12 @@ export default async function Hours({ searchParams }: { searchParams: Promise<{ 
               <td className="num">{r.sum.late ? `${r.sum.late} (${r.sum.late_min}د)` : "—"}</td>
               <td className="num">{r.sum.early ? `${r.sum.early} (${r.sum.early_min}د)` : "—"}</td>
               <td className="num">{r.sum.leave_days + r.sum.gift || "—"}</td>
-              <td className="num">{r.sum.permits || "—"}{r.pending.length ? <span style={{ color: "var(--bad)" }}> ({r.pending.length} مستني)</span> : null}</td>
+              <td className="num">{r.sum.permits || "—"}{r.pending.length ? <span style={{ color: "var(--bad)" }}> ({r.pending.length} في الانتظار)</span> : null}</td>
               <td className="num">{r.sum.left_days} يوم · {r.sum.left_hours} س</td>
             </tr>
           ))}</tbody>
         </table>
-        {!T.length && <div className="muted">مفيش موظفين تحت إدارتك.</div>}
+        {!T.length && <div className="muted">لا يوجد موظفون تحت إدارتك.</div>}
       </div>
     </>
   );

@@ -7,6 +7,6 @@ export default function Copy({ url, label = "انسخ لينك التنزيل" }
       const full = new URL(url, location.href).toString();
       try { await navigator.clipboard.writeText(full); } catch { prompt("انسخ اللينك:", full); }
       setOk(true); setTimeout(() => setOk(false), 1500);
-    }}>{ok ? "اتنسخ ✓" : label}</button>
+    }}>{ok ? "تم النسخ ✓" : label}</button>
   );
 }

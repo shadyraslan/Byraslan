@@ -63,7 +63,7 @@ export default function Cats() {
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ padding: 18, paddingBottom: 120 + ins.bottom, gap: 16 }}>
         {!district?.branch && <T style={{ color: C.mid }}>اختار منطقتك الأول من «التوصيل إلى»</T>}
         {loading && <Loading />}
-        {!loading && !!district?.branch && !all.length && <T style={{ color: C.mid, textAlign: "center", marginTop: 30 }}>مفيش أقسام دلوقتي — اسحب لتحت أو جرّب تاني بعد شوية</T>}
+        {!loading && !!district?.branch && !all.length && <T style={{ color: C.mid, textAlign: "center", marginTop: 30 }}>لا توجد أقسام الآن — اسحب للأسفل أو حاول مرة أخرى بعد قليل</T>}
         {/* ٣ أقسام في الصف زي بيت الجملة: صورة مربعة صغيرة والاسم تحتها، فالعميل بيشوف أقسام كتير مرة واحدة */}
         <View style={{ flexDirection: "row", flexWrap: "wrap", columnGap: "3.5%", rowGap: 16 }}>
           {!q && !!all.length && (
@@ -81,7 +81,7 @@ export default function Cats() {
           ))}
         </View>
         {!!hits.length && <View style={{ gap: 10 }}><T w="x">المنتجات ({hits.length})</T><Grid items={hits.slice(0, 60)} /></View>}
-        {!!ws.length && !hits.length && !fams.length && !loading && <T style={{ color: C.mid, textAlign: "center", marginTop: 30 }}>مفيش نتايج لـ "{q}"</T>}
+        {!!ws.length && !hits.length && !fams.length && !loading && <T style={{ color: C.mid, textAlign: "center", marginTop: 30 }}>لا توجد نتائج لـ "{q}"</T>}
       </ScrollView>
     </View>
   );

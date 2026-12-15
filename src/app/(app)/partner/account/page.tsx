@@ -6,7 +6,7 @@ import { partnerEntry } from "../actions";
 
 type St = { opening: number; closing: number; lines: { day: string; kind: string; amount: number; method: string | null; ref: string | null; note: string | null; bal: number }[] };
 type Rc = { day: string; orders: number; receipts: number; system: number; diff: number };
-const K: Record<string, string> = { take: "أصناف اتاخدت منه", sale: "بضاعة اتباعتله", settle: "تسوية", adjust: "تعديل" };
+const K: Record<string, string> = { take: "أصناف أُخذت منه", sale: "بضاعة بيعت له", settle: "تسوية", adjust: "تعديل" };
 const M: Record<string, string> = { offset: "مقاصة ببضاعة", cash: "نقدي", transfer: "تحويل بنكي", instapay: "إنستاباي", carry: "ترحيل" };
 
 /** الحساب الجاري مع الشريك: له وعليه والرصيد، والتسويات، ومطابقة إيصالات المحضّرين */
@@ -47,15 +47,15 @@ export default async function Account({ searchParams }: { searchParams: Promise<
             <thead><tr><th>اليوم</th><th>البيان</th><th>له</th><th>عليه</th><th>الرصيد</th></tr></thead>
             <tbody>{S.lines.map((l, i) => <tr key={i}><td>{l.day}</td><td>{K[l.kind]}{l.method ? ` — ${M[l.method] ?? l.method}` : ""}{l.ref ? ` · ${l.ref}` : ""}{l.note && <div className="muted" style={{ fontSize: 12 }}>{l.note}</div>}</td>
               <td className="num">{l.amount > 0 ? money(l.amount) : ""}</td><td className="num">{l.amount < 0 ? money(-l.amount) : ""}</td><td className="num">{bal(Number(l.bal))}</td></tr>)}
-            {!S.lines.length && <tr><td colSpan={5} className="muted">مفيش حركات في الفترة دي</td></tr>}</tbody>
+            {!S.lines.length && <tr><td colSpan={5} className="muted">لا توجد حركات في هذه الفترة</td></tr>}</tbody>
           </table>
-          <div className="note">"له" = أصناف اتاخدت منه بسعره بعد الخصم (بتتسجّل لوحدها لما الطلب يتسلّم). "عليه" = بضاعة باي رسلان اتباعتله والتسويات.</div>
+          <div className="note">"له" = أصناف أُخذت منه بسعره بعد الخصم (تُسجَّل تلقائياً عند تسليم الطلب). "عليه" = بضاعة باي رسلان المباعة له والتسويات.</div>
         </div>
       )}
       {can(me, "partner.settle") && pid > 0 && (
         <form action={partnerEntry} className="card row" style={{ alignItems: "end" }}>
           <input type="hidden" name="partner" value={pid} />
-          <label className="fld">النوع<select name="kind"><option value="settle">تسوية / دفعة</option><option value="sale">بضاعة اتباعتله</option><option value="adjust">تعديل (+ له / − عليه)</option></select></label>
+          <label className="fld">النوع<select name="kind"><option value="settle">تسوية / دفعة</option><option value="sale">بضاعة بيعت له</option><option value="adjust">تعديل (+ له / − عليه)</option></select></label>
           <label className="fld">المبلغ<input name="amount" required inputMode="decimal" dir="ltr" style={{ width: 110 }} /></label>
           <label className="fld">الطريقة<select name="method" defaultValue="cash">{Object.entries(M).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
           <label className="fld" style={{ flex: 1 }}>ملاحظة<input name="note" /></label>
@@ -67,7 +67,7 @@ export default async function Account({ searchParams }: { searchParams: Promise<
           <h2 style={{ marginTop: 0 }}>مطابقة المحضّرين — {LN.get(r.loc) ?? r.loc}</h2>
           <table><thead><tr><th>اليوم</th><th>طلبات</th><th>إيصالات الشريك</th><th>سحبنا في السيستم</th><th>الفرق</th></tr></thead>
             <tbody>{r.rows.map((x) => <tr key={x.day}><td>{x.day}</td><td className="num">{x.orders}</td><td className="num">{money(x.receipts)}</td><td className="num">{money(x.system)}</td><td className="num" style={{ color: Math.abs(Number(x.diff)) > 1 ? "var(--bad)" : undefined }}>{money(x.diff)}</td></tr>)}
-            {!r.rows.length && <tr><td colSpan={5} className="muted">مفيش تحضيرات</td></tr>}</tbody></table>
+            {!r.rows.length && <tr><td colSpan={5} className="muted">لا توجد تحضيرات</td></tr>}</tbody></table>
         </div>
       ))}
     </>

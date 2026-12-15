@@ -20,7 +20,7 @@ export default async function ReceiptPage({ params, searchParams }: { params: Pr
         <div>المورد: <b>{R.suppliers?.name}</b> · أمر التوريد PO-{R.purchase_orders?.no} · الفاتورة {R.invoice_no ?? "—"} · <b>{R.result}</b></div>
         {R.flags.map((f, i) => <div key={i} style={{ color: "var(--bad)" }}>• {f}</div>)}
         <table style={{ marginTop: 8 }}>
-          <thead><tr><th>الصنف</th><th>اتوزن</th><th>مرفوض</th><th>مقبول</th><th>السعر</th><th>الحرارة</th><th>الصلاحية</th><th>اللوت</th></tr></thead>
+          <thead><tr><th>الصنف</th><th>تم الوزن</th><th>مرفوض</th><th>مقبول</th><th>السعر</th><th>الحرارة</th><th>الصلاحية</th><th>اللوت</th></tr></thead>
           <tbody>{L.map((l) => <tr key={l.line}><td>{l.items?.name} {l.spec_version ? <span className="muted">v{l.spec_version}</span> : null}</td><td className="num">{l.weighed}</td><td className="num">{l.rejected}</td><td className="num">{l.accepted}</td><td className="num">{l.price}</td><td className="num">{l.temp ?? "—"}</td><td className="num">{l.expires ?? "—"}</td><td className="num" dir="ltr">{l.lot_code ?? "—"}</td></tr>)}</tbody>
         </table>
       </div>

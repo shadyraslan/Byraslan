@@ -19,7 +19,7 @@ export default function Rules({ cfg, lines, canEdit }: { cfg: Cfg; lines: Ln[]; 
       p_lines: L.map((l) => ({ loc: l.loc, departs: l.d.split(/[،,\s]+/).map((x) => x.trim()).filter(Boolean).map((x) => (x.length === 4 ? "0" + x : x)), travel_min: Number(l.t) || 0, active: l.active })),
     });
     if (error) return setMsg({ ok: false, t: error.message.replace(/^.*?ERROR:\s*/, "") });
-    setMsg({ ok: true, t: "اتحفظ — الحسبة الجاية خلال ٥ دقايق" }); router.refresh();
+    setMsg({ ok: true, t: "تم الحفظ — الحساب القادم خلال ٥ دقائق" }); router.refresh();
   };
   return (
     <>
@@ -27,14 +27,14 @@ export default function Rules({ cfg, lines, canEdit }: { cfg: Cfg; lines: Ln[]; 
         <h2 style={{ margin: 0 }}>القواعد</h2>
         <label className="row" style={{ gap: 6 }}><input type="checkbox" checked={c.on} onChange={(e) => setC({ ...c, on: e.target.checked })} disabled={!canEdit} /> الطلبات الأوتوماتيك شغالة</label>
         <div className="row">
-          <label className="fld">إمتى يطلب<select value={c.mode} onChange={(e) => setC({ ...c, mode: e.target.value })} disabled={!canEdit}><option value="forecast">لو المتوقع وقت وصول العربية أقل من الحد الأدنى</option><option value="min">لما الرصيد دلوقتي يقل عن الحد الأدنى</option></select></label>
+          <label className="fld">متى يطلب<select value={c.mode} onChange={(e) => setC({ ...c, mode: e.target.value })} disabled={!canEdit}><option value="forecast">لو المتوقع وقت وصول العربية أقل من الحد الأدنى</option><option value="min">عندما يقل الرصيد الحالي عن الحد الأدنى</option></select></label>
           <label className="fld">متوسط البيع من آخر (يوم)<input value={c.avg_days} onChange={(e) => setC({ ...c, avg_days: e.target.value })} inputMode="numeric" style={{ width: 80 }} disabled={!canEdit} /></label>
-          <label className="fld">يطلب بيع كام يوم زيادة<input value={c.cover_days} onChange={(e) => setC({ ...c, cover_days: e.target.value })} inputMode="decimal" style={{ width: 80 }} disabled={!canEdit} /></label>
+          <label className="fld">يطلب بيع كم يوم إضافي<input value={c.cover_days} onChange={(e) => setC({ ...c, cover_days: e.target.value })} inputMode="decimal" style={{ width: 80 }} disabled={!canEdit} /></label>
           <label className="fld">زيادة أمان %<input value={c.safety_pct} onChange={(e) => setC({ ...c, safety_pct: e.target.value })} inputMode="decimal" style={{ width: 80 }} disabled={!canEdit} /></label>
           <label className="fld">يتقفل قبل العربية بـ (دقيقة)<input value={c.cutoff_min} onChange={(e) => setC({ ...c, cutoff_min: e.target.value })} inputMode="numeric" style={{ width: 80 }} disabled={!canEdit} /></label>
           <label className="fld">الاعتماد<select value={c.approve} onChange={(e) => setC({ ...c, approve: e.target.value })} disabled={!canEdit}><option value="none">من غير اعتماد</option><option value="branch">مسؤول الفرع يعتمد</option><option value="factory">المصنع يعتمد</option></select></label>
         </div>
-        <div className="muted" style={{ fontSize: 12.5 }}>لو الاعتماد مطلوب: اللي معاه صلاحية «اعتماد طلبات الفروع» بيعتمد، والطلب اللي اتغيّر بعد الاعتماد بيرجع يستنى اعتماد تاني. الطلب اللي ماتعتمدش مش بيتقفل.</div>
+        <div className="muted" style={{ fontSize: 12.5 }}>إذا كان الاعتماد مطلوباً: من لديه صلاحية «اعتماد طلبات الفروع» يعتمد، والطلب الذي يتغيّر بعد الاعتماد يعود لانتظار اعتماد جديد. الطلب غير المعتمد لا يُغلق.</div>
       </div>
       <div className="card" style={{ display: "grid", gap: 8 }}>
         <h2 style={{ margin: 0 }}>مواعيد العربيات لكل فرع</h2>

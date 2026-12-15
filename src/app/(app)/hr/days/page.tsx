@@ -36,7 +36,7 @@ export default async function Days({ searchParams }: { searchParams: Promise<{ o
             <label className="fld">الاسم / السبب<input name="name" placeholder="صيانة المصنع، عيد الفطر…" required /></label>
             <label className="fld">من<input type="date" name="day" required /></label>
             <label className="fld">لحد (اختياري)<input type="date" name="to" /></label>
-            <label className="fld">بديل الإجازة الرسمية بتاعة<select name="for_day"><option value="">— للبديل بس —</option>{holidays.map((h) => <option key={h.id} value={h.day}>{h.day} {h.name}</option>)}</select></label>
+            <label className="fld">بديل الإجازة الرسمية الخاصة بـ<select name="for_day"><option value="">— للبديل فقط —</option>{holidays.map((h) => <option key={h.id} value={h.day}>{h.day} {h.name}</option>)}</select></label>
           </div>
           <div style={{ marginTop: 10 }}>
             <b>لمين؟</b>
@@ -45,7 +45,7 @@ export default async function Days({ searchParams }: { searchParams: Promise<{ o
               <label className="row" style={{ gap: 6 }}><input type="radio" name="scope" value="loc" /> مواقع / أقسام</label>
               <label className="row" style={{ gap: 6 }}><input type="radio" name="scope" value="users" /> أفراد</label>
             </div>
-            <details><summary>اختار المواقع والأقسام (الموقع بيشمل الأقسام اللي تحته)</summary>
+            <details><summary>اختر المواقع والأقسام (الموقع يشمل الأقسام التابعة له)</summary>
               <div className="row" style={{ gap: 10, marginTop: 6 }}>{(locs ?? []).map((l) => <label key={l.id} className="row" style={{ gap: 4 }}><input type="checkbox" name="locs" value={l.id} />{l.parent ? "↳ " : ""}{l.name}</label>)}</div>
             </details>
             <details><summary>اختار الأفراد</summary>
@@ -54,8 +54,8 @@ export default async function Days({ searchParams }: { searchParams: Promise<{ o
           </div>
           <button className="btn pri" style={{ marginTop: 10 }}>سجّل</button>
           <div className="muted" style={{ marginTop: 6 }}>
-            الهدية بتتدفع ومش من الرصيد · "من الرصيد" بتتخصم من السنوية · البديل: اليوم ده إجازة مدفوعة واللي اشتغل الإجازة الرسمية دي مايتصرفلوش يوم زيادة.
-            الأعياد الإسلامية وشم النسيم ضيفها هنا لما تتعلن.
+            الهدية مدفوعة وليست من الرصيد · "من الرصيد" تُخصم من السنوية · البديل: هذا اليوم إجازة مدفوعة ومن عمل في الإجازة الرسمية لا يُصرف له يوم إضافي.
+            الأعياد الإسلامية وشم النسيم أضفها هنا عند الإعلان عنها.
           </div>
         </form>
       )}

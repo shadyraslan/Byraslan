@@ -34,14 +34,14 @@ export default async function Hr() {
   const canDecide = can(me, "hr.attendance");
   return (
     <>
-      <div className="top"><h1>الحضور النهارده</h1></div>
+      <div className="top"><h1>الحضور اليوم</h1></div>
       <Tabs cur="/hr" />
-      {noGeo > 0 && <div className="card" style={{ borderColor: "var(--bad)" }}>فيه {noGeo} موقع لسه مالوش إحداثيات — الحضور فيه هيستنى موافقة. حدّدها من <a href="/locations"><b>أماكن الحضور</b></a>.</div>}
+      {noGeo > 0 && <div className="card" style={{ borderColor: "var(--bad)" }}>فيه {noGeo} موقع ليس له إحداثيات بعد — الحضور فيه سينتظر الموافقة. حدّدها من <a href="/locations"><b>أماكن الحضور</b></a>.</div>}
       <div className="kpis">
-        <div className="kpi"><span>حاضر دلوقتي</span><b className="num">{present}</b></div>
-        <div className="kpi"><span>سجّل النهارده</span><b className="num">{rows.filter((r) => r.first).length}</b></div>
-        <div className="kpi"><span>لسه ماسجّلش</span><b className="num">{rows.filter((r) => !r.first).length}</b></div>
-        <div className="kpi"><span>مستني موافقة</span><b className="num" style={{ color: (pend ?? []).length ? "var(--bad)" : undefined }}>{(pend ?? []).length}</b></div>
+        <div className="kpi"><span>حاضر الآن</span><b className="num">{present}</b></div>
+        <div className="kpi"><span>سجّل اليوم</span><b className="num">{rows.filter((r) => r.first).length}</b></div>
+        <div className="kpi"><span>لم يسجّل بعد</span><b className="num">{rows.filter((r) => !r.first).length}</b></div>
+        <div className="kpi"><span>في انتظار الموافقة</span><b className="num" style={{ color: (pend ?? []).length ? "var(--bad)" : undefined }}>{(pend ?? []).length}</b></div>
       </div>
       {!!(pend ?? []).length && (
         <div className="card">
@@ -67,14 +67,14 @@ export default async function Hr() {
       )}
       <div className="card" style={{ overflowX: "auto" }}>
         <table>
-          <thead><tr><th>الموظف</th><th>مكانه</th><th>أول حضور</th><th>آخر تسجيل</th><th>فين</th><th></th></tr></thead>
+          <thead><tr><th>الموظف</th><th>مكانه</th><th>أول حضور</th><th>آخر تسجيل</th><th>أين</th><th></th></tr></thead>
           <tbody>
             {rows.map(({ p, first, last, in: isIn }) => (
               <tr key={p.id}>
                 <td><b>{p.name}</b> <span className="muted" style={{ fontSize: 12 }}>{p.job}</span></td>
                 <td>{LN.get(p.home_loc as string) ?? "—"}</td>
                 <td className="num">{first ? t(first.at) : <span className="muted">—</span>}</td>
-                <td>{last ? <span style={{ color: isIn ? "var(--good)" : undefined }}>{isIn ? "🟢 حاضر" : "🔴 انصرف"} <span className="num">{t(last.at)}</span>{last.status === "pending" ? " · مستني" : ""}</span> : "—"}</td>
+                <td>{last ? <span style={{ color: isIn ? "var(--good)" : undefined }}>{isIn ? "🟢 حاضر" : "🔴 انصرف"} <span className="num">{t(last.at)}</span>{last.status === "pending" ? " · في الانتظار" : ""}</span> : "—"}</td>
                 <td>{last?.location_id ? `${LN.get(last.location_id)}${last.distance_m != null ? ` · ${last.distance_m}م` : ""}` : "—"}</td>
                 <td>{canDecide && <form action={resetDevice}><input type="hidden" name="user" value={p.id} /><button className="btn" style={{ height: 30, fontSize: 12 }} title="الموظف غيّر موبايله: أول تسجيل جاي يتسجّل كموبايله الجديد">موبايل جديد</button></form>}</td>
               </tr>

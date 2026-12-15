@@ -37,22 +37,22 @@ export default function ComplaintForm({ action, locs, init }: {
             <SuggestInput name="phone" kind="customer" onType={(v) => { setPhone(v); }} defaultValue={init.phone ?? ""} inputMode="tel" dir="ltr" submit={false}
               placeholder="اكتب الرقم أو الاسم" onPick={(s) => { setPhone(s.value); if (s.label && !/^\d+$/.test(s.label)) setName(s.label); }} />
           </label>
-          <label className="fld">اسمه<input name="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="بيتجاب من الرقم" /></label>
+          <label className="fld">اسمه<input name="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="يُجلب من الرقم" /></label>
           <label className="fld">جت منين<select name="source" defaultValue={init.src ?? "phone"}>{SRC.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
         </div>
         <div className="row">
           <label className="fld">رقم الطلب (لو فيه)
             {cust?.orders?.length
               ? <select name="order" value={order} onChange={(e) => setOrder(e.target.value)} style={{ minWidth: 220 }}>
-                  <option value="">— مش على طلب —</option>
+                  <option value="">— ليس على طلب —</option>
                   {cust.orders.map((o) => <option key={o.no} value={o.no}>#{o.no} · {Math.round(o.total)} ج · {new Date(o.at).toLocaleDateString("ar-EG", { day: "numeric", month: "short" })}</option>)}
                 </select>
               : <input name="order" value={order} onChange={(e) => setOrder(e.target.value)} inputMode="numeric" dir="ltr" style={{ width: 110 }} />}
           </label>
           <label className="fld">الفرع<select name="loc"><option value="">من الطلب</option>{locs.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
         </div>
-        {phone && cust && !cust.found && <div className="muted" style={{ fontSize: 12.5 }}>الرقم ده مش متسجّل كعميل — هتتسجّل الشكوى بالرقم والاسم اللي كتبته.</div>}
-        <label className="fld">الشكوى عن إيه<input name="reason" required placeholder="مثلاً: الوزن ناقص، التوصيل اتأخر، المنتج مش طازة" /></label>
+        {phone && cust && !cust.found && <div className="muted" style={{ fontSize: 12.5 }}>هذا الرقم غير مسجّل كعميل — ستُسجَّل الشكوى بالرقم والاسم الذي كتبته.</div>}
+        <label className="fld">موضوع الشكوى<input name="reason" required placeholder="مثلاً: الوزن ناقص، التوصيل تأخر، المنتج ليس طازجاً" /></label>
         <label className="fld">التفاصيل والملاحظات<textarea name="details" rows={2} /></label>
         <button className="btn pri" style={{ justifySelf: "start" }}>سجّل</button>
       </form>

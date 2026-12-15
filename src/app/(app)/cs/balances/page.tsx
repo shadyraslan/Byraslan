@@ -57,7 +57,7 @@ export default async function Balances({ searchParams }: { searchParams: Promise
               <div className="row" style={{ justifyContent: "space-between" }}><b>{KIND[x.kind]} · {x.customers?.name ?? "عميل كاشير"}</b><b className="num">{x.value} ج</b></div>
               <div className="muted">{d(x.at)} · {x.reason}{x.method ? ` · ${MET[x.method] ?? x.method}` : ""}{x.new_order_id ? ` · طلب جديد` : ""}{x.sale_id ? " · فاتورة كاشير" : ""} · {(names[x.by ?? ""] ?? "")}</div>
             </div>
-          ))}{!C.length && <div className="muted">مفيش تعويضات في الفترة دي</div>}</div>
+          ))}{!C.length && <div className="muted">لا توجد تعويضات في هذه الفترة</div>}</div>
         </div>
       </>
     );
@@ -76,7 +76,7 @@ export default async function Balances({ searchParams }: { searchParams: Promise
               <div className="row" style={{ justifyContent: "space-between" }}><b>طلب #{x.online_orders?.no} · {x.online_orders?.customers?.name}</b><b className="num">{x.total} ج</b></div>
               <div className="muted">{d(x.at)} · {x.reason} · {MET[x.method] ?? x.method} · {(names[x.by ?? ""] ?? "")}</div>
             </div>
-          ))}{!R.length && <div className="muted">مفيش مرتجعات في الفترة دي</div>}</div>
+          ))}{!R.length && <div className="muted">لا توجد مرتجعات في هذه الفترة</div>}</div>
         </div>
       </>
     );
@@ -92,12 +92,12 @@ export default async function Balances({ searchParams }: { searchParams: Promise
       <div key={b.customer_id} className="bl-row">
         <div className="row" style={{ justifyContent: "space-between" }}>
           <span><Link href={`/cs/customers/${b.customer_id}`}><b>{b.name}</b></Link> · <a href={`tel:${b.phone}`} className="num">{b.phone}</a></span>
-          <b className="num" style={{ color: bad ? "var(--bad)" : "var(--good)" }}>{bad ? "عليه" : "ليه"} {Math.abs(b.balance)} ج</b>
+          <b className="num" style={{ color: bad ? "var(--bad)" : "var(--good)" }}>{bad ? "عليه" : "السبب"} {Math.abs(b.balance)} ج</b>
         </div>
         <div className="muted">من {d(b.since)} ({days(b.since)} يوم) · آخر حركة {d(b.last)} · {b.moves} حركة{bad && days(b.since) >= 2 ? " · ⚠️ متأخر" : ""}</div>
         {canSettle && <SettleRow customerId={b.customer_id} balance={Number(b.balance)} />}
       </div>
-    ))}{!L.length && <div className="muted">مفيش</div>}</div>
+    ))}{!L.length && <div className="muted">لا يوجد</div>}</div>
   );
   return (
     <>
@@ -106,9 +106,9 @@ export default async function Balances({ searchParams }: { searchParams: Promise
         <div className="bl-stat"><div className="muted">عملاء عليهم فلوس</div><b className="num" style={{ color: "var(--bad)" }}>{sum(owe)} ج</b><div className="muted">{owe.length} عميل</div></div>
         <div className="bl-stat"><div className="muted">عملاء ليهم رصيد</div><b className="num" style={{ color: "var(--good)" }}>{sum(cred)} ج</b><div className="muted">{cred.length} عميل</div></div>
       </div>
-      <div className="card"><div className="row" style={{ justifyContent: "space-between" }}><h2>عليهم (دفعوا أقل)</h2><Export file="أرصدة-العملاء" rows={B.map((b) => ({ العميل: b.name, الموبايل: b.phone, الرصيد: b.balance, الحالة: b.balance < 0 ? "عليه" : "ليه", "من يوم": d(b.since), "آخر حركة": d(b.last) }))} /></div>{list(owe, true)}</div>
+      <div className="card"><div className="row" style={{ justifyContent: "space-between" }}><h2>عليهم (دفعوا أقل)</h2><Export file="أرصدة-العملاء" rows={B.map((b) => ({ العميل: b.name, الموبايل: b.phone, الرصيد: b.balance, الحالة: b.balance < 0 ? "عليه" : "السبب", "من يوم": d(b.since), "آخر حركة": d(b.last) }))} /></div>{list(owe, true)}</div>
       <div className="card"><h2>ليهم (دفعوا زيادة أو تعويض)</h2>{list(cred, false)}</div>
-      <div className="muted" style={{ fontSize: 12.5 }}>الرصيد بيتخصم تلقائي من أول فاتورة أو طلب للعميل لو الكاشير اختار «يدفع من رصيده». التسوية بالتحويل من هنا، والكاش من شاشة الكاشير.</div>
+      <div className="muted" style={{ fontSize: 12.5 }}>الرصيد يُخصم تلقائياً من أول فاتورة أو طلب للعميل إذا اختار الكاشير «يدفع من رصيده». التسوية بالتحويل من هنا، والكاش من شاشة الكاشير.</div>
     </>
   );
 }

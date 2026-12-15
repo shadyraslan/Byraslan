@@ -29,7 +29,7 @@ async function ItemCards({ famIds, q, arm, t, page, base }: { famIds: number[] |
           </div>
         ))}
       </div>
-      {!I?.length && <div className="card muted">مفيش أصناف هنا</div>}
+      {!I?.length && <div className="card muted">لا توجد أصناف هنا</div>}
       {pages > 1 && (
         <div className="row" style={{ gap: 8, margin: "12px 0", alignItems: "center" }}>
           {page > 1 && <Link className="btn sm ghost" href={pl(page - 1)}>السابقة</Link>}
@@ -123,7 +123,7 @@ export default async function Items({ searchParams }: { searchParams: Promise<{ 
                 {subs.map((f) => <Link key={f.id} className={cur?.id === f.id ? "btn sm" : "btn sm ghost"} href={href({ fam: String(f.id) })}>{f.name}</Link>)}
               </div>
             )}
-            {(cur || ws.length) ? <ItemCards famIds={cur ? (top && cur.id === top.id ? [top.id, ...subs.map((x) => x.id)] : [cur.id]) : null} q={q} arm={arm} t={t} page={Math.max(1, Number(pP) || 1)} base={href(cur ? { fam: String(cur.id) } : {})} /> : <div className="card muted">اختار قسم من فوق عشان تشوف أصنافه بالصور، أو دوّر بالاسم من تحت.</div>}
+            {(cur || ws.length) ? <ItemCards famIds={cur ? (top && cur.id === top.id ? [top.id, ...subs.map((x) => x.id)] : [cur.id]) : null} q={q} arm={arm} t={t} page={Math.max(1, Number(pP) || 1)} base={href(cur ? { fam: String(cur.id) } : {})} /> : <div className="card muted">اختر قسماً من الأعلى لترى أصنافه بالصور، أو ابحث بالاسم من الأسفل.</div>}
             <form className="row" style={{ gap: 8, margin: "10px 0" }}>
               {t && <input type="hidden" name="t" value={t} />}{arm && <input type="hidden" name="arm" value={arm} />}
               <input name="q" defaultValue={q} placeholder="دوّر على صنف بالاسم أو الكود أو الباركود" style={{ flex: 1, minWidth: 0 }} />
@@ -135,7 +135,7 @@ export default async function Items({ searchParams }: { searchParams: Promise<{ 
       {table && <>
       <div className="card" style={{ overflowX: "auto" }}>
         <h2>العائلات في التطبيق</h2>
-        <div className="muted" style={{ fontSize: 13 }}>العائلة الرئيسية بتظهر قسم في التطبيق بالأيقونة واللون دول وبالترتيب ده. الصنف بيظهر للعميل بس لو ليه <a href="/prices?ch=app"><b>سعر أونلاين</b></a> في الفرع.</div>
+        <div className="muted" style={{ fontSize: 13 }}>العائلة الرئيسية تظهر كقسم في التطبيق بهذه الأيقونة وهذا اللون وبهذا الترتيب. الصنف يظهر للعميل فقط إذا كان له <a href="/prices?ch=app"><b>سعر أونلاين</b></a> في الفرع.</div>
         <table>
           <thead><tr><th>القسم (الرئيسي بالخط التقيل، والفرعي تحته)</th></tr></thead>
           <tbody>

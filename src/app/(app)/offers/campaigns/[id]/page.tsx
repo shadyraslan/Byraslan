@@ -11,7 +11,7 @@ type It = { item_id: number; name: string; size: string | null; maker: string | 
 type V = { campaign: { id: number; name: string; subtitle: string | null; color: string; starts_at: string; ends_at: string; status: string; locations: string[] | null; channels: string[]; note: string | null };
   loc: string; max_pct: number; items: It[]; branches: { loc: string; name: string; hung_at: string | null; removed_at: string | null }[] };
 type Rp = { name: string; during_q: number; during_v: number; before_q: number; before_v: number; cost: number | null; price: number };
-const ST: Record<string, string> = { draft: "مسودة", pending: "مستني اعتماد", approved: "متعمد — هيبدأ لوحده في ميعاده", live: "شغال دلوقتي", ended: "خلص — الأسعار رجعت", cancelled: "اتلغى" };
+const ST: Record<string, string> = { draft: "مسودة", pending: "في انتظار الاعتماد", approved: "معتمد — سيبدأ تلقائياً في موعده", live: "يعمل الآن", ended: "انتهى — عادت الأسعار", cancelled: "ملغي" };
 const d = (s: string) => new Date(s).toLocaleString("ar-EG", { timeZone: "Africa/Cairo", day: "numeric", month: "numeric", hour: "numeric", minute: "2-digit" });
 
 /** المهرجان: الأصناف بسعر قبل/بعد ← اعتماد ← ملف الملصقات ← الفروع تعلّق وتشيل ← التقرير */
@@ -51,7 +51,7 @@ export default async function Campaign({ params, searchParams }: { params: Promi
       </div>
 
       <div className="card row" style={{ gap: 8 }}>
-        {c.status === "draft" && can(me, "promo.edit") && <A a="submit" t="ابعت للاعتماد" pri />}
+        {c.status === "draft" && can(me, "promo.edit") && <A a="submit" t="أرسل للاعتماد" pri />}
         {c.status === "pending" && can(me, "promo.approve") && <><A a="approve" t="✅ اعتمد" pri note /><A a="reject" t="رجّعه مسودة" note /></>}
         {["draft", "pending", "approved", "live"].includes(c.status) && (can(me, "promo.edit") || can(me, "promo.approve")) && <A a="cancel" t={c.status === "live" ? "وقّف العرض ورجّع الأسعار" : "إلغاء"} />}
         <a className="btn" href={`/print/campaign/${c.id}`} target="_blank" rel="noreferrer">🖨 ملف ملصقات العرض</a>
@@ -63,8 +63,8 @@ export default async function Campaign({ params, searchParams }: { params: Promi
           <h2 style={{ marginTop: 0 }}>الفروع والملصقات</h2>
           <table><tbody>{v.branches.map((b) => (
             <tr key={b.loc}><td><b>{b.name}</b></td>
-              <td>{b.hung_at ? `✅ اتعلّقت ${d(b.hung_at)}` : "⏳ لسه ماتعلّقتش"}</td>
-              <td>{b.removed_at ? `اتشالت ${d(b.removed_at)}` : c.status === "ended" || c.status === "cancelled" ? <b style={{ color: "var(--bad)" }}>شيل الملصقات</b> : ""}</td>
+              <td>{b.hung_at ? `✅ تم تعليق ${d(b.hung_at)}` : "⏳ لم تُعلَّق بعد"}</td>
+              <td>{b.removed_at ? `تمت إزالة ${d(b.removed_at)}` : c.status === "ended" || c.status === "cancelled" ? <b style={{ color: "var(--bad)" }}>إزالة الملصقات</b> : ""}</td>
               <td>{(can(me, "labels.hang") || can(me, "pos.shift") || can(me, "promo.edit")) && (
                 !b.hung_at && ["approved", "live"].includes(c.status) ? <form action={campaignAct}><input type="hidden" name="id" value={c.id} /><input type="hidden" name="loc" value={b.loc} /><input type="hidden" name="a" value="hung" /><button className="btn">علّقت</button></form>
                 : b.hung_at && !b.removed_at && ["ended", "cancelled"].includes(c.status) ? <form action={campaignAct}><input type="hidden" name="id" value={c.id} /><input type="hidden" name="loc" value={b.loc} /><input type="hidden" name="a" value="removed" /><button className="btn">شيلت</button></form> : null)}</td>
@@ -81,7 +81,7 @@ export default async function Campaign({ params, searchParams }: { params: Promi
             <tr key={it.item_id}><td><b>{it.name}</b> <span className="muted">{[it.maker, it.size].filter(Boolean).join(" · ")}</span></td>
               <td className="num">{it.old != null ? money(Number(it.old)) : "—"}</td><td className="num"><b style={{ color: c.color }}>{money(Number(it.price))}</b></td>
               <td className="num">{it.app_price != null ? money(Number(it.app_price)) : "نفسه"}</td><td className="num">{pct(it) != null ? `${pct(it)}%` : ""}</td>
-              <td>{editable && <form action={removeItem}><input type="hidden" name="id" value={c.id} /><input type="hidden" name="item" value={it.item_id} /><button className="btn" style={{ height: 30 }}>شيل</button></form>}</td></tr>
+              <td>{editable && <form action={removeItem}><input type="hidden" name="id" value={c.id} /><input type="hidden" name="item" value={it.item_id} /><button className="btn" style={{ height: 30 }}>إزالة</button></form>}</td></tr>
           ))}{!v.items.length && <tr><td colSpan={6} className="muted">ضيف أصناف من تحت</td></tr>}</tbody>
         </table>
         {editable && (
@@ -119,7 +119,7 @@ export default async function Campaign({ params, searchParams }: { params: Promi
             <tbody>{R.map((r) => (
               <tr key={r.name}><td>{r.name}</td><td className="num">{r.before_q} / {money(r.before_v)}</td><td className="num"><b>{r.during_q} / {money(r.during_v)}</b></td>
                 <td className="num">{r.before_q ? `${Math.round((r.during_q / r.before_q - 1) * 100)}%` : "—"}</td>
-                <td className="num" style={{ color: r.cost != null && r.cost > r.price ? "var(--bad)" : undefined }}>{r.cost != null ? `${money(r.price - r.cost)} ج` : "التكلفة مش متسجّلة"}</td></tr>
+                <td className="num" style={{ color: r.cost != null && r.cost > r.price ? "var(--bad)" : undefined }}>{r.cost != null ? `${money(r.price - r.cost)} ج` : "التكلفة غير مسجّلة"}</td></tr>
             ))}</tbody></table>
         </div>
       )}

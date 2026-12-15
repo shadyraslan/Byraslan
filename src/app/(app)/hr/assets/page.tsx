@@ -20,7 +20,7 @@ export default async function Assets({ searchParams }: { searchParams: Promise<{
   return (
     <>
       <div className="top"><h1>العهد العينية</h1></div>
-      <div className="muted" style={{ marginTop: -6 }}>حاجات (مش فلوس) مسلّمة للموظف ومسؤول عنها: موبايل، تابلت، ميزان، يونيفورم، مفتاح الفرع… بترجع وقت ما يسيب الشغل. الفلوس الكاش اللي بيصرف منها في «العهد النقدية».</div>
+      <div className="muted" style={{ marginTop: -6 }}>أشياء (ليست أموالاً) مسلّمة للموظف ومسؤول عنها: موبايل، تابلت، ميزان، يونيفورم، مفتاح الفرع… تُرجَع عند ترك العمل. الأموال الكاش التي يصرف منها في «العهد النقدية».</div>
       {sp.err && <div className="badmsg">{sp.err}</div>}
       {sp.ok && <div className="okmsg">{sp.ok}</div>}
       {can(me, "hr.assets") && (
@@ -42,12 +42,12 @@ export default async function Assets({ searchParams }: { searchParams: Promise<{
             {L.map((a) => (
               <tr key={a.id}>
                 <td><b>{PN.get(a.user_id)}</b></td><td>{a.name}{a.serial && <span className="muted" dir="ltr"> {a.serial}</span>}{a.note && <div className="muted" style={{ fontSize: 12 }}>{a.note}</div>}</td>
-                <td className="num">{money(a.value)} ج</td><td className="muted">{a.given_at}</td><td>{a.acked_at ? "✅" : "⏳ لسه"}</td>
+                <td className="num">{money(a.value)} ج</td><td className="muted">{a.given_at}</td><td>{a.acked_at ? "✅" : "⏳ لم يتم بعد"}</td>
                 <td>{a.returned_at ? `${a.returned_at} — ${a.condition}` : "—"}</td>
                 <td>{can(me, "hr.assets") && !a.returned_at && <form action={returnAsset} className="row" style={{ gap: 4 }}><input type="hidden" name="id" value={a.id} /><input name="cond" placeholder="حالتها" style={{ width: 100 }} /><button className="btn">رجعت</button></form>}</td>
               </tr>
             ))}
-            {!L.length && <tr><td colSpan={7} className="muted">مفيش عهد</td></tr>}
+            {!L.length && <tr><td colSpan={7} className="muted">لا توجد عهد</td></tr>}
           </tbody>
         </table>
       </div>

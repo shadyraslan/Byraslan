@@ -48,7 +48,7 @@ export default async function CsNew({ searchParams }: { searchParams: Promise<{ 
       {sp.err && <div className="badmsg">{sp.err}</div>}
       {needInfo && (
         <form action={saveCustomer} className="card" style={{ display: "grid", gap: 8 }}>
-          <b>{c?.found ? `عنوان جديد لـ ${c.name ?? "العميل"}` : "عميل جديد — سجّل بياناته الأول"}</b>
+          <b>{c?.found ? `عنوان جديد لـ ${c.name ?? "العميل"}` : "عميل جديد — سجّل بياناته أولاً"}</b>
           <input type="hidden" name="back" value="new" /><input type="hidden" name="ch" value={ch} /><input type="hidden" name="phone" value={phone} />
           <div className="row">
             <label className="fld" style={{ flex: 1 }}>الاسم<input name="name" defaultValue={c?.name ?? ""} required autoFocus /></label>
@@ -58,10 +58,10 @@ export default async function CsNew({ searchParams }: { searchParams: Promise<{ 
           <div className="row">
             <label className="fld">الدور<input name="floor" style={{ width: 90 }} /></label>
             <label className="fld">الشقة<input name="apt" style={{ width: 90 }} /></label>
-            <label className="fld" style={{ flex: 1 }}>علامة مميزة<input name="landmark" placeholder="جنب إيه / قصاد إيه" /></label>
+            <label className="fld" style={{ flex: 1 }}>علامة مميزة<input name="landmark" placeholder="بجوار / أمام" /></label>
           </div>
           <div className="row">
-            <label className="fld">نوع العنوان<select name="label" defaultValue="البيت"><option value="البيت">🏠 البيت</option><option value="الشغل">💼 الشغل</option><option value="مكان تاني">📍 مكان تاني</option></select></label>
+            <label className="fld">نوع العنوان<select name="label" defaultValue="البيت"><option value="البيت">🏠 البيت</option><option value="الشغل">💼 الشغل</option><option value="مكان آخر">📍 مكان آخر</option></select></label>
             <label className="fld" style={{ flex: 1 }}>ملاحظات عن العميل<input name="notes" /></label>
           </div>
           <button className="btn pri" style={{ justifySelf: "start" }}>احفظ وكمّل الطلب</button>
@@ -82,7 +82,7 @@ export default async function CsNew({ searchParams }: { searchParams: Promise<{ 
             </Link>))}</div>}
           {!!c.orders.length && (
             <div style={{ marginTop: 8 }}>
-              <div className="muted">آخر طلباته — دوس "نفس الطلب" يتحط في السلة:</div>
+              <div className="muted">آخر طلباته — اضغط "نفس الطلب" ليُضاف إلى السلة:</div>
               {c.orders.slice(0, 4).map((o) => (
                 <div key={o.no} className="row" style={{ justifyContent: "space-between", borderTop: "1px solid #eee", padding: "4px 0" }}>
                   <span><b>#{o.no}</b> · {Math.round(o.total)} ج · <span className="muted">{(o.lines ?? []).map((l) => `${l.name} ${l.qty}`).join("، ")}</span></span>

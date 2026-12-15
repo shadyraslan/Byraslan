@@ -17,7 +17,7 @@ async function act(fd: FormData) {
   const sb = await supabaseServer();
   let { error } = await sb.rpc("complaint_act", { p_id: Number(fd.get("id")), p_act: String(fd.get("act")), p_note: String(fd.get("note") || "") });
   // «اتحلت والعميل راضي»: بتتحل وتتقفل في خطوة واحدة
-  if (!error && fd.get("act") === "resolve" && fd.get("close") === "1") ({ error } = await sb.rpc("complaint_act", { p_id: Number(fd.get("id")), p_act: "close", p_note: "العميل راضي (اتقفلت مع الحل)" }));
+  if (!error && fd.get("act") === "resolve" && fd.get("close") === "1") ({ error } = await sb.rpc("complaint_act", { p_id: Number(fd.get("id")), p_act: "close", p_note: "العميل راضٍ (أُغلقت مع الحل)" }));
   revalidatePath("/complaints"); back(error, String(fd.get("f") || "new"));
 }
 
@@ -29,8 +29,8 @@ type Row = {
 };
 type Ev = { complaint_id: number; kind: string; note: string | null; by: string | null; at: string };
 const SRC: Record<string, string> = { app: "التطبيق", phone: "تليفون", whatsapp: "واتساب", branch: "في الفرع", staff: "موظف" };
-const EV: Record<string, string> = { add: "اتسجلت", resolve: "اتحلت", close: "اتقفلت", reopen: "اتفتحت تاني", note: "ملاحظة" };
-const F: [string, string][] = [["new", "مفتوحة"], ["resolved", "اتحلت — مستنية تأكيد العميل (القفل من هنا)"], ["done", "مقفولة"]];
+const EV: Record<string, string> = { add: "تم التسجيل", resolve: "تم الحل", close: "تم الإقفال", reopen: "أُعيد فتحها", note: "ملاحظة" };
+const F: [string, string][] = [["new", "مفتوحة"], ["resolved", "تم الحل — في انتظار تأكيد العميل (الإغلاق من هنا)"], ["done", "مقفولة"]];
 const dt = (s: string) => new Date(s).toLocaleString("ar-EG", { timeZone: "Africa/Cairo", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 
 /** الشكاوى: أي حد من خدمة العملاء أو الفرع يسجّل ← اللي اتعامل معاها يدوس «اتحلت» ويكتب الحل ← خدمة العملاء تقفلها بعد ما العميل يأكد ← إعادة الفتح بصلاحية. كل خطوة متسجّل مين وإمتى */
@@ -62,7 +62,7 @@ export default async function Complaints({ searchParams }: { searchParams: Promi
     <>
       <div className="top"><h1>الشكاوى {n("new") ? `· ${n("new")} مفتوحة` : ""}</h1></div>
       {sp.err && <div className="badmsg">{sp.err}</div>}
-      {sp.ok && <div className="okmsg">اتسجّل</div>}
+      {sp.ok && <div className="okmsg">تم التسجيل</div>}
       <div className="row" style={{ marginBottom: 10 }}>{F.map(([k, l]) => <Link key={k} className={f === k ? "btn pri" : "btn"} href={`/complaints?f=${k}`} style={{ display: "inline-grid", placeItems: "center" }}>{l} ({n(k)})</Link>)}</div>
       {canAdd && <ComplaintForm action={add} locs={(locs ?? []) as { id: string; name: string }[]} init={{ phone: sp.phone, name: sp.name, ticket: sp.ticket, src: sp.src, orderNo: oNo, open: sp.new === "1" }} />}
       {R.map((r) => {
@@ -72,7 +72,7 @@ export default async function Complaints({ searchParams }: { searchParams: Promi
           <div key={r.id} className="card" style={{ borderInlineStart: `4px solid ${r.status === "new" ? "var(--bad)" : r.status === "resolved" ? "var(--y)" : "var(--line)"}`, display: "grid", gap: 6 }}>
             <div className="row" style={{ justifyContent: "space-between" }}>
               <b>{r.reason}</b>
-              <span className="muted">{SRC[r.source] ?? r.source} · {dt(r.at)}{r.reopened ? ` · اتفتحت تاني ${r.reopened} مرة` : ""}</span>
+              <span className="muted">{SRC[r.source] ?? r.source} · {dt(r.at)}{r.reopened ? ` · أُعيد فتحها ${r.reopened} مرة` : ""}</span>
             </div>
             {r.details && <div>{r.details}</div>}
             <div className="muted">
@@ -83,15 +83,15 @@ export default async function Complaints({ searchParams }: { searchParams: Promi
             {r.resolution && <div style={{ background: "rgba(22,163,74,.12)", borderRadius: 8, padding: "4px 8px" }}>✓ الحل: {r.resolution} <span className="muted">— {PN.get(r.resolved_by ?? "") ?? ""}</span></div>}
             <div className="muted" style={{ fontSize: 12.5 }}>{ev.map((e) => `${EV[e.kind] ?? e.kind}: ${PN.get(e.by ?? "") ?? "العميل"} ${dt(e.at)}${e.note && e.kind !== "add" && e.kind !== "resolve" ? ` (${e.note})` : ""}`).join(" ← ")}</div>
             <div className="row">
-              {r.status === "new" && canRes && <form action={act} className="row" style={{ gap: 4 }}><input type="hidden" name="id" value={r.id} /><input type="hidden" name="act" value="resolve" /><input type="hidden" name="f" value={f} /><input name="note" placeholder="اتحلت إزاي؟ (إجباري)" required style={{ width: 260 }} /><button className="btn pri" style={{ height: 34 }}>اتحلت</button>{canClose && <label className="row" style={{ gap: 4, fontSize: 13 }}><input type="checkbox" name="close" value="1" /> والعميل راضي — اقفلها على طول</label>}</form>}
+              {r.status === "new" && canRes && <form action={act} className="row" style={{ gap: 4 }}><input type="hidden" name="id" value={r.id} /><input type="hidden" name="act" value="resolve" /><input type="hidden" name="f" value={f} /><input name="note" placeholder="كيف تم الحل؟ (إجباري)" required style={{ width: 260 }} /><button className="btn pri" style={{ height: 34 }}>تم الحل</button>{canClose && <label className="row" style={{ gap: 4, fontSize: 13 }}><input type="checkbox" name="close" value="1" /> والعميل راضي — اقفلها على طول</label>}</form>}
               {r.status === "resolved" && canClose && <form action={act} className="row" style={{ gap: 4 }}><input type="hidden" name="id" value={r.id} /><input type="hidden" name="act" value="close" /><input type="hidden" name="f" value={f} /><input name="note" placeholder="العميل قال إيه؟" style={{ width: 200 }} /><button className="btn pri" style={{ height: 34 }}>كلّمت العميل وراضي — اقفل</button></form>}
-              {r.status !== "new" && canReopen && <form action={act} className="row" style={{ gap: 4 }}><input type="hidden" name="id" value={r.id} /><input type="hidden" name="act" value="reopen" /><input type="hidden" name="f" value={f} /><input name="note" placeholder="سبب إعادة الفتح" required style={{ width: 180 }} /><button className="btn" style={{ height: 34 }}>افتحها تاني</button></form>}
+              {r.status !== "new" && canReopen && <form action={act} className="row" style={{ gap: 4 }}><input type="hidden" name="id" value={r.id} /><input type="hidden" name="act" value="reopen" /><input type="hidden" name="f" value={f} /><input name="note" placeholder="سبب إعادة الفتح" required style={{ width: 180 }} /><button className="btn" style={{ height: 34 }}>إعادة فتح</button></form>}
               <form action={act} className="row" style={{ gap: 4, marginInlineStart: "auto" }}><input type="hidden" name="id" value={r.id} /><input type="hidden" name="act" value="note" /><input type="hidden" name="f" value={f} /><input name="note" placeholder="ملاحظة" style={{ width: 160 }} /><button className="btn" style={{ height: 34 }}>ضيف</button></form>
             </div>
           </div>
         );
       })}
-      {!R.length && <div className="card muted">مفيش شكاوى هنا</div>}
+      {!R.length && <div className="card muted">لا توجد شكاوى هنا</div>}
     </>
   );
 }

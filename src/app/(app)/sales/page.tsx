@@ -53,7 +53,7 @@ export default async function Sales({ searchParams }: { searchParams: Promise<{ 
       <div className="kpis">
         <div className="kpi hl"><span>إجمالي المبيعات</span><b className="num">{money(posTotal + onTotal)} ج</b><small>{n} أوردر</small></div>
         <div className="kpi"><span>الكاشير</span><b className="num">{money(posTotal)}</b><small>{live.length} فاتورة</small></div>
-        <div className="kpi"><span>الأونلاين (اتسلّم النهارده)</span><b className="num">{money(onTotal)}</b><small>{O.length} طلب</small></div>
+        <div className="kpi"><span>الأونلاين (المسلَّم اليوم)</span><b className="num">{money(onTotal)}</b><small>{O.length} طلب</small></div>
         <div className="kpi"><span>كاش</span><b className="num">{money(cash)}</b></div>
         <div className="kpi"><span>إلكتروني</span><b className="num">{money(elec)}</b></div>
         <div className="kpi"><span>متوسط الأوردر</span><b className="num">{n ? money((posTotal + onTotal) / n) : 0}</b></div>
@@ -61,7 +61,7 @@ export default async function Sales({ searchParams }: { searchParams: Promise<{ 
       <div className="card" style={{ overflowX: "auto" }}>
         <h2>الورديات التي تم فتحها اليوم</h2>
         <table>
-          <thead><tr><th>الفرع</th><th>الكاشير</th><th>فتح</th><th>قفل</th><th>الكاش اللي اتسجّل عهدة</th>{me?.isOwner && <th></th>}</tr></thead>
+          <thead><tr><th>الفرع</th><th>الكاشير</th><th>فتح</th><th>قفل</th><th>الكاش المسجّل عهدة</th>{me?.isOwner && <th></th>}</tr></thead>
           <tbody>
             {H.map((h) => (
               <tr key={h.id}>
@@ -97,7 +97,7 @@ export default async function Sales({ searchParams }: { searchParams: Promise<{ 
             {!n && !S.length && <tr><td colSpan={7} className="muted">لا توجد طلبات اليوم</td></tr>}
           </tbody>
         </table>
-        <div className="note" style={{ marginTop: 8 }}>دوس على رقم الفاتورة عشان تشوف أصنافها، وعلى رقم الطلب عشان تفتح صفحته. طلب الأونلاين بيتحسب في اليوم اللي اتسلّم فيه للعميل، حتى لو خرج في وردية اليوم اللي قبله. الفواتير الملغية باينة بس مش محسوبة.</div>
+        <div className="note" style={{ marginTop: 8 }}>اضغط على رقم الفاتورة لترى أصنافها، وعلى رقم الطلب لتفتح صفحته. طلب الأونلاين يُحسب في يوم تسليمه للعميل، حتى لو خرج في وردية اليوم السابق. الفواتير الملغاة ظاهرة لكنها غير محسوبة.</div>
       </div>
     </>
   );

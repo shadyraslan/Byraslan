@@ -6,7 +6,7 @@ import { boxSn } from "@/lib/scan";
 import { checkBox, sendTransfer, type BoxInfo } from "../actions";
 
 type Loc = { id: string; name: string };
-const WHY = ["فرع ناقصه حاجة مستعجلة", "نقل زيادة من فرع لفرع", "مرتجع للمصنع", "طلبية خاصة / عميل جملة", "سبب آخر"];
+const WHY = ["فرع ينقصه شيء عاجل", "نقل زيادة من فرع لفرع", "مرتجع للمصنع", "طلبية خاصة / عميل جملة", "سبب آخر"];
 
 export default function NewTransfer({ locs }: { locs: Loc[] }) {
   const router = useRouter();
@@ -22,8 +22,8 @@ export default function NewTransfer({ locs }: { locs: Loc[] }) {
 
   const onScan = (raw: string) => {
     const sn = boxSn(raw);
-    if (!sn) return bad(`"${raw}" مش ملصق علبة`);
-    if (boxes.some((b) => b.sn === sn)) return bad(`#${sn} اتمسحت قبل كده`);
+    if (!sn) return bad(`"${raw}" ليس ملصق علبة`);
+    if (boxes.some((b) => b.sn === sn)) return bad(`#${sn} تم مسحها من قبل`);
     start(async () => {
       const r = await checkBox(sn, from);
       if (!r.ok) return bad(r.error);
@@ -51,7 +51,7 @@ export default function NewTransfer({ locs }: { locs: Loc[] }) {
     <>
       <div className="card">
         <div className="grid2">
-          <label className="fld">من<select value={from} onChange={(e) => { setFrom(e.target.value); if (boxes.length) { setBoxes([]); setMsg({ ok: false, t: "غيّرت المكان — امسح تاني" }); } }}>{locs.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
+          <label className="fld">من<select value={from} onChange={(e) => { setFrom(e.target.value); if (boxes.length) { setBoxes([]); setMsg({ ok: false, t: "تم تغيير المكان — امسح مرة أخرى" }); } }}>{locs.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
           <label className="fld">إلى<select value={to} onChange={(e) => setTo(e.target.value)}>{locs.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
         </div>
       </div>
@@ -73,8 +73,8 @@ export default function NewTransfer({ locs }: { locs: Loc[] }) {
           <label className="fld">السبب<select value={why} onChange={(e) => setWhy(e.target.value)}>{WHY.map((w) => <option key={w}>{w}</option>)}</select></label>
           <label className="fld">ملاحظة (العربية، السواق)<input value={note} onChange={(e) => setNote(e.target.value)} /></label>
         </div>
-        <button className="btn pri" onClick={send} disabled={pending || !boxes.length} style={{ height: 48 }}>{pending ? "…" : `ابعت التحويل (${boxes.length} علبة)`}</button>
-        <div className="note">مفيش كمية بتتكتب باليد: كل علبة بتتمسح، والسيستم بيرفض أي علبة مش في المكان ده أو متباعة أو في تحويل تاني. الاستلام في الناحية التانية بالمسح برضه.</div>
+        <button className="btn pri" onClick={send} disabled={pending || !boxes.length} style={{ height: 48 }}>{pending ? "…" : `أرسل التحويل (${boxes.length} علبة)`}</button>
+        <div className="note">لا تُكتب أي كمية يدوياً: كل علبة تُمسح، والنظام يرفض أي علبة ليست في هذا المكان أو مباعة أو في تحويل آخر. الاستلام في الجهة الأخرى بالمسح أيضاً.</div>
       </div>
     </>
   );

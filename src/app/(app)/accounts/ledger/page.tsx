@@ -30,7 +30,7 @@ export default async function Ledger({ searchParams }: { searchParams: Promise<{
   const { data, error } = id ? await sb.rpc("party_ledger", { p_type: t, p_id: id, p_from: from, p_to: to }) : { data: null, error: null };
   const r = data as R | null;
   const name = P.find((p) => String(p.id) === id)?.name ?? "";
-  const bal = (n: number) => (Math.abs(n) < 0.005 ? "0" : t === "employee" ? (n < 0 ? `عليه ${money(-n)} ج` : `ليه ${money(n)} ج`) : n > 0 ? `علينا ${money(n)} ج` : `لينا ${money(-n)} ج`);
+  const bal = (n: number) => (Math.abs(n) < 0.005 ? "0" : t === "employee" ? (n < 0 ? `عليه ${money(-n)} ج` : `لماذا ${money(n)} ج`) : n > 0 ? `علينا ${money(n)} ج` : `لينا ${money(-n)} ج`);
   return (
     <>
       <div className="top"><h1>كارت الحساب{name ? ` — ${name}` : ""}</h1>{r && <Tools print={`/print/ledger?${new URLSearchParams({ t, id, from, to })}`} name={`${T[t]}-${name}`} rows={r.lines.map((l) => ({ "التاريخ": new Date(l.at).toLocaleString("ar-EG", { timeZone: "Africa/Cairo" }), "البيان": l.kind, "المستند": l.ref, "التفاصيل": l.detail ?? "", "مين": l.who ?? "", "فين": l.loc ?? "", "له": l.info ? "" : l.lah, "عليه": l.info ? "" : l.alayh, "الرصيد": l.bal }))} />}</div>
@@ -47,8 +47,8 @@ export default async function Ledger({ searchParams }: { searchParams: Promise<{
         const L = r.lines;
         const sumLah = L.filter((l) => !l.info).reduce((a, l) => a + Number(l.lah), 0);
         const sumAl = L.filter((l) => !l.info).reduce((a, l) => a + Number(l.alayh), 0);
-        const lahLbl = t === "employee" ? "اتخصم / رجّعه" : "له (حقه)";
-        const alLbl = t === "employee" ? "عليه (خده)" : t === "customer" ? "عليه (اشترى)" : "عليه (اتدفعله)";
+        const lahLbl = t === "employee" ? "تم الخصم / إرجاع" : "له (حقه)";
+        const alLbl = t === "employee" ? "عليه (خده)" : t === "customer" ? "عليه (اشترى)" : "عليه (تم الدفع له)";
         return (
           <>
             <div className="lg-sum">
@@ -76,10 +76,10 @@ export default async function Ledger({ searchParams }: { searchParams: Promise<{
                   </div>
                 );
               })}
-              {!L.length && <div className="muted" style={{ padding: 16 }}>مفيش حركات في الفترة دي</div>}
+              {!L.length && <div className="muted" style={{ padding: 16 }}>لا توجد حركات في هذه الفترة</div>}
             </div>
-            <div className="note">{t === "employee" ? "\"عليه\" = سلف وعهد ومشتريات آجل، \"له\" = اللي اتخصم أو اترد. المرتبات والجزاءات والعهد العينية ظاهرة للعلم ومش داخلة في الرصيد."
-              : t === "customer" ? "طلبات العميل للعلم (بتتدفع عند الاستلام)." : "\"له\" = حق الطرف عندنا (استلامات/أصناف)، \"عليه\" = اللي اتدفعله أو اتباعله."}</div>
+            <div className="note">{t === "employee" ? "\"عليه\" = سلف وعهد ومشتريات آجل، \"له\" = ما تم خصمه أو رده. المرتبات والجزاءات والعهد العينية ظاهرة للعلم وغير داخلة في الرصيد."
+              : t === "customer" ? "طلبات العميل للعلم (تُدفع عند الاستلام)." : "\"له\" = حق الطرف عندنا (استلامات/أصناف)، \"عليه\" = ما تم دفعه له أو بيعه له."}</div>
             <style>{`
               .lg-sum{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
               .lg-sum>div{background:var(--card,#fff);border:1px solid var(--line,#e5e5e5);border-radius:14px;padding:10px 12px;display:grid;gap:2px}

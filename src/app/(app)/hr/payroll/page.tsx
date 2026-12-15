@@ -7,7 +7,7 @@ import { adjustCancel, payrollAdjust, payrollApprove, payrollBack, payrollCalc, 
 
 type Line = { id: number; payslip_id: number; kind: string; code: string; label: string; amount: number; reason: string | null };
 type Slip = { id: number; user_id: string; gross: number; deductions: number; net: number; summary: Record<string, number | string>; received_at: string | null };
-const ST: Record<string, string> = { draft: "مسودة", sent: "مستنية الاعتماد", approved: "اتعتمدت ✅" };
+const ST: Record<string, string> = { draft: "مسودة", sent: "مستنية الاعتماد", approved: "تم الاعتماد ✅" };
 const f = (n: number) => Math.round(Number(n)).toLocaleString("en");
 const cairoMonth = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo", year: "numeric", month: "2-digit" }).format(new Date());
 
@@ -44,23 +44,23 @@ export default async function Payroll({ searchParams }: { searchParams: Promise<
           <Link className="btn" href={`/hr/payroll?m=${prev.toISOString().slice(0, 7)}`}>→</Link>
           <h2 style={{ margin: 0 }} className="num">{m}</h2>
           <Link className="btn" href={`/hr/payroll?m=${next.toISOString().slice(0, 7)}`}>←</Link>
-          <b>{run ? ST[run.status] : "لسه ماتحسبتش"}</b>
+          <b>{run ? ST[run.status] : "لم تُحسب بعد"}</b>
           {run?.note && <span className="muted">ملاحظة: {run.note}</span>}
         </div>
         {canPay && (
           <div className="row">
-            {editable && <form action={payrollCalc}><input type="hidden" name="m" value={m} /><button className="btn pri">{run?.ver ? "احسب تاني" : "احسب المرتبات"}</button></form>}
-            {run?.status === "draft" && run.ver > 0 && <form action={payrollSend}><input type="hidden" name="m" value={m} /><input type="hidden" name="run" value={run.id} /><button className="btn">ابعت للاعتماد</button></form>}
+            {editable && <form action={payrollCalc}><input type="hidden" name="m" value={m} /><button className="btn pri">{run?.ver ? "احسب مرة أخرى" : "احسب المرتبات"}</button></form>}
+            {run?.status === "draft" && run.ver > 0 && <form action={payrollSend}><input type="hidden" name="m" value={m} /><input type="hidden" name="run" value={run.id} /><button className="btn">أرسل للاعتماد</button></form>}
             {run?.status === "sent" && <>
               <form action={payrollApprove}><input type="hidden" name="m" value={m} /><input type="hidden" name="run" value={run.id} /><button className="btn pri">اعتمد المرتبات</button></form>
               <form action={payrollBack} className="row" style={{ gap: 4 }}><input type="hidden" name="m" value={m} /><input type="hidden" name="run" value={run.id} /><input name="note" placeholder="سبب الرجوع" style={{ width: 140 }} /><button className="btn">رجّعها مسودة</button></form>
             </>}
-            <Link className="btn" href="/hr/payroll/setup">بيانات القبض</Link>
+            <Link className="btn" href="/hr/payroll/setup">بيانات الصرف</Link>
           </div>
         )}
       </div>
-      {!!disputes?.length && <div className="card" style={{ borderColor: "var(--bad)" }}>فيه <b>{disputes.length}</b> اعتراض على مرتبات مستني رد — <Link href="/hr/requests"><b>رد عليهم</b></Link></div>}
-      {noPay.length > 0 && <div className="card muted">{noPay.length} موظف مالهمش مرتب متسجّل فمش هيدخلوا الحساب: {noPay.slice(0, 8).map((p) => p.name).join("، ")}{noPay.length > 8 ? "…" : ""} — <Link href="/hr/payroll/setup"><b>سجّل بيانات القبض</b></Link></div>}
+      {!!disputes?.length && <div className="card" style={{ borderColor: "var(--bad)" }}>فيه <b>{disputes.length}</b> اعتراض على المرتبات في انتظار الرد — <Link href="/hr/requests"><b>رد عليهم</b></Link></div>}
+      {noPay.length > 0 && <div className="card muted">{noPay.length} موظف ليس لهم مرتب مسجّل فلن يدخلوا الحساب: {noPay.slice(0, 8).map((p) => p.name).join("، ")}{noPay.length > 8 ? "…" : ""} — <Link href="/hr/payroll/setup"><b>سجّل بيانات الصرف</b></Link></div>}
 
       {!!slips.length && (
         <>
@@ -91,7 +91,7 @@ export default async function Payroll({ searchParams }: { searchParams: Promise<
                 </tr>
               ))}</tbody>
             </table>
-            <div className="muted">الحساب لحد {String(slips[0].summary.upto)} — الأيام اللي من غير حضور ولا إجازة متوافق عليها بتتحسب غياب.</div>
+            <div className="muted">الحساب لحد {String(slips[0].summary.upto)} — الأيام التي ليس بها حضور ولا إجازة موافق عليها تُحسب غياباً.</div>
           </div>
         </>
       )}
@@ -114,8 +114,8 @@ export default async function Payroll({ searchParams }: { searchParams: Promise<
             <td style={{ whiteSpace: "normal" }}>{a.reason}{a.source === "dispute" ? <span className="muted"> · من اعتراض</span> : null}</td>
             <td>{canPay && !a.payslip_id && editable && <form action={adjustCancel}><input type="hidden" name="m" value={m} /><input type="hidden" name="id" value={a.id} /><button className="btn" style={{ height: 30 }}>إلغاء</button></form>}</td></tr>
         ))}</tbody></table>
-        {!adj?.length && <div className="muted">مفيش</div>}
-        <div className="muted" style={{ marginTop: 8 }}>المكافأة فوق حدّك في صلاحية "المرتبات" محتاجة اللي عنده حد أعلى. أقساط السلف وعجز العهدة والاعتراضات المقبولة بتدخل لوحدها.</div>
+        {!adj?.length && <div className="muted">لا يوجد</div>}
+        <div className="muted" style={{ marginTop: 8 }}>المكافأة التي تتجاوز حدّك في صلاحية "المرتبات" تحتاج من لديه حد أعلى. أقساط السلف وعجز العهدة والاعتراضات المقبولة تدخل تلقائياً.</div>
       </div>
     </>
   );

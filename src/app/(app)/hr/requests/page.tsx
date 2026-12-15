@@ -9,7 +9,7 @@ import DocReady from "./DocReady";
 import { DOC_KINDS } from "@/lib/hrdocs";
 import { disputeDecide, docDecide } from "../pay-actions";
 
-const DS: Record<string, string> = { pending: "مستني", ready: "جاهزة", delivered: "اتسلّمت", rejected: "اترفضت" };
+const DS: Record<string, string> = { pending: "في الانتظار", ready: "جاهزة", delivered: "تم التسليم", rejected: "تم الرفض" };
 const d = (s: string) => new Date(s).toLocaleString("ar-EG", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Africa/Cairo" });
 
 export default async function Requests({ searchParams }: { searchParams: Promise<{ ok?: string; err?: string }> }) {
@@ -34,7 +34,7 @@ export default async function Requests({ searchParams }: { searchParams: Promise
       <Flash sp={sp} />
       {can(me, "hr.pay") && (
         <div className="card" style={{ overflowX: "auto" }}>
-          <h2>اعتراضات على المرتبات ({D.filter((x) => x.status === "open").length} مستني)</h2>
+          <h2>اعتراضات على المرتبات ({D.filter((x) => x.status === "open").length} في الانتظار)</h2>
           <table><tbody>{D.map((x) => (
             <tr key={x.id}>
               <td><b>{PN.get(x.user_id)}</b><div className="muted">{x.payslips?.payroll_runs?.month?.slice(0, 7)} · {d(x.at)}</div></td>
@@ -47,16 +47,16 @@ export default async function Requests({ searchParams }: { searchParams: Promise
                   <input name="amount" placeholder="تسوية ج" inputMode="decimal" dir="ltr" style={{ width: 80, height: 32 }} />
                   <Choice name="ok" style={{ height: 32 }} opts={[{ v: "1", label: "اقبل", pri: true }, { v: "0", label: "ارفض" }]} />
                 </form>
-              ) : <span>{x.status === "accepted" ? `اتقبل${x.amount ? ` · تسوية ${x.amount} ج الشهر الجاي` : ""}` : "اترفض"}<div className="muted">{x.reply}</div></span>}</td>
+              ) : <span>{x.status === "accepted" ? `تم القبول${x.amount ? ` · تسوية ${x.amount} ج الشهر الجاي` : ""}` : "تم الرفض"}<div className="muted">{x.reply}</div></span>}</td>
             </tr>
           ))}</tbody></table>
-          {!D.length && <div className="muted">مفيش اعتراضات</div>}
-          <div className="muted">القبول بمبلغ بينزل تسوية لوحده في أول شهر لسه مااتعتمدش، والموظف بيوصله الرد إشعار.</div>
+          {!D.length && <div className="muted">لا توجد اعتراضات</div>}
+          <div className="muted">القبول بمبلغ يُضاف كتسوية تلقائياً في أول شهر لم يُعتمد بعد، ويصل الرد للموظف كإشعار.</div>
         </div>
       )}
       {can(me, "hr.docs") && (
         <div className="card" style={{ overflowX: "auto" }}>
-          <h2>طلبات الأوراق ({R.filter((x) => x.status === "pending").length} مستني)</h2>
+          <h2>طلبات الأوراق ({R.filter((x) => x.status === "pending").length} في الانتظار)</h2>
           <table><tbody>{R.map((x) => (
             <tr key={x.id}>
               <td className="num">#{x.no}</td>
@@ -67,13 +67,13 @@ export default async function Requests({ searchParams }: { searchParams: Promise
                   <b>{DS[x.status]}</b>{x.reply && <span className="muted">{x.reply}</span>}
                   {x.status !== "rejected" && ["salary_cert", "employment_cert", "salary_details", "experience"].includes(x.kind) && <Link className="btn" style={{ height: 32, display: "inline-grid", placeItems: "center" }} href={`/print/doc/${x.id}`} target="_blank">🖨️ اطبع</Link>}
                   {x.file && <Selfie path={x.file} label="📎 النسخة" link />}
-                  {x.status === "ready" && <form action={docDecide}><input type="hidden" name="id" value={x.id} /><input type="hidden" name="status" value="delivered" /><button className="btn" style={{ height: 32 }}>اتسلّمت</button></form>}
+                  {x.status === "ready" && <form action={docDecide}><input type="hidden" name="id" value={x.id} /><input type="hidden" name="status" value="delivered" /><button className="btn" style={{ height: 32 }}>تم التسليم</button></form>}
                 </div>
               )}</td>
             </tr>
           ))}</tbody></table>
-          {!R.length && <div className="muted">مفيش طلبات</div>}
-          <div className="muted">بعد "جاهزة": الشهادة بتطلع للطباعة بأرقام آخر مرتب معتمد وعليها كود QR — أي جهة تمسحه تتأكد إنها سليمة. اختمها وسلّمها.</div>
+          {!R.length && <div className="muted">لا توجد طلبات</div>}
+          <div className="muted">بعد "جاهزة": تخرج الشهادة للطباعة بأرقام آخر مرتب معتمد وعليها كود QR — أي جهة تمسحه تتأكد من صحتها. اختمها وسلّمها.</div>
         </div>
       )}
     </>

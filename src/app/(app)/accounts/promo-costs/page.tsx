@@ -9,13 +9,13 @@ type Row = { period: string; cat: string; value: number; cost: number; n: number
 type Sub = { cat: string; sub: string; value: number; n: number };
 type Lc = { loc: string; name: string | null; value: number };
 const CAT: [string, string, string][] = [
-  ["offers", "🏷️ العروض والأكواد", "كل عرض بيتسجّل باسمه"],
-  ["manual", "✂️ خصم يدوي في الكاشير", "الخصم اللي مش من عرض"],
+  ["offers", "🏷️ العروض والأكواد", "كل عرض يُسجَّل باسمه"],
+  ["manual", "✂️ خصم يدوي في الكاشير", "الخصم الذي ليس من عرض"],
   ["staff", "👤 خصم الموظفين", "فواتير على حساب موظف"],
   ["branch", "🏪 خصم الفرع على الطلبات", "وقت التسليم"],
-  ["online_other", "📱 خصومات أونلاين تانية", "خصم الطلب اللي مش عرض ولا نقاط"],
-  ["free_fee", "🛵 توصيل ببلاش", "رسوم توصيل اتلغت"],
-  ["points", "⭐ النقاط", "اللي اتدفع بالنقاط"],
+  ["online_other", "📱 خصومات أونلاين أخرى", "خصم الطلب الذي ليس عرضاً ولا نقاطاً"],
+  ["free_fee", "🛵 توصيل ببلاش", "رسوم توصيل ملغاة"],
+  ["points", "⭐ النقاط", "المدفوع بالنقاط"],
   ["gift", "🎁 الهدايا", "بسعر البيع (التكلفة جنبها)"],
   ["comp_items", "🔁 تعويض أصناف", "بسعر البيع (التكلفة جنبها)"],
   ["comp_money", "💵 تعويض فلوس", "رصيد أو كاش أو تحويل"],
@@ -66,7 +66,7 @@ export default async function PromoCosts({ searchParams }: { searchParams: Promi
             <div className="muted" style={{ fontSize: 12 }}>{catN(k)} مرة{["gift", "comp_items"].includes(k) ? ` · تكلفتها ${money(catCost(k))} ج` : ""} · {h}</div></div>
         ))}
       </div>
-      {!cats.length && <div className="card muted">مفيش عروض ولا خصومات ولا هدايا ولا تعويضات في الفترة دي.</div>}
+      {!cats.length && <div className="card muted">لا توجد عروض ولا خصومات ولا هدايا ولا تعويضات في هذه الفترة.</div>}
       {cats.length > 0 && (
         <div className="card">
           <div className="row" style={{ justifyContent: "space-between" }}><h2>{by === "day" ? "يوم بيوم" : by === "year" ? "سنة بسنة" : "شهر بشهر"}</h2>
@@ -92,7 +92,7 @@ export default async function PromoCosts({ searchParams }: { searchParams: Promi
           <table><tbody>{d.locs.map((l) => <tr key={l.loc}><td>{l.name ?? l.loc}</td><td className="num">{money(Number(l.value))} ج</td><td className="num muted">{total ? Math.round((Number(l.value) / total) * 100) : 0}%</td></tr>)}</tbody></table>
         </div>
       )}
-      <div className="muted" style={{ fontSize: 12.5 }}>الأرقام دي بسعر البيع (اللي العميل كسبه). في الأرباح والخسائر الخصومات والنقاط بتقلّل الإيراد، والهدايا وتعويض الأصناف بتتحسب بالتكلفة.</div>
+      <div className="muted" style={{ fontSize: 12.5 }}>هذه الأرقام بسعر البيع (ما كسبه العميل). في الأرباح والخسائر تُقلّل الخصومات والنقاط الإيراد، وتُحسب الهدايا وتعويض الأصناف بالتكلفة.</div>
     </>
   );
 }

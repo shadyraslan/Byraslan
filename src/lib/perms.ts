@@ -42,7 +42,7 @@ export const canSee = (me: Me | null, perm: string) => can(me, perm) || (!!me &&
 export async function need(...perms: string[]): Promise<Me> {
   const me = await getMe();
   if (!me) throw new Error("سجّل دخول الأول");
-  if (perms.length && !perms.some((p) => can(me, p))) throw new Error("مش معاك صلاحية للحركة دي");
+  if (perms.length && !perms.some((p) => can(me, p))) throw new Error("ليست لديك صلاحية لهذه الحركة");
   return me;
 }
 /** نفس need بس بيرجّع رسالة بدل ما يوقف الصفحة — للحركات اللي بترجّع Result */

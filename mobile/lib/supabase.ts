@@ -18,7 +18,7 @@ AppState.addEventListener("change", (s) => {
 /** رسالة الخطأ من الداتابيز بالعربي من غير الكلام التقني */
 export const errMsg = (e: unknown): string => {
   const m = (e as { message?: string })?.message ?? String(e);
-  if (/network|fetch/i.test(m)) return "مفيش نت — جرّب تاني";
+  if (/network|fetch/i.test(m)) return "لا يوجد إنترنت — حاول مرة أخرى";
   if (/invalid.*(otp|token)|expired/i.test(m)) return "الكود غلط أو انتهى — اطلب كود جديد";
   return m.replace(/^.*?ERROR:\s*/, "");
 };

@@ -30,7 +30,7 @@ export default function CompBox({ saleId, orderId, customerId, shiftClient, open
     setBusy(false);
     if (error) return setMsg({ ok: false, t: error.message.replace(/^.*?ERROR:\s*/, "") });
     const d = data as { value: number; order?: number; balance?: number };
-    const t = kind === "money" ? `اتسجّل تعويض ${d.value} ج${method === "balance" ? ` — رصيد العميل بقى ${d.balance} ج` : method === "cash" ? " — طلّعهم من الدرج للعميل" : " — حوّلهم للعميل"}` : d.order ? `اتعمل طلب ${kind === "gift" ? "هدية" : "تعويض"} #${d.order} ببلاش (قيمته ${d.value} ج) — هيتجهز ويتوصّل عادي` : `اتضاف على الطلب ببلاش (قيمته ${d.value} ج)`;
+    const t = kind === "money" ? `تم تسجيل تعويض ${d.value} ج${method === "balance" ? ` — رصيد العميل بقى ${d.balance} ج` : method === "cash" ? " — طلّعهم من الدرج للعميل" : " — حوّلهم للعميل"}` : d.order ? `تم إنشاء طلب ${kind === "gift" ? "هدية" : "تعويض"} #${d.order} ببلاش (قيمته ${d.value} ج) — سيُجهَّز ويُوصَّل عادي` : `تمت الإضافة على الطلب مجاناً (قيمته ${d.value} ج)`;
     setMsg({ ok: true, t }); setAmt(""); setWhy(""); setLines([]); onDone?.(t);
   };
   const found = q.trim() ? items.filter((i) => i.name.includes(q.trim())).slice(0, 8) : [];
@@ -40,9 +40,9 @@ export default function CompBox({ saleId, orderId, customerId, shiftClient, open
       {kind === "money" ? (
         <div className="row">
           <label className="fld">المبلغ<input value={amt} onChange={(e) => setAmt(e.target.value)} inputMode="decimal" dir="ltr" style={{ width: 100 }} /></label>
-          <label className="fld">يوصل للعميل إزاي<select value={method} onChange={(e) => setMethod(e.target.value)}>
+          <label className="fld">طريقة وصوله للعميل<select value={method} onChange={(e) => setMethod(e.target.value)}>
             <option value="balance">رصيد على حسابه (يتخصم من الجاي)</option>
-            {shiftClient && <option value="cash">كاش من الدرج دلوقتي</option>}
+            {shiftClient && <option value="cash">كاش من الدرج الآن</option>}
             <option value="instapay">إنستاباي</option><option value="wallet">محفظة</option>
           </select></label>
         </div>
@@ -59,14 +59,14 @@ export default function CompBox({ saleId, orderId, customerId, shiftClient, open
               <button className="btn" style={{ height: 32 }} onClick={() => setLines(lines.filter((_, j) => j !== i))}>✕</button>
             </div>
           ))}
-          {openOrderId ? <label className="row" style={{ gap: 6 }}><input type="checkbox" checked={onOpen} onChange={(e) => setOnOpen(e.target.checked)} /> ضيفها ببلاش على الطلب ده (لسه ماخرجش) — من غير طلب جديد</label>
-            : <div className="muted" style={{ fontSize: 12.5 }}>هيتعمل طلب جديد ببلاش على عنوان العميل، يتجهز ويتوصّل عادي.</div>}
+          {openOrderId ? <label className="row" style={{ gap: 6 }}><input type="checkbox" checked={onOpen} onChange={(e) => setOnOpen(e.target.checked)} /> أضفها مجاناً على هذا الطلب (لم يخرج بعد) — بدون طلب جديد</label>
+            : <div className="muted" style={{ fontSize: 12.5 }}>سيُنشأ طلب جديد مجاني على عنوان العميل، يُجهَّز ويُوصَّل عادي.</div>}
         </div>
       )}
       <label className="fld">السبب (إجباري)<input value={why} onChange={(e) => setWhy(e.target.value)} placeholder="مثلاً: الوزن ناقص، تأخير، صنف بايظ" /></label>
       <button className="btn pri" disabled={busy || why.trim().length < 3 || (kind === "money" ? !(Number(amt) > 0) : !lines.length)} onClick={go} style={{ justifySelf: "start" }}>سجّل التعويض</button>
       {msg && <div className={msg.ok ? "okmsg" : "badmsg"}>{msg.t}</div>}
-      <div className="muted" style={{ fontSize: 12 }}>كل نوع تعويض بصلاحية بحد أقصى، وبيتسجّل مين عمله وليه.</div>
+      <div className="muted" style={{ fontSize: 12 }}>كل نوع تعويض بصلاحية بحد أقصى، ويُسجَّل من قام به ولماذا.</div>
     </div>
   );
 }

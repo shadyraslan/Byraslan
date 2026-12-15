@@ -9,7 +9,7 @@ import { C, money } from "@/lib/theme";
 type Line = { id: number; kind: "earn" | "deduct"; label: string; amount: number; reason: string | null };
 type Disp = { id: number; line_id: number | null; text: string; status: string; reply: string | null; amount: number | null; at: string };
 type Slip = { id: number; name: string; gross: number; deductions: number; net: number; received_at: string | null; summary: Record<string, number | string>; lines: Line[]; disputes: Disp[] };
-const DS: Record<string, ["ok" | "wait" | "bad", string]> = { open: ["wait", "مستني رد"], accepted: ["ok", "اتقبل"], rejected: ["bad", "اترفض"] };
+const DS: Record<string, ["ok" | "wait" | "bad", string]> = { open: ["wait", "في انتظار الرد"], accepted: ["ok", "تم القبول"], rejected: ["bad", "تم الرفض"] };
 
 /** كشف شهر: كل بند وسببه، اعتراض على أي بند، واستلمت مرتبي */
 export default function SlipScreen() {
@@ -32,7 +32,7 @@ export default function SlipScreen() {
     const { error } = await sb.rpc("payslip_dispute", { p_id: Number(id), p_line: open === "all" ? null : open, p_text: text });
     setBusy(false);
     if (error) return setErr(errMsg(error));
-    setOk("اتبعت اعتراضك — الرد هيوصلك إشعار"); setText(""); setOpen(null); load();
+    setOk("تم إرسال اعتراضك — سيصلك الرد كإشعار"); setText(""); setOpen(null); load();
   };
   const received = async () => { await sb.rpc("payslip_received", { p_id: Number(id) }); load(); };
   if (!s) return <View style={{ flex: 1 }}><Head title="كشف المرتب" /><View style={{ padding: 18 }}><Err t={err} /></View></View>;
@@ -46,8 +46,8 @@ export default function SlipScreen() {
           <T b style={{ color: l.kind === "earn" ? C.green : C.red }}>{l.kind === "earn" ? "+" : "−"} {money(l.amount)}</T>
         </View>
         {l.reason ? <T style={{ color: C.mid, fontSize: 13 }}>{l.reason}</T> : null}
-        {ds.map((d) => <View key={d.id} style={{ backgroundColor: C.off, borderRadius: 10, padding: 8, gap: 2 }}><Badge kind={DS[d.status][0]} t={DS[d.status][1]} /><T style={{ fontSize: 13 }}>«{d.text}»</T>{d.reply && <T b style={{ fontSize: 13 }}>الرد: {d.reply}{d.amount ? ` · هيتصرفلك ${money(d.amount)}` : ""}</T>}</View>)}
-        {open === l.id ? null : <T style={{ color: C.mid, fontSize: 13, textDecorationLine: "underline" }} onPress={() => { setOpen(l.id); setOk(null); }}>عندي اعتراض على البند ده</T>}
+        {ds.map((d) => <View key={d.id} style={{ backgroundColor: C.off, borderRadius: 10, padding: 8, gap: 2 }}><Badge kind={DS[d.status][0]} t={DS[d.status][1]} /><T style={{ fontSize: 13 }}>«{d.text}»</T>{d.reply && <T b style={{ fontSize: 13 }}>الرد: {d.reply}{d.amount ? ` · سيُصرف لك ${money(d.amount)}` : ""}</T>}</View>)}
+        {open === l.id ? null : <T style={{ color: C.mid, fontSize: 13, textDecorationLine: "underline" }} onPress={() => { setOpen(l.id); setOk(null); }}>لدي اعتراض على هذا البند</T>}
         {open === l.id && form()}
       </View>
     );
@@ -55,7 +55,7 @@ export default function SlipScreen() {
   const form = () => (
     <View style={{ gap: 8, marginTop: 4 }}>
       <Input value={text} onChangeText={setText} placeholder="اكتب اعتراضك وسببه" multiline style={{ minHeight: 80, textAlignVertical: "top", paddingTop: 12 }} />
-      <View style={{ flexDirection: "row", gap: 8 }}><Btn y title="ابعت الاعتراض" onPress={dispute} busy={busy} style={{ flex: 1 }} /><Btn outline title="إلغاء" onPress={() => setOpen(null)} /></View>
+      <View style={{ flexDirection: "row", gap: 8 }}><Btn y title="أرسل الاعتراض" onPress={dispute} busy={busy} style={{ flex: 1 }} /><Btn outline title="إلغاء" onPress={() => setOpen(null)} /></View>
     </View>
   );
   return (
@@ -84,7 +84,7 @@ export default function SlipScreen() {
         <Card>
           <T b style={{ color: C.red }}>الخصومات</T>
           {s.lines.filter((l) => l.kind === "deduct").map(row)}
-          {!s.lines.some((l) => l.kind === "deduct") && <T style={{ color: C.mid }}>مفيش خصومات 👏</T>}
+          {!s.lines.some((l) => l.kind === "deduct") && <T style={{ color: C.mid }}>لا توجد خصومات 👏</T>}
         </Card>
         {s.disputes.filter((d) => d.line_id == null).map((d) => <Card key={d.id}><Badge kind={DS[d.status][0]} t={DS[d.status][1]} /><T>«{d.text}»</T>{d.reply && <T b>الرد: {d.reply}</T>}</Card>)}
         {open === "all" ? <Card><T b>اعتراض على المرتب</T>{form()}</Card> : <Pressable onPress={() => { setOpen("all"); setOk(null); }}><T style={{ color: C.mid, textAlign: "center", textDecorationLine: "underline" }}>اعتراض عام على المرتب</T></Pressable>}

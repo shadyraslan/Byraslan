@@ -26,7 +26,7 @@ function workFrom(fd: FormData): { work_place: string; home_loc: string | null; 
   if (!(WORK as readonly string[]).includes(w)) return "اختار مكان الشغل";
   const home = String(fd.get("home_loc") || "") || null;
   const sup = Number(fd.get("supplier_id") || 0) || null;
-  if (w === "branch" && !home) return "اختار الفرع اللي بيشتغل فيه";
+  if (w === "branch" && !home) return "اختر الفرع الذي يعمل فيه";
   if (w === "supplier" && !sup) return "اختار المورد";
   return { work_place: w, home_loc: w === "branch" ? home : null, supplier_id: w === "supplier" ? sup : null };
 }
@@ -40,11 +40,11 @@ async function pinError(pass: string): Promise<string | null> {
   const d = pass.split("");
   const same = d.every((c) => c === d[0]);
   const seq = (k: number) => d.every((c, i) => i === 0 || c.charCodeAt(0) - d[i - 1].charCodeAt(0) === k);
-  if (same || seq(1) || seq(-1) || ["password", "12345678", "11223344"].includes(pass.toLowerCase())) return "الرقم السري سهل جدًا — اختار أرقام مش متسلسلة ومش متكررة";
+  if (same || seq(1) || seq(-1) || ["password", "12345678", "11223344"].includes(pass.toLowerCase())) return "الرقم السري سهل جداً — اختر أرقاماً غير متسلسلة وغير متكررة";
   return null;
 }
 
-const NO_KEY = "لسه مفتاح Supabase السري مش متحط في Vercel (SUPABASE_SERVICE_ROLE_KEY)";
+const NO_KEY = "مفتاح Supabase السري لم يُضف في Vercel بعد (SUPABASE_SERVICE_ROLE_KEY)";
 
 export async function createStaff(_: unknown, fd: FormData): Promise<Result<{ name: string }> | null> {
   const me = await getMe();
@@ -56,9 +56,9 @@ export async function createStaff(_: unknown, fd: FormData): Promise<Result<{ na
   const pass = String(fd.get("password") || "");
   const login = cleanLogin(String(fd.get("login") || "") || name);
   if (name.length < 2) return { ok: false, error: "اكتب اسم الموظف" };
-  if (phone && phone.length < 8) return { ok: false, error: "رقم الموبايل مش صحيح (أو سيبه فاضي)" };
-  if (login.length < 2 || login.includes("@") || /^[+\d\s-]+$/.test(login)) return { ok: false, error: "اسم المستخدم لازم يبقى اسم (مش أرقام بس ومن غير @)" };
-  if (await loginTaken(login)) return { ok: false, error: `اسم المستخدم «${login}» موجود قبل كده — زوّد حرف أو اسم العيلة` };
+  if (phone && phone.length < 8) return { ok: false, error: "رقم الموبايل غير صحيح (أو اتركه فارغاً)" };
+  if (login.length < 2 || login.includes("@") || /^[+\d\s-]+$/.test(login)) return { ok: false, error: "اسم المستخدم يجب أن يكون اسماً (ليس أرقاماً فقط وبدون @)" };
+  if (await loginTaken(login)) return { ok: false, error: `اسم المستخدم «${login}» موجود من قبل — أضف حرفاً أو اسم العائلة` };
   const wk = workFrom(fd);
   if (typeof wk === "string") return { ok: false, error: wk };
   const pe = await pinError(pass);
@@ -66,7 +66,7 @@ export async function createStaff(_: unknown, fd: FormData): Promise<Result<{ na
   // من غير موبايل: إيميل داخلي عشوائي (الدخول بالاسم بس)
   const email = phone ? staffEmail(phone) : `u${randomBytes(6).toString("hex")}@staff.byraslan.app`;
   const { data, error } = await admin.auth.admin.createUser({ email, password: pass, email_confirm: true, user_metadata: { name }, app_metadata: { staff: true } });
-  if (error || !data.user) return { ok: false, error: error?.message.includes("already") ? "الموبايل ده متسجّل قبل كده" : error?.message ?? "ماتعملش" };
+  if (error || !data.user) return { ok: false, error: error?.message.includes("already") ? "هذا الموبايل مسجّل من قبل" : error?.message ?? "لم يتم الإنشاء" };
   const id = data.user.id;
   await admin.from("profiles").update({ active: true, name, phone: phone || null, login, job: String(fd.get("job") || "") || null, ...wk }).eq("id", id);
   const role = ROLES.find((r) => r.id === fd.get("role"));
@@ -86,7 +86,7 @@ export async function resetStaffPassword(fd: FormData) {
   if (pe) redirect(`/users?err=${encodeURIComponent(pe)}`);
   await admin.auth.admin.updateUserById(String(fd.get("id")), { password: pass });
   revalidatePath("/users");
-  redirect(`/users?ok=${encodeURIComponent("اتغيّر الرقم السري")}`);
+  redirect(`/users?ok=${encodeURIComponent("تم تغيير الرقم السري")}`);
 }
 
 export async function setStaffActive(fd: FormData) {
@@ -110,14 +110,14 @@ export async function updateStaff(fd: FormData) {
   if (!admin) redirect(`/users?err=${encodeURIComponent(NO_KEY)}`);
   const id = String(fd.get("id"));
   const login = cleanLogin(String(fd.get("login") || ""));
-  if (login.length < 2 || login.includes("@") || /^[+\d\s-]+$/.test(login)) redirect(`/users?err=${encodeURIComponent("اسم المستخدم لازم يبقى اسم (مش أرقام بس ومن غير @)")}`);
-  if (await loginTaken(login, id)) redirect(`/users?err=${encodeURIComponent(`اسم المستخدم «${login}» موجود قبل كده`)}`);
+  if (login.length < 2 || login.includes("@") || /^[+\d\s-]+$/.test(login)) redirect(`/users?err=${encodeURIComponent("اسم المستخدم يجب أن يكون اسماً (ليس أرقاماً فقط وبدون @)")}`);
+  if (await loginTaken(login, id)) redirect(`/users?err=${encodeURIComponent(`اسم المستخدم «${login}» موجود من قبل`)}`);
   const wk = workFrom(fd);
   if (typeof wk === "string") redirect(`/users?err=${encodeURIComponent(wk)}`);
   const { error } = await admin.from("profiles").update({ login, ...wk }).eq("id", id);
   if (error) redirect(`/users?err=${encodeURIComponent(error.message)}`);
   revalidatePath("/users");
-  redirect(`/users?ok=${encodeURIComponent(`اتحفظ — يدخل بـ «${login}»`)}`);
+  redirect(`/users?ok=${encodeURIComponent(`تم الحفظ — يدخل بـ «${login}»`)}`);
 }
 
 const BACK = "as_back";
@@ -127,26 +127,26 @@ const AS = "as_name";
 export async function viewAs(fd: FormData) {
   const me = await getMe();
   const admin = supabaseAdmin();
-  if (!me?.isOwner) redirect(`/users?err=${encodeURIComponent("الميزة دي للمالك بس")}`);
+  if (!me?.isOwner) redirect(`/users?err=${encodeURIComponent("هذه الميزة للمالك فقط")}`);
   if (!admin) redirect(`/users?err=${encodeURIComponent(NO_KEY)}`);
   const id = String(fd.get("id"));
   const { data: p } = await admin.from("profiles").select("name,is_owner,active").eq("id", id).maybeSingle();
-  if (!p || p.is_owner || p.active === false) redirect(`/users?err=${encodeURIComponent("مينفعش تدخل بالحساب ده")}`);
+  if (!p || p.is_owner || p.active === false) redirect(`/users?err=${encodeURIComponent("لا يمكن الدخول بهذا الحساب")}`);
   const { data: u } = await admin.auth.admin.getUserById(id);
   const email = u.user?.email;
-  if (!email) redirect(`/users?err=${encodeURIComponent("الحساب مالوش دخول")}`);
+  if (!email) redirect(`/users?err=${encodeURIComponent("الحساب ليس له دخول")}`);
   const sb = await supabaseServer();
   const { data: cur } = await sb.auth.getSession();
   const back = cur.session?.refresh_token;
   if (!back) redirect("/login");
   const { data: link, error } = await admin.auth.admin.generateLink({ type: "magiclink", email });
-  if (error || !link.properties?.hashed_token) redirect(`/users?err=${encodeURIComponent("ماقدرناش ندخل بالحساب — جرّب تاني")}`);
+  if (error || !link.properties?.hashed_token) redirect(`/users?err=${encodeURIComponent("تعذّر الدخول بالحساب — حاول مرة أخرى")}`);
   const jar = await cookies();
   const opt = { httpOnly: true, secure: true, sameSite: "lax" as const, path: "/", maxAge: 60 * 60 * 8 };
   jar.set(BACK, back, opt);
   jar.set(AS, encodeURIComponent(String(p.name)), opt);
   const { error: ve } = await sb.auth.verifyOtp({ type: "magiclink", token_hash: link.properties.hashed_token });
-  if (ve) { jar.delete(BACK); jar.delete(AS); redirect(`/users?err=${encodeURIComponent("ماقدرناش ندخل بالحساب — جرّب تاني")}`); }
+  if (ve) { jar.delete(BACK); jar.delete(AS); redirect(`/users?err=${encodeURIComponent("تعذّر الدخول بالحساب — حاول مرة أخرى")}`); }
   await admin.from("audit_log").insert({ by: me.id, tbl: "profiles", row_id: id, action: "view_as" });
   redirect("/dashboard");
 }

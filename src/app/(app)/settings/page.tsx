@@ -56,19 +56,19 @@ export default async function Settings() {
           <label className="fld">أقل طلب (ج)<input name="min" defaultValue={String(g("online.min_order") ?? 300)} inputMode="numeric" dir="ltr" /></label>
           <label className="fld">الطلب يبقى متأخر بعد (دقيقة)<input name="late" defaultValue={String(g("online.late_minutes") ?? 45)} inputMode="numeric" dir="ltr" /></label>
         </div>
-        <div className="muted" style={{ fontSize: 13 }}>سعر التوصيل والفرع بيتحددوا من الحي في <a href="/zones"><b>مناطق التوصيل</b></a>.</div>
+        <div className="muted" style={{ fontSize: 13 }}>سعر التوصيل والفرع يُحددان من الحي في <a href="/zones"><b>مناطق التوصيل</b></a>.</div>
         <label className="fld" style={{ display: "grid" }}>ملاحظة الوزن للعميل<input name="note" defaultValue={String(g("online.weight_note") ?? "")} /></label>
         <div className="muted" style={{ fontSize: 13 }}>لينك صفحة الطلب للعملاء: <b dir="ltr">byraslan.vercel.app/order</b> — الأسعار من شاشة أسعار الفروع (عمود التطبيق)</div>
         <h2 style={{ marginTop: 14 }}>الكاشير</h2>
         <label className="fld">الكاشير يحدّث الأسعار والعلب كل (دقيقة)<input name="posmin" defaultValue={String(g("pos.refresh_minutes") ?? 1)} inputMode="decimal" dir="ltr" style={{ width: 100 }} /></label>
-        <div className="muted" style={{ fontSize: 13 }}>ولو اتمسح كود مش موجود على الجهاز والنت شغال، بيسأل السيستم على طول.</div>
-        <label className="fld">لو نت كاشير الفرع قطع أكتر من (دقيقة) طلبات الأونلاين الجديدة تروح للفرع الاحتياطي — 0 = مايتحوّلش<input name="reroute" defaultValue={String(g("online.offline_reroute_minutes") ?? 5)} inputMode="numeric" dir="ltr" style={{ width: 100 }} /></label>
+        <div className="muted" style={{ fontSize: 13 }}>وإذا مُسح كود غير موجود على الجهاز والإنترنت يعمل، يسأل النظام مباشرة.</div>
+        <label className="fld">إذا انقطع إنترنت كاشير الفرع أكثر من (دقيقة) تذهب طلبات الأونلاين الجديدة للفرع الاحتياطي — 0 = لا يتم التحويل<input name="reroute" defaultValue={String(g("online.offline_reroute_minutes") ?? 5)} inputMode="numeric" dir="ltr" style={{ width: 100 }} /></label>
         <h2 style={{ marginTop: 14 }}>فاتورة طلبات الأونلاين</h2>
         {(() => { const rc = (g("receipt") ?? {}) as { motto?: string; thanks?: string; policy?: string; cs_phone?: string; tax_no?: string; cr_no?: string }; return (
           <div style={{ display: "grid", gap: 8 }}>
-            <label className="fld">الجملة اللي تحت اللوجو<input name="rc_motto" defaultValue={rc.motto ?? "طازة كل يوم… وبضمير"} /></label>
+            <label className="fld">الجملة التي أسفل اللوجو<input name="rc_motto" defaultValue={rc.motto ?? "طازة كل يوم… وبضمير"} /></label>
             <label className="fld">جملة الشكر<input name="rc_thanks" defaultValue={rc.thanks ?? ""} /></label>
-            <label className="fld">سياسة الاستبدال (بتتطبع تحت الفاتورة)<textarea name="rc_policy" rows={2} defaultValue={rc.policy ?? ""} /></label>
+            <label className="fld">سياسة الاستبدال (تُطبع أسفل الفاتورة)<textarea name="rc_policy" rows={2} defaultValue={rc.policy ?? ""} /></label>
             <div className="row">
               <label className="fld">رقم خدمة العملاء<input name="rc_cs" defaultValue={rc.cs_phone ?? ""} dir="ltr" /></label>
               <label className="fld">الملف الضريبي<input name="rc_tax" defaultValue={rc.tax_no ?? ""} dir="ltr" /></label>
@@ -80,16 +80,16 @@ export default async function Settings() {
         {(() => { const sc = (g("scale_barcode") ?? {}) as { prefix?: string; plu_digits?: number; weight_digits?: number; decimals?: number; type?: string }; return (
           <>
             <div className="row">
-              <label className="fld">بيبدأ بـ<input name="sc_prefix" defaultValue={sc.prefix ?? "20"} dir="ltr" style={{ width: 70 }} /></label>
+              <label className="fld">يبدأ بـ<input name="sc_prefix" defaultValue={sc.prefix ?? "20"} dir="ltr" style={{ width: 70 }} /></label>
               <label className="fld">أرقام كود الصنف<input name="sc_plu" defaultValue={sc.plu_digits ?? 5} dir="ltr" style={{ width: 70 }} /></label>
               <label className="fld">الملصق فيه<select name="sc_type" defaultValue={sc.type ?? "weight"}><option value="weight">الوزن</option><option value="price">السعر</option></select></label>
               <label className="fld">أرقام الوزن/السعر<input name="sc_w" defaultValue={sc.weight_digits ?? 5} dir="ltr" style={{ width: 70 }} /></label>
               <label className="fld">منهم عشري<input name="sc_dec" defaultValue={sc.decimals ?? 3} dir="ltr" style={{ width: 70 }} /></label>
             </div>
-            <div className="muted" style={{ fontSize: 13 }}>مثال بالإعدادات دي: <b dir="ltr">{sc.prefix ?? "20"}{"0".repeat(Math.max((sc.plu_digits ?? 5) - 3, 0))}123{"0".repeat(Math.max((sc.weight_digits ?? 5) - 4, 0))}1250X</b> = صنف كود 123 و{(sc.type ?? "weight") === "price" ? "سعر" : "وزن"} {1250 / 10 ** (sc.decimals ?? 3)}. كود الصنف على الميزان بيتكتب في الصنف (كود الميزان).</div>
+            <div className="muted" style={{ fontSize: 13 }}>مثال بهذه الإعدادات: <b dir="ltr">{sc.prefix ?? "20"}{"0".repeat(Math.max((sc.plu_digits ?? 5) - 3, 0))}123{"0".repeat(Math.max((sc.weight_digits ?? 5) - 4, 0))}1250X</b> = صنف كود 123 و{(sc.type ?? "weight") === "price" ? "سعر" : "وزن"} {1250 / 10 ** (sc.decimals ?? 3)}. كود الصنف على الميزان يُكتب في الصنف (كود الميزان).</div>
           </>
         ); })()}
-        <h2 style={{ marginTop: 14 }}>خدمة العملاء (بتظهر في التطبيق)</h2>
+        <h2 style={{ marginTop: 14 }}>خدمة العملاء (تظهر في التطبيق)</h2>
         {(() => { const sp = (g("app.support") ?? {}) as { whatsapp?: string; phone?: string; hours?: string; faq?: [string, string][] }; return (
           <>
             <div className="row">
@@ -106,38 +106,38 @@ export default async function Settings() {
         <label className="row" style={{ gap: 8, color: g("app.test_mode") === true ? "var(--bad)" : undefined }}><input type="checkbox" name="test" defaultChecked={g("app.test_mode") === true} style={{ width: 22, height: 22 }} /> وضع التجربة: الدخول بأي رقم من غير كود SMS — <b>لازم يتقفل قبل ما التطبيق ينزل للناس</b></label>
         <h2 style={{ marginTop: 14 }}>الجرد</h2>
         <div className="row">
-          <label className="row" style={{ gap: 6 }}><input type="checkbox" name="cblind" defaultChecked={(g("stock.count") as { blind?: boolean } | undefined)?.blind !== false} /> جرد أعمى (اللي بيعدّ مايشوفش رصيد السيستم)</label>
-          <label className="fld">الفرق اللي يستاهل سبب (ج، 0 = مش لازم)<input name="creason" type="number" min={0} defaultValue={Number((g("stock.count") as { reason_over?: number } | undefined)?.reason_over ?? 0)} /></label>
+          <label className="row" style={{ gap: 6 }}><input type="checkbox" name="cblind" defaultChecked={(g("stock.count") as { blind?: boolean } | undefined)?.blind !== false} /> جرد أعمى (من يعدّ لا يرى رصيد النظام)</label>
+          <label className="fld">الفرق الذي يستلزم سبباً (ج، 0 = غير مطلوب)<input name="creason" type="number" min={0} defaultValue={Number((g("stock.count") as { reason_over?: number } | undefined)?.reason_over ?? 0)} /></label>
         </div>
         <h2 style={{ marginTop: 14 }}>المشتريات: أوامر الشراء الأوتوماتيك</h2>
         {(() => { const pa = (g("purchase.auto") ?? {}) as { on?: boolean; approve?: boolean; up_to?: number }; return (
           <div className="row">
             <label className="row" style={{ gap: 6 }}><input type="checkbox" name="pa_on" defaultChecked={pa.on !== false} /> اعمل أمر شراء لوحده لما صنف يوصل للحد الأدنى</label>
             <label className="row" style={{ gap: 6 }}><input type="checkbox" name="pa_appr" defaultChecked={pa.approve !== false} /> الأمر الأوتوماتيك يستنى اعتماد قبل ما يتبعت</label>
-            <label className="fld">لو الصنف مالوش «كمية طلب»: اطلب لحد كام ضعف الحد الأدنى<input name="pa_up" type="number" min={1} step="0.5" defaultValue={Number(pa.up_to ?? 2)} /></label>
+            <label className="fld">إذا لم يكن للصنف «كمية طلب»: اطلب حتى كم ضعف الحد الأدنى<input name="pa_up" type="number" min={1} step="0.5" defaultValue={Number(pa.up_to ?? 2)} /></label>
           </div>
         ); })()}
         <h2 style={{ marginTop: 14 }}>الإنتاج: الحجوزات في الأمر الأوتوماتيك</h2>
         {(() => { const pb = (g("production.bookings") ?? {}) as { on?: boolean; days?: number }; return (
           <>
             <div className="row">
-              <label className="row" style={{ gap: 6 }}><input type="checkbox" name="pb_on" defaultChecked={pb.on !== false} /> أمر الإنتاج الأوتوماتيك = كمية التصنيع + المطلوب في الحجوزات (ولو الأمر لسه مابدأش بيكبر لوحده)</label>
-              <label className="fld">حجوزات النهارده + كام يوم بعده<input name="pb_days" type="number" min={0} step={1} defaultValue={Number(pb.days ?? 0)} /></label>
+              <label className="row" style={{ gap: 6 }}><input type="checkbox" name="pb_on" defaultChecked={pb.on !== false} /> أمر الإنتاج التلقائي = كمية التصنيع + المطلوب في الحجوزات (وإذا لم يبدأ الأمر بعد يكبر تلقائياً)</label>
+              <label className="fld">حجوزات اليوم + كم يوم بعده<input name="pb_days" type="number" min={0} step={1} defaultValue={Number(pb.days ?? 0)} /></label>
             </div>
-            <div className="muted" style={{ fontSize: 13 }}>مثال: الحد الأدنى 2 وكمية التصنيع 10 وفيه حجوزات 10 → الأمر يبقى 20. 0 = حجوزات النهارده بس.</div>
+            <div className="muted" style={{ fontSize: 13 }}>مثال: الحد الأدنى 2 وكمية التصنيع 10 وتوجد حجوزات 10 → يصبح الأمر 20. 0 = حجوزات اليوم فقط.</div>
           </>
         ); })()}
         <h2 style={{ marginTop: 14 }}>سعر التطبيق</h2>
-        <label className="row" style={{ gap: 6 }}><input type="checkbox" name="af_on" defaultChecked={(g("pricing.app_follows_shop") as { on?: boolean } | undefined)?.on !== false} /> سعر التطبيق = سعر الدارك ستور اللي العميل مربوط بيه (أي تغيير في سعر الفرع بيتنقل للتطبيق لوحده)</label>
-        <h2 style={{ marginTop: 14 }}>سعر الرف بيتبع سعر الاستلام (السوبر ماركت)</h2>
+        <label className="row" style={{ gap: 6 }}><input type="checkbox" name="af_on" defaultChecked={(g("pricing.app_follows_shop") as { on?: boolean } | undefined)?.on !== false} /> سعر التطبيق = سعر الدارك ستور المربوط به العميل (أي تغيير في سعر الفرع ينتقل للتطبيق تلقائياً)</label>
+        <h2 style={{ marginTop: 14 }}>سعر الرف يتبع سعر الاستلام (السوبر ماركت)</h2>
         {(() => { const fc = (g("pricing.follow_cost") ?? {}) as { on?: boolean; auto?: boolean; margin_pct?: number; round?: number; min_change_pct?: number }; return (
           <>
             <div className="row">
               <label className="row" style={{ gap: 6 }}><input type="checkbox" name="fc_on" defaultChecked={fc.on !== false} /> لما التكلفة تتغير في الاستلام، سعر الرف يتحرك بنفس النسبة</label>
-              <label className="row" style={{ gap: 6 }}><input type="checkbox" name="fc_auto" defaultChecked={fc.auto !== false} /> يتطبّق لوحده (لو مقفول: بيستنى موافقة في «أسعار اتغيّرت»)</label>
+              <label className="row" style={{ gap: 6 }}><input type="checkbox" name="fc_auto" defaultChecked={fc.auto !== false} /> يُطبَّق تلقائياً (إذا كان مغلقاً: ينتظر الموافقة في «أسعار تغيّرت»)</label>
             </div>
             <div className="row">
-              <label className="fld">هامش الربح لصنف مالوش سعر (%)<input name="fc_m" type="number" min={0} step="0.5" defaultValue={Number(fc.margin_pct ?? 25)} /></label>
+              <label className="fld">هامش الربح لصنف ليس له سعر (%)<input name="fc_m" type="number" min={0} step="0.5" defaultValue={Number(fc.margin_pct ?? 25)} /></label>
               <label className="fld">قرّب السعر لأقرب (ج)<input name="fc_r" type="number" min={0} step="0.25" defaultValue={Number(fc.round ?? 0.5)} /></label>
               <label className="fld">تجاهل تغيير التكلفة الأقل من (%)<input name="fc_min" type="number" min={0} step="0.5" defaultValue={Number(fc.min_change_pct ?? 1)} /></label>
             </div>
@@ -146,7 +146,7 @@ export default async function Settings() {
         <h2 style={{ marginTop: 14 }}>الأمان</h2>
         <div className="row">
           <label className="fld">أقصى عدد طلبات من نفس الرقم في الساعة (0 = من غير حد)<input name="oph" type="number" min={0} defaultValue={Number(g("limits.orders_per_hour") ?? 10)} /></label>
-          <label className="fld">أقل عدد أرقام للرقم السري بتاع الموظفين<input name="pinmin" type="number" min={4} defaultValue={Number(g("auth.pin_min") ?? 6)} /></label>
+          <label className="fld">أقل عدد أرقام للرقم السري الخاص بالموظفين<input name="pinmin" type="number" min={4} defaultValue={Number(g("auth.pin_min") ?? 6)} /></label>
         </div>
         <button className="btn pri" style={{ marginTop: 8 }}>حفظ</button>
       </form>

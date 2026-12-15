@@ -44,9 +44,9 @@ export default async function Penalties({ searchParams }: { searchParams: Promis
             <label className="fld" style={{ flex: 2 }}>المخالفة<select name="rule" required defaultValue=""><option value="" disabled>اختار من اللايحة</option>{R.filter((r) => r.active).map((r) => <option key={r.id} value={r.id}>{r.name} — {stepTxt(r.steps)}</option>)}</select></label>
             <label className="fld">اليوم<input type="date" name="day" required defaultValue={new Date().toLocaleDateString("sv-SE", { timeZone: "Africa/Cairo" })} /></label>
           </div>
-          <label className="fld">اللي حصل بالظبط<input name="reason" required placeholder="الوصف اللي هيوصل للموظف" /></label>
+          <label className="fld">ما حدث بالتحديد<input name="reason" required placeholder="الوصف الذي سيصل للموظف" /></label>
           <button className="btn pri" style={{ justifySelf: "start" }}>سجّل — والسيستم يحدد الجزاء حسب المرة</button>
-          <div className="muted" style={{ fontSize: 12.5 }}>السيستم بيعدّ المرة الكام في آخر {c.window_months ?? 6} شهور، وأقصى خصم جزاءات {c.max_days_month ?? 5} أيام في الشهر. الخصم بينزل في المرتب لوحده.</div>
+          <div className="muted" style={{ fontSize: 12.5 }}>النظام يحسب رقم المرة في آخر {c.window_months ?? 6} شهور، وأقصى خصم جزاءات {c.max_days_month ?? 5} يوماً من الشهر. الخصم يُضاف إلى المرتب تلقائياً.</div>
         </form>
       )}
       <form className="card row" style={{ alignItems: "end" }}>
@@ -56,17 +56,17 @@ export default async function Penalties({ searchParams }: { searchParams: Promis
       </form>
       <div className="card" style={{ overflowX: "auto" }}>
         <table>
-          <thead><tr><th>#</th><th>الموظف</th><th>المخالفة</th><th>المرة</th><th>الجزاء</th><th>اللي حصل</th><th>الموظف أكّد؟</th><th></th></tr></thead>
+          <thead><tr><th>#</th><th>الموظف</th><th>المخالفة</th><th>المرة</th><th>الجزاء</th><th>ما حدث</th><th>الموظف أكّد؟</th><th></th></tr></thead>
           <tbody>
             {L.map((p) => (
               <tr key={p.id} style={{ opacity: p.status === "cancelled" ? 0.5 : 1 }}>
                 <td>{p.no}</td><td><b>{PN.get(p.user_id)}</b><div className="muted" style={{ fontSize: 12 }}>{p.day}</div></td><td>{RN.get(p.rule_id)}</td><td className="num">{p.occurrence}</td>
                 <td>{A[p.action]}{p.action === "deduct" ? ` ${p.days} يوم` : ""}</td><td style={{ fontSize: 13 }}>{p.reason}</td>
-                <td>{p.status === "cancelled" ? `اتلغى${p.cancel_note ? `: ${p.cancel_note}` : ""}` : p.acked_at ? "✅ استلم" : "⏳ لسه"}</td>
+                <td>{p.status === "cancelled" ? `تم الإلغاء${p.cancel_note ? `: ${p.cancel_note}` : ""}` : p.acked_at ? "✅ استلم" : "⏳ لم يتم بعد"}</td>
                 <td>{all && p.status !== "cancelled" && <form action={cancelPenalty} className="row" style={{ gap: 4 }}><input type="hidden" name="id" value={p.id} /><input name="note" placeholder="سبب الإلغاء" style={{ width: 120 }} /><button className="btn">إلغاء</button></form>}</td>
               </tr>
             ))}
-            {!L.length && <tr><td colSpan={8} className="muted">مفيش جزاءات في الشهر ده</td></tr>}
+            {!L.length && <tr><td colSpan={8} className="muted">لا توجد جزاءات في هذا الشهر</td></tr>}
           </tbody>
         </table>
       </div>
@@ -91,7 +91,7 @@ export default async function Penalties({ searchParams }: { searchParams: Promis
           </form>
           {can(me, "settings.edit") && (
             <form action={savePenaltyCfg} className="row" style={{ gap: 6, marginTop: 10, alignItems: "end" }}>
-              <label className="fld">المرات بتتعدّ في آخر (شهور)<input name="win" type="number" defaultValue={c.window_months ?? 6} /></label>
+              <label className="fld">المرات تُحسب في آخر (شهور)<input name="win" type="number" defaultValue={c.window_months ?? 6} /></label>
               <label className="fld">أقصى خصم جزاءات في الشهر (أيام)<input name="max" type="number" step="0.5" defaultValue={c.max_days_month ?? 5} /></label>
               <button className="btn">حفظ</button>
             </form>

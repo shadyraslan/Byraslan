@@ -20,14 +20,14 @@ export default function Ledger() {
     if (error) setErr(errMsg(error)); else setR(data as R);
   }, []);
   useFocusEffect(useCallback(() => { load(); }, [load]));
-  const bal = (n: number) => (Math.abs(n) < 0.005 ? "مفيش" : n < 0 ? `عليك ${money(-n)}` : `ليك ${money(n)}`);
+  const bal = (n: number) => (Math.abs(n) < 0.005 ? "لا يوجد" : n < 0 ? `عليك ${money(-n)}` : `ليك ${money(n)}`);
   const L = [...(r?.lines ?? [])].reverse();
   return (
     <View style={{ flex: 1, backgroundColor: C.off }}>
       <Head title="كشف حسابي" sub="سلف، عهدة، مشتريات، مرتبات" />
       <ScrollView contentContainerStyle={{ padding: 18, gap: 10, paddingBottom: 40 + ins.bottom }} refreshControl={<RefreshControl refreshing={false} onRefresh={load} />}>
         <Err t={err} />
-        {r && <Card><T style={{ color: C.mid }}>الرصيد دلوقتي</T><T b style={{ fontSize: 24, color: r.closing < 0 ? C.red : C.green }}>{bal(Number(r.closing))}</T></Card>}
+        {r && <Card><T style={{ color: C.mid }}>الرصيد الآن</T><T b style={{ fontSize: 24, color: r.closing < 0 ? C.red : C.green }}>{bal(Number(r.closing))}</T></Card>}
         {L.map((l, i) => (
           <Card key={i} style={{ opacity: l.info ? 0.8 : 1 }}>
             <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
@@ -38,7 +38,7 @@ export default function Ledger() {
             <T style={{ color: C.mid, fontSize: 12 }}>{new Date(l.at).toLocaleDateString("ar-EG")}{l.who ? ` · ${l.who}` : ""}{l.loc ? ` · ${l.loc}` : ""} · {l.info ? "للعلم" : `الرصيد: ${bal(Number(l.bal))}`}</T>
           </Card>
         ))}
-        {r && !L.length && <Card><T style={{ color: C.mid, textAlign: "center" }}>مفيش حركات</T></Card>}
+        {r && !L.length && <Card><T style={{ color: C.mid, textAlign: "center" }}>لا توجد حركات</T></Card>}
       </ScrollView>
     </View>
   );

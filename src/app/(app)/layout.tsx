@@ -22,7 +22,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <div className="shell">
       {as && (
         <form action={backToMe} style={{ position: "fixed", insetInline: 0, bottom: 0, zIndex: 999, background: "#F2B705", color: "#000", padding: "8px 14px", display: "flex", gap: 10, alignItems: "center", justifyContent: "center", fontWeight: 700 }}>
-          👁 انت داخل كأنك {decodeURIComponent(as)} — بتشوف صلاحياته بس
+          👁 انت داخل كأنك {decodeURIComponent(as)} — تعرض صلاحياته فقط
           <button className="btn" style={{ height: 32, background: "#000", color: "#F2B705" }}>ارجع لحسابي</button>
         </form>
       )}

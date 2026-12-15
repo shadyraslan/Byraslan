@@ -20,7 +20,7 @@ export default function BookingBox({ token, district, when, slot, canEdit, depos
   return (
     <div className="card" style={{ display: "grid", gap: 8, border: "2px solid #F5C800" }}>
       <b style={{ fontSize: 17 }}>📅 حجز يوم {new Date(when).toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long", timeZone: "Africa/Cairo" })} — الساعة {slot}</b>
-      {deposit > 0 && <div>{depositPaid ? `✅ العربون ${deposit} ج اتدفع` : `العربون المطلوب: ${deposit} ج`}</div>}
+      {deposit > 0 && <div>{depositPaid ? `✅ العربون ${deposit} ج تم دفعها` : `العربون المطلوب: ${deposit} ج`}</div>}
       {canEdit && editUntil && <div className="muted">تقدر تعدّل لحد الساعة 12 بالليل — {new Date(new Date(editUntil).getTime() - 60000).toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long", timeZone: "Africa/Cairo" })}</div>}
       {canEdit ? (
         <div className="row" style={{ gap: 6 }}>
@@ -29,7 +29,7 @@ export default function BookingBox({ token, district, when, slot, canEdit, depos
           <button className="btn" onClick={() => setOpen(open === "addr" ? null : "addr")}>📍 غيّر العنوان</button>
           <button className="btn" onClick={() => setOpen(open === "cancel" ? null : "cancel")}>إلغاء الحجز</button>
         </div>
-      ) : <div className="muted">التعديل خلص وقته — لو محتاج حاجة <a href={`/help?o=${token}`}><b>كلّم خدمة العملاء</b></a></div>}
+      ) : <div className="muted">انتهى وقت التعديل — إذا احتجت شيئاً <a href={`/help?o=${token}`}><b>كلّم خدمة العملاء</b></a></div>}
       {open === "time" && (
         <>
           <div className="row" style={{ gap: 6, overflowX: "auto", flexWrap: "nowrap" }}>{days.map((d) => <button key={d} className={date === d ? "btn pri" : "btn"} style={{ flex: "none" }} onClick={() => { setDate(d); setSl(""); }}>{dn(d)}</button>)}</div>

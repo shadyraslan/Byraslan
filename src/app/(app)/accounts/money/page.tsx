@@ -52,7 +52,7 @@ export default async function Money({ searchParams }: { searchParams: Promise<{ 
               {man && <EditAccount acc={a} locs={(locs ?? []) as { id: string; name: string }[]} />}
             </div>
           </div>))}
-        {!A.length && <div className="card muted" style={{ margin: 0 }}>لسه مفيش خزن — افتح أول واحدة تحت.</div>}
+        {!A.length && <div className="card muted" style={{ margin: 0 }}>لا توجد خزن بعد — افتح أول خزنة بالأسفل.</div>}
       </div>
 
       <MoveForms accs={A} canMove={mv} />
@@ -61,7 +61,7 @@ export default async function Money({ searchParams }: { searchParams: Promise<{ 
         <details className="card" open={!A.length || sp.new === "1"}>
           <summary style={{ cursor: "pointer", fontWeight: 700 }}>+ خزنة / حساب جديد</summary>
           <div style={{ marginTop: 10 }}><AccountForm locs={(locs ?? []) as { id: string; name: string }[]} /></div>
-          <div className="note" style={{ marginTop: 8 }}>أي مكان فيه فلوس يبقى خزنة هنا: الخزنة الرئيسية، خزنة كل فرع، حساب البنك، محفظة فودافون كاش، إنستاباي، كل ماكينة فيزا لوحدها، Paymob، فوري… الكود الداخلي اسم مختصر بيظهر في كل مكان ومايتكررش، والعمولة بتتقترح لوحدها وانت بتحوّل من الخزنة دي (زي تسوية ماكينة الفيزا للبنك).</div>
+          <div className="note" style={{ marginTop: 8 }}>أي مكان فيه فلوس يكون خزنة هنا: الخزنة الرئيسية، خزنة كل فرع، حساب البنك، محفظة فودافون كاش، إنستاباي، كل ماكينة فيزا على حدة، Paymob، فوري… الكود الداخلي اسم مختصر يظهر في كل مكان ولا يتكرر، والعمولة تُقترح تلقائياً عند التحويل من هذه الخزنة (مثل تسوية ماكينة الفيزا للبنك).</div>
         </details>
       )}
 
@@ -72,7 +72,7 @@ export default async function Money({ searchParams }: { searchParams: Promise<{ 
             {cur && <Link className="btn" href="/accounts/money" style={{ height: 30, display: "inline-grid", placeItems: "center" }}>كل الخزن</Link>}
           </div>
           <table>
-            <thead><tr><th>#</th><th>الوقت</th>{!cur && <th>الخزنة</th>}<th>الحركة</th><th>المبلغ</th><th>البيان</th><th>مين</th>{man && <th></th>}</tr></thead>
+            <thead><tr><th>#</th><th>الوقت</th>{!cur && <th>الخزنة</th>}<th>الحركة</th><th>المبلغ</th><th>البيان</th><th>مَن</th>{man && <th></th>}</tr></thead>
             <tbody>{M_.map((m) => (
               <tr key={m.id} style={reversed.has(m.id) || (m.transfer_id && revTr.has(m.transfer_id) && m.kind !== "reverse") ? { textDecoration: "line-through", opacity: 0.6 } : undefined}>
                 <td className="num">{m.no}</td>
@@ -84,10 +84,10 @@ export default async function Money({ searchParams }: { searchParams: Promise<{ 
                 <td style={{ fontSize: 13 }}>{m.by ? P.get(m.by) ?? "—" : "—"}</td>
                 {man && <td>{m.kind !== "reverse" && m.kind !== "opening" && !reversed.has(m.id) && !(m.transfer_id && revTr.has(m.transfer_id)) && (m.kind !== "transfer_in") && <ReverseBtn id={m.id} />}</td>}
               </tr>))}
-              {!M_.length && <tr><td colSpan={8} className="muted">لسه مفيش حركة</td></tr>}
+              {!M_.length && <tr><td colSpan={8} className="muted">لا توجد حركة بعد</td></tr>}
             </tbody>
           </table>
-          <div className="note" style={{ marginTop: 8 }}>الحركة مابتتمسحش: لو فيه غلط «اعكس» بيسجّل حركة عكسها بالسبب، والأصل بيفضل في الكشف متشطّب.</div>
+          <div className="note" style={{ marginTop: 8 }}>الحركة لا تُحذف: إذا كان فيها خطأ «اعكس» يسجّل حركة عكسية بالسبب، ويبقى الأصل في الكشف مشطوباً.</div>
         </div>
       )}
     </>

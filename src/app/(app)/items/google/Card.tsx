@@ -45,7 +45,7 @@ export default function Card({ id, name, fam, cur, href, sub }: { id: number; na
   // من الموبايل: الصورة اللي اتنزلت من جوجل تترفع من المعرض/التنزيلات
   const fromFile = async (f?: File) => {
     if (!f) return;
-    if (!f.type.startsWith("image/")) { setErr("الملف ده مش صورة"); return; }
+    if (!f.type.startsWith("image/")) { setErr("هذا الملف ليس صورة"); return; }
     setState("busy"); setErr(null);
     try { await save(f); } catch (e) { setErr((e as Error).message); setState("idle"); }
   };
@@ -60,15 +60,15 @@ export default function Card({ id, name, fam, cur, href, sub }: { id: number; na
       }
       const text = (await navigator.clipboard.readText()).trim();
       if (/^https?:\/\//.test(text)) return fromUrl(text);
-      setErr("مفيش صورة منسوخة — اضغط مطوّل على الصورة في جوجل واختار «نسخ الصورة»، أو نزّلها وارفعها");
-    } catch { setErr("الموبايل مش سامح بالقراية من النسخ — نزّل الصورة ودوس «ارفع الصورة»"); setState("idle"); }
+      setErr("لا توجد صورة منسوخة — اضغط مطوّلاً على الصورة في جوجل واختر «نسخ الصورة»، أو نزّلها وارفعها");
+    } catch { setErr("الموبايل لا يسمح بالقراءة من النسخ — نزّل الصورة واضغط «ارفع الصورة»"); setState("idle"); }
   };
 
   if (state === "skip") return null;
   return (
     <div className="card" style={{ padding: 10, margin: 0 }}>
       <div style={{ aspectRatio: "1", background: "#fff", borderRadius: 8, display: "grid", placeItems: "center", border: photo ? "none" : "1px dashed var(--line)" }}>
-        {photo ? <img src={photo} alt="" style={{ width: "100%", height: "100%", objectFit: "contain" }} /> : <span className="muted" style={{ fontSize: 12 }}>{state === "busy" ? "بيترفع…" : "مفيش صورة"}</span>}
+        {photo ? <img src={photo} alt="" style={{ width: "100%", height: "100%", objectFit: "contain" }} /> : <span className="muted" style={{ fontSize: 12 }}>{state === "busy" ? "جارٍ الرفع…" : "لا توجد صورة"}</span>}
       </div>
       <div style={{ fontSize: 13, fontWeight: 700, minHeight: 36, marginTop: 6 }}>{href ? <a href={href} style={{ color: "inherit" }}>{name}</a> : name}</div>
       {sub && <div className="muted num" style={{ fontSize: 11.5 }}>{sub}</div>}
@@ -77,7 +77,7 @@ export default function Card({ id, name, fam, cur, href, sub }: { id: number; na
         <>
           <button className="btn sm" style={{ width: "100%", margin: "6px 0" }} onClick={() => window.open(`https://www.google.com/search?tbm=isch&q=${q}`, "_blank", "noopener")}>🔍 دوّر في جوجل (صفحة جديدة)</button>
           <label className="btn sm" style={{ display: "block", textAlign: "center", cursor: "pointer", marginBottom: 6 }}>
-            📷 ارفع الصورة اللي نزّلتها
+            📷 ارفع الصورة التي نزّلتها
             <input type="file" accept="image/*" hidden disabled={state === "busy"} onChange={(e) => fromFile(e.target.files?.[0])} />
           </label>
           <div className="row" style={{ gap: 6 }}>
@@ -86,14 +86,14 @@ export default function Card({ id, name, fam, cur, href, sub }: { id: number; na
               onKeyDown={(e) => { if (e.key === "Enter") fromUrl((e.target as HTMLInputElement).value); }}
               style={{ flex: 1, minWidth: 0, fontSize: 12.5 }} />
           </div>
-          <button className="btn sm ghost" style={{ marginTop: 6, width: "100%" }} disabled={state === "busy"} onClick={async () => { await skipItem(id); setState("skip"); }}>مش لاقي صورة</button>
+          <button className="btn sm ghost" style={{ marginTop: 6, width: "100%" }} disabled={state === "busy"} onClick={async () => { await skipItem(id); setState("skip"); }}>لم أجد صورة</button>
         </>
       )}
       {state === "done" && (
         <div className="row" style={{ gap: 6, marginTop: 6, alignItems: "center" }}>
-          {saved ? <span className="okmsg" style={{ fontSize: 12.5, flex: 1 }}>✓ اتحفظت</span> : <span style={{ flex: 1 }} />}
+          {saved ? <span className="okmsg" style={{ fontSize: 12.5, flex: 1 }}>✓ تم الحفظ</span> : <span style={{ flex: 1 }} />}
           <button className="btn sm ghost" onClick={() => setState("idle")}>غيّر الصورة</button>
-          <button className="btn sm ghost" onClick={async () => { if (!confirm("تمسح صورة «" + name + "»؟ هتقدر تحط غيرها من جوجل على طول.")) return; await clearPhoto(id); setPhoto(null); setSaved(false); setState("idle"); }}>امسحها</button>
+          <button className="btn sm ghost" onClick={async () => { if (!confirm("تمسح صورة «" + name + "»؟ يمكنك إضافة غيرها من جوجل مباشرة.")) return; await clearPhoto(id); setPhoto(null); setSaved(false); setState("idle"); }}>امسحها</button>
         </div>
       )}
       {err && <div className="badmsg" style={{ fontSize: 12, marginTop: 4 }}>{err}</div>}

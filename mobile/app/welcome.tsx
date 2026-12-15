@@ -23,7 +23,7 @@ export default function Welcome() {
         <T style={{ color: "#888", fontSize: 13.5, textAlign: "center", lineHeight: 22 }}>أفضل المنتجات الطازجة{"\n"}على بابك في 30 دقيقة</T>
       </View>
       <View style={{ paddingHorizontal: 24, paddingBottom: ins.bottom + 28, gap: 14 }}>
-        <Btn y title="ابدأ دلوقتي" onPress={go} />
+        <Btn y title="ابدأ الآن" onPress={go} />
         <T w="b" style={{ color: "#777", textAlign: "center", fontSize: 13 }} onPress={go}>تخطّي</T>
       </View>
     </View>

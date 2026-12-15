@@ -48,7 +48,7 @@ async function saveBranchLoc(fd: FormData) {
   const sb = await supabaseServer();
   const raw = String(fd.get("loc") || "");
   const p = raw.trim() ? await parseLoc(raw) : null;
-  if (raw.trim() && !p) redirect(`/zones?err=${encodeURIComponent("مقدرتش أقرا المكان من اللينك ده — افتح الفرع على جوجل ماب، دوس مطوّلًا على مكانه، وانسخ الرقمين اللي بيظهروا (زي 31.23, 29.95)")}`);
+  if (raw.trim() && !p) redirect(`/zones?err=${encodeURIComponent("تعذّرت قراءة المكان من هذا الرابط — افتح الفرع على جوجل ماب، اضغط مطوّلاً على مكانه، وانسخ الرقمين اللذين يظهران (مثل 31.23, 29.95)")}`);
   await sb.from("locations").update({ lat: p?.lat ?? null, lng: p?.lng ?? null }).eq("id", String(fd.get("id")));
   revalidatePath("/zones");
   redirect("/zones?ok=1");
@@ -87,48 +87,48 @@ export default async function Zones({ searchParams }: { searchParams: Promise<{ 
   const missBy = (id: number) => (miss ?? []).filter((m) => Number(m.district_id) === id).length;
   const sel = (name: string, v: string | null) => (
     <select name={name} defaultValue={v ?? ""} disabled={!edit} style={{ height: 34 }}>
-      <option value="">— مش متغطية —</option>{L.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+      <option value="">— غير مغطّاة —</option>{L.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
     </select>
   );
   return (
     <>
       <div className="top"><h1>التوصيل</h1></div>
-      {sp.ok && <div className="okmsg">اتحفظ</div>}
+      {sp.ok && <div className="okmsg">تم الحفظ</div>}
       {sp.err && <div className="badmsg">{sp.err}</div>}
       <form action={saveDelivery} className="card">
         <h2>سعر التوصيل بالمسافة</h2>
-        <div className="muted" style={{ fontSize: 13.5 }}>التطبيق بيعرف مكان العميل، وبيختار أقرب فرع لوحده، وسعر التوصيل بيتحسب من المسافة. مفيش أحياء بتتحط بالإيد. لو العميل مارضيش يحدد مكانه بيتفرّج على الأسعار العامة (الفرع الافتراضي)، والمكان بيتطلب منه عند الطلب.</div>
+        <div className="muted" style={{ fontSize: 13.5 }}>التطبيق يعرف مكان العميل، ويختار أقرب فرع تلقائياً، وسعر التوصيل يُحسب من المسافة. لا توضع أحياء يدوياً. إذا لم يحدد العميل مكانه يرى الأسعار العامة (الفرع الافتراضي)، ويُطلب منه المكان عند الطلب.</div>
         <label className="row" style={{ gap: 8, margin: "8px 0" }}><input type="checkbox" name="on" defaultChecked={dc.on !== false} disabled={!edit} style={{ width: 20, height: 20 }} /> السعر بالمسافة شغال</label>
         <div className="row">
-          <label className="fld">أول كام كم<input name="base_km" type="number" min={0} step="0.5" defaultValue={dc.base_km ?? 3} disabled={!edit} /></label>
+          <label className="fld">أول كم كيلو<input name="base_km" type="number" min={0} step="0.5" defaultValue={dc.base_km ?? 3} disabled={!edit} /></label>
           <label className="fld">سعرهم (ج)<input name="base_fee" type="number" min={0} step="1" defaultValue={dc.base_fee ?? 15} disabled={!edit} /></label>
           <label className="fld">كل كم بعدهم (ج)<input name="per_km" type="number" min={0} step="0.5" defaultValue={dc.per_km ?? 5} disabled={!edit} /></label>
           <label className="fld">أبعد مسافة بنوصّلها (كم)<input name="max_km" type="number" min={0} step="0.5" defaultValue={dc.max_km ?? 10} disabled={!edit} /></label>
           <label className="fld">قرّب السعر لأقرب (ج)<input name="round" type="number" min={0} step="1" defaultValue={dc.round ?? 5} disabled={!edit} /></label>
-          <label className="fld">معامل الطريق (المسافة على الخريطة × كام)<input name="road_factor" type="number" min={1} step="0.05" defaultValue={dc.road_factor ?? 1.3} disabled={!edit} /></label>
+          <label className="fld">معامل الطريق (المسافة على الخريطة × كم)<input name="road_factor" type="number" min={1} step="0.05" defaultValue={dc.road_factor ?? 1.3} disabled={!edit} /></label>
           <label className="fld">الفرع الافتراضي (الأسعار العامة)<select name="default_branch" defaultValue={dc.default_branch ?? ""} disabled={!edit}><option value="">أول فرع</option>{L.filter((l) => l.type === "dark").map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
         </div>
-        <div className="muted num" style={{ fontSize: 13, marginTop: 6 }}>مثال بالأرقام دي: {[1, 3, 5, 7, 10].map((k) => `${k} كم = ${feeAt(k)} ج`).join(" · ")}</div>
+        <div className="muted num" style={{ fontSize: 13, marginTop: 6 }}>مثال بهذه الأرقام: {[1, 3, 5, 7, 10].map((k) => `${k} كم = ${feeAt(k)} ج`).join(" · ")}</div>
         {edit && <button className="btn pri" style={{ marginTop: 8 }}>حفظ</button>}
       </form>
       <div className="card" style={{ overflowX: "auto" }}>
         <h2>مكان كل فرع</h2>
-        <div className="muted" style={{ fontSize: 13 }}>الصق لينك الفرع من جوجل ماب (أي لينك، حتى المختصر)، أو الرقمين بتوع المكان. الفرع اللي مالوش مكان مش بيتختار أوتوماتيك.</div>
+        <div className="muted" style={{ fontSize: 13 }}>الصق رابط الفرع من جوجل ماب (أي رابط، حتى المختصر)، أو رقمي المكان. الفرع الذي ليس له مكان لا يُختار تلقائياً.</div>
         <table><tbody>{L.filter((l) => l.type === "dark").map((l) => (
           <tr key={l.id}><td style={{ padding: 0 }}>
             <form action={saveBranchLoc} className="row" style={{ gap: 8, padding: "6px 8px", alignItems: "center" }}>
               <input type="hidden" name="id" value={l.id} />
               <b style={{ width: 110 }}>{l.name}</b>
-              {l.lat != null ? <a className="num" href={`https://www.google.com/maps?q=${l.lat},${l.lng}`} target="_blank" rel="noreferrer" style={{ width: 190 }}>📍 {Number(l.lat).toFixed(5)}, {Number(l.lng).toFixed(5)}</a> : <span style={{ width: 190, color: "var(--bad)", fontWeight: 700 }}>⚠ مالوش مكان</span>}
+              {l.lat != null ? <a className="num" href={`https://www.google.com/maps?q=${l.lat},${l.lng}`} target="_blank" rel="noreferrer" style={{ width: 190 }}>📍 {Number(l.lat).toFixed(5)}, {Number(l.lng).toFixed(5)}</a> : <span style={{ width: 190, color: "var(--bad)", fontWeight: 700 }}>⚠ ليس له مكان</span>}
               {edit && <><input name="loc" placeholder="لينك جوجل ماب أو 31.23, 29.95" dir="ltr" style={{ flex: 1, minWidth: 220, height: 34 }} /><button className="btn" style={{ height: 34 }}>حفظ المكان</button></>}
             </form>
           </td></tr>))}</tbody></table>
       </div>
       <details className="card">
-        <summary><b>الأحياء القديمة (بالإيد)</b> <span className="muted">— التطبيق الجديد مش بيستخدمها لما السعر بالمسافة شغال</span></summary>
+        <summary><b>الأحياء القديمة (بالإيد)</b> <span className="muted">— التطبيق الجديد لا يستخدمها عندما يكون السعر بالمسافة مفعّلاً</span></summary>
       <div className="muted" style={{ fontSize: 13.5 }}>
-        العميل بيختار حيّه في التطبيق أو صفحة الطلب، والطلب بيروح للفرع الأساسي للحي ده. لو الأساسي مقفول، بيروح للاحتياطي. سعر التوصيل بيتحسب من الحي.
-        الحي اللي مالوش فرع بيظهر للعميل "لسه مش متغطية"، وعنوانه بيتسجّل تحت عشان يساعد في اختيار مكان الفرع الجاي.
+        العميل يختار حيّه في التطبيق أو صفحة الطلب، ويذهب الطلب للفرع الأساسي لهذا الحي. إذا كان الأساسي مغلقاً، يذهب للاحتياطي. سعر التوصيل يُحسب من الحي.
+        الحي الذي ليس له فرع يظهر للعميل "غير مغطّاة بعد"، ويُسجَّل عنوانه بالأسفل للمساعدة في اختيار مكان الفرع القادم.
       </div>
       {[...new Set(L.map((l) => l.id as string))].length > 0 && (
         <div className="kpis">
@@ -173,7 +173,7 @@ export default async function Zones({ searchParams }: { searchParams: Promise<{ 
       <div className="card">
         <h2>آخر عناوين برّه المناطق</h2>
         {(miss ?? []).slice(0, 30).map((m, i) => <div key={i} style={{ fontSize: 13.5 }}>• {D.find((d) => Number(d.id) === Number(m.district_id))?.name ?? "—"} — {m.text} <span className="muted num">{new Date(m.at).toLocaleDateString("en-CA")}</span></div>)}
-        {!miss?.length && <div className="muted">مفيش</div>}
+        {!miss?.length && <div className="muted">لا يوجد</div>}
       </div>
       </details>
       <div className="muted" style={{ fontSize: 12.5 }}>الفروع: {L.map((l) => LN.get(l.id as string)).join(" · ")}</div>

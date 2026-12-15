@@ -22,7 +22,7 @@ export default async function CsCustomers({ searchParams }: { searchParams: Prom
     <>
       <div className="top"><h1>العملاء</h1></div>
       {sp.err && <div className="badmsg">{sp.err}</div>}
-      {sp.ok && <div className="okmsg">اتحفظ</div>}
+      {sp.ok && <div className="okmsg">تم الحفظ</div>}
       <form className="card row" style={{ alignItems: "end" }}>
         <label className="fld" style={{ flex: 1, minWidth: 200 }}>دوّر بالموبايل أو الاسم<SuggestInput name="q" kind="customer" defaultValue={sp.q ?? ""} /></label>
         <button className="btn pri">دوّر</button>
@@ -36,15 +36,15 @@ export default async function CsCustomers({ searchParams }: { searchParams: Prom
           </div>
           <div className="row">
             <label className="fld">المنطقة<select name="district"><option value="">—</option>{(dists ?? []).map((d) => <option key={d.id} value={d.id}>{d.city} — {d.name}</option>)}</select></label>
-            <label className="fld">نوع العنوان<select name="label" defaultValue="البيت"><option value="البيت">🏠 البيت</option><option value="الشغل">💼 الشغل</option><option value="مكان تاني">📍 مكان تاني</option></select></label>
+            <label className="fld">نوع العنوان<select name="label" defaultValue="البيت"><option value="البيت">🏠 البيت</option><option value="الشغل">💼 الشغل</option><option value="مكان آخر">📍 مكان آخر</option></select></label>
           </div>
           <label className="fld">العنوان (الشارع ورقم العمارة)<input name="address" /></label>
           <div className="row">
             <label className="fld">الدور<input name="floor" style={{ width: 90 }} /></label>
             <label className="fld">الشقة<input name="apt" style={{ width: 90 }} /></label>
-            <label className="fld" style={{ flex: 1 }}>علامة مميزة<input name="landmark" placeholder="جنب إيه / قصاد إيه" /></label>
+            <label className="fld" style={{ flex: 1 }}>علامة مميزة<input name="landmark" placeholder="بجوار / أمام" /></label>
           </div>
-          <label className="fld">ملاحظات عن العميل<input name="notes" placeholder="مثلاً: بيحب التقطيع رفيع، بيدفع فيزا" /></label>
+          <label className="fld">ملاحظات عن العميل<input name="notes" placeholder="مثلاً: يفضّل التقطيع الرفيع، يدفع فيزا" /></label>
           <button className="btn pri" style={{ justifySelf: "start" }}>احفظ</button>
         </form>
       </details>
@@ -65,7 +65,7 @@ export default async function CsCustomers({ searchParams }: { searchParams: Prom
             </div>
           </div>
         ))}
-        {!R.length && <div className="card muted">مفيش عميل بالبحث ده — سجّله من "عميل جديد" فوق.</div>}
+        {!R.length && <div className="card muted">لا يوجد عميل بهذا البحث — سجّله من "عميل جديد" بالأعلى.</div>}
       </div>
     </>
   );

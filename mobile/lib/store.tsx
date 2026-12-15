@@ -78,7 +78,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setLocating(true);
     try {
       const p = await myPosition();
-      if (!p) { const g = { general: true, msg: "حدد مكانك عشان تشوف المتاح عندك وسعر التوصيل" }; goGeneral(g.msg); return g; }
+      if (!p) { const g = { general: true, msg: "حدد مكانك لترى المتاح عندك وسعر التوصيل" }; goGeneral(g.msg); return g; }
       const s = await spotOf(p.lat, p.lng);
       if (!s.ok || !s.district) { const g = { general: true, msg: whyNot(s) }; goGeneral(g.msg); return g; }
       setDistrict(s.district);
@@ -90,7 +90,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!ready || !config) return;
     const ok = distId != null && config.districts.some((d) => d.id === distId && d.branch);
-    if (!ok && config.default?.district) goGeneral(geo?.msg ?? "حدد مكانك عشان تشوف المتاح عندك وسعر التوصيل");
+    if (!ok && config.default?.district) goGeneral(geo?.msg ?? "حدد مكانك لترى المتاح عندك وسعر التوصيل");
   }, [ready, config]); // eslint-disable-line react-hooks/exhaustive-deps
   const saveProfile = (p: Partial<Profile>) => setProfile((o) => { const n = { ...o, ...p }; put("profile", n); return n; });
   const saveAddress = (a: Omit<Address, "id"> & { id?: string }) => setProfile((o) => {

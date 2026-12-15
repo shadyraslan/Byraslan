@@ -6,7 +6,7 @@ import Receive from "./Receive";
 
 type TB = { box_sn: number; state: string; boxes: { weight: number; crate: string | null; items: { name: string; unit: string } | { name: string; unit: string }[] | null } | null };
 const one = <X,>(v: X | X[] | null | undefined): X | null => (Array.isArray(v) ? v[0] ?? null : v ?? null);
-const ST: Record<string, string> = { sent: "مبعوتة", received: "اتسلّمت", missing: "ناقصة", found: "اتلقت", lost: "ضاعت" };
+const ST: Record<string, string> = { sent: "مبعوتة", received: "تم التسليم", missing: "ناقصة", found: "تم العثور عليها", lost: "ضاعت" };
 
 export default async function TransferPage({ params }: { params: Promise<{ id: string }> }) {
   { const me_ = await getMe(); if (!(canSee(me_, "stock.view") || canSee(me_, "stock.edit"))) redirect("/dashboard"); }
@@ -25,7 +25,7 @@ export default async function TransferPage({ params }: { params: Promise<{ id: s
   return (
     <>
       <div className="crumbs"><Link href="/transfers">التحويلات</Link> ‹ <span>#{t.no}</span></div>
-      <div className="top"><h1>تحويل #{t.no}: {ln(t.from_loc)} ← {ln(t.to_loc)}</h1><span className="pill">{t.status === "transit" ? "في الطريق" : "اتسلّم"}</span></div>
+      <div className="top"><h1>تحويل #{t.no}: {ln(t.from_loc)} ← {ln(t.to_loc)}</h1><span className="pill">{t.status === "transit" ? "في الطريق" : "تم التسليم"}</span></div>
       {t.status === "transit" && can(me, "stock.edit") && <Receive id={t.id} boxes={rows} />}
       <div className="card" style={{ overflowX: "auto" }}>
         <h2>العلب</h2>

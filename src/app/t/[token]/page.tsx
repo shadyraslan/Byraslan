@@ -3,7 +3,7 @@ import { supabaseServer } from "@/lib/supabase/server";
 import Refresh from "./Refresh";
 import BookingBox from "./BookingBox";
 
-const STEPS: [string, string][] = [["new", "وصلنا طلبك"], ["accepted", "اتقبل"], ["preparing", "بيتحضّر"], ["ready", "جاهز"], ["out", "مع الطيار"], ["delivered", "اتسلّم"]];
+const STEPS: [string, string][] = [["new", "وصلنا طلبك"], ["accepted", "تم القبول"], ["preparing", "قيد التجهيز"], ["ready", "جاهز"], ["out", "مع الطيار"], ["delivered", "تم التسليم"]];
 type T = { no: number; status: string; branch: string; est_total: number; total: number | null; fee: number; cancel_reason: string | null; booking?: boolean; scheduled_for?: string; slot?: string; can_edit?: boolean; edit_until?: string | null; deposit?: number; deposit_paid?: boolean; district_id?: number | null; lines: { name: string; unit: string; qty: number; prepared: number; price: number }[] };
 
 export default async function Track({ params }: { params: Promise<{ token: string }> }) {
@@ -21,7 +21,7 @@ export default async function Track({ params }: { params: Promise<{ token: strin
       <header className="shophead"><img src="/logo.png" alt="By Raslan" /><b>طلب رقم {o.no}</b></header>
       <div className="shopbody">
         {o.status !== "delivered" && o.status !== "cancelled" && <Refresh />}
-        {o.status === "cancelled" ? <div className="badmsg">الطلب اتلغى {o.cancel_reason ? `— ${o.cancel_reason}` : ""}</div> : (
+        {o.status === "cancelled" ? <div className="badmsg">تم إلغاء الطلب {o.cancel_reason ? `— ${o.cancel_reason}` : ""}</div> : (
           <div className="steps">{STEPS.map(([k, l], i) => <div key={k} className={i <= idx ? "on" : ""}><span>{i + 1}</span>{l}</div>)}</div>
         )}
         {o.booking && o.status !== "cancelled" && o.scheduled_for && (
@@ -33,7 +33,7 @@ export default async function Track({ params }: { params: Promise<{ token: strin
           <div className="row" style={{ justifyContent: "space-between" }}><span>التوصيل</span><b className="num">{o.fee}</b></div>
           <div className="row" style={{ justifyContent: "space-between", fontSize: 18 }}><span>{final ? "الإجمالي" : "الإجمالي (تقريبي لحد الوزن)"}</span><b className="num">{Math.round(final ? Number(o.total) : sub + Number(o.fee))} ج</b></div>
         </div>
-        <div className="row" style={{ justifyContent: "space-between" }}><span className="muted" style={{ fontSize: 13 }}>احفظ اللينك ده عشان تتابع طلبك</span><a className="btn" href={`/help?o=${token}`}>💬 مشكلة في الطلب؟</a></div>
+        <div className="row" style={{ justifyContent: "space-between" }}><span className="muted" style={{ fontSize: 13 }}>احفظ هذا الرابط لتتابع طلبك</span><a className="btn" href={`/help?o=${token}`}>💬 مشكلة في الطلب؟</a></div>
       </div>
     </div>
   );

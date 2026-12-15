@@ -14,7 +14,7 @@ export type CountView = {
   show_system: boolean; can_decide: boolean; reason_over: number; lines: Line[]; value_diff: number | null;
   boxes: { scanned: number; expected: number | null; missing: BoxRow[] | null; odd: BoxRow[]; by_item: { item: string; n: number; kg: number }[] };
 };
-const ST: Record<string, string> = { open: "بيتعدّ", submitted: "مستني اعتماد", approved: "اتعمد", rejected: "اترفض", cancelled: "اتلغى" };
+const ST: Record<string, string> = { open: "جارٍ العدّ", submitted: "في انتظار الاعتماد", approved: "تم الاعتماد", rejected: "تم الرفض", cancelled: "ملغي" };
 const f2 = (n: number) => (Math.round(n * 1000) / 1000).toLocaleString("ar-EG");
 
 /** شاشة العدّ: امسح العلب، اكتب المعدود لكل صنف (أو امسح باركوده يروح عليه)، ابعت — والمدير يعتمد */
@@ -49,7 +49,7 @@ export default function Counter({ v, extra, canCount }: { v: CountView; extra: {
         const { data, error } = await sb.rpc("count_scan", { p_count: v.id, p_sn: sn });
         if (error) return bad(dbMsg(error.message));
         const r = data as { dup?: boolean; item?: string; weight?: number; warn?: string | null };
-        if (r.dup) return bad(`#${sn} اتمسحت قبل كده`);
+        if (r.dup) return bad(`#${sn} تم مسحها من قبل`);
         setMsg({ ok: !r.warn, t: `✓ #${sn} ${r.item} · ${r.weight} كجم${r.warn ? ` — ${r.warn}` : ""}` });
         router.refresh();
       });
@@ -57,7 +57,7 @@ export default function Counter({ v, extra, canCount }: { v: CountView; extra: {
     }
     // باركود صنف ← نروح على خانته
     const l = v.lines.find((x) => (x.barcodes ?? []).includes(raw.trim()));
-    if (!l) return bad(`"${raw}" مش صنف في الجرد ده — ضيفه من تحت`);
+    if (!l) return bad(`"${raw}" ليس صنفاً في هذا الجرد — أضفه من الأسفل`);
     const el = document.getElementById(`q-${l.item_id}`) as HTMLInputElement | null;
     el?.scrollIntoView({ block: "center" }); el?.focus(); el?.select();
     setMsg({ ok: true, t: `${l.name} — اكتب العدد` });
@@ -75,8 +75,8 @@ export default function Counter({ v, extra, canCount }: { v: CountView; extra: {
       </div>
       <div className="kpis">
         <div className="kpi"><span>الحالة</span><b>{ST[v.status]}</b><small>{v.by}</small></div>
-        <div className="kpi"><span>أصناف اتعدّت</span><b className="num">{done}/{v.lines.length}</b></div>
-        <div className="kpi"><span>علب اتمسحت</span><b className="num">{v.boxes.scanned}{v.boxes.expected != null ? ` / ${v.boxes.expected}` : ""}</b></div>
+        <div className="kpi"><span>أصناف تم عدّها</span><b className="num">{done}/{v.lines.length}</b></div>
+        <div className="kpi"><span>علب تم مسحها</span><b className="num">{v.boxes.scanned}{v.boxes.expected != null ? ` / ${v.boxes.expected}` : ""}</b></div>
         {v.value_diff != null && <div className={`kpi${Number(v.value_diff) < 0 ? " hl" : ""}`}><span>قيمة الفرق بالتكلفة</span><b className="num">{f2(Number(v.value_diff))} ج</b></div>}
       </div>
       {v.note && <div className="note">{v.note}</div>}
@@ -95,14 +95,14 @@ export default function Counter({ v, extra, canCount }: { v: CountView; extra: {
           <div className="row" style={{ gap: 6 }}>{v.boxes.by_item.map((b) => <span key={b.item} className="pill">{b.item}: {b.n} علبة · {f2(b.kg)} كجم</span>)}</div>
           {!!v.boxes.missing?.length && (
             <details style={{ marginTop: 8 }} open={v.status !== "open"}>
-              <summary><b style={{ color: "var(--bad)" }}>{v.boxes.missing.length} علبة متسجّلة هنا وماتمسحتش</b> — هتتعلّم مفقودة بعد الاعتماد</summary>
+              <summary><b style={{ color: "var(--bad)" }}>{v.boxes.missing.length} علبة متسجّلة هنا وماتمسحتش</b> — ستُعلَّم مفقودة بعد الاعتماد</summary>
               <table><tbody>{v.boxes.missing.map((b) => <tr key={b.sn}><td dir="ltr">#{b.sn}</td><td>{b.item}</td><td className="num">{b.weight} كجم</td><td className="num">{f2(Number(b.value ?? 0))} ج</td></tr>)}</tbody></table>
             </details>
           )}
           {!!v.boxes.odd.length && (
             <details style={{ marginTop: 8 }} open>
-              <summary><b>{v.boxes.odd.length} علبة مش متسجّلة هنا</b></summary>
-              <table><tbody>{v.boxes.odd.map((b) => <tr key={b.sn}><td dir="ltr">#{b.sn}</td><td>{b.item}</td><td>{b.status === "stock" ? `في ${b.from} ← هتتنقل هنا` : `مسجّلة "${b.status}"${b.status === "missing" ? " ← هترجع للمخزون" : ""}`}</td></tr>)}</tbody></table>
+              <summary><b>{v.boxes.odd.length} علبة غير مسجّلة هنا</b></summary>
+              <table><tbody>{v.boxes.odd.map((b) => <tr key={b.sn}><td dir="ltr">#{b.sn}</td><td>{b.item}</td><td>{b.status === "stock" ? `في ${b.from} ← ستُنقل إلى هنا` : `مسجّلة "${b.status}"${b.status === "missing" ? " ← ستعود للمخزون" : ""}`}</td></tr>)}</tbody></table>
             </details>
           )}
         </div>
@@ -111,7 +111,7 @@ export default function Counter({ v, extra, canCount }: { v: CountView; extra: {
       <div className="card" style={{ overflowX: "auto" }}>
         <div className="row" style={{ gap: 6, marginBottom: 8 }}>
           <input placeholder="دوّر على صنف" value={q} onChange={(e) => setQ(e.target.value)} style={{ flex: 1, minWidth: 140 }} />
-          {([["all", "الكل"], ["left", "لسه ماتعدّش"], ...(v.show_system ? [["diff", "فيه فرق"]] : [])] as [typeof only, string][]).map(([k, l]) => <button key={k} className={only === k ? "btn pri" : "btn"} onClick={() => setOnly(k)}>{l}</button>)}
+          {([["all", "الكل"], ["left", "لم يُعدّ بعد"], ...(v.show_system ? [["diff", "فيه فرق"]] : [])] as [typeof only, string][]).map(([k, l]) => <button key={k} className={only === k ? "btn pri" : "btn"} onClick={() => setOnly(k)}>{l}</button>)}
         </div>
         <table>
           <thead><tr><th>الصنف</th>{v.show_system && <th>السيستم</th>}<th>المعدود</th>{v.show_system && <><th>الفرق</th><th>القيمة</th></>}<th>السبب</th></tr></thead>
@@ -135,7 +135,7 @@ export default function Counter({ v, extra, canCount }: { v: CountView; extra: {
                 </tr>
               );
             })}
-            {!lines.length && <tr><td colSpan={6} className="muted">مفيش أصناف</td></tr>}
+            {!lines.length && <tr><td colSpan={6} className="muted">لا توجد أصناف</td></tr>}
           </tbody>
         </table>
         {open && !!extra.length && (
@@ -148,17 +148,17 @@ export default function Counter({ v, extra, canCount }: { v: CountView; extra: {
 
       {open && (
         <div className="card row" style={{ gap: 8 }}>
-          <button className="btn pri" disabled={pending} onClick={() => { if (confirm(`تبعت الجرد؟ ${v.lines.length - done ? `فيه ${v.lines.length - done} صنف ماتعدّش — هيتسابوا زي ما هم.` : ""}`)) run(sb.rpc("count_submit", { p_count: v.id }), "اتبعت للاعتماد"); }}>ابعت للاعتماد</button>
-          {v.show_system && <button className="btn" disabled={pending} onClick={() => { if (confirm("تلغي الجرد ده؟")) run(sb.rpc("count_decide", { p_count: v.id, p_ok: false, p_note: "اتلغى" })); }}>إلغاء الجرد</button>}
+          <button className="btn pri" disabled={pending} onClick={() => { if (confirm(`تبعت الجرد؟ ${v.lines.length - done ? `فيه ${v.lines.length - done} صنف لم يُعدّ — ستبقى كما هي.` : ""}`)) run(sb.rpc("count_submit", { p_count: v.id }), "تم الإرسال للاعتماد"); }}>أرسل للاعتماد</button>
+          {v.show_system && <button className="btn" disabled={pending} onClick={() => { if (confirm("تلغي الجرد ده؟")) run(sb.rpc("count_decide", { p_count: v.id, p_ok: false, p_note: "ملغي" })); }}>إلغاء الجرد</button>}
         </div>
       )}
       {v.can_decide && (
         <div className="card" style={{ display: "grid", gap: 8 }}>
-          <b>الاعتماد هيعمل حركة "جرد" لكل فرق بالتكلفة، ويعلّم العلب اللي ماتمسحتش مفقودة.</b>
+          <b>الاعتماد سيعمل حركة "جرد" لكل فرق بالتكلفة، ويعلّم العلب التي لم تُمسح مفقودة.</b>
           <input placeholder="ملاحظة" value={note} onChange={(e) => setNote(e.target.value)} />
           <div className="row" style={{ gap: 8 }}>
-            <button className="btn pri" disabled={pending} onClick={() => run(sb.rpc("count_decide", { p_count: v.id, p_ok: true, p_note: note }), "اتعمد والرصيد اتظبط")}>✅ اعتمد</button>
-            <button className="btn" disabled={pending} onClick={() => run(sb.rpc("count_decide", { p_count: v.id, p_ok: false, p_note: note }), "اترفض")}>ارفض</button>
+            <button className="btn pri" disabled={pending} onClick={() => run(sb.rpc("count_decide", { p_count: v.id, p_ok: true, p_note: note }), "تم الاعتماد وضبط الرصيد")}>✅ اعتمد</button>
+            <button className="btn" disabled={pending} onClick={() => run(sb.rpc("count_decide", { p_count: v.id, p_ok: false, p_note: note }), "تم الرفض")}>ارفض</button>
           </div>
         </div>
       )}

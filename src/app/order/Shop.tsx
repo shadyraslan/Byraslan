@@ -36,9 +36,9 @@ export default function Shop({ districts, open, minOrder, channel, note, init, s
   const [pin, setPinXY] = useState<{ lat: number; lng: number } | null>(null);
   const [pinMsg, setPinMsg] = useState("");
   const locate = () => {
-    if (!navigator.geolocation) return setPinMsg("الموبايل ده مش بيدّي المكان");
+    if (!navigator.geolocation) return setPinMsg("هذا الموبايل لا يعطي المكان");
     setPinMsg("بنحدد مكانك…");
-    navigator.geolocation.getCurrentPosition((p) => { setPinXY({ lat: p.coords.latitude, lng: p.coords.longitude }); setPinMsg("📍 اتحدد مكانك"); }, () => setPinMsg("ماقدرناش نحدد المكان — اكتب العنوان بالتفصيل"), { enableHighAccuracy: true, timeout: 15000 });
+    navigator.geolocation.getCurrentPosition((p) => { setPinXY({ lat: p.coords.latitude, lng: p.coords.longitude }); setPinMsg("📍 تم تحديد مكانك"); }, () => setPinMsg("تعذّر تحديد المكان — اكتب العنوان بالتفصيل"), { enableHighAccuracy: true, timeout: 15000 });
   };
   const pinIt = async (token?: string) => {
     if (token) { try { await setAddrParts(token, { floor: info.floor, apt: info.apt, landmark: info.landmark }); } catch {} }
@@ -95,14 +95,14 @@ export default function Shop({ districts, open, minOrder, channel, note, init, s
 
   if (done) {
     const msg = done.token
-      ? `أهلاً ${info.name || ""} 👋\n${done.when ? `حجزك رقم ${done.no} اتأكّد ليوم ${done.when} ✅` : `طلبك رقم ${done.no} اتسجّل في باي رسلان ✅`}\nالإجمالي التقريبي: ${f(done.total ?? 0)} ج (النهائي بالوزن الفعلي)\nتابع طلبك من هنا: ${site}/t/${done.token}\nولو محتاج أي حاجة: ${site}/help`
-      : `أهلاً ${info.name || ""} 👋\nجهّزنالك السلة دي في باي رسلان 🛒\nافتح اللينك وأكّد طلبك: ${done.link}`;
+      ? `أهلاً ${info.name || ""} 👋\n${done.when ? `حجزك رقم ${done.no} تم تأكيده ليوم ${done.when} ✅` : `طلبك رقم ${done.no} تم تسجيله في باي رسلان ✅`}\nالإجمالي التقريبي: ${f(done.total ?? 0)} ج (النهائي بالوزن الفعلي)\nتابع طلبك من هنا: ${site}/t/${done.token}\nوإذا احتجت أي شيء: ${site}/help`
+      : `أهلاً ${info.name || ""} 👋\nجهّزنا لك هذه السلة في باي رسلان 🛒\nافتح الرابط وأكّد طلبك: ${done.link}`;
     return (
       <div className="shopbody">
-        <div className="okmsg">{done.token ? (done.when ? `✅ اتسجّل حجز رقم ${done.no} ليوم ${done.when}` : `✅ اتسجّل طلب رقم ${done.no} — نزل للفرع على طول`) : "✅ لينك السلة جاهز"}</div>
+        <div className="okmsg">{done.token ? (done.when ? `✅ تم تسجيل حجز رقم ${done.no} ليوم ${done.when}` : `✅ تم تسجيل طلب رقم ${done.no} — نزل للفرع على طول`) : "✅ لينك السلة جاهز"}</div>
         <textarea readOnly value={msg} rows={6} style={{ width: "100%", marginTop: 10 }} />
         <div className="row" style={{ marginTop: 8 }}>
-          <button className="btn pri" onClick={() => copy(msg)}>{copied ? "اتنسخ ✓" : "📋 انسخ الرسالة للعميل"}</button>
+          <button className="btn pri" onClick={() => copy(msg)}>{copied ? "تم النسخ ✓" : "📋 انسخ الرسالة للعميل"}</button>
           {info.phone && <a className="btn" href={`https://wa.me/2${info.phone.replace(/\D/g, "").replace(/^2/, "")}?text=${encodeURIComponent(msg)}`} target="_blank" rel="noreferrer">افتح واتساب العميل</a>}
           <button className="btn" onClick={() => { setDone(null); setCart({}); setStep("menu"); }}>طلب جديد</button>
         </div>
@@ -114,14 +114,14 @@ export default function Shop({ districts, open, minOrder, channel, note, init, s
     <div className="shopbody">
       <h2>ساكن فين؟</h2>
       <div className="muted">اختار منطقتك، وهنوريك المتاح في أقرب فرع ليك وسعر التوصيل.</div>
-      {!open && <div className="badmsg">الطلبات أونلاين مقفولة دلوقتي</div>}
+      {!open && <div className="badmsg">الطلبات أونلاين مغلقة الآن</div>}
       {[...new Set(districts.map((d) => d.city))].map((c) => (
         <div key={c}>
           <h3>{c}</h3>
-          <div className="tiles">{districts.filter((d) => d.city === c).map((d) => <button key={d.id} className="tile" disabled={!open} onClick={() => setDist(d.id)}><b>{d.name}</b><small>{d.branch ? `توصيل ${d.fee} ج` : "لسه مش متغطية"}</small></button>)}</div>
+          <div className="tiles">{districts.filter((d) => d.city === c).map((d) => <button key={d.id} className="tile" disabled={!open} onClick={() => setDist(d.id)}><b>{d.name}</b><small>{d.branch ? `توصيل ${d.fee} ج` : "غير مغطّاة بعد"}</small></button>)}</div>
         </div>
       ))}
-      {dd && !dd.branch && <div className="badmsg">منطقة {dd.name} لسه مش متغطية — قريب إن شاء الله</div>}
+      {dd && !dd.branch && <div className="badmsg">منطقة {dd.name} غير مغطّاة بعد — قريباً إن شاء الله</div>}
     </div>
   );
 
@@ -138,9 +138,9 @@ export default function Shop({ districts, open, minOrder, channel, note, init, s
           <input placeholder="الدور" value={info.floor} onChange={(e) => setInfo({ ...info, floor: e.target.value })} />
           <input placeholder="الشقة" value={info.apt} onChange={(e) => setInfo({ ...info, apt: e.target.value })} />
         </div>
-        <input placeholder="علامة مميزة (جنب إيه / قصاد إيه)" value={info.landmark} onChange={(e) => setInfo({ ...info, landmark: e.target.value })} />
+        <input placeholder="علامة مميزة (بجوار / أمام ماذا)" value={info.landmark} onChange={(e) => setInfo({ ...info, landmark: e.target.value })} />
         {staff
-          ? <input placeholder="لينك اللوكيشن من الواتساب (اختياري)" dir="ltr" onChange={(e) => { const x = parseLoc(e.target.value); setPinXY(x); setPinMsg(x ? "📍 اتحدد المكان من اللينك" : e.target.value ? "اللينك ده مافيهوش مكان" : ""); }} />
+          ? <input placeholder="لينك اللوكيشن من الواتساب (اختياري)" dir="ltr" onChange={(e) => { const x = parseLoc(e.target.value); setPinXY(x); setPinMsg(x ? "📍 تم تحديد المكان من الرابط" : e.target.value ? "هذا الرابط لا يحتوي على مكان" : ""); }} />
           : <button type="button" className="btn" onClick={locate}>📍 حدّد مكاني بالظبط (أسرع في التوصيل)</button>}
         {pinMsg && <div className="muted" style={{ fontSize: 13 }}>{pinMsg}</div>}
         <details>
@@ -154,15 +154,15 @@ export default function Shop({ districts, open, minOrder, channel, note, init, s
         <input placeholder="ملاحظة على الطلب كله" value={info.note} onChange={(e) => setInfo({ ...info, note: e.target.value })} />
         {(booking?.on || edit) && (
           <div className="card" style={{ display: "grid", gap: 8 }}>
-            {!edit && <div className="row">{([["now", "🚚 وصّله دلوقتي"], ["book", "📅 احجز لميعاد"]] as const).map(([k, l]) => <button key={k} className={mode === k ? "btn pri" : "btn"} onClick={() => setMode(k)}>{l}</button>)}</div>}
+            {!edit && <div className="row">{([["now", "🚚 وصّله الآن"], ["book", "📅 احجز لميعاد"]] as const).map(([k, l]) => <button key={k} className={mode === k ? "btn pri" : "btn"} onClick={() => setMode(k)}>{l}</button>)}</div>}
             {mode === "book" && (
               <>
                 <div className="muted">اختار اليوم</div>
                 <div className="row" style={{ gap: 6, overflowX: "auto", flexWrap: "nowrap" }}>{days.map((d) => <button key={d} className={bdate === d ? "btn pri" : "btn"} style={{ flex: "none" }} onClick={() => { setBdate(d); setBslot(""); }}>{dayName(d)}</button>)}</div>
                 {bdate && <div className="muted">والميعاد</div>}
-                {bdate && !slots && <div className="muted">بيحمّل…</div>}
-                {slots && <div className="row" style={{ gap: 6 }}>{slots.map((x) => <button key={x.slot} className={bslot === x.slot ? "btn pri" : "btn"} disabled={!x.ok && !staff} onClick={() => setBslot(x.slot)}>{x.slot}{x.full ? " (اتملى)" : ""}</button>)}</div>}
-                {slots && !slots.some((x) => x.ok) && <div className="muted">مفيش مواعيد متاحة اليوم ده — جرّب يوم تاني</div>}
+                {bdate && !slots && <div className="muted">جارٍ التحميل…</div>}
+                {slots && <div className="row" style={{ gap: 6 }}>{slots.map((x) => <button key={x.slot} className={bslot === x.slot ? "btn pri" : "btn"} disabled={!x.ok && !staff} onClick={() => setBslot(x.slot)}>{x.slot}{x.full ? " (مكتمل)" : ""}</button>)}</div>}
+                {slots && !slots.some((x) => x.ok) && <div className="muted">لا توجد مواعيد متاحة في هذا اليوم — جرّب يوماً آخر</div>}
               </>
             )}
           </div>
@@ -204,7 +204,7 @@ export default function Shop({ districts, open, minOrder, channel, note, init, s
           const prices = (menu ?? []).filter((m) => cart[m.item_id] && lineOff(m) > 0).map((m) => ({ item_id: m.item_id, price: r2(m.price - lineOff(m) / (cart[m.item_id] || 1)) }));
           if (prices.length || invOff > 0 || waiveFee) {
             const a = await staffAdjust({ no: r.no, prices, discount: r2(invOff), why: inv.why || "خصم من خدمة العملاء", waive: waiveFee });
-            if (!a.ok) setErr(`الطلب اتسجّل، بس الخصم/التوصيل ماتحفظش: ${a.error}`);
+            if (!a.ok) setErr(`تم تسجيل الطلب، لكن الخصم/التوصيل لم يُحفظ: ${a.error}`);
           }
           return setDone({ no: r.no, token: r.token, total: r.total });
         }
@@ -221,28 +221,28 @@ export default function Shop({ districts, open, minOrder, channel, note, init, s
 
   return (
     <div className="shopbody">
-      {edit && <div className="okmsg">✏️ بتعدّل حجز رقم {edit.no} — غيّر الأصناف وكمّل</div>}
+      {edit && <div className="okmsg">✏️ أنت تعدّل حجز رقم {edit.no} — غيّر الأصناف وكمّل</div>}
       <div className="row" style={{ justifyContent: "space-between" }}><b>التوصيل لـ {dd?.name} <span className="muted" style={{ fontWeight: 400 }}>· فرع {br.name}</span></b>{!edit && !staff && <button className="btn" onClick={() => setDist(null)}>غيّر المنطقة</button>}</div>
-      {!menu && <div className="muted">بيحمّل…</div>}
-      {menu && !menu.length && <div className="muted">مفيش أصناف متاحة دلوقتي</div>}
+      {!menu && <div className="muted">جارٍ التحميل…</div>}
+      {menu && !menu.length && <div className="muted">لا توجد أصناف متاحة الآن</div>}
       {menu && menu.length > 0 && (
         <div style={{ position: "sticky", top: 0, zIndex: 5, background: "var(--bg, #fff)", padding: "8px 0", display: "grid", gap: 6 }}>
           <input value={qs} onChange={(e) => setQs(e.target.value)} placeholder="🔎 ابحث عن صنف…" style={{ height: 42 }} />
           <div className="row" style={{ gap: 6, overflowX: "auto", flexWrap: "nowrap" }}>
             <button className={`btn${!fam ? " pri" : ""}`} style={{ height: 32, whiteSpace: "nowrap" }} onClick={() => setFam(null)}>الكل</button>
             {fams.map((fm) => <button key={fm} className={`btn${fam === fm ? " pri" : ""}`} style={{ height: 32, whiteSpace: "nowrap" }} onClick={() => setFam(fam === fm ? null : fm)}>{fm}</button>)}
-            <label className="row" style={{ gap: 4, whiteSpace: "nowrap", fontSize: 13 }}><input type="checkbox" checked={onlyIn} onChange={(e) => setOnlyIn(e.target.checked)} /> المتاح بس</label>
+            <label className="row" style={{ gap: 4, whiteSpace: "nowrap", fontSize: 13 }}><input type="checkbox" checked={onlyIn} onChange={(e) => setOnlyIn(e.target.checked)} /> المتاح فقط</label>
           </div>
         </div>
       )}
-      {menu && menu.length > 0 && !(menu ?? []).some(shown) && <div className="muted">مفيش صنف بالاسم ده</div>}
+      {menu && menu.length > 0 && !(menu ?? []).some(shown) && <div className="muted">لا يوجد صنف بهذا الاسم</div>}
       {qs.trim() && (menu ?? []).some(shown) && (
         <div><h3>نتايج البحث</h3>
           {(menu ?? []).filter(shown).sort((a, b) => rank(a) - rank(b)).map((m) => {
             const q = cart[m.item_id] ?? 0, out = m.available <= 0;
             return (
               <div key={m.item_id} className="shopitem" style={out ? { opacity: 0.45 } : undefined}>
-                <div><b>{m.name}</b><div className="muted num">{f(m.price)} ج / {m.unit}</div>{out && <small style={{ color: "var(--bad)" }}>خلص</small>}</div>
+                <div><b>{m.name}</b><div className="muted num">{f(m.price)} ج / {m.unit}</div>{out && <small style={{ color: "var(--bad)" }}>نفد</small>}</div>
                 <div style={{ display: "grid", gap: 4, justifyItems: "end" }}>
                   {q ? <div className="qty"><button onClick={() => add(m, -1)}>−</button><b className="num">{q}</b><button onClick={() => add(m, 1)} disabled={out}>+</button></div>
                     : <button className="btn pri" disabled={out} onClick={() => add(m, 1)}>أضف</button>}
@@ -260,7 +260,7 @@ export default function Shop({ districts, open, minOrder, channel, note, init, s
             const q = cart[m.item_id] ?? 0, out = m.available <= 0;
             return (
               <div key={m.item_id} className="shopitem" style={out ? { opacity: 0.45 } : undefined}>
-                <div><b>{m.name}</b><div className="muted num">{f(m.price)} ج / {m.unit}</div>{out && <small style={{ color: "var(--bad)" }}>خلص</small>}</div>
+                <div><b>{m.name}</b><div className="muted num">{f(m.price)} ج / {m.unit}</div>{out && <small style={{ color: "var(--bad)" }}>نفد</small>}</div>
                 <div style={{ display: "grid", gap: 4, justifyItems: "end" }}>
                   {q ? <div className="qty"><button onClick={() => add(m, -1)}>−</button><b className="num">{q}</b><button onClick={() => add(m, 1)} disabled={out}>+</button></div>
                     : <button className="btn pri" disabled={out} onClick={() => add(m, 1)}>أضف</button>}
@@ -282,7 +282,7 @@ export default function Shop({ districts, open, minOrder, channel, note, init, s
                   <span><b>{m.name}</b> <span className="muted num">{f(m.price)} ج / {m.unit}</span></span>
                   <span className="row" style={{ gap: 4 }}>
                     <div className="qty"><button onClick={() => add(m, -1)}>−</button><input className="num" value={q} onChange={(e) => setQ(m, Number(e.target.value) || 0)} inputMode="decimal" style={{ width: 54, textAlign: "center" }} /><button onClick={() => add(m, 1)}>+</button></div>
-                    <button className="btn" style={{ height: 30 }} title="شيل الصنف" onClick={() => setQ(m, 0)}>🗑</button>
+                    <button className="btn" style={{ height: 30 }} title="إزالة الصنف" onClick={() => setQ(m, 0)}>🗑</button>
                   </span>
                 </div>
                 {byKg(m) && <div className="row" style={{ gap: 3 }}>{KG.map(([v, l]) => <button key={v} className={q === v ? "btn pri" : "btn"} style={{ height: 26, padding: "0 7px", fontSize: 12 }} onClick={() => setQ(m, v)}>{l}</button>)}</div>}
@@ -309,7 +309,7 @@ export default function Shop({ districts, open, minOrder, channel, note, init, s
                 <input value={inv.why} onChange={(e) => setInv({ ...inv, why: e.target.value })} placeholder="سبب الخصم" style={{ flex: 1, minWidth: 120, height: 32 }} />
               </div>
               <label className="row" style={{ gap: 6 }}><input type="checkbox" checked={waiveFee} onChange={(e) => setWaiveFee(e.target.checked)} /> إلغاء رسوم التوصيل ({f(br.fee)} ج)</label>
-              <div className="muted" style={{ fontSize: 12 }}>الخصم وإلغاء التوصيل بيتحفظوا بعد تسجيل الطلب، بصلاحياتك وحدودها.</div>
+              <div className="muted" style={{ fontSize: 12 }}>الخصم وإلغاء التوصيل يُحفظان بعد تسجيل الطلب، بصلاحياتك وحدودها.</div>
             </>
           )}
           <div className="row" style={{ justifyContent: "space-between", fontSize: 16 }}><span>الإجمالي التقريبي</span><b className="num">{f(sub - invOff + (waiveFee ? 0 : br.fee))} ج</b></div>
@@ -323,7 +323,7 @@ export default function Shop({ districts, open, minOrder, channel, note, init, s
             const r = await makeCart({ district: dd!.id, lines: lines(), phone: info.phone, name: info.name, address: info.address });
             if (!r.ok) return setErr(r.error);
             setDone({ link: `${site}/order?c=${r.id}` });
-          })}>🔗 ابعت لينك السلة</button>}
+          })}>🔗 أرسل رابط السلة</button>}
           <button className="btn pri" disabled={sub < br.min_order} onClick={() => setStep("info")}>كمّل الطلب</button>
         </div>
       )}

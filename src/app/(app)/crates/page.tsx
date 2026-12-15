@@ -9,7 +9,7 @@ async function addCrates(fd: FormData) {
   const sb = await supabaseServer();
   const { data, error } = await sb.rpc("crates_add", { p_n: Number(fd.get("n") || 0) });
   revalidatePath("/crates");
-  redirect(`/crates?${error ? `err=${encodeURIComponent(error.message.replace(/^.*?ERROR:\s*/, ""))}` : `ok=${encodeURIComponent(`اتعمل ${data} — اطبعهم`)}`}`);
+  redirect(`/crates?${error ? `err=${encodeURIComponent(error.message.replace(/^.*?ERROR:\s*/, ""))}` : `ok=${encodeURIComponent(`تم عمل ${data} — اطبعهم`)}`}`);
 }
 
 /** ملصقات الصناديق البلاستيك: كل صندوق ليه كود ثابت CR-001… بيتطبع مرة ويتلزق على الصندوق */
@@ -23,14 +23,14 @@ export default async function Crates({ searchParams }: { searchParams: Promise<{
     <>
       <div className="top noprint"><h1>ملصقات الصناديق البلاستيك</h1></div>
       <div className="card noprint" style={{ display: "grid", gap: 6 }}>
-        <div className="muted">كل صندوق بلاستيك ليه كود ثابت (CR-001، CR-002…) بيتطبع مرة ويتلزق عليه. وقت التحميل بتمسح الصندوق وتختار هو لأنهي فرع، وبعدين تمسح العلب اللي جواه. الفرع بيستلم الصندوق كله بمسحة واحدة. لو مش عايز صناديق: في صفحة الرحلة «من غير صندوق» وتختار الفرع على طول.</div>
+        <div className="muted">كل صندوق بلاستيك له كود ثابت (CR-001، CR-002…) يُطبع مرة ويُلصق عليه. وقت التحميل امسح الصندوق واختر الفرع الخاص به، ثم امسح العلب التي بداخله. الفرع يستلم الصندوق كله بمسحة واحدة. إذا لم ترد صناديق: في صفحة الرحلة «بدون صندوق» واختر الفرع مباشرة.</div>
         {sp.ok && <div className="okmsg">{sp.ok}</div>}
         {sp.err && <div className="badmsg">{sp.err}</div>}
         {(can(me, "trips.load") || can(me, "stock.edit")) && (
           <form action={addCrates} className="row" style={{ alignItems: "end" }}>
             <label className="fld">صناديق جديدة كام؟<input name="n" defaultValue="10" inputMode="numeric" dir="ltr" style={{ width: 80 }} /></label>
             <button className="btn pri">اعمل أكواد جديدة</button>
-            <span className="muted">عندك دلوقتي {(data ?? []).length} صندوق</span>
+            <span className="muted">معك الآن {(data ?? []).length} صندوق</span>
           </form>
         )}
       </div>

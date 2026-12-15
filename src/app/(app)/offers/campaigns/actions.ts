@@ -20,7 +20,7 @@ export async function saveCampaign(fd: FormData) {
   if (!row.name || !row.starts_at || !row.ends_at || !row.channels.length) redirect(`/offers/campaigns?err=${encodeURIComponent("اكتب الاسم والمدة واختار قناة")}`);
   if (!row.locations.length) (row as { locations: string[] | null }).locations = null;
   const id = Number(S(fd, "id") || 0);
-  if (id) { const { error } = await sb.from("campaigns").update(row).eq("id", id); await back(id, error, "اتحفظ"); }
+  if (id) { const { error } = await sb.from("campaigns").update(row).eq("id", id); await back(id, error, "تم الحفظ"); }
   const { data, error } = await sb.from("campaigns").insert(row).select("id").single();
   if (error) redirect(`/offers/campaigns?err=${encodeURIComponent(msg(error))}`);
   redirect(`/offers/campaigns/${data!.id}`);
@@ -46,14 +46,14 @@ export async function addItems(fd: FormData) {
   }
   if (!rows.length) await back(id, { message: "اختار صنف وسعر" }, "");
   const { error } = await sb.from("campaign_items").upsert(rows);
-  await back(id, error, `اتضاف ${rows.length} صنف`);
+  await back(id, error, `تمت إضافة ${rows.length} صنف`);
 }
 export async function removeItem(fd: FormData) {
   await need("promo.edit");
   const sb = await supabaseServer();
   const id = Number(S(fd, "id"));
   const { error } = await sb.from("campaign_items").delete().eq("campaign_id", id).eq("item_id", Number(S(fd, "item")));
-  await back(id, error, "اتشال");
+  await back(id, error, "تمت الإزالة");
 }
 export async function campaignAct(fd: FormData) {
   await need("promo.edit", "promo.approve", "labels.hang", "pos.shift");
@@ -63,7 +63,7 @@ export async function campaignAct(fd: FormData) {
     : a === "approve" || a === "reject" ? await sb.rpc("campaign_approve", { p_id: id, p_ok: a === "approve", p_note: S(fd, "note") || null })
     : a === "cancel" ? await sb.rpc("campaign_cancel", { p_id: id })
     : await sb.rpc("campaign_branch", { p_id: id, p_loc: S(fd, "loc"), p_what: a === "hung" ? "hung" : "removed" });
-  const ok: Record<string, string> = { submit: "اتبعت للاعتماد", approve: "اتعمد — هيبدأ في ميعاده لوحده", reject: "اترجع مسودة", cancel: "اتوقف والأسعار رجعت", hung: "اتسجّل إن الملصقات اتعلّقت", removed: "اتسجّل إن الملصقات اتشالت" };
+  const ok: Record<string, string> = { submit: "تم الإرسال للاعتماد", approve: "تم الاعتماد — سيبدأ في موعده تلقائياً", reject: "أُعيد كمسودة", cancel: "تم الإيقاف وعادت الأسعار", hung: "تم تسجيل تعليق الملصقات", removed: "تم تسجيل إزالة الملصقات" };
   await back(id, r.error, ok[a] ?? "تمام");
 }
 

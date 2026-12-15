@@ -25,7 +25,7 @@ export default function OrderFix({ order, status, customerId, lines, shiftClient
     setBusy(true); setMsg(null);
     const { data, error } = await sb.rpc("order_edit", { p_id: order, p_lines: ed.map((l) => ({ item_id: l.item_id, qty: Number(l.qty) || 0, note: l.note, gift: l.gift })), p_reason: why });
     setBusy(false); if (error) return err(error);
-    const t = `اتعدّل الطلب — الإجمالي التقريبي ${(data as { est: number }).est} ج`; setMsg({ ok: true, t }); setWhy(""); onDone(t);
+    const t = `تم تعديل الطلب — الإجمالي التقريبي ${(data as { est: number }).est} ج`; setMsg({ ok: true, t }); setWhy(""); onDone(t);
   };
   const doReturn = async () => {
     setBusy(true); setMsg(null);
@@ -33,7 +33,7 @@ export default function OrderFix({ order, status, customerId, lines, shiftClient
     const { data, error } = await sb.rpc("order_return", { p_id: order, p_lines: ls, p_reason: why, p_method: method, p_shift_client: shiftClient ?? null });
     setBusy(false); if (error) return err(error);
     const d = data as { total: number; balance: number };
-    const t = `اتسجّل المرتجع ${d.total} ج — ${method === "balance" ? `رصيد العميل بقى ${d.balance} ج` : method === "cash" ? "طلّعهم من الدرج للعميل" : method === "credit" ? "اتخصموا من حسابه الآجل" : "حوّلهم للعميل"}`;
+    const t = `تم تسجيل المرتجع ${d.total} ج — ${method === "balance" ? `رصيد العميل بقى ${d.balance} ج` : method === "cash" ? "طلّعهم من الدرج للعميل" : method === "credit" ? "خُصمت من حسابه الآجل" : "حوّلهم للعميل"}`;
     setMsg({ ok: true, t }); setWhy(""); setRet({}); onDone(t);
   };
   const found = q.trim() ? items.filter((i) => i.name.includes(q.trim())).slice(0, 8) : [];
@@ -59,15 +59,15 @@ export default function OrderFix({ order, status, customerId, lines, shiftClient
           {found.map((i) => <button key={i.id} className="btn" style={{ height: 32, justifySelf: "start" }} onClick={() => { setEd([...ed, { item_id: i.id, name: i.name, unit: i.unit, qty: "1", note: "", gift: false }]); setQ(""); }}>+ {i.name}</button>)}
           <input value={why} onChange={(e) => setWhy(e.target.value)} placeholder="سبب التعديل (إجباري)" />
           <button className="btn pri" disabled={busy || why.trim().length < 3 || !ed.length} onClick={saveEdit} style={{ justifySelf: "start" }}>احفظ التعديل</button>
-          <div className="muted" style={{ fontSize: 12 }}>السطر اللي اتغيّرت كميته أو اتحذف بتتشال علبه المتجهزة وترجع للمخزون. محتاج صلاحية «تعديل أصناف طلب».</div>
+          <div className="muted" style={{ fontSize: 12 }}>السطر الذي تغيّرت كميته أو حُذف تُزال علبه المجهّزة وتعود للمخزون. يحتاج صلاحية «تعديل أصناف طلب».</div>
         </div>
       )}
       {tab === "return" && (
         <div style={{ display: "grid", gap: 6 }}>
           {lines.map((l) => (
             <div key={l.line} className="row" style={{ gap: 6 }}>
-              <b style={{ minWidth: 120 }}>{l.name}</b><span className="muted">اتسلّم {l.prepared ?? l.qty} {l.unit}</span>
-              <input value={ret[l.line]?.q ?? ""} onChange={(e) => setRet({ ...ret, [l.line]: { q: e.target.value, f: ret[l.line]?.f ?? "stock" } })} placeholder="راجع كام" inputMode="decimal" dir="ltr" style={{ width: 90 }} />
+              <b style={{ minWidth: 120 }}>{l.name}</b><span className="muted">تم تسليم {l.prepared ?? l.qty} {l.unit}</span>
+              <input value={ret[l.line]?.q ?? ""} onChange={(e) => setRet({ ...ret, [l.line]: { q: e.target.value, f: ret[l.line]?.f ?? "stock" } })} placeholder="كم المُرجَع" inputMode="decimal" dir="ltr" style={{ width: 90 }} />
               <select value={ret[l.line]?.f ?? "stock"} onChange={(e) => setRet({ ...ret, [l.line]: { q: ret[l.line]?.q ?? "", f: e.target.value } })} style={{ height: 34 }}>
                 <option value="stock">يرجع المخزن</option><option value="waste">هالك</option><option value="donate">تبرعات</option>
               </select>
@@ -75,7 +75,7 @@ export default function OrderFix({ order, status, customerId, lines, shiftClient
             </div>
           ))}
           <div className="row">
-            <label className="fld">الفلوس ترجع إزاي<select value={method} onChange={(e) => setMethod(e.target.value)}>
+            <label className="fld">طريقة إرجاع الأموال<select value={method} onChange={(e) => setMethod(e.target.value)}>
               <option value="balance">رصيد على حسابه</option>{shiftClient && <option value="cash">كاش من الدرج</option>}<option value="instapay">إنستاباي</option><option value="wallet">محفظة</option><option value="credit">من حسابه الآجل</option>
             </select></label>
             <label className="fld" style={{ flex: 1 }}>السبب<input value={why} onChange={(e) => setWhy(e.target.value)} /></label>

@@ -37,7 +37,7 @@ export default async function Offers({ searchParams }: { searchParams: Promise<{
   const cur = P.find((p) => String(p.id) === sp.edit);
   const ocur = ((offers ?? []) as O[]).find((o) => String(o.id) === sp.oedit);
   const now = Date.now();
-  const state = (p: P) => !p.active ? "موقوف" : p.starts_at && new Date(p.starts_at).getTime() > now ? "لسه هيبدأ" : p.ends_at && new Date(p.ends_at).getTime() < now ? "خلص" : "شغال";
+  const state = (p: P) => !p.active ? "موقوف" : p.starts_at && new Date(p.starts_at).getTime() > now ? "لم يبدأ بعد" : p.ends_at && new Date(p.ends_at).getTime() < now ? "انتهى" : "شغال";
 
   // جرّب على فاتورة
   type Test = { discount: number; applied: { name: string; amount: number }[]; code_msg: string | null };
@@ -56,7 +56,7 @@ export default async function Offers({ searchParams }: { searchParams: Promise<{
       <div className="card" style={{ overflowX: "auto" }}>
         <h2 style={{ marginTop: 0 }}>العروض على الفاتورة</h2>
         <table>
-          <thead><tr><th>العرض</th><th>الخصم</th><th>إزاي</th><th>فين</th><th>المدة</th><th>اتستخدم</th><th>الحالة</th><th></th></tr></thead>
+          <thead><tr><th>العرض</th><th>الخصم</th><th>كيف</th><th>أين</th><th>المدة</th><th>مستخدم</th><th>الحالة</th><th></th></tr></thead>
           <tbody>
             {P.map((p) => {
               const u = U.get(p.id);
@@ -64,10 +64,10 @@ export default async function Offers({ searchParams }: { searchParams: Promise<{
                 <tr key={p.id} style={{ opacity: p.active ? 1 : 0.55 }}>
                   <td><b>{p.name}</b>{p.note && <div className="muted" style={{ fontSize: 12 }}>{p.note}</div>}</td>
                   <td>{p.kind === "pct" ? `${p.value}%` : p.kind === "bundle" ? `باقة بـ ${money(p.value)} ج (${(p.bundle ?? []).map((b) => `${b.qty} ${(items ?? []).find((i) => i.id === b.item_id)?.name ?? ""}`).join(" + ")})` : `${money(p.value)} ج`}{p.max_off ? ` (أقصى ${money(p.max_off)})` : ""}{p.min_order ? <div className="muted" style={{ fontSize: 12 }}>من {money(p.min_order)} ج</div> : null}</td>
-                  <td>{p.auto ? "تلقائي" : <b dir="ltr">{p.code}</b>}{p.stackable ? <div className="muted" style={{ fontSize: 12 }}>بيتجمع</div> : null}{p.first_order ? <div className="muted" style={{ fontSize: 12 }}>أول طلب</div> : null}</td>
+                  <td>{p.auto ? "تلقائي" : <b dir="ltr">{p.code}</b>}{p.stackable ? <div className="muted" style={{ fontSize: 12 }}>يُجمع</div> : null}{p.first_order ? <div className="muted" style={{ fontSize: 12 }}>أول طلب</div> : null}</td>
                   <td style={{ fontSize: 13 }}>{p.channels.map((c) => CH.find((x) => x[0] === c)?.[1] ?? c).join("، ")}
                     <div className="muted" style={{ fontSize: 12 }}>{p.locations?.length ? p.locations.map((l) => LN.get(l) ?? l).join("، ") : "كل الفروع"}{p.families?.length ? ` · ${p.families.map((f) => FN.get(f)).join("، ")}` : ""}</div></td>
-                  <td className="muted" style={{ fontSize: 13 }}>{p.starts_at || p.ends_at ? `${d(p.starts_at) || "من دلوقتي"} ← ${d(p.ends_at) || "مفتوح"}` : "مفتوح"}</td>
+                  <td className="muted" style={{ fontSize: 13 }}>{p.starts_at || p.ends_at ? `${d(p.starts_at) || "من الآن"} ← ${d(p.ends_at) || "مفتوح"}` : "مفتوح"}</td>
                   <td className="num">{u?.n ?? 0}{p.max_uses ? `/${p.max_uses}` : ""}<div className="muted" style={{ fontSize: 12 }}>{money(u?.v ?? 0)} ج</div></td>
                   <td><span className="pill">{state(p)}</span></td>
                   <td>{edit && <div className="row" style={{ gap: 4 }}>
@@ -77,10 +77,10 @@ export default async function Offers({ searchParams }: { searchParams: Promise<{
                 </tr>
               );
             })}
-            {!P.length && <tr><td colSpan={8} className="muted">مفيش عروض لسه</td></tr>}
+            {!P.length && <tr><td colSpan={8} className="muted">لا توجد عروض بعد</td></tr>}
           </tbody>
         </table>
-        <div className="note">لو أكتر من عرض انطبق: الأكبر بس، والمتعلّم "بيتجمع" بيتضاف عليه. العروض بتشتغل في التطبيق والويب وطلبات التليفون والواتساب والكاشير حسب القنوات المختارة.</div>
+        <div className="note">إذا انطبق أكثر من عرض: يُطبَّق الأكبر فقط، والمعلَّم "يُجمع" يُضاف عليه. العروض تعمل في التطبيق والويب وطلبات التليفون والواتساب والكاشير حسب القنوات المختارة.</div>
       </div>
 
       {edit && (
@@ -95,7 +95,7 @@ export default async function Offers({ searchParams }: { searchParams: Promise<{
             <label className="fld">أقل فاتورة (ج)<input name="min_order" inputMode="decimal" dir="ltr" defaultValue={cur?.min_order ?? 0} style={{ width: 90 }} /></label>
           </div>
           <details open={cur?.kind === "bundle"}>
-            <summary><b>أصناف الباقة</b> <span className="muted" style={{ fontSize: 12.5 }}>— للنوع «باقة» بس: الصنف والكمية (كيلو أو قطعة). الخصم = سعر الأصناف دي في الفاتورة − سعر الباقة، ولو العميل خد باقتين يتحسب مرتين.</span></summary>
+            <summary><b>أصناف الباقة</b> <span className="muted" style={{ fontSize: 12.5 }}>— لنوع «باقة» فقط: الصنف والكمية (كيلو أو قطعة). الخصم = سعر هذه الأصناف في الفاتورة − سعر الباقة، وإذا أخذ العميل باقتين يُحسب مرتين.</span></summary>
             <div style={{ display: "grid", gap: 6, marginTop: 6 }}>
               {[0, 1, 2, 3, 4, 5].map((i) => { const b = (cur?.bundle ?? [])[i]; return (
                 <div key={i} className="row">
@@ -105,8 +105,8 @@ export default async function Offers({ searchParams }: { searchParams: Promise<{
             </div>
           </details>
           <div className="row">
-            <label className="fld">بيتطبّق<select name="mode" defaultValue={cur ? (cur.auto ? "auto" : "code") : "code"}><option value="code">ببروموكود</option><option value="auto">تلقائي على كل فاتورة</option></select></label>
-            <label className="fld">الكود (فاضي = يتعمل لوحده)<input name="code" dir="ltr" defaultValue={cur?.code ?? ""} style={{ textTransform: "uppercase", width: 130 }} /></label>
+            <label className="fld">يُطبَّق<select name="mode" defaultValue={cur ? (cur.auto ? "auto" : "code") : "code"}><option value="code">ببروموكود</option><option value="auto">تلقائي على كل فاتورة</option></select></label>
+            <label className="fld">الكود (فارغ = يُنشأ تلقائياً)<input name="code" dir="ltr" defaultValue={cur?.code ?? ""} style={{ textTransform: "uppercase", width: 130 }} /></label>
             <label className="fld">من<input type="datetime-local" name="starts" defaultValue={local(cur?.starts_at ?? null)} /></label>
             <label className="fld">لحد<input type="datetime-local" name="ends" defaultValue={local(cur?.ends_at ?? null)} /></label>
             <label className="fld">عدد مرات كلي<input name="max_uses" inputMode="numeric" dir="ltr" defaultValue={cur?.max_uses ?? ""} style={{ width: 80 }} /></label>
@@ -120,8 +120,8 @@ export default async function Offers({ searchParams }: { searchParams: Promise<{
             {(fams ?? []).map((f) => <label key={f.id} style={{ marginInlineEnd: 12 }}><input type="checkbox" name="fam" value={f.id} defaultChecked={!!cur?.families?.includes(f.id)} /> {f.name}</label>)}
           </details>
           <div className="row">
-            <label><input type="checkbox" name="stack" defaultChecked={cur?.stackable} /> بيتجمع مع العروض التانية</label>
-            <label><input type="checkbox" name="first" defaultChecked={cur?.first_order} /> لأول طلب بس (أونلاين)</label>
+            <label><input type="checkbox" name="stack" defaultChecked={cur?.stackable} /> يُجمع مع العروض الأخرى</label>
+            <label><input type="checkbox" name="first" defaultChecked={cur?.first_order} /> لأول طلب فقط (أونلاين)</label>
           </div>
           <label className="fld">ملاحظة<input name="note" defaultValue={cur?.note ?? ""} /></label>
           <div className="row"><button className="btn pri">حفظ</button>{cur && <Link className="btn" href="/offers">عرض جديد</Link>}</div>
@@ -129,7 +129,7 @@ export default async function Offers({ searchParams }: { searchParams: Promise<{
       )}
 
       <form className="card row" style={{ alignItems: "end" }}>
-        <b style={{ width: "100%" }}>جرّب على فاتورة — أنهي خصم هيتطبّق؟</b>
+        <b style={{ width: "100%" }}>جرّب على فاتورة — أي خصم سيُطبَّق؟</b>
         <label className="fld">القناة<select name="t_ch" defaultValue={sp.t_ch ?? "app"}>{CH.map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select></label>
         <label className="fld">الفرع<select name="t_loc" defaultValue={sp.t_loc ?? ""}><option value="">—</option>{allLocs.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
         <label className="fld">قيمة الفاتورة<input name="t_amt" inputMode="decimal" dir="ltr" required defaultValue={sp.t_amt ?? ""} style={{ width: 100 }} /></label>
@@ -151,7 +151,7 @@ export default async function Offers({ searchParams }: { searchParams: Promise<{
               <tr key={o.id} style={{ opacity: o.active ? 1 : 0.55 }}>
                 <td>{o.kind === "banner" ? "بانر" : "خصم صنف"}</td>
                 <td>{o.icon} <b>{o.kind === "item" ? `${IN.get(o.item_id ?? 0) ?? ""} — ${o.pct}%` : o.title}</b>{o.subtitle && <div className="muted" style={{ fontSize: 12 }}>{o.subtitle}</div>}</td>
-                <td className="muted" style={{ fontSize: 13 }}>{o.starts_at || o.ends_at ? `${d(o.starts_at) || "دلوقتي"} ← ${d(o.ends_at) || "مفتوح"}` : "مفتوح"}</td>
+                <td className="muted" style={{ fontSize: 13 }}>{o.starts_at || o.ends_at ? `${d(o.starts_at) || "الآن"} ← ${d(o.ends_at) || "مفتوح"}` : "مفتوح"}</td>
                 <td className="num">{o.sort}</td>
                 <td>{o.active ? "شغال" : "موقوف"}</td>
                 <td>{edit && <Link className="btn" href={`/offers?oedit=${o.id}#oform`}>تعديل</Link>}</td>

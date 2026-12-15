@@ -5,9 +5,9 @@ import { getMe, canSee, scopeLocs } from "@/lib/perms";
 import Refresh from "@/app/t/[token]/Refresh";
 
 type O = { id: number; no: number; status: string; created_at: string; est_total: number; total: number | null; delivery_fee: number; location_id: string; pay_method: string; channel: string; driver: string | null; customers: { name: string; area: string | null } | null; online_order_lines: { qty: number }[] };
-const COLS: [string, string[]][] = [["جديد", ["new"]], ["بيتحضّر", ["accepted", "preparing"]], ["جاهز", ["ready"]], ["مع الطيار", ["out"]]];
+const COLS: [string, string[]][] = [["جديد", ["new"]], ["قيد التجهيز", ["accepted", "preparing"]], ["جاهز", ["ready"]], ["مع الطيار", ["out"]]];
 const PAY: Record<string, string> = { cash: "كاش", card: "فيزا", instapay: "إنستاباي", credit: "آجل" };
-const ST: Record<string, [string, string]> = { new: ["جديد", "#dc2626"], accepted: ["اتقبل", "#2563eb"], preparing: ["بيتحضّر", "#2563eb"], ready: ["جاهز", "#16a34a"], out: ["مع الطيار", "#7c3aed"] };
+const ST: Record<string, [string, string]> = { new: ["جديد", "#dc2626"], accepted: ["تم القبول", "#2563eb"], preparing: ["قيد التجهيز", "#2563eb"], ready: ["جاهز", "#16a34a"], out: ["مع الطيار", "#7c3aed"] };
 
 export default async function Orders({ searchParams }: { searchParams: Promise<{ loc?: string }> }) {
   const me = await getMe();
@@ -55,7 +55,7 @@ export default async function Orders({ searchParams }: { searchParams: Promise<{
           );
         })}
       </div>
-      <div className="muted" style={{ marginTop: 10, fontSize: 13 }}>آخر 24 ساعة: {(today ?? []).filter((o) => o.status === "delivered").length} اتسلّم · {(today ?? []).filter((o) => o.status === "cancelled").length} اتلغى · الصفحة بتتحدّث لوحدها كل 15 ثانية · الطلب بيبقى أحمر بعد {lateMin} دقيقة</div>
+      <div className="muted" style={{ marginTop: 10, fontSize: 13 }}>آخر 24 ساعة: {(today ?? []).filter((o) => o.status === "delivered").length} تم التسليم · {(today ?? []).filter((o) => o.status === "cancelled").length} تم الإلغاء · الصفحة تتحدّث تلقائياً كل 15 ثانية · الطلب يصبح أحمر بعد {lateMin} دقيقة</div>
     </>
   );
 }

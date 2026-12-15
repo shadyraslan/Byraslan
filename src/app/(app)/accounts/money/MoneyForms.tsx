@@ -37,12 +37,12 @@ export function AccountForm({ locs, acc, onDone }: { locs: Loc[]; acc?: Acc; onD
         <label className="fld">تبع فرع<select value={v.location_id} onChange={set("location_id")}><option value="">— الشركة كلها —</option>{locs.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
         {fees && <label className="fld">عمولة %<input value={v.fee_pct} onChange={set("fee_pct")} inputMode="decimal" dir="ltr" style={{ width: 80 }} /></label>}
         {fees && <label className="fld">عمولة ثابتة ج<input value={v.fee_fixed} onChange={set("fee_fixed")} inputMode="decimal" dir="ltr" style={{ width: 80 }} /></label>}
-        {!acc && <label className="fld">الرصيد دلوقتي<input value={v.opening} onChange={set("opening")} inputMode="decimal" dir="ltr" style={{ width: 110 }} placeholder="0" /></label>}
+        {!acc && <label className="fld">الرصيد الآن<input value={v.opening} onChange={set("opening")} inputMode="decimal" dir="ltr" style={{ width: 110 }} placeholder="0" /></label>}
         <label className="fld" style={{ flex: "1 1 200px" }}>ملاحظة<input value={v.note} onChange={set("note")} /></label>
       </div>
       <div className="row">
-        <button className="btn pri" disabled={pending} onClick={() => run(() => saveAccount({ ...v, id: acc ? String(acc.id) : null }), acc ? "اتحفظ" : "اتفتحت الخزنة", () => { if (!acc) setV((s) => ({ ...s, name: "", code: "", number: "", note: "", opening: "" })); onDone?.(); })}>{acc ? "احفظ" : "+ افتح الخزنة"}</button>
-        {acc && <button className="btn" disabled={pending} onClick={() => run(() => saveAccount({ ...v, id: String(acc.id), active: !acc.active }), acc.active ? "اتقفلت" : "اتفتحت", onDone)}>{acc.active ? "اقفلها (من غير ما تتمسح)" : "رجّعها شغالة"}</button>}
+        <button className="btn pri" disabled={pending} onClick={() => run(() => saveAccount({ ...v, id: acc ? String(acc.id) : null }), acc ? "تم الحفظ" : "تم فتح الخزنة", () => { if (!acc) setV((s) => ({ ...s, name: "", code: "", number: "", note: "", opening: "" })); onDone?.(); })}>{acc ? "احفظ" : "+ افتح الخزنة"}</button>
+        {acc && <button className="btn" disabled={pending} onClick={() => run(() => saveAccount({ ...v, id: String(acc.id), active: !acc.active }), acc.active ? "تم الإقفال" : "تم الفتح", onDone)}>{acc.active ? "اقفلها (من غير ما تتمسح)" : "رجّعها شغالة"}</button>}
       </div>
       {msg && <div className={msg.ok ? "okmsg" : "badmsg"}>{msg.t}</div>}
     </div>
@@ -70,8 +70,8 @@ export function MoveForms({ accs, canMove }: { accs: Acc[]; canMove: boolean }) 
           <label className="fld">عمولة (لو فيه)<input value={fee} onChange={(e) => setFee(e.target.value)} inputMode="decimal" dir="ltr" style={{ width: 90 }} placeholder={sug != null ? String(sug) : "0"} /></label>
           <label className="fld" style={{ flex: "1 1 200px" }}>ملاحظة<input value={note} onChange={(e) => setNote(e.target.value)} placeholder="مثلاً: تسوية ماكينة يوم 24" /></label>
         </div>
-        {sug != null && !fee && <div className="muted" style={{ fontSize: 12.5 }}>عمولة {fa?.code} المتسجّلة = {sug} ج — اكتبها في خانة العمولة لو اتخصمت فعلاً.</div>}
-        <div><button className="btn pri" disabled={t.pending || !from || !to || !(Number(amt) > 0)} onClick={() => t.run(() => transferMoney(Number(from), Number(to), Number(amt), Number(fee) || 0, note), "اتحوّل", () => { setAmt(""); setFee(""); setNote(""); })}>حوّل</button></div>
+        {sug != null && !fee && <div className="muted" style={{ fontSize: 12.5 }}>عمولة {fa?.code} المتسجّلة = {sug} ج — اكتبها في خانة العمولة إذا تم خصمها فعلاً.</div>}
+        <div><button className="btn pri" disabled={t.pending || !from || !to || !(Number(amt) > 0)} onClick={() => t.run(() => transferMoney(Number(from), Number(to), Number(amt), Number(fee) || 0, note), "تم التحويل", () => { setAmt(""); setFee(""); setNote(""); })}>حوّل</button></div>
         {t.msg && <div className={t.msg.ok ? "okmsg" : "badmsg"}>{t.msg.t}</div>}
       </div>
       <div className="card" style={{ flex: "1 1 300px", display: "grid", gap: 8, margin: 0 }}>
@@ -82,7 +82,7 @@ export function MoveForms({ accs, canMove }: { accs: Acc[]; canMove: boolean }) 
           <label className="fld">المبلغ<input value={amt2} onChange={(e) => setAmt2(e.target.value)} inputMode="decimal" dir="ltr" style={{ width: 110 }} /></label>
           <label className="fld" style={{ flex: "1 1 200px" }}>السبب (إجباري)<input value={note2} onChange={(e) => setNote2(e.target.value)} /></label>
         </div>
-        <div><button className="btn pri" disabled={m.pending || !acc || !(Number(amt2) > 0) || note2.trim().length < 3} onClick={() => m.run(() => moveMoney(Number(acc), kind, Number(amt2), note2), "اتسجّل", () => { setAmt2(""); setNote2(""); })}>سجّل</button></div>
+        <div><button className="btn pri" disabled={m.pending || !acc || !(Number(amt2) > 0) || note2.trim().length < 3} onClick={() => m.run(() => moveMoney(Number(acc), kind, Number(amt2), note2), "تم التسجيل", () => { setAmt2(""); setNote2(""); })}>سجّل</button></div>
         {m.msg && <div className={m.msg.ok ? "okmsg" : "badmsg"}>{m.msg.t}</div>}
       </div>
     </div>
@@ -102,7 +102,7 @@ export function ReverseBtn({ id }: { id: number }) {
   return (
     <span className="row" style={{ gap: 4, flexWrap: "nowrap" }}>
       <input value={why} onChange={(e) => setWhy(e.target.value)} placeholder="السبب" style={{ height: 28, width: 130 }} autoFocus />
-      <button className="btn" style={{ height: 28, fontSize: 12 }} disabled={pending || why.trim().length < 3} onClick={() => run(() => reverseMove(id, why), "اتعكست")}>أكّد</button>
+      <button className="btn" style={{ height: 28, fontSize: 12 }} disabled={pending || why.trim().length < 3} onClick={() => run(() => reverseMove(id, why), "تم العكس")}>أكّد</button>
       {msg && !msg.ok && <span className="badmsg" style={{ fontSize: 12 }}>{msg.t}</span>}
     </span>
   );

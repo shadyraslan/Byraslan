@@ -12,7 +12,7 @@ type Po = { id: number; no: number; status: string; expected: string | null; cre
 type Need = { item_id: number; name: string; unit: string; loc: string; loc_name: string; min: number; stock: number; incoming: number; qty: number; po_no: number | null; supplier: { id: number; name: string; price: number | null } | null; needs: boolean };
 type Rc = { id: number; no: number; result: string; at: string; flags: string[]; suppliers: { name: string } | { name: string }[] | null };
 const one = <X,>(v: X | X[] | null | undefined): X | null => (Array.isArray(v) ? v[0] ?? null : v ?? null);
-const ST: Record<string, string> = { draft: "مستني اعتماد", open: "مستني", partial: "وصل جزء", done: "وصل كله", cancelled: "اتلغى" };
+const ST: Record<string, string> = { draft: "في انتظار الاعتماد", open: "في الانتظار", partial: "وصل جزء", done: "وصل كله", cancelled: "ملغي" };
 
 export default async function Purchasing({ searchParams }: { searchParams: Promise<{ err?: string }> }) {
   const { err } = await searchParams;
@@ -42,18 +42,18 @@ export default async function Purchasing({ searchParams }: { searchParams: Promi
         <div className="card" style={{ overflowX: "auto", borderColor: "var(--y)" }}>
           <h2>أصناف وصلت للحد الأدنى</h2>
           <table>
-            <thead><tr><th>الصنف</th><th>فين</th><th>الرصيد / الحد</th><th>جاي في أوامر</th><th>هيتطلب</th><th>المورد</th></tr></thead>
+            <thead><tr><th>الصنف</th><th>أين</th><th>الرصيد / الحد</th><th>جاي في أوامر</th><th>سيُطلب</th><th>المورد</th></tr></thead>
             <tbody>{N.map((n) => (
               <tr key={`${n.item_id}|${n.loc}`}>
                 <td>{n.name}</td><td>{n.loc_name}</td>
                 <td className="num">{n.stock} / {n.min} {n.unit}</td>
                 <td className="num">{n.incoming > 0 ? <>{n.incoming}{n.po_no ? <div className="muted" style={{ fontSize: 12 }}>PO-{n.po_no}</div> : null}</> : "—"}</td>
                 <td className="num">{n.needs ? n.qty : "متغطي"}</td>
-                <td>{n.supplier ? n.supplier.name : <Link href={`/purchasing/specs/${n.item_id}`} style={{ color: "var(--bad)" }}>مالوش مورد — حطه من كارت الصنف</Link>}</td>
+                <td>{n.supplier ? n.supplier.name : <Link href={`/purchasing/specs/${n.item_id}`} style={{ color: "var(--bad)" }}>ليس له مورد — أضفه من بطاقة الصنف</Link>}</td>
               </tr>))}
             </tbody>
           </table>
-          <div className="note">كل ربع ساعة السيستم بيعمل أمر شراء أوتوماتيك للمورد الأول لأي صنف وصل للحد ومفيش له أمر مفتوح. الكمية = «كمية الطلب» في الصنف (أو «كمية الإنتاج/الطلب» في الحد الأدنى للفرع)، ولو مش متحددة بيطلب لحد ضعف الحد الأدنى (من الإعدادات). الأوامر الأوتوماتيك بتستنى اعتمادك قبل ما تتبعت.</div>
+          <div className="note">كل ربع ساعة يعمل النظام أمر شراء تلقائياً للمورد الأول لأي صنف وصل للحد وليس له أمر مفتوح. الكمية = «كمية الطلب» في الصنف (أو «كمية الإنتاج/الطلب» في الحد الأدنى للفرع)، وإذا لم تكن محددة يطلب حتى ضعف الحد الأدنى (من الإعدادات). الأوامر التلقائية تنتظر اعتمادك قبل إرسالها.</div>
         </div>
       )}
       {canP && <NewPo suppliers={(sups ?? []).map((s) => ({ id: Number(s.id), name: s.name as string }))} items={its} locs={(locs ?? []).map((l) => ({ id: l.id as string, name: l.name as string }))} />}
@@ -75,7 +75,7 @@ export default async function Purchasing({ searchParams }: { searchParams: Promi
                 </td>
               </tr>
             ))}
-            {!pos?.length && <tr><td colSpan={6} className="muted">لسه مفيش أوامر توريد</td></tr>}
+            {!pos?.length && <tr><td colSpan={6} className="muted">لا توجد أوامر توريد بعد</td></tr>}
           </tbody>
         </table>
       </div>
@@ -88,7 +88,7 @@ export default async function Purchasing({ searchParams }: { searchParams: Promi
               <tr key={r.id}><td className="num">GRN-{r.no}</td><td>{one(r.suppliers)?.name}</td><td>{r.result}</td><td style={{ whiteSpace: "normal", fontSize: 12.5, color: r.flags.length ? "var(--bad)" : undefined }}>{r.flags.join(" · ")}</td>
                 <td><Link className="btn" href={`/purchasing/receipts/${r.id}`} style={{ display: "inline-grid", placeItems: "center", height: 32 }}>اعرض + ملصقات اللوت</Link></td></tr>
             ))}
-            {!rcs?.length && <tr><td colSpan={5} className="muted">لسه مفيش استلام</td></tr>}
+            {!rcs?.length && <tr><td colSpan={5} className="muted">لا يوجد استلام بعد</td></tr>}
           </tbody>
         </table>
       </div>

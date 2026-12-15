@@ -30,23 +30,23 @@ export default function RecipeImport({ current }: { current: { product: string; 
       product: String(r[H[0]] ?? ""), product_unit: String(r[H[1]] ?? ""), raw: String(r[H[2]] ?? ""), raw_unit: String(r[H[3]] ?? ""),
       qty: String(r[H[4]] ?? ""), raw_cost: String(r[H[5]] ?? ""),
     })).filter((r) => r.product.trim() || r.raw.trim());
-    if (!rows.length) return setMsg({ t: "الملف فاضي أو العناوين مش زي القالب", err: true });
+    if (!rows.length) return setMsg({ t: "الملف فارغ أو العناوين غير مطابقة للقالب", err: true });
     start(async () => {
       const r = await importRecipes(rows);
       if (r.err) return setMsg({ t: r.err, err: true });
       const bad = r.bad ?? [];
-      setMsg({ t: `اتحفظت وصفات ${r.products} منتج — منتجات جديدة ${r.new_products} — خامات جديدة ${r.new_raws}${bad.length ? ` — ${bad.length} سطر ماتقريش: ${bad.map((b) => `سطر ${b.row}`).join("، ")}` : ""}`, err: bad.length > 0 && !r.products });
+      setMsg({ t: `تم حفظ وصفات ${r.products} منتج — منتجات جديدة ${r.new_products} — خامات جديدة ${r.new_raws}${bad.length ? ` — ${bad.length} سطر لم تتم قراءته: ${bad.map((b) => `سطر ${b.row}`).join("، ")}` : ""}`, err: bad.length > 0 && !r.products });
       router.refresh();
     });
   };
   return (
     <div className="card" style={{ display: "grid", gap: 8 }}>
       <b>📥 الوصفات من إكسل</b>
-      <div className="muted" style={{ fontSize: 13 }}>سطر لكل خامة في كل منتج: المنتج، الخامة، الكمية اللي بتطلع ١ كيلو (أو قطعة) منتج شاملة التصافي — وكمان الأطباق والأكياس.
-        أي منتج أو خامة مش موجودين بيتعملوا لوحدهم (والخامة بتروح لمخزنها من اسمها). وصفة كل منتج في الملف بتتبدّل باللي في الملف.</div>
+      <div className="muted" style={{ fontSize: 13 }}>سطر لكل خامة في كل منتج: المنتج، الخامة، الكمية التي تُنتج ١ كيلو (أو قطعة) منتج شاملة التصافي — وأيضاً الأطباق والأكياس.
+        أي منتج أو خامة غير موجودين يُنشآن تلقائياً (والخامة تذهب لمخزنها من اسمها). وصفة كل منتج في الملف تُستبدل بما في الملف.</div>
       <div className="row" style={{ gap: 8 }}>
         <button type="button" className="btn" onClick={template}>⬇ نزّل القالب{current.length ? " (فيه الوصفات الحالية)" : ""}</button>
-        <label className="btn pri" style={{ cursor: "pointer" }}>{busy ? "بيترفع…" : "⬆ ارفع الملف"}<input type="file" accept=".xlsx,.xls,.csv" hidden onChange={(e) => upload(e.target.files?.[0])} /></label>
+        <label className="btn pri" style={{ cursor: "pointer" }}>{busy ? "جارٍ الرفع…" : "⬆ ارفع الملف"}<input type="file" accept=".xlsx,.xls,.csv" hidden onChange={(e) => upload(e.target.files?.[0])} /></label>
       </div>
       {msg && <div className={msg.err ? "badmsg" : "okmsg"}>{msg.t}</div>}
     </div>

@@ -26,16 +26,16 @@ export default async function PhotoReview() {
   const ids = (I ?? []).map((i) => i.id).join(",");
   return (
     <>
-      <div className="top"><h1>مراجعة صور الأصناف</h1><a className="btn ghost" href="/items/google">🔍 صور من جوجل للأصناف اللي من غير صورة</a></div>
+      <div className="top"><h1>مراجعة صور الأصناف</h1><a className="btn ghost" href="/items/google">🔍 صور من جوجل للأصناف التي بدون صورة</a></div>
       <div className="card muted" style={{ fontSize: 13.5 }}>
-        الصور دي اتجابت أوتوماتيك بالباركود. لقينا <b className="num">{st.found ?? 0}</b> صورة · ملهمش صورة <b className="num">{st.none ?? 0}</b> · {st.done ? "خلص" : "لسه شغال"}.
-        فاضل من غير صورة: <b className="num">{noPhoto ?? 0}</b> صنف. محتاجة مراجعة: <b className="num">{count ?? 0}</b>.
-        الصورة بتظهر في التطبيق من دلوقتي؛ «غلط» بيشيلها.
+        هذه الصور جُلبت تلقائياً بالباركود. وجدنا <b className="num">{st.found ?? 0}</b> صورة · ملهمش صورة <b className="num">{st.none ?? 0}</b> · {st.done ? "انتهى" : "ما زال يعمل"}.
+        المتبقي بدون صورة: <b className="num">{noPhoto ?? 0}</b> صنف. محتاجة مراجعة: <b className="num">{count ?? 0}</b>.
+        الصورة تظهر في التطبيق من الآن؛ «خطأ» يزيلها.
       </div>
       {!!I?.length && (
         <form action={review} className="row" style={{ margin: "8px 0" }}>
           <input type="hidden" name="ids" value={ids} /><input type="hidden" name="accept" value="1" />
-          <button className="btn">✓ كل اللي في الصفحة تمام ({I.length})</button>
+          <button className="btn">✓ كل ما في الصفحة سليم ({I.length})</button>
         </form>
       )}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill,minmax(170px,1fr))", gap: 10 }}>
@@ -50,7 +50,7 @@ export default async function PhotoReview() {
           </div>
         ))}
       </div>
-      {!I?.length && <div className="card muted">مفيش صور مستنية مراجعة.</div>}
+      {!I?.length && <div className="card muted">لا توجد صور في انتظار المراجعة.</div>}
     </>
   );
 }

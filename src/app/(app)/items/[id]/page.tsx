@@ -7,8 +7,8 @@ import Photo from "./Photo";
 
 type S = { location_id: string; qty: number; boxes: number };
 type B = { sn: number; weight: number; status: string; loc: string; loc_name: string | null; packed_at: string; expires_at: string | null; prod_order: string | null; crate: string | null; last_kind: string | null; last_at: string | null; last_by: string | null; last_loc: string | null; moves: number | null };
-const BST: Record<string, string> = { stock: "في المخزون", transit: "في تحويل", loaded: "على عربية", sold: "اتباع", waste: "هالك", donated: "تبرعات", missing: "ناقص — بيتحقق" };
-const BK: Record<string, string> = { pack: "اتغلّف", transfer: "تحويل", sale: "بيع", waste: "هالك", donate: "تبرعات", adjust: "تعديل", count: "جرد", return: "مرتجع", receive: "استلام", production: "إنتاج", handover: "تسليم" };
+const BST: Record<string, string> = { stock: "في المخزون", transit: "في تحويل", loaded: "على عربية", sold: "تم بيعه", waste: "هالك", donated: "تبرعات", missing: "ناقص — جارٍ التحقق" };
+const BK: Record<string, string> = { pack: "تم تغليفه", transfer: "تحويل", sale: "بيع", waste: "هالك", donate: "تبرعات", adjust: "تعديل", count: "جرد", return: "مرتجع", receive: "استلام", production: "إنتاج", handover: "تسليم" };
 const KIND: Record<string, string> = { product: "منتج نهائي", semi: "نص مصنع", raw: "خامة", mix: "خلطة", pack: "تغليف" };
 const r3 = (n: number) => Math.round(n * 1000) / 1000;
 
@@ -58,12 +58,12 @@ export default async function Item({ params, searchParams }: { params: Promise<{
           <summary style={{ cursor: "pointer", color: "var(--bad)", fontWeight: 700 }}>🗑 حذف الصنف</summary>
           <form action={deleteItem} className="row" style={{ marginTop: 8, alignItems: "center" }}>
             <input type="hidden" name="id" value={iid} /><input type="hidden" name="name" value={it.name as string} />
-            <span className="muted">لو الصنف مالوش أي حركة هيتمسح خالص. لو اتباع أو دخل مخزن قبل كده هيتأرشف: يختفي من الكاشير والتطبيق والقوايم، والكود والباركود يتفكّوا، وتاريخه في التقارير يفضل.</span>
+            <span className="muted">إذا لم يكن للصنف أي حركة سيُحذف نهائياً. إذا تم بيعه أو دخل مخزناً من قبل ستتم أرشفته: يختفي من الكاشير والتطبيق والقوائم، ويُفك الكود والباركود، ويبقى تاريخه في التقارير.</span>
             <button className="btn" style={{ color: "var(--bad)" }}>أيوه، احذف «{it.name as string}»</button>
           </form>
         </details>
       )}
-      {sp.ok && <div className="okmsg">{sp.ok === "1" ? "اتحفظ" : sp.ok}</div>}
+      {sp.ok && <div className="okmsg">{sp.ok === "1" ? "تم الحفظ" : sp.ok}</div>}
       {sp.err && <div className="badmsg">{sp.err}</div>}
       {can(me, "items.edit") && (
         <details className="card" style={{ marginBottom: 8 }}>
@@ -71,7 +71,7 @@ export default async function Item({ params, searchParams }: { params: Promise<{
           <form action={saveFamilies} style={{ marginTop: 8, display: "grid", gap: 8 }}>
             <input type="hidden" name="item" value={iid} />
             <label className="fld">القسم الأساسي<select name="main" defaultValue={(it.family_id as number | null) ?? ""}><option value="">—</option>{FO.map((f) => <option key={f.id} value={f.id}>{fLabel(f)}</option>)}</select></label>
-            <div className="muted" style={{ fontSize: 13 }}>ويظهر كمان في (الصنف بيبان في التطبيق في كل الأقسام دي):</div>
+            <div className="muted" style={{ fontSize: 13 }}>ويظهر أيضاً في (الصنف يظهر في التطبيق في كل هذه الأقسام):</div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: "4px 14px", maxHeight: 260, overflowY: "auto" }}>
               {FO.filter((f) => f.parent_id).map((f) => <label key={f.id} style={{ display: "flex", gap: 4, alignItems: "center", fontSize: 13 }}><input type="checkbox" name="extra" value={f.id} defaultChecked={EX.has(f.id)} />{fLabel(f)}</label>)}
             </div>
@@ -113,8 +113,8 @@ export default async function Item({ params, searchParams }: { params: Promise<{
           })}</tbody>
         </table>
         {can(me, "stock.min") && !itemNoMin && <button className="btn pri" style={{ marginTop: 8 }}>احفظ الحد الأدنى</button>}
-        {itemNoMin && it.arm !== "market" && <div className="badmsg" style={{ marginTop: 8 }}>المنتج ده من المصنع ومالوش باركود وزن (كود الميزان) — حطّه من «الأصناف» عشان يبقى ليه حد أدنى وأوامر إنتاج أوتوماتيك.</div>}
-        {!itemNoMin && <div className="muted" style={{ fontSize: 12.5, marginTop: 6 }}>{buy ? "لو الرصيد وصل للحد الأدنى في أي مكان، السيستم بيعمل أمر شراء أوتوماتيك للمورد الأول بالكمية دي، توصيل للمكان ده (لو مفيش أمر مفتوح للصنف هناك)." : "لو الرصيد وصل للحد الأدنى في أي مكان وليه «كمية إنتاج»، السيستم بيعمل أمر إنتاج أوتوماتيك بالكمية دي (لو مفيش أمر شغال للصنف)."} الهالك والمصنع والتبرعات مالهمش حد أدنى.</div>}
+        {itemNoMin && it.arm !== "market" && <div className="badmsg" style={{ marginTop: 8 }}>هذا المنتج من المصنع وليس له باركود وزن (كود الميزان) — أضفه من «الأصناف» ليكون له حد أدنى وأوامر إنتاج تلقائية.</div>}
+        {!itemNoMin && <div className="muted" style={{ fontSize: 12.5, marginTop: 6 }}>{buy ? "إذا وصل الرصيد للحد الأدنى في أي مكان، يعمل النظام أمر شراء تلقائياً للمورد الأول بهذه الكمية، توصيل لهذا المكان (إذا لم يوجد أمر مفتوح للصنف هناك)." : "إذا وصل الرصيد للحد الأدنى في أي مكان وله «كمية إنتاج»، يعمل النظام أمر إنتاج تلقائياً بهذه الكمية (إذا لم يوجد أمر جارٍ للصنف)."} الهالك والمصنع والتبرعات ليس لها حد أدنى.</div>}
       </form>
       {["raw", "pack", "mix"].includes(it.kind as string) && (
         <form action={saveStore} className="card row" style={{ alignItems: "end" }}>
@@ -126,7 +126,7 @@ export default async function Item({ params, searchParams }: { params: Promise<{
             </select>
           </label>
           {(can(me, "stock.edit") || can(me, "items.edit")) && <button className="btn pri">احفظ</button>}
-          <div className="muted" style={{ flexBasis: "100%", fontSize: 12.5 }}>لما الصنف ده يتستلم من مورد للمصنع، بينزل على طول في المخزن ده (ومعاه اللوط والصلاحية).</div>
+          <div className="muted" style={{ flexBasis: "100%", fontSize: 12.5 }}>عند استلام هذا الصنف من مورد للمصنع، يدخل مباشرة في هذا المخزن (ومعه اللوط والصلاحية).</div>
         </form>
       )}
       {it.arm === "market" && (
@@ -136,7 +136,7 @@ export default async function Item({ params, searchParams }: { params: Promise<{
           <label className="fld">اطلب لما الرصيد في الفرع يوصل لـ<input name="reorder_min" defaultValue={it.reorder_min ?? ""} inputMode="decimal" dir="ltr" style={{ width: 100 }} disabled={!can(me, "purchase.edit")} /></label>
           <label className="fld">كمية الطلب<input name="reorder_qty" defaultValue={it.reorder_qty ?? ""} inputMode="decimal" dir="ltr" style={{ width: 100 }} disabled={!can(me, "purchase.edit")} /></label>
           {can(me, "purchase.edit") && <button className="btn pri">احفظ</button>}
-          <div className="muted" style={{ flexBasis: "100%", fontSize: 12.5 }}>صنف السوبر ماركت مالوش حد أدنى زي منتجات المصنع ومابيتعملوش أمر إنتاج. ده بس «حد إعادة الطلب» (نفس عمود الشيت): لو الرصيد في أي فرع بيبيعه وصل له، السيستم بيعمل أمر شراء للمورد بالكمية دي. سيبه فاضي لو مش عايز طلب أوتوماتيك.</div>
+          <div className="muted" style={{ flexBasis: "100%", fontSize: 12.5 }}>صنف السوبر ماركت ليس له حد أدنى مثل منتجات المصنع ولا يُعمل له أمر إنتاج. هذا فقط «حد إعادة الطلب» (نفس عمود الشيت): إذا وصل الرصيد في أي فرع يبيعه إليه، يعمل النظام أمر شراء للمورد بهذه الكمية. اتركه فارغاً إذا لم ترد طلباً تلقائياً.</div>
         </form>
       )}
       {(can(me, "stock.adjust") || can(me, "partner.manage") || can(me, "partner.upload")) && it.partner_only && (
@@ -145,16 +145,16 @@ export default async function Item({ params, searchParams }: { params: Promise<{
           <b style={{ flexBasis: "100%" }}>عدّل كمية الصنف عند الشريك</b>
           <label className="fld">الماركت الشريك<select name="loc" required>{L.filter((l) => l.type === "partner").map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
           <label className="fld">الرصيد الصح ({it.unit})<input name="qty" required inputMode="decimal" dir="ltr" style={{ width: 110 }} /></label>
-          <label className="fld" style={{ flex: "1 1 180px" }}>السبب<input name="reason" required placeholder="جرد، بضاعة اتكسرت، تصحيح…" /></label>
+          <label className="fld" style={{ flex: "1 1 180px" }}>السبب<input name="reason" required placeholder="جرد، بضاعة مكسورة، تصحيح…" /></label>
           <button className="btn pri">احفظ الرصيد</button>
-          <div className="muted" style={{ flexBasis: "100%", fontSize: 12.5 }}>بيتسجّل باسمك وبالسبب. من أول تعديل التطبيق بيبيع على قد الكمية دي بس، وكل بيع بيخصم منها. (السوبر ماركت بتاعنا رصيده مابيتعدلش يدوي: بالاستلام من المورد والبيع والجرد. ومنتجات المصنع بالأطباق.)</div>
+          <div className="muted" style={{ flexBasis: "100%", fontSize: 12.5 }}>يُسجَّل باسمك وبالسبب. من أول تعديل يبيع التطبيق في حدود هذه الكمية فقط، وكل بيع يُخصم منها. (السوبر ماركت الخاص بنا لا يُعدَّل رصيده يدوياً: بالاستلام من المورد والبيع والجرد. ومنتجات المصنع بالأطباق.)</div>
         </form>
       )}
       <div className="card" style={{ overflowX: "auto" }}>
         <div className="row" style={{ justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
           <h2 style={{ margin: 0 }}>الأطباق {sp.loc ? `— ${LN.get(sp.loc) ?? sp.loc}` : ""} ({Bx.length})</h2>
           <div className="row" style={{ gap: 6, flexWrap: "wrap" }}>
-            {([["live", "الموجودة"], ["stock", "في المخزون"], ["loaded", "على عربية"], ["missing", "ناقصة"], ["sold", "اتباعت"], ["waste", "هالك"], ["all", "الكل"]] as const).map(([k, t]) => (
+            {([["live", "الموجودة"], ["stock", "في المخزون"], ["loaded", "على عربية"], ["missing", "ناقصة"], ["sold", "تم بيعها"], ["waste", "هالك"], ["all", "الكل"]] as const).map(([k, t]) => (
               <Link key={k} className={`btn${(sp.st || "live") === k ? " pri" : ""}`} href={`/items/${iid}?${new URLSearchParams({ ...(sp.loc ? { loc: sp.loc } : {}), st: k }).toString()}`} style={{ height: 32 }}>{t}</Link>))}
             {sp.loc && <Link href={`/items/${iid}${sp.st ? `?st=${sp.st}` : ""}`} className="btn" style={{ height: 32 }}>كل الأماكن</Link>}
           </div>
@@ -167,14 +167,14 @@ export default async function Item({ params, searchParams }: { params: Promise<{
               <td className="num">{b.weight} {it.unit}</td>
               <td><span className="pill" style={b.status === "missing" ? { color: "var(--bad)", borderColor: "var(--bad)" } : b.status === "stock" ? { color: "var(--good)" } : {}}>{BST[b.status] ?? b.status}</span></td>
               <td>{b.loc_name ?? b.loc}{b.crate ? ` · قفص ${b.crate}` : ""}</td>
-              <td>{b.expires_at ? `${new Date(b.expires_at).toLocaleDateString("ar-EG", { day: "numeric", month: "short" })}${live ? (d! < 0 ? " · خلصت" : d === 0 ? " · النهارده" : ` · فاضل ${d} يوم`) : ""}` : "—"}</td>
+              <td>{b.expires_at ? `${new Date(b.expires_at).toLocaleDateString("ar-EG", { day: "numeric", month: "short" })}${live ? (d! < 0 ? " · منتهية" : d === 0 ? " · اليوم" : ` · متبقٍ ${d} يوم`) : ""}` : "—"}</td>
               <td style={{ fontSize: 12.5 }}>{b.last_kind ? <><b>{BK[b.last_kind] ?? b.last_kind}</b>{b.last_loc ? ` · ${b.last_loc}` : ""}<div className="muted">{new Date(b.last_at!).toLocaleString("ar-EG", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}{b.last_by ? ` · ${b.last_by}` : ""}{b.moves && b.moves > 1 ? ` · ${b.moves} حركة` : ""}</div></> : "—"}</td>
               <td className="num">{b.prod_order ?? "—"}</td>
             </tr>); })}
-            {!Bx.length && <tr><td colSpan={7} className="muted">مفيش أطباق بالحالة دي</td></tr>}
+            {!Bx.length && <tr><td colSpan={7} className="muted">لا توجد أطباق بهذه الحالة</td></tr>}
           </tbody>
         </table>
-        <div className="muted" style={{ fontSize: 12.5, marginTop: 6 }}>دوس على رقم الطبق تشوف كل حركة حصلت عليه من ساعة ما اتغلّف.</div>
+        <div className="muted" style={{ fontSize: 12.5, marginTop: 6 }}>اضغط على رقم الطبق لترى كل حركة تمت عليه منذ تغليفه.</div>
       </div>
     </>
   );

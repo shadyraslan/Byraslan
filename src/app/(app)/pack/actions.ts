@@ -20,7 +20,7 @@ export async function packBox(code: string, order?: number | null): Promise<Resu
   const { data, error } = await sb.rpc("pack_box", { p_code: code.replace(/\D/g, ""), p_order: order ? String(order) : null });
   if (error) return { ok: false, error: dbMsg(error.message) };
   const row = (Array.isArray(data) ? data[0] : data) as unknown as Packed | undefined;
-  if (!row) return { ok: false, error: "ماطلعش رد من السيستم" };
+  if (!row) return { ok: false, error: "لم يصل رد من النظام" };
   return { ok: true, box: row };
 }
 

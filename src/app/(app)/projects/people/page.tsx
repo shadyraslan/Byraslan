@@ -21,12 +21,12 @@ export default async function ProjectsPeople() {
       <div className="top"><h1>متابعة الناس في المشاريع</h1><Link className="btn" href="/projects">← المشاريع</Link></div>
       <div className="kpis">
         <div className="kpi"><span>في المشاريع</span><b className="num">{rows.length}</b></div>
-        <div className={`kpi${rows.some((r) => r.late_items) ? " hl" : ""}`}><span>عليهم حاجات متأخرة</span><b className="num">{rows.filter((r) => r.late_items).length}</b></div>
-        <div className={`kpi${idle.length ? " hl" : ""}`}><span>معملوش حاجة من ٣ أيام أو أكتر</span><b className="num">{idle.length}</b></div>
+        <div className={`kpi${rows.some((r) => r.late_items) ? " hl" : ""}`}><span>لديهم أشياء متأخرة</span><b className="num">{rows.filter((r) => r.late_items).length}</b></div>
+        <div className={`kpi${idle.length ? " hl" : ""}`}><span>لم يعملوا شيئاً منذ ٣ أيام أو أكثر</span><b className="num">{idle.length}</b></div>
       </div>
       <div className="card" style={{ overflowX: "auto" }}>
         <table>
-          <thead><tr><th>الاسم</th><th>مشاريع</th><th>عليه</th><th>متأخر</th><th>سلّم ومستني</th><th>اتقبله (٣٠ يوم)</th><th>رجعله (٣٠ يوم)</th><th>مهام خلصها (٧ أيام)</th><th>حركات (٧ أيام)</th><th>آخر حركة</th></tr></thead>
+          <thead><tr><th>الاسم</th><th>مشاريع</th><th>عليه</th><th>متأخر</th><th>سلّم ومستني</th><th>مقبول (٣٠ يوماً)</th><th>رجعله (٣٠ يوم)</th><th>مهام خلصها (٧ أيام)</th><th>حركات (٧ أيام)</th><th>آخر حركة</th></tr></thead>
           <tbody>
             {rows.map((r) => {
               const bad = r.idle_days == null || r.idle_days >= 3;
@@ -45,11 +45,11 @@ export default async function ProjectsPeople() {
                 </tr>
               );
             })}
-            {!rows.length && <tr><td colSpan={10} className="muted">لسه محدش في مشاريع.</td></tr>}
+            {!rows.length && <tr><td colSpan={10} className="muted">لا يوجد أحد في مشاريع بعد.</td></tr>}
           </tbody>
         </table>
-        <div className="note">«آخر حركة» = آخر حاجة عملها في أي مشروع (سلّم، خلّص مهمة، كتب في النقاش، بدأ في مخرج…). اللي بالأحمر معملش أي حاجة من ٣ أيام أو أكتر.
-          ومدير كل مشروع بيوصله ملخص كل يوم ٩ بالليل فيه نفس الأسماء.</div>
+        <div className="note">«آخر حركة» = آخر شيء عمله في أي مشروع (سلّم، أنهى مهمة، كتب في النقاش، بدأ في مخرج…). من بالأحمر لم يعمل أي شيء منذ ٣ أيام أو أكثر.
+          ومدير كل مشروع يصله ملخص يومياً الساعة ٩ مساءً فيه نفس الأسماء.</div>
       </div>
     </>
   );

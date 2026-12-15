@@ -33,7 +33,7 @@ export default async function Transfers() {
                   <ArriveButton trip={g.trip_id!} loc={g.to_loc} name={ln(g.to_loc)} boxes={n} />
                 </div>);
             })}
-            <div className="muted" style={{ fontSize: 12.5 }}>زرار واحد بيأكد إن العربية وصلت ويدخّل كل أطباقها رصيد الفرع.</div>
+            <div className="muted" style={{ fontSize: 12.5 }}>زر واحد يؤكد وصول العربية ويُدخل كل أطباقها رصيد الفرع.</div>
           </div>);
       })()}
       <div className="card" style={{ overflowX: "auto" }}>
@@ -47,13 +47,13 @@ export default async function Transfers() {
                   <td className="num">#{t.no}</td>
                   <td><b>{ln(t.from_loc)}</b> ← <b>{ln(t.to_loc)}</b>{t.reason && <div className="muted" style={{ fontSize: 12 }}>{t.reason}</div>}</td>
                   <td className="num">{t.transfer_boxes.length}</td>
-                  <td>{t.status === "transit" ? <span className="pill">في الطريق</span> : <span className="pill">اتسلّم</span>}{miss > 0 && <div style={{ color: "var(--bad)", fontWeight: 700, fontSize: 12 }}>ناقص {miss} علبة</div>}</td>
+                  <td>{t.status === "transit" ? <span className="pill">في الطريق</span> : <span className="pill">تم الاستلام</span>}{miss > 0 && <div style={{ color: "var(--bad)", fontWeight: 700, fontSize: 12 }}>ناقص {miss} علبة</div>}</td>
                   <td className="num" style={{ fontSize: 12 }}>{new Date(t.sent_at).toLocaleString("en-GB", { dateStyle: "short", timeStyle: "short" })}</td>
                   <td><Link className="btn" href={`/transfers/${t.id}`} style={{ display: "inline-grid", placeItems: "center", height: 32 }}>{t.status === "transit" ? "استلام" : "اعرض"}</Link></td>
                 </tr>
               );
             })}
-            {!tr?.length && <tr><td colSpan={6} className="muted">لسه مفيش تحويلات</td></tr>}
+            {!tr?.length && <tr><td colSpan={6} className="muted">لا توجد تحويلات بعد</td></tr>}
           </tbody>
         </table>
       </div>

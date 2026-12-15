@@ -27,7 +27,7 @@ export default function Complaint() {
     <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 30, gap: 14, backgroundColor: C.white }}>
       <T style={{ fontSize: 50 }}>✅</T>
       <T w="x" style={{ fontSize: 19, textAlign: "center" }}>وصلتنا رسالتك</T>
-      <T style={{ color: C.mid, textAlign: "center" }}>خدمة العملاء هتراجعها وهتكلمك في أقرب وقت.</T>
+      <T style={{ color: C.mid, textAlign: "center" }}>ستراجعها خدمة العملاء وتتواصل معك في أقرب وقت.</T>
       <Btn title="رجوع" onPress={() => router.back()} style={{ alignSelf: "stretch" }} />
     </View>
   );
@@ -40,7 +40,7 @@ export default function Complaint() {
         </Card>
         <Card title="تفاصيل إضافية">
           <Input value={details} onChangeText={setDetails} placeholder="اشرح المشكلة بالتفصيل..." multiline style={{ minHeight: 110, textAlignVertical: "top", paddingTop: 12 }} />
-          <T style={{ color: C.mid, fontSize: 11.5 }}>📷 إضافة صورة هتبقى متاحة قريب — ممكن تبعتها لخدمة العملاء على واتساب.</T>
+          <T style={{ color: C.mid, fontSize: 11.5 }}>📷 إضافة صورة ستكون متاحة قريباً — يمكنك إرسالها لخدمة العملاء على واتساب.</T>
         </Card>
         <Err t={err} />
       </ScrollView>

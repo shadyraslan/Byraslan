@@ -16,7 +16,7 @@ export default function Detail() {
   const ins = useSafeAreaInsets();
   const { o } = useTrack(token, 30000);
   const again = useReorder();
-  if (!o) return <View style={{ flex: 1 }}><BlackHead title="تفاصيل الطلب" /><T style={{ padding: 20, color: C.mid }}>بيحمّل…</T></View>;
+  if (!o) return <View style={{ flex: 1 }}><BlackHead title="تفاصيل الطلب" /><T style={{ padding: 20, color: C.mid }}>جارٍ التحميل…</T></View>;
   const idx = idxOf(o.status);
   const Act = ({ ic, bg, t, s, onPress }: { ic: string; bg: string; t: string; s: string; onPress: () => void }) => (
     <Pressable onPress={onPress} style={{ flexDirection: "row", alignItems: "center", gap: 12, borderWidth: 1, borderColor: C.border, borderRadius: 14, padding: 12 }}>
@@ -30,7 +30,7 @@ export default function Detail() {
       <BlackHead title={`#${o.no}`} sub={`فرع ${o.branch}`} />
       <ScrollView contentContainerStyle={{ padding: 18, paddingBottom: 120 + ins.bottom, gap: 12 }}>
         <Card title="حالة الطلب">
-          {o.status === "cancelled" ? <T w="b" style={{ color: C.red }}>الطلب اتلغى {o.cancel_reason ? `— ${o.cancel_reason}` : ""}</T> : (
+          {o.status === "cancelled" ? <T w="b" style={{ color: C.red }}>تم إلغاء الطلب {o.cancel_reason ? `— ${o.cancel_reason}` : ""}</T> : (
             <View style={{ flexDirection: "row", alignItems: "center" }}>
               {ST.map(([k, l], i) => (
                 <View key={k} style={{ flex: i < ST.length - 1 ? 1 : 0, flexDirection: "row", alignItems: "center" }}>
@@ -58,11 +58,11 @@ export default function Detail() {
           <Ln l={o.total != null ? "الإجمالي" : "الإجمالي (لحد الوزن)"} v={money(orderTotal(o))} big />
         </Card>
         <Card title="إجراءات">
-          {!["delivered", "cancelled"].includes(o.status) && <Act ic="🛵" bg={C.ySoft} t="تتبع الطلب" s="اعرف طلبك فين دلوقتي" onPress={() => router.push(`/order/${token}`)} />}
+          {!["delivered", "cancelled"].includes(o.status) && <Act ic="🛵" bg={C.ySoft} t="تتبع الطلب" s="اعرف أين طلبك الآن" onPress={() => router.push(`/order/${token}`)} />}
           <Act ic="🔄" bg={C.redSoft} t="استرجاع أو تبديل" s="لو في مشكلة في المنتجات" onPress={() => router.push({ pathname: "/complaint/[token]", params: { token, kind: "return" } })} />
           <Act ic="📢" bg="#FFF8E1" t="تقديم شكوى" s="مشكلة في الطلب أو التوصيل" onPress={() => router.push(`/complaint/${token}`)} />
           <Act ic="💬" bg={C.greenSoft} t="تواصل مع خدمة العملاء" s="واتساب أو مكالمة" onPress={() => router.push("/support")} />
-          <Act ic="🔁" bg="#EEF4FF" t="إعادة الطلب" s="اطلب نفس المنتجات تاني" onPress={() => again(o)} />
+          <Act ic="🔁" bg="#EEF4FF" t="إعادة الطلب" s="اطلب نفس المنتجات مرة أخرى" onPress={() => again(o)} />
         </Card>
       </ScrollView>
       <NavBar />

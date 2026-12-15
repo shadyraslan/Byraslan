@@ -10,9 +10,9 @@ type Br = { loc: string; name: string | null; rev: number; cogs: number; loss: n
 type Rep = { direct: { n: number; v: number; avg: number; disc: number }; online: { n: number; v: number; avg: number; cancel: number }; top: { name: string; unit: string; qty: number; v: number }[]; hours: { h: number; n: number; v: number }[]; days: { d: string; v: number }[] };
 const G: Record<string, string> = { rev: "الإيرادات", cogs: "تكلفة المبيعات", loss: "الهالك والتبرعات والجرد والتعويضات", exp: "المصروفات والمرتبات" };
 const SRC: Record<string, string> = {
-  "مبيعات الفروع المباشرة": "فواتير الكاشير", "خصومات الفروع": "خصم الفاتورة متوزّع على أصنافها", "مبيعات الأونلاين": "الطلبات اللي اتسلّمت", "خصومات وعروض الأونلاين": "العروض والبروموكود",
+  "مبيعات الفروع المباشرة": "فواتير الكاشير", "خصومات الفروع": "خصم الفاتورة متوزّع على أصنافها", "مبيعات الأونلاين": "الطلبات التي تم تسليمها", "خصومات وعروض الأونلاين": "العروض والبروموكود",
   "إيراد التوصيل": "رسوم التوصيل", "تكلفة المبيعات": "تكلفة الصنف × الكمية", "الهالك": "حركات الهالك بالتكلفة", "التبرعات": "حركات التبرع بالتكلفة", "فروق الجرد": "الجرد المعتمد بالتكلفة", "المرتبات": "كشف المرتبات (إجمالي)",
-  "خصم الفرع على الطلبات": "خصم الفرع وقت التسليم", "استبدال نقاط في الفروع": "النقاط اللي اتدفع بيها في الكاشير", "مرتجعات الأونلاين": "مرتجع الطلبات اللي اتسلّمت",
+  "خصم الفرع على الطلبات": "خصم الفرع وقت التسليم", "استبدال نقاط في الفروع": "النقاط المدفوع بها في الكاشير", "مرتجعات الأونلاين": "مرتجع الطلبات التي تم تسليمها",
   "هدايا وتعويضات أصناف (بالتكلفة)": "هدايا الكاشير والطلبات + طلبات التعويض ببلاش", "تعويضات فلوس للعملاء": "رصيد / كاش / تحويل",
 };
 const n = (x: number) => <span style={{ color: x < 0 ? "var(--bad)" : undefined }}>{money(x)}</span>;
@@ -69,7 +69,7 @@ export default async function Pnl({ searchParams }: { searchParams: Promise<{ fr
             })}
           </tbody>
         </table>
-        <div className="note">المصنع وأقسامه بيتحملوا على روستوز، مصاريف ومرتبات الفرع بتتقسم على الذراعين بنسبة مبيعاته، والإدارة "مشتركة". التكلفة من تكلفة الصنف — حدّثها من الأصناف أو الاستلامات.</div>
+        <div className="note">المصنع وأقسامه تُحمَّل على روستوز، ومصاريف ومرتبات الفرع تُقسَّم على الذراعين بنسبة مبيعاته، والإدارة "مشتركة". التكلفة من تكلفة الصنف — حدّثها من الأصناف أو الاستلامات.</div>
       </div>
       {!sp.loc && (
         <div className="card" style={{ overflowX: "auto" }}>
@@ -84,9 +84,9 @@ export default async function Pnl({ searchParams }: { searchParams: Promise<{ fr
         <>
           <div className="kpis">
             <div className="kpi"><span>فواتير الكاشير</span><b className="num">{R.direct.n}</b><small>{money(R.direct.v)} ج · متوسط {money(R.direct.avg)}</small></div>
-            <div className="kpi"><span>طلبات أونلاين اتسلّمت</span><b className="num">{R.online.n}</b><small>{money(R.online.v)} ج · متوسط {money(R.online.avg)}</small></div>
+            <div className="kpi"><span>طلبات أونلاين تم تسليمها</span><b className="num">{R.online.n}</b><small>{money(R.online.v)} ج · متوسط {money(R.online.avg)}</small></div>
             <div className="kpi"><span>خصومات الكاشير</span><b className="num">{money(R.direct.disc)}</b></div>
-            <div className={`kpi${R.online.cancel ? " hl" : ""}`}><span>طلبات اتلغت</span><b className="num">{R.online.cancel}</b></div>
+            <div className={`kpi${R.online.cancel ? " hl" : ""}`}><span>طلبات ملغاة</span><b className="num">{R.online.cancel}</b></div>
           </div>
           <div className="grid2">
             {!!R.days.length && <div className="card"><h2 style={{ marginTop: 0 }}>مبيعات الكاشير باليوم</h2><Bars data={R.days.map((d) => ({ label: d.d.slice(5), v: Number(d.v) }))} unit=" ج" /></div>}

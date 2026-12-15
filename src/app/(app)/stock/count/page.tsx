@@ -6,7 +6,7 @@ import { money } from "@/lib/time";
 import { startCount } from "./actions";
 
 type C = { id: number; no: number; status: string; location: string; family: string | null; at: string; by: string | null; decided_by: string | null; value: number | null; lines: string; boxes: number };
-const ST: Record<string, string> = { open: "بيتعدّ", submitted: "مستني اعتماد", approved: "اتعمد", rejected: "اترفض", cancelled: "اتلغى" };
+const ST: Record<string, string> = { open: "جارٍ العدّ", submitted: "في انتظار الاعتماد", approved: "تم الاعتماد", rejected: "تم الرفض", cancelled: "ملغي" };
 
 /** الجرد: ابدأ جرد لموقع (أو قسم منه) — قايمة الجرد بحالاتها */
 export default async function Counts({ searchParams }: { searchParams: Promise<{ s?: string; err?: string }> }) {
@@ -36,11 +36,11 @@ export default async function Counts({ searchParams }: { searchParams: Promise<{
         </form>
       )}
       <div className="row" style={{ gap: 6, margin: "8px 0" }}>
-        {[["", "الكل"], ["open", "بيتعدّ"], ["submitted", "مستني اعتماد"], ["approved", "اتعمد"]].map(([k, l]) => <Link key={k} className={(sp.s ?? "") === k ? "btn pri" : "btn"} href={k ? `/stock/count?s=${k}` : "/stock/count"}>{l}</Link>)}
+        {[["", "الكل"], ["open", "جارٍ العدّ"], ["submitted", "في انتظار الاعتماد"], ["approved", "تم الاعتماد"]].map(([k, l]) => <Link key={k} className={(sp.s ?? "") === k ? "btn pri" : "btn"} href={k ? `/stock/count?s=${k}` : "/stock/count"}>{l}</Link>)}
       </div>
       <div className="card" style={{ overflowX: "auto" }}>
         <table>
-          <thead><tr><th>#</th><th>الموقع</th><th>القسم</th><th>الحالة</th><th>اتعدّ</th><th>علب</th><th>قيمة الفرق</th><th>مين</th><th>إمتى</th></tr></thead>
+          <thead><tr><th>#</th><th>الموقع</th><th>القسم</th><th>الحالة</th><th>تم العدّ</th><th>علب</th><th>قيمة الفرق</th><th>مَن</th><th>متى</th></tr></thead>
           <tbody>
             {L.map((x) => (
               <tr key={x.id}>
@@ -53,13 +53,13 @@ export default async function Counts({ searchParams }: { searchParams: Promise<{
                 <td className="muted">{new Date(x.at).toLocaleString("ar-EG", { timeZone: "Africa/Cairo", day: "numeric", month: "numeric", hour: "numeric", minute: "2-digit" })}</td>
               </tr>
             ))}
-            {!L.length && <tr><td colSpan={9} className="muted">مفيش جرد لسه</td></tr>}
+            {!L.length && <tr><td colSpan={9} className="muted">لا يوجد جرد بعد</td></tr>}
           </tbody>
         </table>
       </div>
       <div className="note">
-        {c.blind !== false ? "الجرد أعمى: اللي بيعدّ مابيشوفش رصيد السيستم لحد ما يبعت. " : ""}
-        علب روستوز بتتعدّ بالمسح، والباقي بالكمية أو الوزن. بعد الاعتماد كل فرق بيبقى حركة "جرد" بالتكلفة، والعلب اللي ماتمسحتش بتتعلّم مفقودة.
+        {c.blind !== false ? "الجرد أعمى: من يعدّ لا يرى رصيد النظام حتى يرسل. " : ""}
+        علب روستوز تُعدّ بالمسح، والباقي بالكمية أو الوزن. بعد الاعتماد يصبح كل فرق حركة "جرد" بالتكلفة، والعلب التي لم تُمسح تُعلَّم مفقودة.
         الاعتماد بصلاحية "اعتماد الجرد" وبحد مبلغ — وإعدادات الجرد من <Link href="/settings">الإعدادات</Link>.
       </div>
     </>

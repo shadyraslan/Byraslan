@@ -39,7 +39,7 @@ export default function PackStation({ ready }: { ready: Ready[] }) {
     });
 
   const undo = (b: Packed) => start(async () => {
-    if (!confirm(`تمسح علبة #${b.sn} (${b.item_name} ${b.weight} ${b.unit})؟ رصيدها هيخرج من المصنع`)) return;
+    if (!confirm(`تمسح علبة #${b.sn} (${b.item_name} ${b.weight} ${b.unit})؟ سيخرج رصيدها من المصنع`)) return;
     const r = await packUndo(b.sn);
     setMsg(r.ok ? { ok: true, t: r.msg } : { ok: false, t: r.error });
     if (r.ok) { setBoxes((L) => L.filter((x) => x.sn !== b.sn)); router.refresh(); }
@@ -53,52 +53,52 @@ export default function PackStation({ ready }: { ready: Ready[] }) {
         <div className="card noprint" style={{ overflowX: "auto" }}>
           <h2>جاهز للتغليف من الغرف</h2>
           <table>
-            <thead><tr><th>الأمر</th><th>الصنف</th><th>طالع من آخر غرفة</th><th>المتوقع</th><th>اتغلّف</th><th>فاضل</th></tr></thead>
+            <thead><tr><th>الأمر</th><th>الصنف</th><th>طالع من آخر غرفة</th><th>المتوقع</th><th>تم التغليف</th><th>المتبقي</th></tr></thead>
             <tbody>{ready.map((o) => {
               const exp = o.from_room && o.avg_box ? Math.round(o.from_room / o.avg_box) : null;
               const left = o.from_room != null ? r1(o.from_room - o.packed_weight) : null;
               return (
                 <tr key={o.id} onClick={() => setOrder(o.id)} style={{ cursor: "pointer", background: order === o.id ? "var(--sunk)" : undefined }}>
                   <td className="num">#{o.no}</td><td><b>{o.item_name}</b></td>
-                  <td className="num">{o.from_room != null ? <>{r1(o.from_room)} {o.unit ?? "كجم"}{o.room_name ? <div className="muted" style={{ fontSize: 12 }}>من {o.room_name}</div> : null}</> : <span className="muted">الغرفة لسه ماقفلتش</span>}</td>
+                  <td className="num">{o.from_room != null ? <>{r1(o.from_room)} {o.unit ?? "كجم"}{o.room_name ? <div className="muted" style={{ fontSize: 12 }}>من {o.room_name}</div> : null}</> : <span className="muted">الغرفة لم تُغلق بعد</span>}</td>
                   <td className="num">{exp != null ? <b>~{exp} طبق</b> : <span className="muted">—</span>}{o.avg_box ? <div className="muted" style={{ fontSize: 12 }}>متوسط الطبق {o.avg_box}</div> : null}</td>
                   <td className="num">{o.boxes} طبق · {r1(o.packed_weight)}</td>
                   <td className="num" style={{ fontWeight: 700, color: left != null && left < -0.05 ? "var(--bad)" : undefined }}>{left != null ? <>{left}{exp != null ? ` (~${Math.max(exp - o.boxes, 0)} طبق)` : ""}</> : "—"}</td>
                 </tr>);
             })}</tbody>
           </table>
-          <div className="muted" style={{ fontSize: 12.5 }}>الوزن اللي طالع من آخر غرفة (من تابلت الغرف) والمتوقع يطلع كام طبق على متوسط وزن الطبق في آخر تغليفات. دوس على أمر عشان تغلّف عليه.</div>
+          <div className="muted" style={{ fontSize: 12.5 }}>الوزن الخارج من آخر غرفة (من تابلت الغرف) والمتوقع أن يخرج كم طبق على متوسط وزن الطبق في آخر تغليفات. اضغط على أمر لتغلّف عليه.</div>
         </div>
       )}
       <div className="card noprint" style={{ border: "2px solid var(--y)" }}>
         <h2>امسح ملصق الميزان</h2>
         <div className="row">
-          <label className="fld" style={{ flex: "1 1 260px" }}>بتغلّف لأنهي أمر إنتاج؟
+          <label className="fld" style={{ flex: "1 1 260px" }}>تغلّف لأي أمر إنتاج؟
             <select value={order ?? ""} onChange={(e) => setOrder(e.target.value ? Number(e.target.value) : null)} style={{ height: 46 }}>
               <option value="">— من غير أمر —</option>
-              {ready.map((o) => <option key={o.id} value={o.id}>#{o.no} · {o.item_name} · {o.qty} ({o.boxes} علبة لحد دلوقتي)</option>)}
+              {ready.map((o) => <option key={o.id} value={o.id}>#{o.no} · {o.item_name} · {o.qty} ({o.boxes} علبة حتى الآن)</option>)}
             </select>
           </label>
           {order && <button className="btn" disabled={pending} style={{ height: 46 }} onClick={() => start(async () => {
-            if (!confirm("خلّصت تغليف الأمر ده؟ الوزن الطالع هيبقى مجموع العلب")) return;
+            if (!confirm("هل انتهيت من تغليف هذا الأمر؟ الوزن الخارج سيكون مجموع العلب")) return;
             const r = await packFinish(order);
-            setMsg(r.ok ? { ok: true, t: `الأمر اتقفل — ${r.msg}` } : { ok: false, t: r.error });
+            setMsg(r.ok ? { ok: true, t: `تم إغلاق الأمر — ${r.msg}` } : { ok: false, t: r.error });
             if (r.ok) { setOrder(null); router.refresh(); }
           })}>✓ خلّص تغليف الأمر</button>}
         </div>
         {sel && (
           <div className="row" style={{ gap: 18, background: "var(--sunk)", borderRadius: 12, padding: "8px 12px", fontSize: 16 }}>
-            <span>اتغلّف: <b className="num">{sel.boxes} طبق · {r1(sel.packed_weight)} {sel.unit ?? "كجم"}</b></span>
-            {selLeft != null && <span style={{ color: selLeft < -0.05 ? "var(--bad)" : undefined }}>فاضل معاك: <b className="num">{selLeft} {sel.unit ?? "كجم"}{selExp != null ? ` (~${Math.max(selExp - sel.boxes, 0)} طبق)` : ""}</b></span>}
+            <span>تم التغليف: <b className="num">{sel.boxes} طبق · {r1(sel.packed_weight)} {sel.unit ?? "كجم"}</b></span>
+            {selLeft != null && <span style={{ color: selLeft < -0.05 ? "var(--bad)" : undefined }}>المتبقي معك: <b className="num">{selLeft} {sel.unit ?? "كجم"}{selExp != null ? ` (~${Math.max(selExp - sel.boxes, 0)} طبق)` : ""}</b></span>}
           </div>
         )}
-        <ScanInput onScan={onScan} placeholder="امسح ملصق الميزان — بيتسجّل لوحده" />
+        <ScanInput onScan={onScan} placeholder="امسح ملصق الميزان — يُسجَّل تلقائياً" />
         <div className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
           <label style={{ display: "flex", gap: 8, alignItems: "center", fontSize: 13 }}>
             <input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} style={{ height: 18, width: 18 }} />
             اطبع الاستيكر لوحده بعد كل علبة
           </label>
-          <span className="muted" style={{ fontSize: 12.5 }}>{pending ? "بيسجّل…" : `${boxes.length} علبة في الوردية دي`}</span>
+          <span className="muted" style={{ fontSize: 12.5 }}>{pending ? "جارٍ التسجيل…" : `${boxes.length} علبة في هذه الوردية`}</span>
         </div>
         {msg && <div className={msg.ok ? "okmsg" : "badmsg"}>{msg.t}</div>}
       </div>
@@ -114,10 +114,10 @@ export default function PackStation({ ready }: { ready: Ready[] }) {
                 <td>{b.item_name}</td>
                 <td className="num">{b.weight} {b.unit}</td>
                 <td className="num">{fmtDate(b.expires_at)}</td>
-                <td className="row" style={{ gap: 4 }}><button className="btn" onClick={() => print(b)} style={{ height: 32 }}>اطبع تاني</button><button className="btn" disabled={pending} onClick={() => undo(b)} style={{ height: 32, color: "var(--bad)" }}>🗑 امسح</button></td>
+                <td className="row" style={{ gap: 4 }}><button className="btn" onClick={() => print(b)} style={{ height: 32 }}>اطبع مرة أخرى</button><button className="btn" disabled={pending} onClick={() => undo(b)} style={{ height: 32, color: "var(--bad)" }}>🗑 امسح</button></td>
               </tr>
             ))}
-            {!boxes.length && <tr><td colSpan={5} className="muted">لسه مفيش علب — امسح أول ملصق</td></tr>}
+            {!boxes.length && <tr><td colSpan={5} className="muted">لا توجد علب بعد — امسح أول ملصق</td></tr>}
           </tbody>
         </table>
       </div>

@@ -8,7 +8,7 @@ import { custodyConfirm, custodyDecide, custodyGive } from "../pay-actions";
 
 type M = { id: number; no: number; user_id: string; kind: string; amount: number; received: number | null; status: string; category_id: number | null; location_id: string | null; note: string | null; photo: string | null; at: string; decision_note: string | null; payroll_month: string | null };
 const K: Record<string, string> = { give: "استلم عهدة", shift: "كاش وردية", spend: "صرف", return: "سلّم الباقي", shortage: "عجز" };
-const ST: Record<string, string> = { ok: "", pending: "مستني", rejected: "مرفوض" };
+const ST: Record<string, string> = { ok: "", pending: "في الانتظار", rejected: "مرفوض" };
 const f = (n: number) => Math.round(Number(n)).toLocaleString("en");
 const d = (s: string) => new Date(s).toLocaleString("ar-EG", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Africa/Cairo" });
 
@@ -39,7 +39,7 @@ export default async function Custody({ searchParams }: { searchParams: Promise<
   return (
     <>
       <div className="top"><h1>العهد النقدية</h1></div>
-      <div className="muted" style={{ marginTop: -6 }}>فلوس كاش بتتسلّم لموظف يصرف منها (مشتريات، مشاوير، مصاريف فرع) — بيرجّع الباقي ويسلّم الفواتير. للحاجات اللي بتتسلّم ومترجعش فلوس (موبايل، تابلت، يونيفورم…) شوف «العهد العينية».</div>
+      <div className="muted" style={{ marginTop: -6 }}>أموال كاش تُسلَّم لموظف يصرف منها (مشتريات، مشاوير، مصاريف فرع) — يُرجع الباقي ويسلّم الفواتير. للأشياء التي تُسلَّم ولا تُرجَع أموالاً (موبايل، تابلت، يونيفورم…) راجع «العهد العينية».</div>
       <Tabs cur="/hr/custody" />
       <Flash sp={sp} />
       {can(me, "col.adv") && (
@@ -62,23 +62,23 @@ export default async function Custody({ searchParams }: { searchParams: Promise<
               <Choice name="ok" style={{ height: 32 }} opts={[{ v: "1", label: "وافق", pri: true }, { v: "0", label: "ارفض" }]} /></form>}</td>
           </tr>
         ))}</tbody></table>
-        {!spends.length && <div className="muted">مفيش</div>}
+        {!spends.length && <div className="muted">لا يوجد</div>}
       </div>
       <div className="card" style={{ overflowX: "auto" }}>
-        <h2>تسليم باقي العهدة مستني تأكيد ({rets.length})</h2>
+        <h2>تسليم باقي العهدة في انتظار التأكيد ({rets.length})</h2>
         <table><tbody>{rets.map((m) => (
           <tr key={m.id}>
-            <td><b>{PN.get(m.user_id)}</b><div className="muted">#{m.no} · {d(m.at)}</div></td><td>بيقول سلّم <b className="num">{f(m.amount)} ج</b></td><td>{m.note}</td>
+            <td><b>{PN.get(m.user_id)}</b><div className="muted">#{m.no} · {d(m.at)}</div></td><td>يقول إنه سلّم <b className="num">{f(m.amount)} ج</b></td><td>{m.note}</td>
             <td>{m.user_id !== me?.id && <form action={custodyConfirm} className="row" style={{ gap: 4, flexWrap: "nowrap" }}><input type="hidden" name="id" value={m.id} />
               <input name="received" defaultValue={m.amount} inputMode="decimal" dir="ltr" style={{ width: 90, height: 32 }} /><input name="note" placeholder="ملاحظة" style={{ width: 100, height: 32 }} />
-              <button className="btn pri" style={{ height: 32 }}>استلمت المبلغ ده</button></form>}</td>
+              <button className="btn pri" style={{ height: 32 }}>استلمت هذا المبلغ</button></form>}</td>
           </tr>
         ))}</tbody></table>
-        {!rets.length && <div className="muted">مفيش</div>}
-        <div className="muted">لو المبلغ اللي استلمته أقل، الفرق بيتسجّل عجز ويتخصم من مرتبه (لو الإعداد شغّال في اللايحة).</div>
+        {!rets.length && <div className="muted">لا يوجد</div>}
+        <div className="muted">إذا كان المبلغ الذي استلمته أقل، يُسجَّل الفرق عجزاً ويُخصم من مرتبه (إذا كان الإعداد مفعّلاً في اللائحة).</div>
       </div>
       <div className="card" style={{ overflowX: "auto" }}>
-        <h2>معاهم دلوقتي</h2>
+        <h2>معهم الآن</h2>
         <table><thead><tr><th>الموظف</th><th>استلم</th><th>صرف</th><th>سلّم</th><th>عجز</th><th>معاه</th></tr></thead>
           <tbody>{[...bal.entries()].map(([u, b]) => ({ u, b, now: b.give - b.spend - b.ret - b.short })).sort((a, b) => b.now - a.now).map(({ u, b, now }) => (
             <tr key={u}><td><b>{PN.get(u)}</b></td><td className="num">{f(b.give)}</td><td className="num">{f(b.spend)}</td><td className="num">{f(b.ret)}</td><td className="num">{f(b.short)}</td><td className="num"><b style={{ color: now < 0 ? "var(--bad)" : undefined }}>{f(now)}</b></td></tr>
@@ -89,7 +89,7 @@ export default async function Custody({ searchParams }: { searchParams: Promise<
         <h2>آخر الحركات</h2>
         <table><tbody>{M.slice(0, 80).map((m) => (
           <tr key={m.id}><td className="num">#{m.no}</td><td>{d(m.at)}</td><td><b>{PN.get(m.user_id)}</b></td><td>{K[m.kind]} {ST[m.status] && <span className="muted">({ST[m.status]})</span>}</td>
-            <td className="num">{f(m.received ?? m.amount)}</td><td style={{ whiteSpace: "normal" }}>{[m.category_id ? CN.get(m.category_id) : null, m.note, m.decision_note && `الرد: ${m.decision_note}`, m.payroll_month && `اتخصم في مرتب ${m.payroll_month.slice(0, 7)}`].filter(Boolean).join(" · ")}</td></tr>
+            <td className="num">{f(m.received ?? m.amount)}</td><td style={{ whiteSpace: "normal" }}>{[m.category_id ? CN.get(m.category_id) : null, m.note, m.decision_note && `الرد: ${m.decision_note}`, m.payroll_month && `تم الخصم في مرتب ${m.payroll_month.slice(0, 7)}`].filter(Boolean).join(" · ")}</td></tr>
         ))}</tbody></table>
       </div>
     </>

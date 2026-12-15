@@ -12,7 +12,7 @@ const ALLOWED = new Set([
 ]);
 
 export async function pm(fn: string, args: Record<string, unknown>): Promise<{ err?: string; data?: unknown }> {
-  if (!ALLOWED.has(fn)) return { err: "حركة مش معروفة" };
+  if (!ALLOWED.has(fn)) return { err: "حركة غير معروفة" };
   const me = await getMe();
   if (!me) return { err: "سجّل دخول الأول" };
   const sb = await supabaseServer();

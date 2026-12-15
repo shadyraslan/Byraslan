@@ -28,11 +28,11 @@ export default function ItemsTable({ rows, q0, capped, edit, ARM, KIND }: { rows
     <>
       <div className="card row" style={{ alignItems: "end" }}>
         <label className="fld" style={{ flex: 1 }}>دوّر (اسم أو كود أو باركود أو #هاشتاج)
-          <input value={q} onChange={(e) => { setQ(e.target.value); setN(PAGE); }} placeholder="اكتب ودوس Enter عشان يدوّر في كل الأصناف" autoComplete="off"
+          <input value={q} onChange={(e) => { setQ(e.target.value); setN(PAGE); }} placeholder="اكتب واضغط Enter للبحث في كل الأصناف" autoComplete="off"
             onKeyDown={(e) => { if (e.key === "Enter") { const u = new URL(location.href); if (q.trim()) u.searchParams.set("q", q.trim()); else u.searchParams.delete("q"); location.href = u.toString(); } }} />
-          {capped && <span className="muted" style={{ fontSize: 12 }}>معروض أول {rows.length} صنف بس — اكتب اسم أو باركود ودوس Enter عشان تدوّر في الكل</span>}
+          {capped && <span className="muted" style={{ fontSize: 12 }}>معروض أول {rows.length} صنف فقط — اكتب اسماً أو باركود واضغط Enter للبحث في الكل</span>}
         </label>
-        <button type="button" className={only ? "btn pri" : "btn"} onClick={() => { setOnly(!only); setN(PAGE); }}>اتشرى قبل كده ({rows.filter((r) => r.bought).length})</button>
+        <button type="button" className={only ? "btn pri" : "btn"} onClick={() => { setOnly(!only); setN(PAGE); }}>تم شراؤه من قبل ({rows.filter((r) => r.bought).length})</button>
         <span className="muted" style={{ paddingBottom: 8 }}>{L.length} صنف</span>
       </div>
       <div className="card">
@@ -40,7 +40,7 @@ export default function ItemsTable({ rows, q0, capped, edit, ARM, KIND }: { rows
           <thead><tr><th>الصنف</th><th>الكود · الباركود</th><th>الرصيد · أطباق</th><th>الذراع</th><th>النوع</th><th>العائلة</th><th>هاشتاجز</th><th>أيقونة · كود الميزان · الصلاحية</th></tr></thead>
           <tbody>
             {L.slice(0, n).map((i) => (
-              <tr key={i.id}><td>{i.icon} <Link href={`/items/${i.id}`}><b>{i.name}</b></Link>{i.demo && <span className="muted" style={{ fontSize: 11 }}> · تجربة</span>} <span className="muted" style={{ fontSize: 12 }}>{i.unit}</span>{!i.photo && <span className="muted" style={{ fontSize: 11 }}> · مالوش صورة</span>}{i.bought && <span className="muted" style={{ fontSize: 11 }}> · اتشرى قبل كده</span>}</td>
+              <tr key={i.id}><td>{i.icon} <Link href={`/items/${i.id}`}><b>{i.name}</b></Link>{i.demo && <span className="muted" style={{ fontSize: 11 }}> · تجربة</span>} <span className="muted" style={{ fontSize: 12 }}>{i.unit}</span>{!i.photo && <span className="muted" style={{ fontSize: 11 }}> · ليس له صورة</span>}{i.bought && <span className="muted" style={{ fontSize: 11 }}> · تم شراؤه من قبل</span>}</td>
                 <td className="num" dir="ltr" style={{ fontSize: 12.5, textAlign: "start" }}>{i.code ? <b>{i.code}</b> : <span className="muted">—</span>}{i.barcodes.length ? <div className="muted">{i.barcodes.join(" · ")}</div> : null}</td>
                 <td className="num"><Link href={`/items/${i.id}`}>{Math.round(i.qty * 100) / 100}{i.boxes ? ` · ${i.boxes} طبق` : ""}</Link></td><td>{ARM[i.arm] ?? i.arm}</td><td>{KIND[i.kind] ?? i.kind}</td><td>{i.family}</td><td className="muted">{i.tags.map((t) => "#" + t).join(" ")}</td>
                 <td>{edit ? (
@@ -52,7 +52,7 @@ export default function ItemsTable({ rows, q0, capped, edit, ARM, KIND }: { rows
                     <button className="btn" style={{ height: 34 }}>حفظ</button>
                   </form>) : <span className="num">{i.plu ?? "—"} · {i.shelf ?? "—"} يوم</span>}</td></tr>
             ))}
-            {!L.length && <tr><td colSpan={8} className="muted">{q ? "مفيش صنف بالحروف دي" : "مفيش أصناف لسه"}</td></tr>}
+            {!L.length && <tr><td colSpan={8} className="muted">{q ? "لا يوجد صنف بهذه الحروف" : "لا توجد أصناف بعد"}</td></tr>}
           </tbody>
         </table>
         {L.length > n && <div style={{ textAlign: "center", marginTop: 10 }}><button className="btn" onClick={() => setN(n + PAGE)}>اعرض أكتر ({L.length - n} كمان)</button></div>}

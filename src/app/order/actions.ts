@@ -33,7 +33,7 @@ export async function staffAdjust(o: { no: number; prices: { item_id: number; pr
   { const g = await deny("cs.agent", "orders.handle"); if (g) return g; }
   const sb = await supabaseServer();
   const { data: ord } = await sb.from("online_orders").select("id,branch_discount").eq("no", o.no).maybeSingle();
-  if (!ord) return { ok: false, error: "الطلب مش موجود" };
+  if (!ord) return { ok: false, error: "الطلب غير موجود" };
   if (o.prices.length) {
     const { data: L } = await sb.from("online_order_lines").select("line,item_id").eq("order_id", ord.id);
     for (const p of o.prices) {

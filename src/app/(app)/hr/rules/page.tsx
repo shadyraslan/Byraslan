@@ -25,30 +25,30 @@ export default async function Rules({ searchParams }: { searchParams: Promise<{ 
         <div className="card">
           <h2>الحضور والمرتب</h2>
           <div className="row">
-            <label className="fld">بداية الحساب على السيستم (فاضي = أول حضور لكل موظف)<input type="date" name="go_live" defaultValue={p.go_live ?? ""} /></label>
+            <label className="fld">بداية الحساب على النظام (فارغ = أول حضور لكل موظف)<input type="date" name="go_live" defaultValue={p.go_live ?? ""} /></label>
             <F n="divisor" l="اليوم = المرتب ÷" v={p.divisor} />
             <F n="day_hours" l="ساعات اليوم" v={p.day_hours} />
             <F n="grace" l="سماح التأخير (دقيقة)" v={p.grace_min} />
-            <F n="absence" l="يوم الغياب من غير إذن = كام يوم خصم" v={p.absence_days} />
+            <F n="absence" l="يوم الغياب بدون إذن = كم يوم خصم" v={p.absence_days} />
             <F n="ot_rate" l="معامل الإضافي" v={p.ot_rate} />
-            <F n="ot_min" l="الإضافي بيتحسب من (دقيقة)" v={p.ot_min} />
+            <F n="ot_min" l="الإضافي يُحسب من (دقيقة)" v={p.ot_min} />
           </div>
-          <label className="fld">شرايح خصم التأخير — كل سطر: من-لحد دقيقة = كام يوم
+          <label className="fld">شرائح خصم التأخير — كل سطر: من-إلى دقيقة = كم يوم
             <textarea name="tiers" rows={4} dir="ltr" defaultValue={(p.late_tiers ?? []).map((t) => `${t.from}-${t.to}=${t.days}`).join("\n")} style={{ maxWidth: 260 }} />
           </label>
           <div className="row">
             <F n="early_grace" l="سماح الانصراف البدري (دقيقة)" v={p.early_grace ?? 10} />
-            <F n="hol_extra" l="الشغل في إجازة رسمية = كام يوم زيادة" v={p.holiday_extra_days ?? 1} />
-            <F n="rest_extra" l="الشغل في يوم الراحة = كام يوم زيادة" v={p.rest_extra_days ?? 1} />
+            <F n="hol_extra" l="العمل في إجازة رسمية = كم يوم إضافي" v={p.holiday_extra_days ?? 1} />
+            <F n="rest_extra" l="العمل في يوم الراحة = كم يوم إضافي" v={p.rest_extra_days ?? 1} />
           </div>
-          <label className="fld">شرايح خصم الانصراف البدري — كل سطر: من-لحد دقيقة = كام يوم
+          <label className="fld">شرائح خصم الانصراف المبكر — كل سطر: من-إلى دقيقة = كم يوم
             <textarea name="early_tiers" rows={3} dir="ltr" defaultValue={(p.early_tiers ?? []).map((t) => `${t.from}-${t.to}=${t.days}`).join("\n")} style={{ maxWidth: 260 }} />
           </label>
           <label className="row" style={{ gap: 8, marginTop: 8 }}><input type="checkbox" name="short" defaultChecked={p.shortage_to_payroll !== false} style={{ width: 22, height: 22 }} /> عجز العهدة يتخصم من المرتب لوحده</label>
         </div>
         <div className="card">
           <h2>التأمينات والضريبة</h2>
-          <div className="badmsg" style={{ marginBottom: 8 }}>الأرقام دي مبدئية — لازم المحاسب القانوني يراجعها قبل أول مرتب حقيقي.</div>
+          <div className="badmsg" style={{ marginBottom: 8 }}>هذه الأرقام مبدئية — يجب أن يراجعها المحاسب القانوني قبل أول مرتب حقيقي.</div>
           <div className="row">
             <F n="ins_pct" l="حصة الموظف في التأمينات %" v={p.ins_pct} />
             <F n="tax_exempt" l="الإعفاء الشخصي في السنة" v={p.tax_exempt} w={110} />
@@ -57,7 +57,7 @@ export default async function Rules({ searchParams }: { searchParams: Promise<{ 
             <label className="fld">شرايح الضريبة السنوية — كل سطر: لحد = النسبة (والأخير: فوق = النسبة)
               <textarea name="brackets" rows={7} dir="ltr" defaultValue={(p.tax_brackets ?? []).map(([u, r]) => `${u ?? "فوق"}=${r}`).join("\n")} style={{ width: 240 }} />
             </label>
-            <label className="fld">خسارة الشرايح للدخل العالي — كل سطر: الدخل فوق = بيخسر كام شريحة
+            <label className="fld">فقدان الشرائح للدخل المرتفع — كل سطر: الدخل أعلى من = يفقد كم شريحة
               <textarea name="lose" rows={6} dir="ltr" defaultValue={(p.tax_lose ?? []).map(([u, n]) => `${u}=${n}`).join("\n")} style={{ width: 240 }} />
             </label>
           </div>
@@ -68,12 +68,12 @@ export default async function Rules({ searchParams }: { searchParams: Promise<{ 
             <F n="annual" l="السنوية (يوم)" v={lv.annual} />
             <F n="first_year" l="أول سنة (يوم)" v={lv.first_year} />
             <F n="casual" l="منها عارضة (يوم)" v={lv.casual} />
-            <F n="sick" l="المرضي بيتدفع %" v={lv.sick_pay_pct} />
-            <F n="max_salaries" l="أقصى سلفة = كام مرتب" v={ad.max_salaries} />
+            <F n="sick" l="الإجازة المرضية تُدفع %" v={lv.sick_pay_pct} />
+            <F n="max_salaries" l="أقصى سلفة = كم مرتب" v={ad.max_salaries} />
             <F n="max_inst" l="أقصى عدد أقساط" v={ad.max_installments} />
             <F n="spend_limit" l="مصروف العهدة من غير موافقة لحد (ج)" v={cu.spend_limit} />
           </div>
-          <div className="muted">السلفة فوق "كام مرتب" محتاجة المالك. حد موافقة كل مدير على السلف والعهد والمكافآت بيتحدد من صلاحياته في شاشة الموظفين.</div>
+          <div className="muted">السلفة التي تتجاوز "كم مرتب" تحتاج موافقة المالك. حد موافقة كل مدير على السلف والعهد والمكافآت يُحدَّد من صلاحياته في شاشة الموظفين.</div>
         </div>
         <div className="card">
           <h2>الورديات والأذون ومشتريات الموظفين</h2>

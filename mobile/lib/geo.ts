@@ -20,4 +20,4 @@ export async function spotOf(lat: number, lng: number): Promise<Spot> {
 }
 
 export const whyNot = (s: Spot | null) =>
-  !s ? "" : s.reason === "far" ? `مكانك بعيد عن فروعنا (حوالي ${s.km} كم) — لسه مش بنوصّل هناك` : s.reason === "no_branch_location" ? "لسه بنجهّز التوصيل لمنطقتك" : "مقدرناش نحدد مكانك";
+  !s ? "" : s.reason === "far" ? `مكانك بعيد عن فروعنا (حوالي ${s.km} كم) — لا نوصّل هناك بعد` : s.reason === "no_branch_location" ? "ما زلنا نجهّز التوصيل لمنطقتك" : "مقدرناش نحدد مكانك";

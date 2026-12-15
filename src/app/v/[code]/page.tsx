@@ -24,7 +24,7 @@ export default async function Verify({ params }: { params: Promise<{ code: strin
           <div>تاريخ الإصدار: {dt(v.at)}</div>
         </div>
       ) : (
-        <div style={{ border: "2px solid #c62828", borderRadius: 14, padding: 18, marginTop: 16, color: "#c62828", fontWeight: 800 }}>الكود ده مش لشهادة صادرة من باي رسلان.</div>
+        <div style={{ border: "2px solid #c62828", borderRadius: 14, padding: 18, marginTop: 16, color: "#c62828", fontWeight: 800 }}>هذا الكود ليس لشهادة صادرة من باي رسلان.</div>
       )}
     </div>
   );

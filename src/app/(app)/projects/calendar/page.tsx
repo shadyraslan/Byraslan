@@ -53,19 +53,19 @@ export default async function ProjectsCalendar({ searchParams }: { searchParams:
     <>
       <div className="top"><h1>تقويم المشاريع</h1>
         <span className="row" style={{ gap: 6 }}>
-          <Link className={f === "mine" ? "btn pri" : "btn"} href={`/projects/calendar?m=${m}&f=mine`}>بتاعي</Link>
-          <Link className={f === "all" ? "btn pri" : "btn"} href={`/projects/calendar?m=${m}&f=all`}>كل اللي أشوفه</Link>
+          <Link className={f === "mine" ? "btn pri" : "btn"} href={`/projects/calendar?m=${m}&f=mine`}>الخاصة بي</Link>
+          <Link className={f === "all" ? "btn pri" : "btn"} href={`/projects/calendar?m=${m}&f=all`}>كل ما أراه</Link>
           <Link className="btn" href="/projects">← المشاريع</Link>
         </span>
       </div>
       <div className="card">
         <div className="row" style={{ justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-          <Link className="btn" href={`/projects/calendar?m=${prevM}&f=${f}`}>→ اللي قبله</Link>
+          <Link className="btn" href={`/projects/calendar?m=${prevM}&f=${f}`}>→ السابق</Link>
           <h2 style={{ margin: 0 }}>{monthName}</h2>
-          <Link className="btn" href={`/projects/calendar?m=${nextM}&f=${f}`}>اللي بعده ←</Link>
+          <Link className="btn" href={`/projects/calendar?m=${nextM}&f=${f}`}>التالي ←</Link>
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gap: 4 }}>
-          {["سبت", "حد", "اتنين", "تلات", "أربع", "خميس", "جمعة"].map((d) => <div key={d} className="muted" style={{ textAlign: "center", fontSize: 12 }}>{d}</div>)}
+          {["سبت", "حد", "الاثنين", "تلات", "أربع", "خميس", "جمعة"].map((d) => <div key={d} className="muted" style={{ textAlign: "center", fontSize: 12 }}>{d}</div>)}
           {cells.map((c, i) => (
             <div key={i} style={{ minHeight: 92, border: "1px solid var(--line)", borderRadius: 10, padding: 4, background: c === t0 ? "color-mix(in srgb, var(--good) 10%, var(--panel))" : c ? "var(--panel)" : "transparent", overflow: "hidden" }}>
               {c && <div style={{ fontSize: 12, fontWeight: 700 }}>{Number(c.slice(8))}</div>}
@@ -78,7 +78,7 @@ export default async function ProjectsCalendar({ searchParams }: { searchParams:
             </div>
           ))}
         </div>
-        <div className="note">🎯 مخرج لازم يتسلّم — 📝 مهمة — 📅 اجتماع أو ميعاد — ◆ مَعلَم. الأحمر = متأخر، والمشطوب = خلص.</div>
+        <div className="note">🎯 مخرج يجب تسليمه — 📝 مهمة — 📅 اجتماع أو موعد — ◆ مَعلَم. الأحمر = متأخر، والمشطوب = منتهي.</div>
       </div>
     </>
   );

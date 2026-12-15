@@ -7,7 +7,7 @@ import CustMoney from "./CustMoney";
 
 type A = { id: number; label: string | null; address: string; floor: string | null; apt: string | null; landmark: string | null; district_id: number | null; is_default: boolean };
 type O = { no: number; token: string; status: string; created_at: string; total: number | null; est_total: number | null };
-const ST: Record<string, string> = { new: "جديد", accepted: "اتقبل", preparing: "بيتجهز", ready: "جاهز", out: "مع الطيار", delivered: "اتسلّم", cancelled: "اتلغى", booked: "حجز" };
+const ST: Record<string, string> = { new: "جديد", accepted: "تم القبول", preparing: "قيد التجهيز", ready: "جاهز", out: "مع الطيار", delivered: "تم التسليم", cancelled: "ملغي", booked: "حجز" };
 const TIER: Record<string, string> = { regular: "عادي", vip: "VIP", company: "شركة", staff: "موظف" };
 
 /** بيانات العميل كاملة: تعديل الاسم والملاحظات والشركة، وكل عناوينه بخاناتها (الشارع، الدور، الشقة، العلامة) */
@@ -36,14 +36,14 @@ export default async function Customer({ params, searchParams }: { params: Promi
     <form action={saveAddress} style={{ display: "grid", gap: 8 }}>
       <input type="hidden" name="customer" value={cid} />{a && <input type="hidden" name="aid" value={a.id} />}
       <div className="row">
-        <label className="fld">نوع العنوان<select name="label" defaultValue={["البيت", "الشغل"].includes(a?.label ?? "") ? a?.label ?? "البيت" : a?.label ? "مكان تاني" : "البيت"}><option value="البيت">🏠 البيت</option><option value="الشغل">💼 الشغل</option><option value="مكان تاني">📍 مكان تاني</option></select></label>
+        <label className="fld">نوع العنوان<select name="label" defaultValue={["البيت", "الشغل"].includes(a?.label ?? "") ? a?.label ?? "البيت" : a?.label ? "مكان آخر" : "البيت"}><option value="البيت">🏠 البيت</option><option value="الشغل">💼 الشغل</option><option value="مكان آخر">📍 مكان آخر</option></select></label>
         <label className="fld" style={{ flex: 1 }}>المنطقة<select name="district" required defaultValue={a?.district_id ?? ""}><option value="" disabled>اختار</option>{D.map((d) => <option key={d.id} value={d.id}>{d.city} — {d.name}</option>)}</select></label>
       </div>
       <label className="fld">العنوان (الشارع ورقم العمارة)<input name="address" required defaultValue={a?.address ?? ""} /></label>
       <div className="row">
         <label className="fld">الدور<input name="floor" defaultValue={a?.floor ?? ""} style={{ width: 90 }} /></label>
         <label className="fld">الشقة<input name="apt" defaultValue={a?.apt ?? ""} style={{ width: 90 }} /></label>
-        <label className="fld" style={{ flex: 1 }}>علامة مميزة<input name="landmark" defaultValue={a?.landmark ?? ""} placeholder="جنب إيه / قصاد إيه" /></label>
+        <label className="fld" style={{ flex: 1 }}>علامة مميزة<input name="landmark" defaultValue={a?.landmark ?? ""} placeholder="بجوار / أمام" /></label>
       </div>
       <label className="row" style={{ gap: 6 }}><input type="checkbox" name="default" value="1" defaultChecked={a?.is_default} /> العنوان الأساسي</label>
       <button className="btn pri" style={{ justifySelf: "start" }}>{a ? "احفظ التعديل" : "ضيف العنوان"}</button>
@@ -53,12 +53,12 @@ export default async function Customer({ params, searchParams }: { params: Promi
     <>
       <div className="top"><h1>{c.name || "عميل"}</h1><Link className="btn" href={`/cs/customers?q=${c.phone}`} style={{ display: "inline-grid", placeItems: "center" }}>→ العملاء</Link></div>
       {sp.err && <div className="badmsg">{sp.err}</div>}
-      {sp.ok && <div className="okmsg">اتحفظ</div>}
+      {sp.ok && <div className="okmsg">تم الحفظ</div>}
       <div className="card row" style={{ gap: 18 }}>
         <div><div className="muted">الموبايل</div><b dir="ltr">{c.phone}</b></div>
         <div><div className="muted">الفئة</div><b>{TIER[c.tier as string] ?? c.tier ?? "عادي"}</b></div>
         <div><div className="muted">النقاط</div><b>{Number(pts.data ?? 0)}</b></div>
-        <div><div className="muted">الآجل</div><b>{credit?.active ? `${Math.round(Number(credit.balance ?? 0))} ج من ${Math.round(Number(credit.limit ?? 0))}${Number(credit.overdue) > 0 ? ` (متأخر ${Math.round(Number(credit.overdue))})` : ""}` : "مالوش حساب"}</b></div>
+        <div><div className="muted">الآجل</div><b>{credit?.active ? `${Math.round(Number(credit.balance ?? 0))} ج من ${Math.round(Number(credit.limit ?? 0))}${Number(credit.overdue) > 0 ? ` (متأخر ${Math.round(Number(credit.overdue))})` : ""}` : "ليس له حساب"}</b></div>
         <div><div className="muted">التطبيق</div><b>{c.auth_id ? "متسجّل" : "لأ"}</b></div>
         <div className="row" style={{ gap: 6, marginInlineStart: "auto" }}>
           <Link className="btn pri" href={`/cs/new?phone=${c.phone}`}>+ طلب / حجز</Link>
@@ -75,7 +75,7 @@ export default async function Customer({ params, searchParams }: { params: Promi
           <label className="fld" style={{ flex: 1 }}>الشركة (لو عميل شركة)<input name="company" defaultValue={c.company ?? ""} /></label>
           <label className="fld">الرقم الضريبي<input name="tax_no" defaultValue={c.tax_no ?? ""} dir="ltr" /></label>
         </div>
-        <label className="fld">ملاحظات عن العميل<input name="notes" defaultValue={c.notes ?? ""} placeholder="مثلاً: بيحب التقطيع رفيع، بيدفع فيزا" /></label>
+        <label className="fld">ملاحظات عن العميل<input name="notes" defaultValue={c.notes ?? ""} placeholder="مثلاً: يفضّل التقطيع الرفيع، يدفع فيزا" /></label>
         <button className="btn pri" style={{ justifySelf: "start" }}>احفظ</button>
       </form>
       <div className="card" style={{ display: "grid", gap: 10 }}>
@@ -84,10 +84,10 @@ export default async function Customer({ params, searchParams }: { params: Promi
           <details key={a.id} className="card" style={{ background: "transparent" }}>
             <summary>📍 <b>{a.label ?? "عنوان"}</b>{a.is_default ? " (الأساسي)" : ""} — {D.find((d) => d.id === a.district_id)?.name ?? ""} · {a.address}{a.floor ? ` · الدور ${a.floor}` : ""}{a.apt ? ` · شقة ${a.apt}` : ""}{a.landmark ? ` · ${a.landmark}` : ""}</summary>
             <div style={{ marginTop: 8 }}>{addrForm(a)}</div>
-            <form action={removeAddress} style={{ marginTop: 6 }}><input type="hidden" name="aid" value={a.id} /><input type="hidden" name="customer" value={cid} /><button className="btn">شيل العنوان ده</button></form>
+            <form action={removeAddress} style={{ marginTop: 6 }}><input type="hidden" name="aid" value={a.id} /><input type="hidden" name="customer" value={cid} /><button className="btn">احذف هذا العنوان</button></form>
           </details>
         ))}
-        {!A.length && <div className="muted">مفيش عناوين لسه.</div>}
+        {!A.length && <div className="muted">لا توجد عناوين بعد.</div>}
         <details><summary><b>+ عنوان جديد</b></summary><div style={{ marginTop: 8 }}>{addrForm()}</div></details>
       </div>
       <div className="card">
@@ -98,7 +98,7 @@ export default async function Customer({ params, searchParams }: { params: Promi
             <Link className="btn" style={{ height: 30 }} href={`/t/${o.token}`}>تتبّع</Link>
           </div>
         ))}
-        {!(orders ?? []).length && <div className="muted">مفيش طلبات.</div>}
+        {!(orders ?? []).length && <div className="muted">لا توجد طلبات.</div>}
       </div>
     </>
   );

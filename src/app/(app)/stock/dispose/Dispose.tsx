@@ -7,8 +7,8 @@ import { checkBox, type BoxInfo } from "../../transfers/actions";
 import { disposeBoxes } from "../../boxes/actions";
 
 type Loc = { id: string; name: string };
-const WASTE = ["انتهت الصلاحية", "اتلف في التخزين", "مرتجع عميل تالف", "عطل ثلاجة", "سبب آخر"];
-const DON = ["قربت تخلص وسليمة", "مرتجع عميل سليم", "طلب اترفض على الباب", "زيادة عن البيع", "سبب آخر"];
+const WASTE = ["انتهت الصلاحية", "تلف في التخزين", "مرتجع عميل تالف", "عطل ثلاجة", "سبب آخر"];
+const DON = ["قربت تخلص وسليمة", "مرتجع عميل سليم", "طلب رُفض على الباب", "زيادة عن البيع", "سبب آخر"];
 
 export default function Dispose({ locs, canWaste, canDonate, wdays }: { locs: Loc[]; canWaste: boolean; canDonate: boolean; wdays: number }) {
   const sb = supabaseBrowser();
@@ -22,12 +22,12 @@ export default function Dispose({ locs, canWaste, canDonate, wdays }: { locs: Lo
 
   const onScan = (raw: string) => {
     const sn = boxSn(raw);
-    if (!sn) return setMsg({ ok: false, t: `"${raw}" مش ملصق علبة` });
-    if (boxes.some((b) => b.sn === sn)) return setMsg({ ok: false, t: `#${sn} اتمسحت قبل كده` });
+    if (!sn) return setMsg({ ok: false, t: `"${raw}" ليس ملصق علبة` });
+    if (boxes.some((b) => b.sn === sn)) return setMsg({ ok: false, t: `#${sn} تم مسحها من قبل` });
     start(async () => {
       const r = await checkBox(sn, loc);
-      if (!r.ok && !(kind === "waste" && r.error.includes("صلاحيتها خلصت"))) { setMsg({ ok: false, t: r.error }); return; }
-      const box = r.ok ? r.box : { sn, item: "علبة صلاحيتها خلصت", weight: 0, unit: "" };
+      if (!r.ok && !(kind === "waste" && /صلاحيتها خلصت|انتهت صلاحيتها/.test(r.error))) { setMsg({ ok: false, t: r.error }); return; }
+      const box = r.ok ? r.box : { sn, item: "علبة انتهت صلاحيتها", weight: 0, unit: "" };
       setBoxes((L) => [box, ...L]);
       setMsg({ ok: true, t: `✓ #${sn} ${box.item}` });
     });
@@ -38,8 +38,8 @@ export default function Dispose({ locs, canWaste, canDonate, wdays }: { locs: Lo
       const { data, error } = await sb.rpc("dispose_due", { p_loc: loc });
       if (error) { setMsg({ ok: false, t: error.message.replace(/^.*?ERROR:\s*/, "") }); return; }
       const L = (data ?? []) as { sn: number; item: string; weight: number; unit: string; expired: boolean }[];
-      if (!L.length) { setMsg({ ok: true, t: `مفيش أطباق صلاحيتها خلصت أو فاضلها ${wdays} يوم أو أقل في المكان ده` }); return; }
-      setBoxes(L.map((b) => ({ sn: b.sn, item: `${b.item}${b.expired ? " (خلصت)" : " (قربت)"}`, weight: b.weight, unit: b.unit })));
+      if (!L.length) { setMsg({ ok: true, t: `لا توجد أطباق انتهت صلاحيتها أو متبقٍ لها ${wdays} يوم أو أقل في هذا المكان` }); return; }
+      setBoxes(L.map((b) => ({ sn: b.sn, item: `${b.item}${b.expired ? " (منتهية)" : " (قربت)"}`, weight: b.weight, unit: b.unit })));
       setMsg({ ok: true, t: `${L.length} طبق جاهزين — راجعهم ودوس الزرار الأصفر` });
     });
 
@@ -48,7 +48,7 @@ export default function Dispose({ locs, canWaste, canDonate, wdays }: { locs: Lo
       const r = await disposeBoxes(loc, kind, boxes.map((b) => b.sn), why);
       if (!r.ok) { setMsg({ ok: false, t: r.error }); return; }
       setBoxes([]);
-      setMsg({ ok: true, t: `${r.n} علبة ${kind === "waste" ? "اتسجّلت هالك" : "اتحوّلت لمخزن التبرعات"}` });
+      setMsg({ ok: true, t: `${r.n} علبة ${kind === "waste" ? "تم التسجيل كهالك" : "تم التحويل لمخزن التبرعات"}` });
     });
 
   return (
@@ -66,7 +66,7 @@ export default function Dispose({ locs, canWaste, canDonate, wdays }: { locs: Lo
       <div className="card" style={{ border: "2px solid var(--y)" }}>
         <h2>امسح العلب <span className="pill num">{boxes.length}</span></h2>
         <ScanInput onScan={onScan} placeholder="امسح QR العلبة أو اكتب رقمها" />
-        <button className="btn" onClick={all} disabled={pending || !loc} style={{ height: 44, justifySelf: "start" }}>📋 سجل كل الأطباق اللي خلصت أو فاضلها {wdays} يوم أو أقل</button>
+        <button className="btn" onClick={all} disabled={pending || !loc} style={{ height: 44, justifySelf: "start" }}>📋 سجل كل الأطباق المنتهية أو المتبقي لها {wdays} يوم أو أقل</button>
         {msg && <div className={msg.ok ? "okmsg" : "badmsg"}>{msg.t}</div>}
         <div className="row" style={{ gap: 6 }}>{boxes.map((b) => <span key={b.sn} className="pill">#{b.sn} {b.item} <button className="btn" style={{ height: 22, padding: "0 6px", marginInlineStart: 4 }} onClick={() => setBoxes((L) => L.filter((x) => x.sn !== b.sn))}>✕</button></span>)}</div>
         <button className="btn pri" onClick={go} disabled={pending || !boxes.length} style={{ height: 48 }}>{kind === "waste" ? `سجّل ${boxes.length} علبة هالك` : `حوّل ${boxes.length} علبة للتبرعات`}</button>

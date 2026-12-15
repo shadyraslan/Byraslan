@@ -7,8 +7,8 @@ import { errMsg, sb } from "@/lib/supabase";
 import { Badge, Btn, Card, Chip, Err, Head, Input, Ok, T } from "@/lib/ui";
 import { C, day } from "@/lib/theme";
 
-const KINDS: [string, string][] = [["salary_cert", "شهادة مرتب"], ["employment_cert", "شهادة إني شغال هنا"], ["salary_details", "مفردات مرتب"], ["insurance", "برنت تأمينات"], ["experience", "شهادة خبرة"], ["other", "ورقة تانية"]];
-const ST: Record<string, ["ok" | "wait" | "bad" | "y", string]> = { pending: ["wait", "بتتجهّز"], ready: ["y", "جاهزة"], delivered: ["ok", "استلمتها"], rejected: ["bad", "اترفضت"] };
+const KINDS: [string, string][] = [["salary_cert", "شهادة مرتب"], ["employment_cert", "شهادة إني شغال هنا"], ["salary_details", "مفردات مرتب"], ["insurance", "برنت تأمينات"], ["experience", "شهادة خبرة"], ["other", "ورقة أخرى"]];
+const ST: Record<string, ["ok" | "wait" | "bad" | "y", string]> = { pending: ["wait", "قيد التجهيز"], ready: ["y", "جاهزة"], delivered: ["ok", "استلمتها"], rejected: ["bad", "تم الرفض"] };
 type Doc = { id: number; no: number; kind: string; to: string | null; purpose: string | null; note: string | null; status: string; reply: string | null; file: string | null; at: string };
 
 /** أوراقي: أطلب أي شهادة أو ورقة لجهة معيّنة وأتابعها */
@@ -30,16 +30,16 @@ export default function Docs() {
   useFocusEffect(useCallback(() => { load(); }, [load]));
   const send = async () => {
     setErr(null); setOk(null);
-    if (kind === "other" && !note.trim()) return setErr("اكتب الورقة اللي محتاجها");
+    if (kind === "other" && !note.trim()) return setErr("اكتب الورقة التي تحتاجها");
     setBusy(true);
     const { error } = await sb.rpc("doc_request", { p_kind: kind, p_to: to, p_purpose: purpose, p_note: note });
     setBusy(false);
     if (error) return setErr(errMsg(error));
-    setOk("اتبعت الطلب — هيوصلك إشعار أول ما الورقة تجهز"); setTo(""); setPurpose(""); setNote(""); load();
+    setOk("تم إرسال الطلب — سيصلك إشعار بمجرد تجهيز الورقة"); setTo(""); setPurpose(""); setNote(""); load();
   };
   const openFile = async (path: string) => {
     const { data, error } = await sb.storage.from("hr").createSignedUrl(path, 600);
-    if (error || !data) return setErr("مش عارف أفتح الملف — جرّب تاني");
+    if (error || !data) return setErr("تعذّر فتح الملف — حاول مرة أخرى");
     Linking.openURL(data.signedUrl);
   };
   return (
@@ -53,8 +53,8 @@ export default function Docs() {
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>{KINDS.map(([k, l]) => <Chip key={k} label={l} on={kind === k} onPress={() => setKind(k)} />)}</View>
           <Input value={to} onChangeText={setTo} placeholder="موجّهة لمين؟ (مثلاً: بنك مصر، السفارة…)" />
           <Input value={purpose} onChangeText={setPurpose} placeholder="الغرض (مثلاً: قرض، فيزا…)" />
-          <Input value={note} onChangeText={setNote} placeholder={kind === "other" ? "اكتب الورقة اللي محتاجها" : "ملاحظة (اختياري)"} />
-          <Btn y title="ابعت الطلب" onPress={send} busy={busy} />
+          <Input value={note} onChangeText={setNote} placeholder={kind === "other" ? "اكتب الورقة التي تحتاجها" : "ملاحظة (اختياري)"} />
+          <Btn y title="أرسل الطلب" onPress={send} busy={busy} />
           <Err t={err} /><Ok t={ok} />
         </Card>
         <T b>طلباتي</T>
@@ -70,7 +70,7 @@ export default function Docs() {
             {d.file && <Btn outline title="📄 افتح النسخة" onPress={() => openFile(d.file!)} />}
           </Card>
         ))}
-        {!list.length && <T style={{ color: C.mid }}>لسه مفيش طلبات</T>}
+        {!list.length && <T style={{ color: C.mid }}>لا توجد طلبات بعد</T>}
       </ScrollView>
     </View>
   );

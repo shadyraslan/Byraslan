@@ -17,7 +17,7 @@ export default async function PrintDoc({ params }: { params: Promise<{ id: strin
   if (!canSee(me, "hr.docs")) redirect("/dashboard");
   const sb = await supabaseServer();
   const { data: r } = await sb.from("doc_requests").select("*").eq("id", Number(id)).maybeSingle();
-  if (!r || !r.issued) return <div style={{ padding: 40 }}>دوس "جاهزة" على الطلب الأول عشان الشهادة تطلع بأرقامها.</div>;
+  if (!r || !r.issued) return <div style={{ padding: 40 }}>اضغط "جاهزة" على الطلب الأول لتخرج الشهادة بأرقامها.</div>;
   const x = r.issued as Issued;
   const h = await headers();
   const url = `https://${h.get("x-forwarded-host") ?? h.get("host")}/v/${r.code}`;

@@ -28,13 +28,13 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
       <div className="top"><h1>المستخدمين والصلاحيات</h1></div>
       {sp.err && <div className="badmsg">{sp.err}</div>}{sp.ok && <div className="okmsg">{sp.ok}</div>}
       {edit && <NewStaff locs={locs ?? []} sups={sups ?? []} />}
-      <div className="note" style={{ marginBottom: 14 }}>الموظف بيدخل باسم المستخدم (أو الموبايل لو متسجّل) والرقم السري. «جرّب كأنه هو» بيدخّلك بحسابه عشان تشوف السيستم بصلاحياته، وزرار «ارجع لحسابي» فوق بيرجّعك. أي صلاحية من صلاحيات المالك تقدر تديها لأي حد، لمدة أو بحد مبلغ.</div>
+      <div className="note" style={{ marginBottom: 14 }}>الموظف يدخل باسم المستخدم (أو الموبايل إذا كان مسجّلاً) والرقم السري. «جرّب كأنه هو» يُدخلك بحسابه لترى النظام بصلاحياته، وزر «ارجع لحسابي» بالأعلى يعيدك. أي صلاحية من صلاحيات المالك يمكنك منحها لأي شخص، لمدة أو بحد مبلغ.</div>
       {(users ?? []).map((u) => {
         const mine = (grants ?? []).filter((g) => g.user_id === u.id);
         return (
           <div key={u.id} id={`u-${u.id}`} className="card">
             <h2>{u.name} {u.is_owner && <span className="pill">المالك — كل الصلاحيات</span>}{u.active === false && <span className="pill" style={{ color: "var(--bad)" }}>موقوف</span>}</h2>
-            <div className="muted" style={{ fontSize: 12.5 }}>{[u.job, where(u), u.login ? `اسم الدخول: ${u.login}` : "لسه مالوش اسم دخول"].filter(Boolean).join(" · ")}</div>
+            <div className="muted" style={{ fontSize: 12.5 }}>{[u.job, where(u), u.login ? `اسم الدخول: ${u.login}` : "ليس له اسم دخول بعد"].filter(Boolean).join(" · ")}</div>
             {edit && !u.is_owner && (
               <details style={{ margin: "6px 0" }}>
                 <summary className="muted" style={{ cursor: "pointer" }}>اسم الدخول ومكان الشغل</summary>
@@ -50,12 +50,12 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
               <div className="row" style={{ gap: 6 }}>
                 {me?.isOwner && u.active !== false && <form action={viewAs}><input type="hidden" name="id" value={u.id} /><button className="btn" style={{ height: 34 }}>👁 جرّب كأنه هو</button></form>}
                 <form action={resetStaffPassword} className="row" style={{ gap: 6 }}><input type="hidden" name="id" value={u.id} /><input name="password" placeholder="رقم سري جديد" inputMode="numeric" dir="ltr" style={{ width: 130, height: 34 }} /><button className="btn" style={{ height: 34 }}>غيّر</button></form>
-                <form action={setStaffActive}><input type="hidden" name="id" value={u.id} /><input type="hidden" name="active" value={u.active === false ? "1" : "0"} /><button className="btn" style={{ height: 34, color: u.active === false ? undefined : "#b45309" }} title="الموظف مايقدرش يدخل خالص لحد ما ترجّعه">{u.active === false ? "▶ رجّع الموظف" : "⛔ وقّف الموظف"}</button></form>
+                <form action={setStaffActive}><input type="hidden" name="id" value={u.id} /><input type="hidden" name="active" value={u.active === false ? "1" : "0"} /><button className="btn" style={{ height: 34, color: u.active === false ? undefined : "#b45309" }} title="لن يتمكن الموظف من الدخول نهائياً حتى تعيده">{u.active === false ? "▶ رجّع الموظف" : "⛔ وقّف الموظف"}</button></form>
                 {(grants ?? []).some((g) => g.user_id === u.id) && (() => {
                   const allPaused = (grants ?? []).filter((g) => g.user_id === u.id).every((g) => g.paused);
-                  return <form action={pauseGrants}><input type="hidden" name="user_id" value={u.id} /><input type="hidden" name="pause" value={allPaused ? "0" : "1"} /><button className="btn" style={{ height: 34 }} title="الصلاحيات بتفضل متسجلة بس مش شغالة — والموظف يقدر يدخل">{allPaused ? "▶ رجّع كل صلاحياته" : "⏸ وقّف كل صلاحياته"}</button></form>;
+                  return <form action={pauseGrants}><input type="hidden" name="user_id" value={u.id} /><input type="hidden" name="pause" value={allPaused ? "0" : "1"} /><button className="btn" style={{ height: 34 }} title="الصلاحيات تبقى مسجّلة لكنها غير مفعّلة — والموظف يمكنه الدخول">{allPaused ? "▶ رجّع كل صلاحياته" : "⏸ وقّف كل صلاحياته"}</button></form>;
                 })()}
-                {me?.isOwner && <form action={removeStaff}><input type="hidden" name="id" value={u.id} /><button className="btn" style={{ height: 34, color: "var(--bad)" }} title="الحساب يتقفل ويختفي من هنا، وحركاته القديمة بتفضل">🗑 احذف الحساب</button></form>}
+                {me?.isOwner && <form action={removeStaff}><input type="hidden" name="id" value={u.id} /><button className="btn" style={{ height: 34, color: "var(--bad)" }} title="يُغلق الحساب ويختفي من هنا، وتبقى حركاته القديمة">🗑 احذف الحساب</button></form>}
               </div>
             )}
             {!u.is_owner && (
@@ -71,7 +71,7 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
                       </span>
                     </form>
                   ))}
-                  {!mine.length && <span className="muted">مالوش صلاحيات</span>}
+                  {!mine.length && <span className="muted">ليس له صلاحيات</span>}
                 </div>
                 {edit && (
                   <details style={{ marginTop: 4 }}>
@@ -96,14 +96,14 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
       })}
       {me?.isOwner && (gone ?? []).length > 0 && (
         <details className="card">
-          <summary><b>🗑 حسابات اتحذفت ({(gone ?? []).length})</b> — رجّع أي حد بدل ما تعمله من الأول</summary>
+          <summary><b>🗑 حسابات محذوفة ({(gone ?? []).length})</b> — رجّع أي حد بدل ما تعمله من الأول</summary>
           {(gone ?? []).map((g) => (
             <div key={g.id} className="row" style={{ padding: "6px 0", borderBottom: "1px dashed var(--line)", gap: 8 }}>
-              <span style={{ flex: 1 }}><b>{g.name}</b> <span className="muted" style={{ fontSize: 12.5 }}>{[g.job, g.login && `اسم الدخول: ${g.login}`, `اتحذف ${String(g.deleted_at).slice(0, 10)}`].filter(Boolean).join(" · ")}</span></span>
+              <span style={{ flex: 1 }}><b>{g.name}</b> <span className="muted" style={{ fontSize: 12.5 }}>{[g.job, g.login && `اسم الدخول: ${g.login}`, `تم حذف ${String(g.deleted_at).slice(0, 10)}`].filter(Boolean).join(" · ")}</span></span>
               <form action={restoreStaff}><input type="hidden" name="id" value={g.id} /><button className="btn pri" style={{ height: 34 }}>↩️ رجّعه</button></form>
             </div>
           ))}
-          <div className="note">بيرجع بنفس اسم الدخول والصلاحيات اللي كانت معاه، وحركاته القديمة كلها زي ما هي.</div>
+          <div className="note">يعود بنفس اسم الدخول والصلاحيات التي كانت معه، وحركاته القديمة كلها كما هي.</div>
         </details>
       )}
     </>

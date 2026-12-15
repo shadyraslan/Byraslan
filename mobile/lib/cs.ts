@@ -9,4 +9,4 @@ export const TOPICS: [string, string, string][] = [
   ["track", "📦", "تتبّع طلبي"], ["issue", "⚠️", "مشكلة في طلب"], ["refund", "↩️", "استرجاع أو تعويض"],
   ["product", "🥩", "سؤال عن صنف أو سعر"], ["delivery", "🚚", "التوصيل والمواعيد"], ["agent", "🙋", "كلّم موظف"],
 ];
-export const CS_ST: Record<string, string> = { new: "اتبعتت", open: "بنتابعها", waiting: "مستنيين ردك", solved: "اتحلّت", closed: "اتقفلت" };
+export const CS_ST: Record<string, string> = { new: "تم الإرسال", open: "بنتابعها", waiting: "مستنيين ردك", solved: "تم الحل", closed: "تم الإقفال" };

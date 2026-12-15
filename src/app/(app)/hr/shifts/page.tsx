@@ -49,7 +49,7 @@ export default async function Shifts({ searchParams }: { searchParams: Promise<{
           <b className="num">{days[0]} ← {days[6]}</b>
           <Link className="btn" href={`/hr/shifts?w=${addDays(w, 7)}`}>←</Link>
         </div>
-        <span className="muted">اكتب ميعاد البداية بس (9 أو 9:30 أو 2م) أو "راحة". النهاية بعدد ساعات اليوم. وردية اليوم لازم تتحدد قبل الساعة <b>{cutoff}</b> يوم قبلها، وبعدها الموارد البشرية بس.</span>
+        <span className="muted">اكتب موعد البداية فقط (9 أو 9:30 أو 2م) أو "راحة". النهاية بعدد ساعات اليوم. وردية اليوم يجب أن تُحدَّد قبل الساعة <b>{cutoff}</b> في اليوم السابق، وبعدها الموارد البشرية فقط.</span>
       </div>
       <form action={saveShifts} className="card" style={{ overflowX: "auto" }}>
         <input type="hidden" name="w" value={w} />
@@ -64,14 +64,14 @@ export default async function Shifts({ searchParams }: { searchParams: Promise<{
                   const x = P.get(`${p.id}:${d}`);
                   const def = x ? (x.off ? "راحة" : hm(x.start_at)) : "";
                   const ph = pay && new Date(`${d}T12:00:00Z`).getUTCDay() === pay.rest_day ? "راحة" : hm(pay?.shift_start ?? "09:00:00");
-                  return <td key={d}><input name={`s:${p.id}:${d}`} defaultValue={def} placeholder={ph} disabled={locked(d)} style={{ width: 64, height: 34, textAlign: "center", background: x?.late_change ? "#fff4e5" : undefined }} title={x?.late_change ? "اتغيرت بعد الميعاد" : undefined} /></td>;
+                  return <td key={d}><input name={`s:${p.id}:${d}`} defaultValue={def} placeholder={ph} disabled={locked(d)} style={{ width: 64, height: 34, textAlign: "center", background: x?.late_change ? "#fff4e5" : undefined }} title={x?.late_change ? "تم التغيير بعد الموعد" : undefined} /></td>;
                 })}
               </tr>
             );
           })}</tbody>
         </table>
-        {!mine.length && <div className="muted">مفيش موظفين تحت إدارتك — المدير بيتحدد من "بيانات القبض".</div>}
-        <div className="row" style={{ marginTop: 10, alignItems: "center" }}><button className="btn pri">احفظ الورديات</button><span className="muted">الخانة الفاضية = الميعاد الثابت (اللي باهت). كل موظف بيوصله إشعار بوردية بكره بعد الساعة {cutoff}، وأي تغيير بعدها بيوصله على طول.</span></div>
+        {!mine.length && <div className="muted">لا يوجد موظفون تحت إدارتك — المدير يُحدَّد من "بيانات الصرف".</div>}
+        <div className="row" style={{ marginTop: 10, alignItems: "center" }}><button className="btn pri">احفظ الورديات</button><span className="muted">الخانة الفارغة = الموعد الثابت (الباهت). كل موظف يصله إشعار بوردية الغد بعد الساعة {cutoff}، وأي تغيير بعدها يصله فوراً.</span></div>
       </form>
 
       <div className="card">
@@ -96,10 +96,10 @@ export default async function Shifts({ searchParams }: { searchParams: Promise<{
                 <label className="row" style={{ gap: 4 }}><input type="checkbox" name="paid" defaultChecked /> مدفوع</label>
                 <Choice name="ok" style={{ height: 30 }} opts={[{ v: "1", label: "وافق", pri: true }, { v: "0", label: "ارفض" }]} />
               </form>
-            ) : x.status === "approved" ? (x.paid ? "✓ مدفوع" : "✓ بيتخصم وقته") : x.status === "rejected" ? "اترفض" : "اتلغى"}</td>
+            ) : x.status === "approved" ? (x.paid ? "✓ مدفوع" : "✓ يُخصم وقته") : x.status === "rejected" ? "تم الرفض" : "ملغي"}</td>
           </tr>
         ))}</tbody></table>
-        {!P2.length && <div className="muted">مفيش أذون</div>}
+        {!P2.length && <div className="muted">لا توجد أذون</div>}
       </div>
     </>
   );

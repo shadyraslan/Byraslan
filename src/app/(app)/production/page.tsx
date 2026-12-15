@@ -8,7 +8,7 @@ import CancelBox from "@/components/CancelBox";
 type Step = { step: number; status: string; in_weight: number | null; out_weight: number | null; waste: number | null; locations: { name: string } | { name: string }[] | null };
 type Ord = { id: number; no: number; qty: number; due: string; status: string; auto?: boolean; note?: string | null; cancel_reason?: string | null; items: { name: string; unit: string } | { name: string; unit: string }[] | null; prod_steps: Step[] };
 const one = <X,>(v: X | X[] | null | undefined): X | null => (Array.isArray(v) ? v[0] ?? null : v ?? null);
-const ST: Record<string, string> = { planned: "مستني", running: "شغال", done: "خلص", cancelled: "اتلغى" };
+const ST: Record<string, string> = { planned: "في الانتظار", running: "شغال", done: "انتهى", cancelled: "ملغي" };
 
 export default async function Production({ searchParams }: { searchParams: Promise<{ item?: string; qty?: string }> }) {
   const pre = await searchParams;
@@ -36,7 +36,7 @@ export default async function Production({ searchParams }: { searchParams: Promi
         <div className="card" style={{ overflowX: "auto", borderColor: "var(--y)" }}>
           <div className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
             <h2 style={{ margin: 0 }}>نواقص في الفروع</h2>
-            {tripLocs.length > 0 && <Link className="btn pri" href={`/trips?${tripLocs.map((l) => `stop=${l}`).join("&")}`} style={{ display: "inline-grid", placeItems: "center" }}>🚚 ابدأ رحلة للفروع اللي المصنع مغطّيها</Link>}
+            {tripLocs.length > 0 && <Link className="btn pri" href={`/trips?${tripLocs.map((l) => `stop=${l}`).join("&")}`} style={{ display: "inline-grid", placeItems: "center" }}>🚚 ابدأ رحلة للفروع التي يغطّيها المصنع</Link>}
           </div>
           <table>
             <thead><tr><th>الصنف</th><th>الفرع</th><th>الرصيد / الحد</th><th>المصنع</th></tr></thead>
@@ -44,7 +44,7 @@ export default async function Production({ searchParams }: { searchParams: Promi
               <tr key={`${r.item_id}|${r.loc}`}>
                 <td>{r.name}</td><td>{r.loc_name}</td><td className="num">{r.qty} / {r.min} {r.unit}</td>
                 <td>{covered(r) ? <span style={{ color: "var(--good)", fontWeight: 700 }}>✓ المصنع مغطّي ({r.cover!.spare} {r.unit}) — <Link href={`/trips?stop=${r.loc}`}>ابدأ رحلة</Link></span>
-                  : r.auto_order ? <span>أمر إنتاج #{r.auto_order} شغال</span> : <span style={{ color: "var(--bad)" }}>المصنع مش مغطّي — محتاج أمر إنتاج</span>}</td>
+                  : r.auto_order ? <span>أمر إنتاج #{r.auto_order} شغال</span> : <span style={{ color: "var(--bad)" }}>المصنع لا يغطّي — يحتاج أمر إنتاج</span>}</td>
               </tr>))}</tbody>
           </table>
         </div>
@@ -69,7 +69,7 @@ export default async function Production({ searchParams }: { searchParams: Promi
                 </tr>
               );
             })}
-            {!orders?.length && <tr><td colSpan={6} className="muted">لسه مفيش أوامر</td></tr>}
+            {!orders?.length && <tr><td colSpan={6} className="muted">لا توجد أوامر بعد</td></tr>}
           </tbody>
         </table>
       </div>

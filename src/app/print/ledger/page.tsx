@@ -19,7 +19,7 @@ export default async function LedgerPrint({ searchParams }: { searchParams: Prom
   const { data: nm } = await nameQ.maybeSingle();
   const party = nm as { name?: string; company?: string; phone?: string } | null;
   const r = data as R | null;
-  const bal = (n: number) => (Math.abs(n) < 0.005 ? "0.00" : t === "employee" ? (n < 0 ? `عليه ${m(-n)}` : `ليه ${m(n)}`) : n > 0 ? `علينا ${m(n)}` : `لينا ${m(-n)}`);
+  const bal = (n: number) => (Math.abs(n) < 0.005 ? "0.00" : t === "employee" ? (n < 0 ? `عليه ${m(-n)}` : `لماذا ${m(n)}`) : n > 0 ? `علينا ${m(n)}` : `لينا ${m(-n)}`);
   const L = r?.lines ?? [];
   const sumLah = L.filter((l) => !l.info).reduce((a, l) => a + Number(l.lah), 0);
   const sumAl = L.filter((l) => !l.info).reduce((a, l) => a + Number(l.alayh), 0);
@@ -70,10 +70,10 @@ export default async function LedgerPrint({ searchParams }: { searchParams: Prom
               <td className="n">{l.info ? "للعلم" : bal(Number(l.bal))}</td>
             </tr>
           ))}
-          {!L.length && <tr><td colSpan={6}>مفيش حركات في الفترة دي</td></tr>}
+          {!L.length && <tr><td colSpan={6}>لا توجد حركات في هذه الفترة</td></tr>}
         </tbody>
       </table>
-      <div className="foot"><span>اتطبع {new Date().toLocaleString("ar-EG", { timeZone: "Africa/Cairo" })}</span><span>توقيع: ____________</span></div>
+      <div className="foot"><span>تمت طباعة {new Date().toLocaleString("ar-EG", { timeZone: "Africa/Cairo" })}</span><span>توقيع: ____________</span></div>
     </div>
   );
 }

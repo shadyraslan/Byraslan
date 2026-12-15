@@ -15,7 +15,7 @@ export function SumGrid({ s, compact }: { s: Sum; compact?: boolean }) {
   return (
     <View style={{ gap: 8 }}>
       <View style={{ height: 10, backgroundColor: C.off, borderRadius: 5, overflow: "hidden" }}><View style={{ width: `${pct}%`, height: 10, backgroundColor: pct >= 95 ? C.green : C.y }} /></View>
-      <T style={{ color: C.mid, fontSize: 12.5 }}>اشتغلت {s.worked_hours} ساعة من {s.due_hours} مطلوبين لحد النهارده{s.open_day ? " (النهارده لسه شغال)" : ""}</T>
+      <T style={{ color: C.mid, fontSize: 12.5 }}>اشتغلت {s.worked_hours} ساعة من {s.due_hours} المطلوب حتى اليوم{s.open_day ? " (اليوم ما زال جارياً)" : ""}</T>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
         <Box k="أيام حضور" v={`${s.present}/${s.due_days}`} />
         <Box k="غياب" v={s.absent} c={s.absent ? C.red : undefined} />
@@ -25,8 +25,8 @@ export function SumGrid({ s, compact }: { s: Sum; compact?: boolean }) {
         {!compact && <Box k="انصراف بدري" v={s.early ? `${s.early} (${s.early_min}د)` : "0"} />}
         {!compact && <Box k="إجازات" v={s.leave_days + s.gift} />}
         {!compact && <Box k="أذون" v={s.permits} />}
-        <Box k="فاضل في الشهر" v={`${s.left_days} يوم`} />
-        {!compact && <Box k="فاضل ساعات" v={s.left_hours} />}
+        <Box k="المتبقي في الشهر" v={`${s.left_days} يوم`} />
+        {!compact && <Box k="الساعات المتبقية" v={s.left_hours} />}
       </View>
     </View>
   );

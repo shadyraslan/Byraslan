@@ -44,7 +44,7 @@ export default function Messages() {
             </Card>
           </Pressable>
         ))}
-        {!list.length && <T style={{ color: C.mid }}>مفيش رسايل</T>}
+        {!list.length && <T style={{ color: C.mid }}>لا توجد رسائل</T>}
       </ScrollView>
     </View>
   );

@@ -11,7 +11,7 @@ import { Presence } from "@/lib/extra";
 import { Badge, Btn, Card, Err, T } from "@/lib/ui";
 import { C, hhmm, shiftLine } from "@/lib/theme";
 
-const ST: Record<string, ["ok" | "wait" | "bad", string]> = { ok: ["ok", "متسجّل"], pending: ["wait", "مستني موافقة"], rejected: ["bad", "مرفوض"] };
+const ST: Record<string, ["ok" | "wait" | "bad", string]> = { ok: ["ok", "متسجّل"], pending: ["wait", "في انتظار الموافقة"], rejected: ["bad", "مرفوض"] };
 
 export default function Home() {
   const ins = useSafeAreaInsets();
@@ -49,19 +49,19 @@ export default function Home() {
       </View>
       <View style={{ marginTop: -50, paddingHorizontal: 18, gap: 14 }}>
         <Card style={{ alignItems: "center", paddingVertical: 22 }}>
-          <T style={{ color: C.mid }}>{isIn ? `حاضر من ${hhmm(h.last?.at)}${h.last?.loc ? ` · ${h.last.loc}` : ""}` : "مش مسجّل حضور دلوقتي"}</T>
+          <T style={{ color: C.mid }}>{isIn ? `حاضر من ${hhmm(h.last?.at)}${h.last?.loc ? ` · ${h.last.loc}` : ""}` : "غير مسجّل حضور الآن"}</T>
           <Pressable onPress={() => router.push({ pathname: "/punch", params: { kind: isIn ? "out" : "in" } })}
             style={({ pressed }) => ({ width: 150, height: 150, borderRadius: 75, backgroundColor: isIn ? C.black : C.y, alignItems: "center", justifyContent: "center", transform: [{ scale: pressed ? 0.96 : 1 }], shadowColor: C.y, shadowOpacity: isIn ? 0 : 0.5, shadowRadius: 18, elevation: 8 })}>
             <Ionicons name={isIn ? "exit-outline" : "finger-print"} size={44} color={isIn ? C.y : C.black} />
             <T b style={{ color: isIn ? C.white : C.black, fontSize: 18, marginTop: 6, textAlign: "center" }}>{isIn ? "انصراف" : "حضور"}</T>
           </Pressable>
-          {h.last?.status === "pending" && <Badge kind="wait" t="آخر تسجيل مستني موافقة المدير" />}
-          {(h.shift_today || h.shift_tomorrow) && <T style={{ color: C.mid, fontSize: 13, textAlign: "center" }}>{[h.shift_today && `النهارده: ${shiftLine(h.shift_today)}`, h.shift_tomorrow && `بكره: ${shiftLine(h.shift_tomorrow)}`].filter(Boolean).join("  ·  ")}</T>}
+          {h.last?.status === "pending" && <Badge kind="wait" t="آخر تسجيل في انتظار موافقة المدير" />}
+          {(h.shift_today || h.shift_tomorrow) && <T style={{ color: C.mid, fontSize: 13, textAlign: "center" }}>{[h.shift_today && `اليوم: ${shiftLine(h.shift_today)}`, h.shift_tomorrow && `بكره: ${shiftLine(h.shift_tomorrow)}`].filter(Boolean).join("  ·  ")}</T>}
         </Card>
         <Presence />
         {!!h.today.length && (
           <Card>
-            <T b>النهارده</T>
+            <T b>اليوم</T>
             {h.today.map((a, i) => (
               <View key={i} style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
                 <T>{a.kind === "in" ? "🟢 حضور" : "🔴 انصراف"} · {hhmm(a.at)}</T>
@@ -72,7 +72,7 @@ export default function Home() {
         )}
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 12 }}>
           <Tile ic="wallet-outline" t="مرتبي" s="الكشف والأرصدة" onPress={() => router.push("/salary")} />
-          <Tile ic="time-outline" t="ساعاتي" s="اشتغلت كام وفاضل كام" onPress={() => router.push("/hours")} />
+          <Tile ic="time-outline" t="ساعاتي" s="كم عملت وكم تبقّى" onPress={() => router.push("/hours")} />
           <Tile ic="calendar-outline" t="إجازة أو سلفة" s="اطلب وتابع الرد" onPress={() => router.push("/leaves")} />
           <Tile ic="cash-outline" t="عهدتي" s="صرفت · سلّمت" onPress={() => router.push("/custody")} />
           <Tile ic="document-attach-outline" t="أوراقي" s="شهادة مرتب وغيرها" onPress={() => router.push("/docs")} />
@@ -80,7 +80,7 @@ export default function Home() {
           <Tile ic="alert-circle-outline" t="جزاءاتي" s="حسب اللايحة" onPress={() => router.push("/penalties")} />
           <Tile ic="receipt-outline" t="كشف حسابي" s="ليك وعليك" onPress={() => router.push("/ledger")} />
           {h.is_manager && <Tile ic="people-outline" t="فريقي" s="ساعاتهم والأذون" onPress={() => router.push("/team")} />}
-          <Tile ic="chatbubbles-outline" t="رسايل الإدارة" s={h.unread ? `${h.unread} جديدة` : "مفيش جديد"} badge={h.unread} onPress={() => router.push("/messages")} />
+          <Tile ic="chatbubbles-outline" t="رسايل الإدارة" s={h.unread ? `${h.unread} جديدة` : "لا يوجد جديد"} badge={h.unread} onPress={() => router.push("/messages")} />
           {h.is_driver && <Tile ic="car-outline" t="رحلاتي" s="التحميل والفروع" onPress={() => router.push("/trips")} />}
           <Tile ic="document-text-outline" t="اللايحة" s="لايحة الشغل" onPress={() => router.push({ pathname: "/policy", params: { view: "1" } })} />
         </View>

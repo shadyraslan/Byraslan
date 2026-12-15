@@ -11,10 +11,10 @@ export default async function SupplierAccounts() {
     <>
       <div className="top"><h1>حسابات الموردين</h1></div>
       <Tabs cur="/accounts/suppliers" />
-      <div className="kpis"><div className="kpi"><span>إجمالي اللي علينا</span><b className="num">{Math.round(tot).toLocaleString("en-US")}</b></div></div>
+      <div className="kpis"><div className="kpi"><span>إجمالي ما علينا</span><b className="num">{Math.round(tot).toLocaleString("en-US")}</b></div></div>
       <div className="card" style={{ overflowX: "auto" }}>
         <table>
-          <thead><tr><th>المورد</th><th>الشروط</th><th>اتورّد</th><th>اتدفع</th><th>الباقي</th><th>آخر دفعة</th></tr></thead>
+          <thead><tr><th>المورد</th><th>الشروط</th><th>تم التوريد</th><th>تم الدفع</th><th>الباقي</th><th>آخر دفعة</th></tr></thead>
           <tbody>{R.map((r) => (
             <tr key={r.supplier_id}><td><Link href={`/accounts/suppliers/${r.supplier_id}`}><b>{r.name}</b></Link> <Link className="muted" style={{ fontSize: 12 }} href={`/accounts/ledger?t=supplier&id=${r.supplier_id}`}>كارت الحساب</Link></td><td>{r.terms ?? "—"}</td>
               <td className="num">{Math.round(+r.purchases).toLocaleString("en-US")}</td><td className="num">{Math.round(+r.paid).toLocaleString("en-US")}</td>

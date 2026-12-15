@@ -11,7 +11,7 @@ export default function Photo({ item, photo, code }: { item: number; photo: stri
   const [err, setErr] = useState<string | null>(null);
   const up = async (f?: File) => {
     if (!f) return;
-    if (!f.type.startsWith("image/")) return setErr("الملف ده مش صورة");
+    if (!f.type.startsWith("image/")) return setErr("هذا الملف ليس صورة");
     setBusy(true); setErr(null);
     // نفس مقاس كل الصور: المنتج في نص مربع أبيض
     const sq = await squareImage(f).catch(() => null);
@@ -24,8 +24,8 @@ export default function Photo({ item, photo, code }: { item: number; photo: stri
   };
   return (
     <div className="row" style={{ alignItems: "center" }}>
-      {url ? <img src={url} alt="" style={{ width: 90, height: 90, objectFit: "contain", background: "#fff", borderRadius: 12 }} /> : <div className="muted" style={{ width: 90, height: 90, display: "grid", placeItems: "center", border: "1px dashed var(--line)", borderRadius: 12 }}>مفيش صورة</div>}
-      <label className="btn" style={{ cursor: "pointer", display: "inline-grid", placeItems: "center" }}>{busy ? "بيترفع…" : url ? "غيّر الصورة" : "ارفع صورة"}<input type="file" accept="image/*" hidden onChange={(e) => up(e.target.files?.[0])} /></label>
+      {url ? <img src={url} alt="" style={{ width: 90, height: 90, objectFit: "contain", background: "#fff", borderRadius: 12 }} /> : <div className="muted" style={{ width: 90, height: 90, display: "grid", placeItems: "center", border: "1px dashed var(--line)", borderRadius: 12 }}>لا توجد صورة</div>}
+      <label className="btn" style={{ cursor: "pointer", display: "inline-grid", placeItems: "center" }}>{busy ? "جارٍ الرفع…" : url ? "غيّر الصورة" : "ارفع صورة"}<input type="file" accept="image/*" hidden onChange={(e) => up(e.target.files?.[0])} /></label>
       {err && <span className="badmsg">{err}</span>}
     </div>
   );

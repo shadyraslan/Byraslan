@@ -20,7 +20,7 @@ export async function send(_: unknown, fd: FormData): Promise<{ ok: boolean; t: 
   if (error) return { ok: false, t: dbMsg(error.message) };
   revalidatePath("/notify");
   const n = (data as { devices: number | null }).devices;
-  return { ok: true, t: app === "customer" ? `اتبعتت — في صندوق الإشعارات في التطبيق${n ? ` ووصلت ${n} موبايل` : ""}` : "اتبعتت — في رسايل الإدارة في تطبيق الموظفين" };
+  return { ok: true, t: app === "customer" ? `تم الإرسال — في صندوق الإشعارات في التطبيق${n ? ` ووصلت ${n} موبايل` : ""}` : "تم الإرسال — في رسائل الإدارة في تطبيق الموظفين" };
 }
 
 export async function saveWelcome(fd: FormData) {

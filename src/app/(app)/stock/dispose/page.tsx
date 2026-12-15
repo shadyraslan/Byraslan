@@ -16,7 +16,7 @@ export default async function DisposePage() {
   return (
     <>
       <div className="top"><h1>هالك وتبرعات — بالمسح</h1></div>
-      {!anyLoc && <div className="muted" style={{ marginBottom: 8 }}>إنت بتهلك أطباق فرعك بس. المسموح: الأطباق اللي صلاحيتها خلصت أو فاضلها {wdays} يوم أو أقل.</div>}
+      {!anyLoc && <div className="muted" style={{ marginBottom: 8 }}>أنت تُهلك أطباق فرعك فقط. المسموح: الأطباق التي انتهت صلاحيتها أو المتبقي لها {wdays} يوم أو أقل.</div>}
       <Dispose locs={locs} canWaste={w} canDonate={d} wdays={wdays} />
     </>
   );

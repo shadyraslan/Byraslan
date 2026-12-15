@@ -63,7 +63,7 @@ export default function ProjectApp(d: Data) {
           <Link href="/projects" className="b ghost sm" aria-label="رجوع">→</Link>
           <div className="sp">
             <h1 className="ptitle">{p.name}</h1>
-            <div className="sub">{[p.dept, p.status !== "active" && { paused: "متوقف", done: "خلص ✓", cancelled: "اتلغى" }[p.status], `أنت ${ROLES.find(([k]) => k === role)?.[1] ?? "متابع"}`].filter(Boolean).join(" — ")}</div>
+            <div className="sub">{[p.dept, p.status !== "active" && { paused: "متوقف", done: "انتهى ✓", cancelled: "ملغي" }[p.status], `أنت ${ROLES.find(([k]) => k === role)?.[1] ?? "متابع"}`].filter(Boolean).join(" — ")}</div>
           </div>
           <div className="ring" style={{ ["--p" as string]: progress }}><span>{progress}%</span></div>
           {owner && <button className="b ghost sm" onClick={() => setSheet("edit")} aria-label="الإعدادات">⚙️</button>}
@@ -81,8 +81,8 @@ export default function ProjectApp(d: Data) {
 
       {!live && (
         <div className="box" style={{ borderColor: "var(--bad)", background: "color-mix(in srgb, var(--bad) 8%, var(--panel))" }}>
-          <b>🔒 المشروع ده {({ paused: "متوقف", done: "خلص", cancelled: "اتلغى" } as Record<string, string>)[p.status]} — للقراءة بس.</b>
-          <div className="sub">محدش يقدر يضيف ناس أو يكتب أو يسلّم فيه.{owner ? " لو عايز ترجّعه افتح ⚙️ وخلّي حالته «شغال»." : ""}</div>
+          <b>🔒 هذا المشروع {({ paused: "متوقف", done: "انتهى", cancelled: "ملغي" } as Record<string, string>)[p.status]} — للقراءة فقط.</b>
+          <div className="sub">محدش يقدر يضيف ناس أو يكتب أو يسلّم فيه.{owner ? " إذا أردت إعادته افتح ⚙️ واجعل حالته «نشط»." : ""}</div>
           {owner && <button className="b sm" style={{ marginTop: 8 }} onClick={() => setSheet("edit")}>⚙️ رجّعه شغال</button>}
         </div>
       )}
@@ -104,15 +104,15 @@ export default function ProjectApp(d: Data) {
             </div>
             <div className="seg">
               <button className={who === "all" ? "on" : ""} onClick={() => setWho("all")}>الكل</button>
-              <button className={who === "me" ? "on" : ""} onClick={() => setWho("me")}>بتاعي</button>
+              <button className={who === "me" ? "on" : ""} onClick={() => setWho("me")}>الخاصة بي</button>
               <button className={who === "late" ? "on" : ""} onClick={() => setWho("late")}>متأخر</button>
             </div>
           </div>
 
           {!dels.length && (
             <div className="box empty">
-              <b>{mgr ? "قسّم المشروع لمخرجات" : "لسه مفيش مخرجات"}</b>
-              {mgr ? "كل مخرج = حاجة لازم تتسلّم، ليها مسؤول وميعاد. المسؤول يسلّمها بدليل وأنت تقبل أو ترجّع." : "مدير المشروع هيحدد المطلوب قريب."}
+              <b>{mgr ? "قسّم المشروع لمخرجات" : "لا توجد مخرجات بعد"}</b>
+              {mgr ? "كل مخرج = شيء يجب تسليمه، له مسؤول وموعد. المسؤول يسلّمه بدليل وأنت تقبل أو تُرجع." : "مدير المشروع سيحدد المطلوب قريباً."}
               {mgr && <div style={{ marginTop: 12 }}><button className="b y" onClick={() => setSheet("new")}>＋ أول مخرج</button></div>}
             </div>
           )}
@@ -151,9 +151,9 @@ export default function ProjectApp(d: Data) {
           )}
 
           <div className="box">
-            <h3>خطوات عامة <span className="sub">مش تبع مخرج معيّن</span></h3>
+            <h3>خطوات عامة <span className="sub">غير تابع لمخرج معيّن</span></h3>
             {tasksOf(null).map((t) => <TaskLine key={t.id} t={t} />)}
-            {!tasksOf(null).length && <div className="sub">مفيش.</div>}
+            {!tasksOf(null).length && <div className="sub">لا يوجد.</div>}
             <AddTask deliverable={null} />
           </div>
           {mgr && <button className="fab" onClick={() => setSheet("new")} aria-label="مخرج جديد">＋</button>}
@@ -184,13 +184,13 @@ export default function ProjectApp(d: Data) {
                   );
                 })}
               </div>
-            ) : <div className="sub">مفيش مراحل. لو المشروع كبير قسّمه (تجهيز ← تنفيذ ← تسليم) — كل مخرج بيتحط في مرحلة.</div>}
+            ) : <div className="sub">لا توجد مراحل. إذا كان المشروع كبيراً قسّمه (تجهيز ← تنفيذ ← تسليم) — كل مخرج يوضع في مرحلة.</div>}
           </div>
 
           <div className="box">
             <h3>المعالم ◆ {mgr && <button className="b sm" onClick={() => setSheet("ms")}>＋ مَعلَم</button>}</h3>
             {ms.map((m) => <MsLine key={m.id} m={m} />)}
-            {!ms.length && <div className="sub">المَعلَم = نقطة مهمة بميعاد (استلام المحل، أول يوم تشغيل…). المدير يعلّمها «اتحقق» والفريق يوصله إشعار.</div>}
+            {!ms.length && <div className="sub">المَعلَم = نقطة مهمة بموعد (استلام المحل، أول يوم تشغيل…). المدير يعلّمها «تحقق» ويصل الفريق إشعار.</div>}
           </div>
 
           <div className="box">
@@ -199,10 +199,10 @@ export default function ProjectApp(d: Data) {
               <div key={e.id} className="it" style={{ cursor: "default", opacity: new Date(e.starts) < new Date() ? 0.5 : 1 }}>
                 <span style={{ fontSize: 18 }}>📅</span>
                 <div className="sp"><div className="tt">{e.title}</div><div className="sub">{when(e.starts)}{e.place ? ` — ${e.place}` : ""}</div></div>
-                {member && <button className="b ghost sm" onClick={() => act("project_event_save", { p_id: e.id, p_project: p.id, p_title: e.title, p_starts: e.starts, p_ends: null, p_place: "", p_remove: true }, "اتلغى")}>✕</button>}
+                {member && <button className="b ghost sm" onClick={() => act("project_event_save", { p_id: e.id, p_project: p.id, p_title: e.title, p_starts: e.starts, p_ends: null, p_place: "", p_remove: true }, "ملغي")}>✕</button>}
               </div>
             ))}
-            {!evts.length && <div className="sub">مفيش مواعيد.</div>}
+            {!evts.length && <div className="sub">لا توجد مواعيد.</div>}
           </div>
         </>
       )}
@@ -220,9 +220,9 @@ export default function ProjectApp(d: Data) {
               <div key={m.user_id} className="mrow">
                 <Av name={name(m.user_id)} size={36} />
                 <div style={{ minWidth: 0 }}><b>{name(m.user_id)}</b><div className="sub">{people.find((x) => x.id === m.user_id)?.job ?? ""}{people.find((x) => x.id === m.user_id)?.job ? " — " : ""}عليه {open} — آخر حركة {ago(last?.at)}</div></div>
-                {mgr ? <button className="b ghost sm" onClick={() => confirm(`تشيل ${name(m.user_id)} من الفريق؟`) && act("project_member_set", { p_project: p.id, p_user: m.user_id, p_role: "" }, "اتشال")} aria-label="شيل">✕</button>
+                {mgr ? <button className="b ghost sm" onClick={() => confirm(`تشيل ${name(m.user_id)} من الفريق؟`) && act("project_member_set", { p_project: p.id, p_user: m.user_id, p_role: "" }, "تمت الإزالة")} aria-label="إزالة">✕</button>
                   : <span className="tag">{ROLES.find(([k]) => k === m.role)?.[1]}</span>}
-                {mgr && <div className="seg">{ROLES.map(([k, l]) => <button key={k} className={m.role === k ? "on" : ""} onClick={() => m.role !== k && act("project_member_set", { p_project: p.id, p_user: m.user_id, p_role: k }, "اتغيّر الدور")}>{l}</button>)}</div>}
+                {mgr && <div className="seg">{ROLES.map(([k, l]) => <button key={k} className={m.role === k ? "on" : ""} onClick={() => m.role !== k && act("project_member_set", { p_project: p.id, p_user: m.user_id, p_role: k }, "تم تغيير الدور")}>{l}</button>)}</div>}
               </div>
             );
           })}
@@ -239,7 +239,7 @@ export default function ProjectApp(d: Data) {
             .sort((a, b) => b.at.localeCompare(a.at)).map((x) => (
               <div key={x.f} className="it" style={{ cursor: "default" }}><FileChip path={x.f} /><span className="sp sub">{x.w}</span><span className="sub">{name(x.by)} — {when(x.at)}</span></div>
             ))}
-          {!subs.some((s) => s.files.length) && !msgs.some((m) => m.files.length) && <div className="empty">الملفات بتتجمع هنا من التسليمات والنقاش.</div>}
+          {!subs.some((s) => s.files.length) && !msgs.some((m) => m.files.length) && <div className="empty">الملفات تتجمع هنا من التسليمات والنقاش.</div>}
         </div>
       )}
 
@@ -300,7 +300,7 @@ function TaskLine({ t }: { t: Tsk }) {
       <span className="sp" style={{ textDecoration: t.done_at ? "line-through" : undefined, color: t.done_at ? "var(--muted)" : undefined }}>{t.title}</span>
       {t.assignee && <Av name={name(t.assignee)} size={24} />}
       {t.due && <span className={`tag${!t.done_at && isLate(t.due) ? " bad" : ""}`}>{dd(t.due)}</span>}
-      {can && !t.done_at && <button className="b ghost sm" onClick={() => act("task_remove", { p_id: t.id })} aria-label="شيل">✕</button>}
+      {can && !t.done_at && <button className="b ghost sm" onClick={() => act("task_remove", { p_id: t.id })} aria-label="إزالة">✕</button>}
     </div>
   );
 };
@@ -339,8 +339,8 @@ function PhaseEdit({ ph }: { ph: Ph }) {
       <input type="date" value={f.starts} onChange={(e) => setF({ ...f, starts: e.target.value })} />
       <input type="date" value={f.due} onChange={(e) => setF({ ...f, due: e.target.value })} />
       <div className="row">
-        <button className="b k sm" onClick={() => act("phase_save", { p_id: ph.id, p_project: p.id, p_name: f.name, p_starts: f.starts || null, p_due: f.due || null, p_sort: null, p_remove: false }, "اتحفظت").then((ok) => ok && setO(false))}>حفظ</button>
-        <button className="b r sm" onClick={() => confirm("تشيل المرحلة؟ مخرجاتها هتفضل من غير مرحلة") && act("phase_save", { p_id: ph.id, p_project: p.id, p_name: ph.name, p_starts: null, p_due: null, p_sort: null, p_remove: true }, "اتشالت")}>شيلها</button>
+        <button className="b k sm" onClick={() => act("phase_save", { p_id: ph.id, p_project: p.id, p_name: f.name, p_starts: f.starts || null, p_due: f.due || null, p_sort: null, p_remove: false }, "تم الحفظ").then((ok) => ok && setO(false))}>حفظ</button>
+        <button className="b r sm" onClick={() => confirm("هل تريد إزالة المرحلة؟ ستبقى مخرجاتها بدون مرحلة") && act("phase_save", { p_id: ph.id, p_project: p.id, p_name: ph.name, p_starts: null, p_due: null, p_sort: null, p_remove: true }, "تمت الإزالة")}>شيلها</button>
       </div>
     </div>
   );
@@ -354,11 +354,11 @@ function MsLine({ m }: { m: Ms }) {
     <div className="it" style={{ cursor: "default", flexWrap: "wrap" }}>
       <span style={{ fontSize: 20, color: m.reached_at ? "var(--good)" : late ? "var(--bad)" : "#d97706" }}>{m.reached_at ? "🏁" : "◆"}</span>
       <div className="sp" style={{ minWidth: 160 }}><div className="tt">{m.title}</div>
-        <div className="sub">{m.reached_at ? `اتحقق ${when(m.reached_at)} — ${name(m.reached_by)}${m.note ? ` (${m.note})` : ""}` : `${m.due ? dd(m.due) : "من غير ميعاد"}${late ? " — متأخر" : ""}`}{phaseName(m.phase_id) ? ` — 📍 ${phaseName(m.phase_id)}` : ""}</div></div>
+        <div className="sub">{m.reached_at ? `تحقق ${when(m.reached_at)} — ${name(m.reached_by)}${m.note ? ` (${m.note})` : ""}` : `${m.due ? dd(m.due) : "من غير ميعاد"}${late ? " — متأخر" : ""}`}{phaseName(m.phase_id) ? ` — 📍 ${phaseName(m.phase_id)}` : ""}</div></div>
       {mgr && (m.reached_at
-        ? <button className="b sm" onClick={() => act("milestone_reach", { p_id: m.id, p_reached: false, p_note: "" }, "رجع مش متحقق")}>رجّعه</button>
+        ? <button className="b sm" onClick={() => act("milestone_reach", { p_id: m.id, p_reached: false, p_note: "" }, "أُعيد إلى غير متحقق")}>رجّعه</button>
         : <div className="row" style={{ flexWrap: "nowrap" }}><input placeholder="ملاحظة" value={note} onChange={(e) => setNote(e.target.value)} style={{ width: 120, minHeight: 34 }} />
-            <button className="b g sm" onClick={() => act("milestone_reach", { p_id: m.id, p_reached: true, p_note: note }, "🏁 اتحقق")}>اتحقق</button></div>)}
+            <button className="b g sm" onClick={() => act("milestone_reach", { p_id: m.id, p_reached: true, p_note: note }, "🏁 تحقق")}>تحقق</button></div>)}
       {mgr && <button className="b ghost sm" onClick={() => confirm("تشيل المَعلَم؟") && act("milestone_save", { p_id: m.id, p_project: p.id, p_phase: null, p_title: m.title, p_due: null, p_remove: true })}>✕</button>}
     </div>
   );
@@ -376,11 +376,11 @@ function ItemSheet({ x, onClose }: { x: Del; onClose: () => void }) {
   const [files, setFiles] = useState<string[]>([]);
   const [reply, setReply] = useState("");
   const canSubmit = p.status === "active" && x.status !== "accepted" && x.status !== "submitted" && (mine || (member && !x.assignee) || mgr);
-  const save = () => act("deliverable_save", { p_id: x.id, p_project: p.id, p_title: f.title, p_details: f.details, p_assignee: f.assignee || null, p_due: f.due || null, p_sort: null, p_phase: f.phase ? Number(f.phase) : null }, "اتحفظ");
+  const save = () => act("deliverable_save", { p_id: x.id, p_project: p.id, p_title: f.title, p_details: f.details, p_assignee: f.assignee || null, p_due: f.due || null, p_sort: null, p_phase: f.phase ? Number(f.phase) : null }, "تم الحفظ");
   return (
     <Sheet title={<span className="row"><span className={`tag ${STATUS[x.status][1]}`}>{STATUS[x.status][0]}</span><span>🎯 المخرج</span></span>} onClose={onClose}
       foot={mgr ? <>
-        <button className="b r sm" onClick={() => confirm("تشيل المخرج ده وخطواته؟") && act("deliverable_remove", { p_id: x.id }, "اتشال").then((ok) => ok && onClose())}>🗑</button>
+        <button className="b r sm" onClick={() => confirm("هل تريد إزالة هذا المخرج وخطواته؟") && act("deliverable_remove", { p_id: x.id }, "تمت الإزالة").then((ok) => ok && onClose())}>🗑</button>
         <span className="sp" />
         {dirty && <button className="b k" disabled={busy} onClick={save}>حفظ التعديلات</button>}
       </> : undefined}>
@@ -421,12 +421,12 @@ function ItemSheet({ x, onClose }: { x: Del; onClose: () => void }) {
               <div className="row"><Av name={name(s.by)} size={24} /><b>{name(s.by)}</b><span className="sub">{when(s.at)}</span></div>
               {s.note && <div style={{ whiteSpace: "pre-wrap", marginTop: 6 }}>{s.note}</div>}
               <div className="row" style={{ marginTop: 6 }}>{s.files.map((fp) => <FileChip key={fp} path={fp} />)}{s.link && <a className="tag blue" href={s.link} target="_blank" rel="noreferrer">🔗 اللينك</a>}</div>
-              {s.decision && <div style={{ marginTop: 6, fontWeight: 700, color: s.decision === "accepted" ? "var(--good)" : "var(--bad)" }}>{s.decision === "accepted" ? "✅ اتقبل" : "↩️ رجع"} — {name(s.decided_by)}{s.reply ? `: ${s.reply}` : ""}</div>}
+              {s.decision && <div style={{ marginTop: 6, fontWeight: 700, color: s.decision === "accepted" ? "var(--good)" : "var(--bad)" }}>{s.decision === "accepted" ? "✅ تم القبول" : "↩️ رجع"} — {name(s.decided_by)}{s.reply ? `: ${s.reply}` : ""}</div>}
               {!s.decision && mgr && s === last && (
                 <div style={{ display: "grid", gap: 8, marginTop: 8 }}>
-                  <textarea value={reply} onChange={(e) => setReply(e.target.value)} placeholder="ملاحظتك — لازم لو هترجّعه" style={{ minHeight: 60 }} />
+                  <textarea value={reply} onChange={(e) => setReply(e.target.value)} placeholder="ملاحظتك — إلزامية إذا ستُرجعه" style={{ minHeight: 60 }} />
                   <div className="row">
-                    <button className="b g" disabled={busy} onClick={() => act("deliverable_decide", { p_sub: s.id, p_accept: true, p_reply: reply }, "اتقبل ✅")}>✅ اقبل</button>
+                    <button className="b g" disabled={busy} onClick={() => act("deliverable_decide", { p_sub: s.id, p_accept: true, p_reply: reply }, "تم القبول ✅")}>✅ اقبل</button>
                     <button className="b r" disabled={busy} onClick={() => act("deliverable_decide", { p_sub: s.id, p_accept: false, p_reply: reply }, "رجع بملاحظتك")}>↩️ رجّعه للتعديل</button>
                   </div>
                 </div>
@@ -443,7 +443,7 @@ function ItemSheet({ x, onClose }: { x: Del; onClose: () => void }) {
             <textarea value={note} onChange={(e) => setNote(e.target.value)} placeholder="عملت إيه؟" style={{ minHeight: 70 }} />
             <input value={link} onChange={(e) => setLink(e.target.value)} placeholder="لينك (اختياري) — Drive، Figma، GitHub…" dir="ltr" />
             <Attach project={p.id} files={files} setFiles={setFiles} />
-            <button className="b y" disabled={busy} onClick={() => act("deliverable_submit", { p_id: x.id, p_note: note, p_files: files, p_link: link }, "اتسلّم — المدير وصله إشعار").then((ok) => ok && (setNote(""), setLink(""), setFiles([])))}>سلّم</button>
+            <button className="b y" disabled={busy} onClick={() => act("deliverable_submit", { p_id: x.id, p_note: note, p_files: files, p_link: link }, "تم التسليم — وصل إشعار للمدير").then((ok) => ok && (setNote(""), setLink(""), setFiles([])))}>سلّم</button>
           </div>
         </div>
       )}
@@ -456,14 +456,14 @@ function ItemSheet({ x, onClose }: { x: Del; onClose: () => void }) {
 function NewItem({ onClose }: { onClose: () => void }) {
   const { p, role, me, members, dels, tasks, subs, msgs, phases, ms, log, people, act, busy, mgr, member, name, workers, tasksOf, phaseName, setItem, setSheet } = useContext(Ctx);
   const [f, setF] = useState({ title: "", details: "", assignee: "", due: "", phase: "", priority: "normal" });
-  const save = (again: boolean) => act("deliverable_save", { p_id: null, p_project: p.id, p_title: f.title, p_details: f.details, p_assignee: f.assignee || null, p_due: f.due || null, p_sort: null, p_phase: f.phase ? Number(f.phase) : null }, "اتضاف — والمسؤول وصله إشعار",
+  const save = (again: boolean) => act("deliverable_save", { p_id: null, p_project: p.id, p_title: f.title, p_details: f.details, p_assignee: f.assignee || null, p_due: f.due || null, p_sort: null, p_phase: f.phase ? Number(f.phase) : null }, "تمت الإضافة — ووصل إشعار للمسؤول",
     (id) => f.priority !== "normal" && act("deliverable_priority", { p_id: id, p_priority: f.priority })).then((ok) => ok && (again ? setF({ ...f, title: "", details: "" }) : onClose()));
   return (
     <Sheet title="مخرج جديد" onClose={onClose} foot={<><button className="b" disabled={busy} onClick={() => save(true)}>حفظ وواحد كمان</button><span className="sp" /><button className="b y" disabled={busy} onClick={() => save(false)}>حفظ</button></>}>
-      <label className="f">إيه اللي لازم يتسلّم؟<input autoFocus value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="مثلاً: تصميم بوستر الافتتاح" /></label>
-      <label className="f">التفاصيل<textarea value={f.details} onChange={(e) => setF({ ...f, details: e.target.value })} placeholder="المواصفات، المقاسات، أي حاجة المسؤول محتاج يعرفها" /></label>
+      <label className="f">ما الذي يجب تسليمه؟<input autoFocus value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="مثلاً: تصميم بوستر الافتتاح" /></label>
+      <label className="f">التفاصيل<textarea value={f.details} onChange={(e) => setF({ ...f, details: e.target.value })} placeholder="المواصفات، المقاسات، أي شيء يحتاج المسؤول معرفته" /></label>
       <label className="f">المسؤول<select value={f.assignee} onChange={(e) => setF({ ...f, assignee: e.target.value })}><option value="">اختار من الفريق</option>{workers.map((m) => <option key={m.user_id} value={m.user_id}>{name(m.user_id)}</option>)}</select></label>
-      {workers.length < 2 && <div className="sub">الفريق لسه فاضي — <a style={{ textDecoration: "underline", cursor: "pointer" }} onClick={() => { onClose(); setSheet("people"); }}>ضيف ناس الأول</a></div>}
+      {workers.length < 2 && <div className="sub">الفريق ما زال فارغاً — <a style={{ textDecoration: "underline", cursor: "pointer" }} onClick={() => { onClose(); setSheet("people"); }}>ضيف ناس الأول</a></div>}
       <div className="row" style={{ flexWrap: "nowrap" }}>
         <label className="f" style={{ flex: 1 }}>آخر ميعاد<input type="date" value={f.due} onChange={(e) => setF({ ...f, due: e.target.value })} /></label>
         {phases.length > 0 && <label className="f" style={{ flex: 1 }}>المرحلة<select value={f.phase} onChange={(e) => setF({ ...f, phase: e.target.value })}><option value="">من غير</option>{phases.map((ph) => <option key={ph.id} value={ph.id}>{ph.name}</option>)}</select></label>}
@@ -484,7 +484,7 @@ function AddPeople({ onClose }: { onClose: () => void }) {
   };
   return (
     <Sheet title="ضيف ناس للفريق" onClose={onClose} foot={<><span className="sub">{pick.length} مختارين</span><span className="sp" /><button className="b y" disabled={!pick.length || busy} onClick={add}>ضيفهم</button></>}>
-      <div className="f" style={{ display: "grid", gap: 6, fontSize: 13, color: "var(--muted)", fontWeight: 600 }}>هيدخلوا بدور
+      <div className="f" style={{ display: "grid", gap: 6, fontSize: 13, color: "var(--muted)", fontWeight: 600 }}>سيدخلون بدور
         <div className="seg">{ROLES.map(([k, l]) => <button key={k} className={r === k ? "on" : ""} onClick={() => setR(k)}>{l}</button>)}</div>
         <span className="sub">{ROLES.find(([k]) => k === r)?.[2]} — وتقدر تغيّر دور أي حد بعدين.</span>
       </div>
@@ -497,7 +497,7 @@ function EditProject({ onClose }: { onClose: () => void }) {
   const { p, role, me, members, dels, tasks, subs, msgs, phases, ms, log, people, act, busy, mgr, member, name, workers, tasksOf, phaseName, setItem, setSheet } = useContext(Ctx);
   const [f, setF] = useState({ name: p.name, goal: p.goal, dept: p.dept, starts: p.starts ?? "", due: p.due ?? "", status: p.status });
   const save = async () => {
-    if (!(await act("project_save", { p_id: p.id, p_name: f.name, p_goal: f.goal, p_dept: f.dept, p_starts: f.starts || null, p_due: f.due || null, p_status: f.status }, "اتحفظ"))) return;
+    if (!(await act("project_save", { p_id: p.id, p_name: f.name, p_goal: f.goal, p_dept: f.dept, p_starts: f.starts || null, p_due: f.due || null, p_status: f.status }, "تم الحفظ"))) return;
     onClose();
   };
   return (
@@ -510,7 +510,7 @@ function EditProject({ onClose }: { onClose: () => void }) {
         <label className="f" style={{ flex: 1 }}>آخر ميعاد<input type="date" value={f.due} onChange={(e) => setF({ ...f, due: e.target.value })} /></label>
       </div>
       <div className="f" style={{ display: "grid", gap: 6, fontSize: 13, color: "var(--muted)", fontWeight: 600 }}>الحالة
-        <div className="seg">{[["active", "شغال"], ["paused", "متوقف"], ["done", "خلص"], ["cancelled", "اتلغى"]].map(([k, l]) => <button key={k} className={f.status === k ? "on" : ""} onClick={() => setF({ ...f, status: k })}>{l}</button>)}</div></div>
+        <div className="seg">{[["active", "شغال"], ["paused", "متوقف"], ["done", "انتهى"], ["cancelled", "ملغي"]].map(([k, l]) => <button key={k} className={f.status === k ? "on" : ""} onClick={() => setF({ ...f, status: k })}>{l}</button>)}</div></div>
       <div className="f" style={{ display: "grid", gap: 6, fontSize: 13, color: "var(--muted)", fontWeight: 600 }}>اللون
         <div className="row">{COLORS.map((c) => <button key={c} onClick={() => act("project_style", { p_id: p.id, p_color: c })} style={{ width: 32, height: 32, borderRadius: "50%", background: c, border: p.color === c ? "3px solid var(--ink)" : "3px solid transparent", cursor: "pointer" }} />)}</div></div>
     </Sheet>
@@ -521,7 +521,7 @@ function PhaseSheet({ onClose }: { onClose: () => void }) {
   const { p, role, me, members, dels, tasks, subs, msgs, phases, ms, log, people, act, busy, mgr, member, name, workers, tasksOf, phaseName, setItem, setSheet } = useContext(Ctx);
   const [f, setF] = useState({ name: "", starts: "", due: "" });
   return (
-    <Sheet title="مرحلة جديدة" onClose={onClose} foot={<button className="b y" disabled={busy} onClick={() => act("phase_save", { p_id: null, p_project: p.id, p_name: f.name, p_starts: f.starts || null, p_due: f.due || null, p_sort: null, p_remove: false }, "اتضافت").then((ok) => ok && onClose())}>ضيف</button>}>
+    <Sheet title="مرحلة جديدة" onClose={onClose} foot={<button className="b y" disabled={busy} onClick={() => act("phase_save", { p_id: null, p_project: p.id, p_name: f.name, p_starts: f.starts || null, p_due: f.due || null, p_sort: null, p_remove: false }, "تمت الإضافة").then((ok) => ok && onClose())}>ضيف</button>}>
       <label className="f">اسم المرحلة<input autoFocus value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="مثلاً: التجهيزات" /></label>
       <div className="row" style={{ flexWrap: "nowrap" }}>
         <label className="f" style={{ flex: 1 }}>من<input type="date" value={f.starts} onChange={(e) => setF({ ...f, starts: e.target.value })} /></label>
@@ -535,7 +535,7 @@ function MsSheet({ onClose }: { onClose: () => void }) {
   const { p, role, me, members, dels, tasks, subs, msgs, phases, ms, log, people, act, busy, mgr, member, name, workers, tasksOf, phaseName, setItem, setSheet } = useContext(Ctx);
   const [f, setF] = useState({ title: "", due: "", phase: "" });
   return (
-    <Sheet title="مَعلَم جديد ◆" onClose={onClose} foot={<button className="b y" disabled={busy} onClick={() => act("milestone_save", { p_id: null, p_project: p.id, p_phase: f.phase ? Number(f.phase) : null, p_title: f.title, p_due: f.due || null, p_remove: false }, "اتضاف").then((ok) => ok && onClose())}>ضيف</button>}>
+    <Sheet title="مَعلَم جديد ◆" onClose={onClose} foot={<button className="b y" disabled={busy} onClick={() => act("milestone_save", { p_id: null, p_project: p.id, p_phase: f.phase ? Number(f.phase) : null, p_title: f.title, p_due: f.due || null, p_remove: false }, "تمت الإضافة").then((ok) => ok && onClose())}>ضيف</button>}>
       <label className="f">المَعلَم<input autoFocus value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="مثلاً: استلام المحل" /></label>
       <label className="f">ميعاده<input type="date" value={f.due} onChange={(e) => setF({ ...f, due: e.target.value })} /></label>
       {phases.length > 0 && <label className="f">تبع مرحلة<select value={f.phase} onChange={(e) => setF({ ...f, phase: e.target.value })}><option value="">المشروع كله</option>{phases.map((ph) => <option key={ph.id} value={ph.id}>{ph.name}</option>)}</select></label>}
@@ -548,7 +548,7 @@ function EventSheet({ onClose }: { onClose: () => void }) {
   const [f, setF] = useState({ title: "", day: todayStr(), from: "10:00", to: "", place: "" });
   const iso = (t: string) => `${f.day}T${t}:00+02:00`;
   return (
-    <Sheet title="ميعاد أو اجتماع" onClose={onClose} foot={<button className="b y" disabled={busy} onClick={() => act("project_event_save", { p_id: null, p_project: p.id, p_title: f.title, p_starts: iso(f.from), p_ends: f.to ? iso(f.to) : null, p_place: f.place, p_remove: false }, "اتحدد — الفريق وصله إشعار").then((ok) => ok && onClose())}>حدده</button>}>
+    <Sheet title="ميعاد أو اجتماع" onClose={onClose} foot={<button className="b y" disabled={busy} onClick={() => act("project_event_save", { p_id: null, p_project: p.id, p_title: f.title, p_starts: iso(f.from), p_ends: f.to ? iso(f.to) : null, p_place: f.place, p_remove: false }, "تم التحديد — وصل إشعار للفريق").then((ok) => ok && onClose())}>حدده</button>}>
       <label className="f">إيه؟<input autoFocus value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} placeholder="اجتماع متابعة، مراجعة التصميم…" /></label>
       <label className="f">اليوم<input type="date" value={f.day} onChange={(e) => setF({ ...f, day: e.target.value })} /></label>
       <div className="row" style={{ flexWrap: "nowrap" }}>
@@ -570,7 +570,7 @@ function Chat({ deliverable, member: canWrite }: { deliverable: number | null; m
   const send = () => act("project_post", { p_project: p.id, p_body: body, p_files: files, p_mentions: men, p_deliverable: deliverable, p_task: null }).then((ok) => ok && (setBody(""), setMen([]), setFiles([]), setAt(false)));
   return (
     <div className="box" style={deliverable ? { marginBottom: 0 } : undefined}>
-      <h3>{deliverable ? "💬 الكلام على المخرج ده" : "النقاش"}</h3>
+      <h3>{deliverable ? "💬 النقاش حول هذا المخرج" : "النقاش"}</h3>
       <div style={{ display: "grid", gap: 8, marginBottom: 12 }}>
         {L.map((m) => (
           <div key={m.id} className={`msg${m.by === me ? " me" : ""}`}>
@@ -581,7 +581,7 @@ function Chat({ deliverable, member: canWrite }: { deliverable: number | null; m
             {m.files.length > 0 && <div className="row">{m.files.map((f) => <FileChip key={f} path={f} />)}</div>}
           </div>
         ))}
-        {!L.length && <div className="sub">{deliverable ? "اسأل أو وضّح أي حاجة هنا — والمسؤول يشوفها." : "ابدأ النقاش مع الفريق."}</div>}
+        {!L.length && <div className="sub">{deliverable ? "اسأل أو وضّح أي شيء هنا — وسيراه المسؤول." : "ابدأ النقاش مع الفريق."}</div>}
       </div>
       {(canWrite || (role === "viewer" && p.status === "active")) && (
         <div style={{ display: "grid", gap: 8 }}>
@@ -597,7 +597,7 @@ function Chat({ deliverable, member: canWrite }: { deliverable: number | null; m
             <button className={`b sm${men.length ? " k" : ""}`} onClick={() => setAt(!at)}>@ نبّه{men.length ? ` (${men.length})` : ""}</button>
             {canWrite && <Attach project={p.id} files={files} setFiles={setFiles} />}
             <span className="sp" />
-            <button className="b y sm" disabled={busy || (!body.trim() && !files.length)} onClick={send}>ابعت</button>
+            <button className="b y sm" disabled={busy || (!body.trim() && !files.length)} onClick={send}>إرسال</button>
           </div>
         </div>
       )}
@@ -615,7 +615,7 @@ function FilesUpload() {
       {files.length > 0 && (
         <div className="row" style={{ flexWrap: "nowrap" }}>
           <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="كلمة عن الملفات (اختياري)" />
-          <button className="b y sm" disabled={busy} onClick={() => act("project_post", { p_project: p.id, p_body: note, p_files: files, p_mentions: [], p_deliverable: null, p_task: null }, "اترفعت").then((ok) => ok && (setFiles([]), setNote("")))}>حفظ</button>
+          <button className="b y sm" disabled={busy} onClick={() => act("project_post", { p_project: p.id, p_body: note, p_files: files, p_mentions: [], p_deliverable: null, p_task: null }, "تم الرفع").then((ok) => ok && (setFiles([]), setNote("")))}>حفظ</button>
         </div>
       )}
     </div>

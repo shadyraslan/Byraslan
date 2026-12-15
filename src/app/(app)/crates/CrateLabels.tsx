@@ -5,7 +5,7 @@ export default function CrateLabels({ ids }: { ids: string[] }) {
   return (
     <>
       <div className="card noprint row" style={{ justifyContent: "space-between" }}>
-        <span>{ids.length} صندوق — كل ملصق بيتلزق على صندوق، والعامل بيمسحه قبل العلب اللي جواه.</span>
+        <span>{ids.length} صندوق — كل ملصق يُلصق على صندوق، والعامل يمسحه قبل العلب التي بداخله.</span>
         <button className="btn pri" onClick={() => window.print()}>اطبع كلهم</button>
       </div>
       <div className="crates">

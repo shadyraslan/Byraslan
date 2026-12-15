@@ -20,10 +20,10 @@ export default async function PaySetup({ searchParams }: { searchParams: Promise
   const today = new Date().toISOString().slice(0, 10);
   return (
     <>
-      <div className="top"><h1>بيانات القبض</h1></div>
+      <div className="top"><h1>بيانات الصرف</h1></div>
       <Tabs cur="/hr/payroll" />
       <Flash sp={sp} />
-      <div className="card muted">المرتب بيتحسب من البيانات دي + الحضور + اللايحة. اليومية: اكتب سعر اليوم مكان المرتب. ميعاد بداية الوردية الثابت بيتحسب منه التأخير لو المدير ماحددش وردية لليوم. المدير المباشر هو اللي بيعمل الورديات والأذون والتقييم لموظفينه.</div>
+      <div className="card muted">المرتب يُحسب من هذه البيانات + الحضور + اللائحة. اليومية: اكتب أجر اليوم مكان المرتب. موعد بداية الوردية الثابت يُحسب منه التأخير إذا لم يحدد المدير وردية لليوم. المدير المباشر هو من يعمل الورديات والأذون والتقييم لموظفيه.</div>
       <div className="card" style={{ overflowX: "auto" }}>
         <table>
           <thead><tr><th>الموظف</th><th>النظام</th><th>المرتب / اليومية</th><th>البدلات</th><th>أجر التأمينات</th><th>بداية الوردية</th><th>الراحة</th><th>التعيين</th><th>أقصى عهدة</th><th>تأكيدات تواجد/يوم</th><th>المدير المباشر</th><th></th></tr></thead>

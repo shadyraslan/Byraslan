@@ -11,7 +11,7 @@ type B = { id: number; no: number; token: string; created_at: string; scheduled_
   booked_by: string | null; booked_by_name: string | null; lines: { item_id: number; name: string; family_id: number | null; qty: number; price: number; unit?: string; note?: string | null }[] | null };
 type Sp = Record<string, string | undefined>;
 
-const ST: Record<string, string> = { new: "مأكّد", accepted: "اتقبل", preparing: "بيتجهّز", ready: "جاهز", out: "مع الطيار", delivered: "اتسلّم", cancelled: "اتلغى" };
+const ST: Record<string, string> = { new: "مأكّد", accepted: "تم القبول", preparing: "قيد التجهيز", ready: "جاهز", out: "مع الطيار", delivered: "تم التسليم", cancelled: "ملغي" };
 const CH: Record<string, string> = { app: "تطبيق", web: "ويب", whatsapp: "واتساب", phone: "تليفون" };
 const PAY: Record<string, string> = { cash: "كاش", card: "فيزا", instapay: "إنستاباي" };
 const GROUPS: [string, string][] = [["", "من غير تجميع"], ["day", "اليوم"], ["slot", "الميعاد"], ["branch", "الفرع"], ["district", "المنطقة"], ["channel", "القناة"], ["status", "الحالة"], ["staff", "الموظف"], ["item", "الصنف"], ["pay", "طريقة الدفع"]];
@@ -89,7 +89,7 @@ export default async function Bookings({ searchParams }: { searchParams: Promise
   const ids = active.map((b) => b.id);
   const { data: changes } = ids.length ? await sb.from("order_changes").select("order_id,at,kind,by,by_customer,reason").in("order_id", ids.slice(0, 500)).order("at") : { data: [] };
   const PN = new Map((people ?? []).map((p) => [p.id as string, p.name as string]));
-  const CK: Record<string, string> = { create: "اتحجز", lines: "الأصناف اتعدّلت", reschedule: "الميعاد اتغيّر", address: "العنوان اتغيّر", note: "الملاحظة اتغيّرت", cancel: "اتلغى", deposit: "العربون" };
+  const CK: Record<string, string> = { create: "تم الحجز", lines: "تم تعديل الأصناف", reschedule: "تم تغيير الموعد", address: "تم تغيير العنوان", note: "تم تغيير الملاحظة", cancel: "ملغي", deposit: "العربون" };
   const exportRows = R.map((b) => ({ "رقم": b.no, "يوم التسليم": b.day, "الميعاد": b.slot, "اتحجز في": new Date(b.created_at).toLocaleString("ar-EG", { timeZone: "Africa/Cairo" }), "الحالة": ST[b.status],
     "الفرع": b.branch, "المنطقة": b.district ?? "", "القناة": CH[b.channel] ?? b.channel, "العميل": b.customer ?? "", "الموبايل": b.phone, "العنوان": b.address ?? "",
     "الأصناف": (b.lines ?? []).map((l) => `${l.name} × ${l.qty}${l.note ? ` (${l.note})` : ""}`).join("، "), "القيمة": Math.round(val(b)), "العربون": b.deposit, "العربون اتدفع": b.deposit_paid ? "أيوه" : "لا",
@@ -109,12 +109,12 @@ export default async function Bookings({ searchParams }: { searchParams: Promise
           {sel("district", (dists ?? []).map((d) => [String(d.id), d.name as string]), "المنطقة")}
           {sel("channel", Object.entries(CH), "القناة")}
           <label className="fld">الحالة<select name="status" defaultValue={sp.status ?? ""}><option value="">الكل</option><option value="active">كل غير الملغي</option>{Object.entries(ST).map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select></label>
-          <label className="fld">اتحجز بواسطة<select name="staff" defaultValue={sp.staff ?? ""}><option value="">الكل</option><option value="customer">العميل نفسه</option>{(people ?? []).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+          <label className="fld">تم الحجز بواسطة<select name="staff" defaultValue={sp.staff ?? ""}><option value="">الكل</option><option value="customer">العميل نفسه</option>{(people ?? []).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
           {sel("slot", (cfg.slots ?? []).map((s) => [s, s]), "الميعاد")}
           {sel("pay", Object.entries(PAY), "الدفع")}
-          {sel("dep", [["paid", "اتدفع"], ["unpaid", "مستني"], ["none", "مفيش عربون"]], "العربون")}
-          {sel("mod", [["yes", "اتعدّل"], ["no", "ماتعدّلش"]], "التعديل")}
-          <label className="fld">الأصناف<select name="arm" defaultValue={sp.arm ?? ""}><option value="">كل الأصناف</option><option value="rostos">اللي بنصنّعها بس (روستوز)</option><option value="market">السوبر ماركت بس</option></select></label>
+          {sel("dep", [["paid", "تم الدفع"], ["unpaid", "في الانتظار"], ["none", "لا يوجد عربون"]], "العربون")}
+          {sel("mod", [["yes", "تم التعديل"], ["no", "بدون تعديل"]], "التعديل")}
+          <label className="fld">الأصناف<select name="arm" defaultValue={sp.arm ?? ""}><option value="">كل الأصناف</option><option value="rostos">ما نصنّعه فقط (روستوز)</option><option value="market">السوبر ماركت فقط</option></select></label>
           {sel("item", (items ?? []).map((i) => [String(i.id), i.name as string]), "الصنف")}
           {sel("fam", (fams ?? []).map((x) => [String(x.id), x.name as string]), "العائلة")}
           <label className="fld">الموبايل<input name="phone" defaultValue={sp.phone ?? ""} dir="ltr" style={{ width: 120 }} /></label>
@@ -132,9 +132,9 @@ export default async function Bookings({ searchParams }: { searchParams: Promise
       <div className="kpis">
         <div className="kpi"><span>الحجوزات</span><b className="num">{active.length}</b></div>
         <div className="kpi"><span>القيمة</span><b className="num">{f(active.reduce((a, b) => a + val(b), 0))}</b></div>
-        <div className="kpi"><span>اتلغت</span><b className="num">{R.length - active.length}</b></div>
-        <div className="kpi"><span>اتعدّلت</span><b className="num">{active.filter((b) => b.modified_count > 0).length}</b></div>
-        <div className="kpi"><span>عربون اتدفع</span><b className="num">{f(active.filter((b) => b.deposit_paid).reduce((a, b) => a + Number(b.deposit), 0))}</b></div>
+        <div className="kpi"><span>ملغاة</span><b className="num">{R.length - active.length}</b></div>
+        <div className="kpi"><span>تم التعديل</span><b className="num">{active.filter((b) => b.modified_count > 0).length}</b></div>
+        <div className="kpi"><span>عربون مدفوع</span><b className="num">{f(active.filter((b) => b.deposit_paid).reduce((a, b) => a + Number(b.deposit), 0))}</b></div>
         <div className="kpi"><span>متوسط الحجز</span><b className="num">{f(active.length ? active.reduce((a, b) => a + val(b), 0) / active.length : 0)}</b></div>
       </div>
 
@@ -143,12 +143,12 @@ export default async function Bookings({ searchParams }: { searchParams: Promise
           <h2 style={{ margin: 0 }}>ملخص التجهيز — {sp.branch ? (locs ?? []).find((l) => l.id === sp.branch)?.name : "كل الفروع"} · {active.length} حجز</h2>
           <div className="row" style={{ gap: 6 }}>{[["", "كل الفروع"], ...(locs ?? []).map((l) => [l.id as string, l.name as string])].map(([id, n]) => <Link key={id} className={(sp.branch ?? "") === id ? "btn pri" : "btn"} style={{ height: 30, display: "inline-grid", placeItems: "center" }} href={`/bookings?${new URLSearchParams({ ...Object.fromEntries(Object.entries(sp).filter(([, v]) => v != null) as [string, string][]), branch: id })}`}>{n}</Link>)}</div>
         </div>
-        <table style={{ marginTop: 8 }}><thead><tr><th>الصنف</th><th>إجمالي الكمية</th><th>في كام حجز</th></tr></thead>
+        <table style={{ marginTop: 8 }}><thead><tr><th>الصنف</th><th>إجمالي الكمية</th><th>في كم حجز</th></tr></thead>
           <tbody>{[...totals.entries()].sort((a, b) => b[1].qty - a[1].qty).map(([n, x]) => <tr key={n}><td><b>{n}</b></td><td className="num"><b>{Math.round(x.qty * 100) / 100}</b> {x.unit}</td><td className="num">{x.n}</td></tr>)}
-            {!totals.size && <tr><td colSpan={3} className="muted">مفيش</td></tr>}</tbody></table>
+            {!totals.size && <tr><td colSpan={3} className="muted">لا يوجد</td></tr>}</tbody></table>
         {!!special.length && (
           <>
-            <h3 style={{ marginBottom: 4 }}>✂️ أصناف بتعليمات خاصة — كل واحد لوحده ({special.length})</h3>
+            <h3 style={{ marginBottom: 4 }}>✂️ أصناف بتعليمات خاصة — كل صنف على حدة ({special.length})</h3>
             <table><thead><tr><th>الحجز</th><th>اليوم والميعاد</th><th>العميل</th><th>الصنف</th><th>الكمية</th><th>التعليمات</th></tr></thead>
               <tbody>{special.map(({ b, l }, i) => <tr key={i}><td className="num">#{b.no}</td><td className="num">{b.day} · {b.slot}</td><td>{b.customer ?? b.phone}</td><td><b>{l.name}</b></td><td className="num">{l.qty} {l.unit ?? ""}</td><td style={{ color: "var(--bad)", fontWeight: 700 }}>{l.note}</td></tr>)}</tbody></table>
           </>
@@ -158,7 +158,7 @@ export default async function Bookings({ searchParams }: { searchParams: Promise
       {g && (
         <div className="card" style={{ overflowX: "auto" }}>
           <h2>مجمّع بـ {GROUPS.find((x) => x[0] === g)?.[1]}</h2>
-          <table><thead><tr><th>{GROUPS.find((x) => x[0] === g)?.[1]}</th><th>عدد</th>{g === "item" && <th>الكمية</th>}<th>القيمة</th><th>اتلغى</th><th>عربون اتدفع</th></tr></thead>
+          <table><thead><tr><th>{GROUPS.find((x) => x[0] === g)?.[1]}</th><th>عدد</th>{g === "item" && <th>الكمية</th>}<th>القيمة</th><th>ملغي</th><th>عربون مدفوع</th></tr></thead>
             <tbody>{[...groups.entries()].sort((a, b) => b[1].v - a[1].v).map(([k, x]) => (
               <tr key={k}><td><b>{k}</b></td><td className="num">{x.n}</td>{g === "item" && <td className="num">{Math.round(x.qty * 10) / 10}</td>}<td className="num">{f(x.v)}</td><td className="num">{x.cancelled || "—"}</td><td className="num">{x.dep ? f(x.dep) : "—"}</td></tr>
             ))}</tbody></table>
@@ -198,7 +198,7 @@ export default async function Bookings({ searchParams }: { searchParams: Promise
             );
           })}</tbody>
         </table>
-        {R.length > 500 && <div className="muted">بيعرض أول 500 — ضيّق الفلاتر أو نزّل الإكسل.</div>}
+        {R.length > 500 && <div className="muted">يعرض أول 500 — ضيّق الفلاتر أو نزّل الإكسل.</div>}
       </div>
 
       {(can(me, "orders.booking") || can(me, "settings.edit")) && (
@@ -206,13 +206,13 @@ export default async function Bookings({ searchParams }: { searchParams: Promise
           <h2>إعدادات الحجز</h2>
           <div className="row" style={{ alignItems: "end" }}>
             <label className="row" style={{ gap: 6 }}><input type="checkbox" name="on" defaultChecked={cfg.on !== false} style={{ width: 20, height: 20 }} /> الحجز شغال</label>
-            <label className="fld">الحجز متاح لحد كام يوم قدام<input name="days" defaultValue={cfg.days_ahead ?? 30} dir="ltr" style={{ width: 80 }} /></label>
+            <label className="fld">الحجز متاح حتى كم يوم قادم<input name="days" defaultValue={cfg.days_ahead ?? 30} dir="ltr" style={{ width: 80 }} /></label>
             <label className="fld">أقل وقت قبل الميعاد (ساعة)<input name="lead" defaultValue={cfg.lead_hours ?? 12} dir="ltr" style={{ width: 80 }} /></label>
             <label className="fld">آخر تعديل للعميل<select name="cutmode" defaultValue={cfg.edit_cutoff_mode ?? "midnight"}><option value="midnight">قبل 12 منتصف الليل (أول يوم الحجز)</option><option value="hours">بعدد ساعات قبل الميعاد</option></select></label>
             <label className="fld">عدد الساعات (لو بالساعات)<input name="cutoff" defaultValue={cfg.edit_cutoff_hours ?? 24} dir="ltr" style={{ width: 80 }} /></label>
             <label className="fld">ينزل للفرع قبل الميعاد بـ (ساعة)<input name="release" defaultValue={cfg.release_hours ?? 3} dir="ltr" style={{ width: 80 }} /></label>
             <label className="fld">تذكير العميل قبلها بـ (ساعة)<input name="remind" defaultValue={cfg.remind_hours ?? 24} dir="ltr" style={{ width: 80 }} /></label>
-            <label className="fld">العربون % (0 = مفيش)<input name="deposit" defaultValue={cfg.deposit_pct ?? 0} dir="ltr" style={{ width: 80 }} /></label>
+            <label className="fld">العربون % (0 = بدون)<input name="deposit" defaultValue={cfg.deposit_pct ?? 0} dir="ltr" style={{ width: 80 }} /></label>
             <label className="fld">أقصى حجوزات للميعاد في الفرع (0 = مفتوح)<input name="max" defaultValue={cfg.max_per_slot ?? 0} dir="ltr" style={{ width: 80 }} /></label>
             <label className="fld">المواعيد (افصل بمسافة)<input name="slots" defaultValue={(cfg.slots ?? []).join(" ")} dir="ltr" style={{ width: 260 }} /></label>
           </div>

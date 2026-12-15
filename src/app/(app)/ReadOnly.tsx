@@ -10,7 +10,7 @@ export default function ReadOnly({ pages, all, children }: { pages: string[]; al
   if (!hit || !pages.includes(hit)) return <>{children}</>;
   return (
     <div className="ro-page">
-      <div className="ro-bar">👁 عرض بس — تقدر تشوف الصفحة دي، والتعديل فيها مش من صلاحيتك</div>
+      <div className="ro-bar">👁 عرض فقط — يمكنك رؤية هذه الصفحة، والتعديل فيها ليس من صلاحياتك</div>
       {children}
       <style>{`
         .ro-bar{background:#fef3c7;color:#92400e;border:1px solid #fcd34d;border-radius:12px;padding:8px 12px;font-weight:700;font-size:13.5px;margin-bottom:12px}

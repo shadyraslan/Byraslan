@@ -50,9 +50,9 @@ export default function Labels({ items, locs, loc, fams }: { items: LI[]; locs: 
         <label className="fld">الشكل<select value={kind} onChange={(e) => setKind(e.target.value as typeof kind)}><option value="shelf">ملصق رف 70×38</option><option value="sticker">ملصق منتج 40×26</option></select></label>
       </div>
       <div className="row" style={{ gap: 6, margin: "8px 0" }}>
-        {([["changed", `سعرها اتغيّر أو ماتطبعتش (${items.filter(changed).length})`], ["internal", "باركود داخلي"], ["all", "الكل"]] as const).map(([k, l]) => <button key={k} className={f === k ? "btn pri" : "btn"} onClick={() => setF(k)}>{l}</button>)}
-        <button className="btn" onClick={all}>اختار كل اللي ظاهر</button>
-        <label className="row" style={{ gap: 4, fontSize: 14 }}><input type="checkbox" checked={fill} onChange={(e) => setFill(e.target.checked)} /> كمّل آخر ورقة بتكرار الأصناف</label>
+        {([["changed", `تغيّر سعرها أو لم تُطبع (${items.filter(changed).length})`], ["internal", "باركود داخلي"], ["all", "الكل"]] as const).map(([k, l]) => <button key={k} className={f === k ? "btn pri" : "btn"} onClick={() => setF(k)}>{l}</button>)}
+        <button className="btn" onClick={all}>اختر كل الظاهر</button>
+        <label className="row" style={{ gap: 4, fontSize: 14 }}><input type="checkbox" checked={fill} onChange={(e) => setFill(e.target.checked)} /> أكمل آخر ورقة بتكرار الأصناف</label>
         <button className="btn pri" disabled={!picked.length} onClick={print}>🖨 اطبع {list.length} ملصق ({pagesFor(kind, list.length)} ورقة A4 · {perPage(kind)} في الورقة)</button>
       </div>
       <div className="card" style={{ overflowX: "auto" }}>
@@ -62,11 +62,11 @@ export default function Labels({ items, locs, loc, fams }: { items: LI[]; locs: 
             <tr key={i.id}>
               <td><input type="number" min={0} value={sel[i.id] ?? 0} onChange={(e) => setSel({ ...sel, [i.id]: Math.max(0, Number(e.target.value)) })} style={{ width: 60 }} /></td>
               <td><b>{i.name}</b> <span className="muted">{[i.maker, i.size].filter(Boolean).join(" · ")}</span></td>
-              <td dir="ltr" className="muted">{i.code ?? "مالوش باركود"}{i.internal ? " (داخلي)" : ""}</td>
+              <td dir="ltr" className="muted">{i.code ?? "ليس له باركود"}{i.internal ? " (داخلي)" : ""}</td>
               <td className="num">{money(i.price)}{i.last != null && i.last !== i.price && <div className="muted" style={{ fontSize: 12 }}>كان {money(i.last)}</div>}</td>
-              <td className="muted">{i.printed ? new Date(i.printed).toLocaleDateString("ar-EG") : "لسه"}</td>
+              <td className="muted">{i.printed ? new Date(i.printed).toLocaleDateString("ar-EG") : "لم يتم بعد"}</td>
             </tr>
-          ))}{!L.length && <tr><td colSpan={5} className="muted">مفيش أصناف محتاجة ملصقات 👌</td></tr>}</tbody>
+          ))}{!L.length && <tr><td colSpan={5} className="muted">لا توجد أصناف تحتاج ملصقات 👌</td></tr>}</tbody>
         </table>
       </div>
       {picked.length > 0 && (

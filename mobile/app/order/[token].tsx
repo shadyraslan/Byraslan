@@ -23,7 +23,7 @@ export default function Track() {
   const [refreshing, setRefreshing] = useState(false);
   const [subBusy, setSubBusy] = useState<number | null>(null);
   const answer = async (line: number, ok: boolean) => { setSubBusy(line); const { error } = await sb.rpc("app_sub_answer", { p_token: token, p_line: line, p_accept: ok }); setSubBusy(null); if (error) Alert.alert("", errMsg(error)); load(); };
-  if (!o) return <View style={{ flex: 1 }}><BlackHead title="تتبع الطلب" /><T style={{ padding: 20, color: C.mid }}>بيحمّل…</T></View>;
+  if (!o) return <View style={{ flex: 1 }}><BlackHead title="تتبع الطلب" /><T style={{ padding: 20, color: C.mid }}>جارٍ التحميل…</T></View>;
   const idx = idxOf(o.status);
   return (
     <View style={{ flex: 1 }}>
@@ -31,26 +31,26 @@ export default function Track() {
       <ScrollView contentContainerStyle={{ padding: 18, paddingBottom: 40 + ins.bottom, gap: 14 }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}>
         <View style={{ backgroundColor: C.ySoft, borderRadius: 18, padding: 16, gap: 4 }}>
           <T w="b" style={{ color: C.mid, fontSize: 12 }}>#{o.no} · فرع {o.branch}</T>
-          <T w="x" style={{ fontSize: 18 }}>{o.status === "cancelled" ? "❌ الطلب اتلغى" : `${STEPS[idx].ic} ${STATUS[o.status]}`}</T>
+          <T w="x" style={{ fontSize: 18 }}>{o.status === "cancelled" ? "❌ تم إلغاء الطلب" : `${STEPS[idx].ic} ${STATUS[o.status]}`}</T>
           {o.status === "cancelled" ? <T style={{ color: C.red }}>{o.cancel_reason}</T>
             : o.status !== "delivered" ? <T style={{ color: C.mid }}>الوصول المتوقع خلال <T w="x">{o.status === "out" ? "15-20" : "35-45"} دقيقة</T></T> : null}
         </View>
         {(o.subs ?? []).filter((s) => s.status === "offered" && (!s.deadline || new Date(s.deadline).getTime() > Date.now())).map((s) => (
-          <Card key={s.line} title="🔄 صنف مش موجود — فيه بديل">
-            <T style={{ fontSize: 13.5 }}><T w="x">{s.name}</T> مش موجود في الماركت. نبعتلك بداله <T w="x">{s.sub_name}</T> ({s.sub_qty} {s.unit ?? ""}) بـ {money(s.sub_price)} للوحدة؟</T>
+          <Card key={s.line} title="🔄 صنف غير موجود — يوجد بديل">
+            <T style={{ fontSize: 13.5 }}><T w="x">{s.name}</T> غير موجود في الماركت. نرسل لك بدلاً منه <T w="x">{s.sub_name}</T> ({s.sub_qty} {s.unit ?? ""}) بـ {money(s.sub_price)} للوحدة؟</T>
             <View style={{ flexDirection: "row", gap: 8 }}>
               <Btn y title="وافق" busy={subBusy === s.line} onPress={() => answer(s.line, true)} style={{ flex: 1 }} />
               <Btn outline title="لا، شيله" onPress={() => answer(s.line, false)} style={{ flex: 1 }} />
             </View>
-            <T style={{ color: C.mid, fontSize: 11 }}>لو ماردّتش بسرعة {o.sub_pref === "replace" ? "هنبعت البديل" : "هنشيله من الطلب"}.</T>
+            <T style={{ color: C.mid, fontSize: 11 }}>إذا لم ترد سريعاً {o.sub_pref === "replace" ? "هنبعت البديل" : "هنشيله من الطلب"}.</T>
           </Card>))}
-        {!!o.points_earned && <Card><T style={{ color: C.green }}>⭐ كسبت {o.points_earned} نقطة من الطلب ده</T></Card>}
+        {!!o.points_earned && <Card><T style={{ color: C.green }}>⭐ كسبت {o.points_earned} نقطة من هذا الطلب</T></Card>}
         {o.booking && o.scheduled_for && o.status !== "cancelled" && (
           <Card title="📅 حجز">
             <T w="x">{new Date(o.scheduled_for).toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long" })} — الساعة {o.slot}</T>
-            {!!o.deposit && <T style={{ color: o.deposit_paid ? C.green : C.mid }}>{o.deposit_paid ? `✅ العربون ${o.deposit} ج اتدفع` : `العربون المطلوب ${o.deposit} ج`}</T>}
+            {!!o.deposit && <T style={{ color: o.deposit_paid ? C.green : C.mid }}>{o.deposit_paid ? `✅ العربون ${o.deposit} ج تم دفعها` : `العربون المطلوب ${o.deposit} ج`}</T>}
             {o.can_edit ? <Btn outline title="✏️ عدّل الحجز (الميعاد، الأصناف، العنوان، الإلغاء)" onPress={() => Linking.openURL(`${webUrl}/t/${token}`)} />
-              : <T style={{ color: C.mid, fontSize: 12 }}>التعديل خلص وقته — كلّم خدمة العملاء لو محتاج حاجة</T>}
+              : <T style={{ color: C.mid, fontSize: 12 }}>انتهى وقت التعديل — تواصل مع خدمة العملاء إذا احتجت شيئاً</T>}
           </Card>
         )}
         {o.status !== "cancelled" && (
@@ -87,7 +87,7 @@ export default function Track() {
           <T style={{ color: C.mid, fontSize: 12.5 }} numberOfLines={2}>{o.lines.map((l) => `${l.icon ?? ""} ${l.name}`).join(" · ")}</T>
         </Card>
         <Btn outline title="مشكلة في الطلب؟" onPress={() => router.push(`/complaint/${token}`)} />
-        <Btn outline title="💬 كلّم خدمة العملاء عن الطلب ده" onPress={() => router.push({ pathname: "/chat/new", params: { topic: "issue", order: token } })} />
+        <Btn outline title="💬 تواصل مع خدمة العملاء بخصوص هذا الطلب" onPress={() => router.push({ pathname: "/chat/new", params: { topic: "issue", order: token } })} />
       </ScrollView>
     </View>
   );

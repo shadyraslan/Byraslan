@@ -76,9 +76,9 @@ export default function Cat() {
           <Chip label="الكل" on={!onlyOffers} onPress={() => setOnlyOffers(false)} />
           <Chip label="عروض" yellow on={false} onPress={() => setOnlyOffers(true)} />
         </View>
-        {menu && !inCat.length && !outside.length ? <T style={{ color: C.mid, textAlign: "center", marginTop: 40, fontSize: 14 }}>القسم ده قريب — بنجهّز أصنافه 🙌</T> : <Grid items={L} />}
-        {!!outside.length && <View style={{ gap: 10, marginTop: 16 }}><T w="x">من أقسام تانية ({outside.length})</T><Grid items={outside} /></View>}
-        {!!ws.length && !L.length && !outside.length && !!inCat.length && <T style={{ color: C.mid, textAlign: "center", marginTop: 30 }}>مفيش نتايج لـ "{q}"</T>}
+        {menu && !inCat.length && !outside.length ? <T style={{ color: C.mid, textAlign: "center", marginTop: 40, fontSize: 14 }}>هذا القسم قريباً — نجهّز أصنافه 🙌</T> : <Grid items={L} />}
+        {!!outside.length && <View style={{ gap: 10, marginTop: 16 }}><T w="x">من أقسام أخرى ({outside.length})</T><Grid items={outside} /></View>}
+        {!!ws.length && !L.length && !outside.length && !!inCat.length && <T style={{ color: C.mid, textAlign: "center", marginTop: 30 }}>لا توجد نتائج لـ "{q}"</T>}
       </ScrollView>
       <NavBar />
     </View>

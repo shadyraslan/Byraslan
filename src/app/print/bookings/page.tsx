@@ -11,7 +11,7 @@ type B = { id: number; no: number; day: string; slot: string; status: string; pa
 type Sp = Record<string, string | undefined>;
 
 const PAY: Record<string, string> = { cash: "كاش", card: "فيزا", instapay: "إنستاباي" };
-const ST: Record<string, string> = { new: "مأكّد", accepted: "اتقبل", preparing: "بيتجهّز", ready: "جاهز", out: "مع الطيار", delivered: "اتسلّم" };
+const ST: Record<string, string> = { new: "مأكّد", accepted: "تم القبول", preparing: "قيد التجهيز", ready: "جاهز", out: "مع الطيار", delivered: "تم التسليم" };
 const cairo = (d = new Date()) => d.toLocaleDateString("en-CA", { timeZone: "Africa/Cairo" });
 const q2 = (n: number) => String(Math.round(n * 100) / 100);
 const money = (n: number) => Math.round(n).toLocaleString("en");
@@ -118,17 +118,17 @@ export default async function BookingsPrint({ searchParams }: { searchParams: Pr
       <div className="hd">
         <div><h1>{type === "sum" ? "تجهيز الحجوزات — إجمالي" : "تجهيز الحجوزات — تفصيلي"}</h1>
           <div className="sub">يوم التسليم: <b>{period}</b> · {branchName}{sp.slot ? ` · ميعاد ${sp.slot}` : ""}{famName ? ` · ${famName}` : ""}</div></div>
-        <div className="meta">اتطبع {printed}<br />{me?.name ?? ""}</div>
+        <div className="meta">تمت طباعة {printed}<br />{me?.name ?? ""}</div>
       </div>
       <div className="sum">
         <div><span>حجوزات</span><b className="n">{R.length}</b></div>
         {[...unitTotals.entries()].map(([u, t]) => <div key={u}><span>إجمالي {u}</span><b className="n">{q2(t)}</b></div>)}
         <div><span>أصناف</span><b className="n">{rows.size}</b></div>
         {special.length > 0 && <div><span>سطور بتعليمات</span><b className="n">{special.length}</b></div>}
-        {Number(cx) > 0 && <div><span>اتلغى (مش محسوب)</span><b className="n">{cx}</b></div>}
+        {Number(cx) > 0 && <div><span>ملغي (غير محسوب)</span><b className="n">{cx}</b></div>}
       </div>
-      {modified.length > 0 && <div className="warn">⚠ {modified.length} حجز اتعدّل بعد ما اتعمل: {modified.map((b) => `#${b.no}`).join("، ")} — راجعهم قبل التجهيز.</div>}
-      {!R.length && <div className="warn">مفيش حجوزات في اليوم ده بالفلاتر دي.</div>}
+      {modified.length > 0 && <div className="warn">⚠ {modified.length} حجز تم تعديله بعد إنشائه: {modified.map((b) => `#${b.no}`).join("، ")} — راجعهم قبل التجهيز.</div>}
+      {!R.length && <div className="warn">لا توجد حجوزات في هذا اليوم بهذه الفلاتر.</div>}
 
       {type === "sum" ? (
         <>
@@ -150,7 +150,7 @@ export default async function BookingsPrint({ searchParams }: { searchParams: Pr
           ))}
           {special.length > 0 && (
             <section>
-              <h2>✂ أصناف بتعليمات خاصة (تتجهّز لوحدها)</h2>
+              <h2>✂ أصناف بتعليمات خاصة (تُجهَّز منفصلة)</h2>
               <table><thead><tr><th className="n">الحجز</th><th>الميعاد</th><th>العميل</th><th>الصنف</th><th className="n">الكمية</th><th>التعليمات</th><th className="ck">✓</th></tr></thead>
                 <tbody>{special.map(({ b, l }, i) => <tr key={i}><td className="n"><b>#{b.no}</b></td><td>{b.slot}{byBranch ? <div className="muted">{b.branch}</div> : null}</td><td>{b.customer ?? ""}</td><td><b>{l.name}</b></td><td className="n">{q2(l.qty)} {l.unit}</td><td className="note">{l.note}</td><td className="ck"><i /></td></tr>)}</tbody></table>
             </section>
@@ -168,7 +168,7 @@ export default async function BookingsPrint({ searchParams }: { searchParams: Pr
           <div key={b.id} className="card">
             <div className="top">
               <div><span className="no n">#{b.no}</span> <b>{b.customer ?? ""}</b> <span className="n">{b.phone}</span>
-                {b.modified_count > 0 && <span className="flag">اتعدّل {b.modified_count}</span>}{ST[b.status] && b.status !== "new" && <span className="flag">{ST[b.status]}</span>}
+                {b.modified_count > 0 && <span className="flag">تم تعديل {b.modified_count}</span>}{ST[b.status] && b.status !== "new" && <span className="flag">{ST[b.status]}</span>}
                 <div className="muted">{[b.district, b.address].filter(Boolean).join(" — ")}</div></div>
               <div style={{ textAlign: "left", whiteSpace: "nowrap" }}><b>{b.slot}</b>{from !== to && <div className="muted">{d(b.day)}</div>}{byBranch && <div className="muted">{b.branch}</div>}
                 <div className="muted">{PAY[b.pay_method] ?? b.pay_method} · يتحصّل <b className="n">{money(toCollect(b))}</b></div></div>

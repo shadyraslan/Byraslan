@@ -24,7 +24,7 @@ export default function Profile() {
         <Card title="الاسم"><Input value={name} onChangeText={setName} placeholder="اسمك" /></Card>
         <Card title="رقم الموبايل">
           <Input value={phone} onChangeText={setPhone} placeholder="01xxxxxxxxx" keyboardType="phone-pad" style={{ textAlign: "left" }} />
-          <T style={{ color: C.mid, fontSize: 11.5 }}>الفرع والطيار بيكلموك عليه بخصوص طلبك.</T>
+          <T style={{ color: C.mid, fontSize: 11.5 }}>الفرع والطيار يتواصلان معك عليه بخصوص طلبك.</T>
         </Card>
         <Err t={err} />
       </ScrollView>

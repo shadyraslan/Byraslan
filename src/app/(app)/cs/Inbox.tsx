@@ -8,9 +8,9 @@ type M = { id: number; sender: string; staff_id: string | null; body: string | n
 type Cust = { found: boolean; name: string | null; addresses: { label: string | null; address: string; district: string | null }[]; orders: { no: number; token: string; status: string; channel: string; at: string; total: number; lines: { name: string; qty: number }[] | null }[]; tickets: { no: number; status: string; topic: string }[] };
 
 const TOP: Record<string, string> = { track: "تتبّع", issue: "مشكلة", refund: "استرجاع/تعويض", product: "سؤال صنف", delivery: "توصيل", agent: "كلّم موظف", other: "أخرى" };
-const ST: Record<string, string> = { new: "جديدة", open: "بنتابعها", waiting: "مستنيين العميل", solved: "اتحلّت", closed: "اتقفلت" };
+const ST: Record<string, string> = { new: "جديدة", open: "بنتابعها", waiting: "مستنيين العميل", solved: "تم الحل", closed: "تم الإقفال" };
 const CH: Record<string, string> = { app: "📱 تطبيق", web: "🌐 ويب", whatsapp: "🟢 واتساب", phone: "☎️ تليفون" };
-const OS: Record<string, string> = { new: "جديد", accepted: "اتقبل", preparing: "بيتجهّز", ready: "جاهز", out: "مع الطيار", delivered: "اتسلّم", cancelled: "اتلغى" };
+const OS: Record<string, string> = { new: "جديد", accepted: "تم القبول", preparing: "قيد التجهيز", ready: "جاهز", out: "مع الطيار", delivered: "تم التسليم", cancelled: "ملغي" };
 const ago = (s: string) => { const m = Math.round((Date.now() - new Date(s).getTime()) / 60000); return m < 60 ? `${m} د` : m < 1440 ? `${Math.round(m / 60)} س` : `${Math.round(m / 1440)} يوم`; };
 function beep() { try { const c = new AudioContext(); const o = c.createOscillator(); o.frequency.value = 740; o.connect(c.destination); o.start(); o.stop(c.currentTime + 0.25); setTimeout(() => c.close(), 500); } catch {} }
 
@@ -66,7 +66,7 @@ export default function Inbox({ me, canned, sla, agents, manage, openId }: { me:
     <div className={`inbox${cur ? " has" : ""}`}>
       <div className="card ilist" style={{ padding: 8, maxHeight: "78vh", overflow: "auto" }}>
         <div className="row" style={{ gap: 4, marginBottom: 6 }}>
-          {([["open", "المفتوحة"], ["mine", "بتاعتي"], ["late", "متأخرة"], ["all", "الكل"]] as const).map(([k, l]) => <button key={k} className={filter === k ? "btn pri" : "btn"} style={{ height: 30 }} onClick={() => setFilter(k)}>{l}</button>)}
+          {([["open", "المفتوحة"], ["mine", "الخاصة بي"], ["late", "متأخرة"], ["all", "الكل"]] as const).map(([k, l]) => <button key={k} className={filter === k ? "btn pri" : "btn"} style={{ height: 30 }} onClick={() => setFilter(k)}>{l}</button>)}
         </div>
         {list.map((x) => (
           <div key={x.id} onClick={() => setCur(x.id)} style={{ cursor: "pointer", padding: 8, borderRadius: 10, background: x.id === cur ? "#FFF7CF" : undefined, color: x.id === cur ? "#111" : undefined, borderInlineStart: late(x) ? "4px solid var(--bad)" : x.last_from === "customer" ? "4px solid var(--y, #F5C800)" : "4px solid transparent" }}>
@@ -74,7 +74,7 @@ export default function Inbox({ me, canned, sla, agents, manage, openId }: { me:
             <div className="muted" style={{ fontSize: 12 }}>#{x.no} · {TOP[x.topic]} · {CH[x.channel]} · {ST[x.status]}{x.assigned_to ? ` · ${AN.get(x.assigned_to) ?? ""}` : ""}</div>
           </div>
         ))}
-        {!list.length && <div className="muted" style={{ padding: 10 }}>مفيش تذاكر</div>}
+        {!list.length && <div className="muted" style={{ padding: 10 }}>لا توجد تذاكر</div>}
       </div>
 
       <div className="card ithread" style={{ display: "grid", gap: 8, minWidth: 0 }}>
@@ -84,7 +84,7 @@ export default function Inbox({ me, canned, sla, agents, manage, openId }: { me:
             <div className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
               <b>تذكرة #{t.no} — {TOP[t.topic]} · {ST[t.status]}{t.rating ? ` · ${"★".repeat(t.rating)}` : ""}</b>
               <select value={t.assigned_to ?? ""} onChange={(e) => assign(e.target.value)} disabled={!manage && !!t.assigned_to && t.assigned_to !== me}>
-                <option value="">— مش متوزعة —</option>{agents.filter((a) => manage || a.id === me).map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+                <option value="">— غير موزّعة —</option>{agents.filter((a) => manage || a.id === me).map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
               </select>
             </div>
             <div style={{ display: "grid", gap: 6, maxHeight: "52vh", overflow: "auto", padding: 4 }}>
@@ -97,13 +97,13 @@ export default function Inbox({ me, canned, sla, agents, manage, openId }: { me:
               ))}
             </div>
             <div className="row" style={{ gap: 4 }}>{canned.map((c, i) => <button key={i} className="btn" style={{ height: 28, fontSize: 12 }} onClick={() => setText(c)}>{c.slice(0, 28)}{c.length > 28 ? "…" : ""}</button>)}</div>
-            <textarea rows={3} value={text} onChange={(e) => setText(e.target.value)} placeholder={note ? "ملاحظة داخلية (العميل مش هيشوفها)" : "ردك على العميل — هيوصله إشعار"} style={{ background: note ? "#FDECEC" : undefined, color: note ? "#111" : undefined }} />
+            <textarea rows={3} value={text} onChange={(e) => setText(e.target.value)} placeholder={note ? "ملاحظة داخلية (لن يراها العميل)" : "ردك على العميل — سيصله إشعار"} style={{ background: note ? "#FDECEC" : undefined, color: note ? "#111" : undefined }} />
             <div className="row" style={{ gap: 6, alignItems: "center" }}>
-              <button className="btn pri" onClick={() => reply()}>ابعت</button>
-              <button className="btn" onClick={() => reply("waiting")}>ابعت ومستني العميل</button>
-              <button className="btn" onClick={() => reply("solved")}>✅ اتحلّت</button>
+              <button className="btn pri" onClick={() => reply()}>إرسال</button>
+              <button className="btn" onClick={() => reply("waiting")}>إرسال وانتظار العميل</button>
+              <button className="btn" onClick={() => reply("solved")}>✅ تم الحل</button>
               <label className="row" style={{ gap: 4 }}><input type="checkbox" checked={note} onChange={(e) => setNote(e.target.checked)} /> ملاحظة داخلية</label>
-              <a className="btn" href={`/cs/new?phone=${t.phone}`}>+ طلب للعميل ده</a>
+              <a className="btn" href={`/cs/new?phone=${t.phone}`}>+ طلب لهذا العميل</a>
               <a className="btn" href={`/complaints?new=1&phone=${encodeURIComponent(t.phone)}&name=${encodeURIComponent(cust?.name || t.name || "")}&ticket=${t.id}&src=${t.channel === "whatsapp" ? "whatsapp" : t.channel === "phone" ? "phone" : "app"}${t.order_id ? `&oid=${t.order_id}` : ""}`}>📝 سجّل شكوى</a>
             </div>
             {err && <div className="badmsg">{err}</div>}
@@ -116,7 +116,7 @@ export default function Inbox({ me, canned, sla, agents, manage, openId }: { me:
           <>
             <b>{cust?.name || t.name || "عميل"}</b>
             <div className="row" style={{ gap: 6 }}><span dir="ltr">{t.phone}</span><a className="btn" style={{ height: 28 }} href={`https://wa.me/2${t.phone.replace(/^2/, "")}`} target="_blank" rel="noreferrer">واتساب</a><a className="btn" style={{ height: 28 }} href={`tel:${t.phone}`}>اتصال</a></div>
-            {!cust?.found && <div className="muted">مش متسجّل كعميل لسه</div>}
+            {!cust?.found && <div className="muted">غير مسجّل كعميل بعد</div>}
             {cust?.addresses.map((a, i) => <div key={i} className="muted" style={{ fontSize: 12 }}>📍 {[a.district, a.address].filter(Boolean).join(" — ")}</div>)}
             {!!cust?.orders.length && <b style={{ marginTop: 6 }}>آخر الطلبات</b>}
             {cust?.orders.map((o) => (
@@ -125,7 +125,7 @@ export default function Inbox({ me, canned, sla, agents, manage, openId }: { me:
                 <div className="muted" style={{ fontSize: 12 }}>{(o.lines ?? []).map((l) => `${l.name} ${l.qty}`).join("، ")}</div>
               </a>
             ))}
-            {!!cust?.tickets.length && <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>تذاكر قبل كده: {cust.tickets.length}</div>}
+            {!!cust?.tickets.length && <div className="muted" style={{ fontSize: 12, marginTop: 6 }}>تذاكر سابقة: {cust.tickets.length}</div>}
           </>
         )}
       </div>

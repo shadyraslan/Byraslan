@@ -23,7 +23,7 @@ export default function SendForm({ districts, locs, people }: { districts: Opt[]
       <input name="title" placeholder="العنوان" required />
       <textarea name="body" rows={3} placeholder="الرسالة" required />
       {app === "staff" && <label className="row" style={{ gap: 6 }}><input type="checkbox" name="ack" style={{ width: 20, height: 20 }} /> محتاجة "قريت وموافق"</label>}
-      <button className="btn pri" disabled={pending}>{pending ? "…" : "ابعت"}</button>
+      <button className="btn pri" disabled={pending}>{pending ? "…" : "أرسل"}</button>
       {st && <div className={st.ok ? "okmsg" : "badmsg"}>{st.t}</div>}
     </form>
   );

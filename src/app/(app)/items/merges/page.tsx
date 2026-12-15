@@ -32,9 +32,9 @@ export default async function Merges() {
     <>
       <div className="top"><h1>مطابقة الأصناف</h1></div>
       <div className="card muted" style={{ fontSize: 13.5 }}>
-        فيه <b className="num">{prov ?? 0}</b> صنف مؤقت من ملف الأسعار (ظاهرين في التطبيق). لما الداتا إنتري ترفع صنف باركوده على صنف مؤقت، بيظهر هنا:
-        <b> «اقبل»</b> = صنفها ياخد الباركود (والسعر وأسعار المنافسين والقسم والصورة لو ناقصين عندها) والصنف المؤقت يتشال. <b>«ارفض»</b> = يفضلوا الاتنين، والباركود يفضل على المؤقت.
-        ولو رفعت صنف بنفس كود الصنف المؤقت (الكود = الباركود) بيتحدّث على طول ويبقى صنفها.
+        فيه <b className="num">{prov ?? 0}</b> صنف مؤقت من ملف الأسعار (ظاهرة في التطبيق). عندما يرفع مدخل البيانات صنفاً باركوده على صنف مؤقت، يظهر هنا:
+        <b> «اقبل»</b> = صنفها ياخد الباركود (والسعر وأسعار المنافسين والقسم والصورة لو ناقصين عندها) والصنف المؤقت يتشال. <b>«ارفض»</b> = يبقى الاثنان، ويبقى الباركود على المؤقت.
+        وإذا رفعت صنفاً بنفس كود الصنف المؤقت (الكود = الباركود) يُحدَّث فوراً ويصبح صنفه.
       </div>
       {!!M?.length && (
         <form action={decide} className="row" style={{ margin: "8px 0" }}>
@@ -52,7 +52,7 @@ export default async function Merges() {
                 <form action={decide}><input type="hidden" name="id" value={m.id} /><input type="hidden" name="accept" value="0" /><button className="btn" style={{ height: 32 }}>ارفض</button></form>
               </div></td>
             </tr>))}
-            {!M?.length && <tr><td colSpan={4} className="muted">مفيش مطابقات مستنية</td></tr>}</tbody></table>
+            {!M?.length && <tr><td colSpan={4} className="muted">لا توجد مطابقات في الانتظار</td></tr>}</tbody></table>
       </div>
     </>
   );

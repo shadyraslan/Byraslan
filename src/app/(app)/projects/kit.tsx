@@ -8,18 +8,18 @@ export type Person = { id: string; name: string; job: string | null };
 export const COLORS = ["#f5c800", "#f97316", "#e11d48", "#a855f7", "#2563eb", "#0891b2", "#16a34a", "#64748b"];
 export const PRIO: Record<string, [string, string]> = { urgent: ["عاجل جدًا", "bad"], high: ["مهم", "warn"], normal: ["عادي", ""], low: ["بعدين", ""] };
 export const STATUS: Record<string, [string, string, string]> = {
-  todo: ["لسه", "", "#94a3b8"], doing: ["شغال فيه", "blue", "#3b82f6"], submitted: ["مستني المراجعة", "warn", "#d97706"],
-  returned: ["رجع للتعديل", "bad", "#e11d48"], accepted: ["اتقبل", "good", "#16a34a"],
+  todo: ["لم يتم بعد", "", "#94a3b8"], doing: ["شغال فيه", "blue", "#3b82f6"], submitted: ["في انتظار المراجعة", "warn", "#d97706"],
+  returned: ["رجع للتعديل", "bad", "#e11d48"], accepted: ["تم القبول", "good", "#16a34a"],
 };
-export const ROLES: [string, string, string][] = [["manager", "مدير", "يوزّع ويقبل"], ["member", "عضو", "يشتغل ويسلّم"], ["viewer", "متابع", "يشوف بس"]];
+export const ROLES: [string, string, string][] = [["manager", "مدير", "يوزّع ويقبل"], ["member", "عضو", "يشتغل ويسلّم"], ["viewer", "متابع", "عرض فقط"]];
 export const todayStr = () => new Date(Date.now() + 2 * 3600e3).toISOString().slice(0, 10);
 export const dd = (d: string | null | undefined) => {
   if (!d) return "";
   const t = todayStr();
-  if (d === t) return "النهارده";
+  if (d === t) return "اليوم";
   const diff = Math.round((Date.parse(d) - Date.parse(t)) / 864e5);
   if (diff === 1) return "بكره";
-  if (diff === -1) return "امبارح";
+  if (diff === -1) return "أمس";
   return `${d.slice(8, 10)}/${d.slice(5, 7)}`;
 };
 export const isLate = (d: string | null | undefined) => !!d && d < todayStr();
@@ -101,7 +101,7 @@ export function PeoplePicker({ people, picked, onPick, exclude = [] }: { people:
             <span style={{ fontSize: 20 }}>{picked.includes(p.id) ? "✓" : "＋"}</span>
           </div>
         ))}
-        {!L.length && <div className="sub">مفيش حد بالاسم ده.</div>}
+        {!L.length && <div className="sub">لا يوجد أحد بهذا الاسم.</div>}
       </div>
     </div>
   );
@@ -127,7 +127,7 @@ export function Attach({ project, files, setFiles }: { project: number; files: s
   };
   return (
     <div className="row">
-      <label className="b sm" style={{ cursor: "pointer" }}>{busy ? "بيترفع…" : "📎 ملفات أو صور"}<input type="file" multiple hidden onChange={(e) => up(e.target.files)} /></label>
+      <label className="b sm" style={{ cursor: "pointer" }}>{busy ? "جارٍ الرفع…" : "📎 ملفات أو صور"}<input type="file" multiple hidden onChange={(e) => up(e.target.files)} /></label>
       {files.map((f) => <span key={f} className="tag">{f.split("/").pop()!.replace(/^\d+-/, "")} <a onClick={() => setFiles(files.filter((x) => x !== f))} style={{ cursor: "pointer" }}>✕</a></span>)}
       {err && <span style={{ color: "var(--bad)", fontSize: 13 }}>{err}</span>}
     </div>

@@ -47,18 +47,18 @@ export default async function Home() {
     <>
       <div className="top"><h1>أهلاً {me?.name} 👋</h1></div>
       <div className="kpis">
-        {seeSales && <K href="/sales" label="مبيعات النهارده" n={`${money(totalSales)} ج`} sub={`${nSales} فاتورة`} />}
+        {seeSales && <K href="/sales" label="مبيعات اليوم" n={`${money(totalSales)} ج`} sub={`${nSales} فاتورة`} />}
         <K href="/orders" label="طلبات أونلاين مفتوحة" n={orders.count} warn />
-        <K href="/bookings" label="حجوزات النهارده" n={books.count} />
+        <K href="/bookings" label="حجوزات اليوم" n={books.count} />
         <K href="/cs" label="عملاء مستنيين رد" n={tickets.count} warn />
         <K href="/accounts/expenses" label="مصروفات مستنية موافقتك" n={exps.count} warn />
         <K href="/hr/leaves" label="إجازات وسلف مستنية" n={leaves.count} warn />
         <K href="/hr/payroll" label="مرتبات مستنية الاعتماد" n={runs.count} warn />
-        <K href="/stock/count?s=submitted" label="جرد مستني اعتمادك" n={counts.count} warn />
-        <K href="/partner" label="ملف شريك مستني اعتماد" n={pups.count} warn />
+        <K href="/stock/count?s=submitted" label="جرد في انتظار اعتمادك" n={counts.count} warn />
+        <K href="/partner" label="ملف شريك في انتظار الاعتماد" n={pups.count} warn />
         <K href="/cs/orders" label="عناوين بعيدة عن الفرع" n={farPins.count} warn />
-        <K href="/hr/staffdocs" label="شهادات خلصت أو قرّبت" n={docs.count} warn />
-        <K href="/offers/campaigns" label="مهرجان تخفيضات مستني اعتمادك" n={camps.count} warn />
+        <K href="/hr/staffdocs" label="شهادات انتهت أو قاربت" n={docs.count} warn />
+        <K href="/offers/campaigns" label="مهرجان تخفيضات في انتظار اعتمادك" n={camps.count} warn />
         <K href="/accounts/below-cost" label="أصناف سعرها أقل من تكلفتها" n={belowCost} warn />
         <K href="/offers/campaigns" label="ملصقات عروض تتعلّق أو تتشال" n={labels.count} warn />
       </div>
@@ -67,7 +67,7 @@ export default async function Home() {
         <>
           <h2 className="sec">الفروع والمصنع</h2>
           <div className="tiles">
-            {branches.map((b) => <Tile key={b.id} href={`/branches/${b.id}`} icon={LOC_ICON[b.type]} color="#f5c800" label={b.name} sub={`${LOC_TYPE[b.type]}${seeSales && byLoc[b.id] ? ` · ${money(byLoc[b.id].t)} ج النهارده` : ""}`} />)}
+            {branches.map((b) => <Tile key={b.id} href={`/branches/${b.id}`} icon={LOC_ICON[b.type]} color="#f5c800" label={b.name} sub={`${LOC_TYPE[b.type]}${seeSales && byLoc[b.id] ? ` · ${money(byLoc[b.id].t)} ج اليوم` : ""}`} />)}
             {sites.map((b) => <Tile key={b.id} href={`/branches/${b.id}`} icon={LOC_ICON[b.type]} color="#0d0d0d" label={b.name} sub={LOC_TYPE[b.type]} />)}
           </div>
         </>

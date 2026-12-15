@@ -12,7 +12,7 @@ AppState.addEventListener("change", (s) => { if (s === "active") sb.auth.startAu
 
 export const errMsg = (e: unknown): string => {
   const m = (e as { message?: string })?.message ?? String(e);
-  if (/network|fetch/i.test(m)) return "مفيش نت — جرّب تاني";
+  if (/network|fetch/i.test(m)) return "لا يوجد إنترنت — حاول مرة أخرى";
   if (/invalid login|credentials/i.test(m)) return "الموبايل أو الرقم السري غلط";
   return m.replace(/^.*?ERROR:\s*/, "");
 };

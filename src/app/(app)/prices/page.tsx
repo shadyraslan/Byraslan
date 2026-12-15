@@ -24,12 +24,12 @@ export default async function Prices({ searchParams }: { searchParams: Promise<{
   const noPrice = (items ?? []).filter((i) => !(all ?? []).some((x) => x.item_id === i.id)).length;
   return (
     <>
-      <div className="top"><h1>أسعار البيع في الفروع</h1><Link className="btn" href="/prices/changes" style={{ display: "inline-grid", placeItems: "center" }}>أسعار اتغيّرت من الاستلام</Link></div>
+      <div className="top"><h1>أسعار البيع في الفروع</h1><Link className="btn" href="/prices/changes" style={{ display: "inline-grid", placeItems: "center" }}>أسعار تغيّرت من الاستلام</Link></div>
       <div className="row" style={{ marginBottom: 12 }}>{[["direct", "سعر الفرع (الكاشير)"], ["app", "سعر الأونلاين"]].map(([k, l]) => <Link key={k} href={`/prices?ch=${k}`} className={ch === k ? "btn pri" : "btn"} style={{ display: "inline-grid", placeItems: "center" }}>{l}</Link>)}</div>
       {(missing.size > 0 || noPrice > 0) && (
         <div className="card" style={{ borderColor: "var(--y)", marginBottom: 12, display: "grid", gap: 8 }}>
-          {missing.size > 0 && <div><b>{missing.size} صنف</b> ليهم سعر فرع ومالهمش سعر أونلاين — مش هيظهروا في التطبيق ولا في الحجوزات لحد ما يتحطلهم سعر أونلاين.</div>}
-          {noPrice > 0 && <div><b>{noPrice} صنف</b> مالهمش أي سعر خالص.</div>}
+          {missing.size > 0 && <div><b>{missing.size} صنف</b> لها سعر فرع وليس لها سعر أونلاين — لن تظهر في التطبيق ولا في الحجوزات حتى يُوضع لها سعر أونلاين.</div>}
+          {noPrice > 0 && <div><b>{noPrice} صنف</b> ليس لها أي سعر إطلاقاً.</div>}
           {missing.size > 0 && can(me, "prices.edit") && <form action={copyDirectToApp}><button className="btn pri">حط سعر الفرع كسعر أونلاين للي ناقص</button></form>}
         </div>
       )}

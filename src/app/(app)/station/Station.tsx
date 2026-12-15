@@ -33,7 +33,7 @@ function Lots({ j, onDone }: { j: Job; onDone: () => void }) {
       {(j.lots ?? []).map((l) => (
         <div key={l.code} className="row" style={{ justifyContent: "space-between" }}>
           <span><b dir="ltr">{l.code}</b> · {l.item}{l.supplier ? ` · ${l.supplier}` : ""}{l.qty ? ` · ${l.qty}` : ""}</span>
-          <button className="btn" style={{ height: 30 }} onClick={async () => { await sb.rpc("prod_lot_remove", { p_order: j.order, p_lot: l.code }); onDone(); }}>شيل</button>
+          <button className="btn" style={{ height: 30 }} onClick={async () => { await sb.rpc("prod_lot_remove", { p_order: j.order, p_lot: l.code }); onDone(); }}>إزالة</button>
         </div>
       ))}
       <div className="row">
@@ -61,7 +61,7 @@ export default function Station({ jobs }: { jobs: Job[] }) {
         ? await stepStart(j.order, j.step, Number(v(k).a || j.prev_out || 0))
         : await stepFinish(j.order, j.step, Number(v(k).a), Number(v(k).b || 0), v(k).r ?? "");
       if (!r.ok) { setMsg({ ok: false, t: r.error }); return; }
-      setMsg({ ok: true, t: j.status === "waiting" ? `بدأ أمر #${j.no}` : r.msg === "الأمر خلص" ? `أمر #${j.no} خلص ✓` : `خلص — يروح على ${r.msg}` });
+      setMsg({ ok: true, t: j.status === "waiting" ? `بدأ أمر #${j.no}` : r.msg === "الأمر خلص" ? `أمر #${j.no} انتهى ✓` : `انتهى — يذهب إلى ${r.msg}` });
       router.refresh();
     });
 
@@ -74,13 +74,13 @@ export default function Station({ jobs }: { jobs: Job[] }) {
           return (
             <div key={k} className="card job" style={j.status === "running" ? { borderColor: "var(--y)", borderWidth: 2 } : {}}>
               <div className="row" style={{ justifyContent: "space-between" }}><b style={{ fontSize: 18 }}>{j.item}</b><span className="pill num">#{j.no}</span></div>
-              <div className="muted">المطلوب {j.qty} {j.unit}{j.prev_out ? ` · جاي من الغرفة اللي قبلها ${j.prev_out} كجم` : ""}{j.in_weight ? ` · دخل ${j.in_weight} كجم` : ""}{j.in_weight && j.yield_pct && j.yield_pct !== 100 ? ` · المتوقع يطلع ≈ ${Math.round(j.in_weight * j.yield_pct) / 100} كجم (${j.yield_pct}%)` : ""}</div>
+              <div className="muted">المطلوب {j.qty} {j.unit}{j.prev_out ? ` · قادم من الغرفة السابقة ${j.prev_out} كجم` : ""}{j.in_weight ? ` · دخل ${j.in_weight} كجم` : ""}{j.in_weight && j.yield_pct && j.yield_pct !== 100 ? ` · المتوقع يطلع ≈ ${Math.round(j.in_weight * j.yield_pct) / 100} كجم (${j.yield_pct}%)` : ""}</div>
               {j.first && <Lots j={j} onDone={() => router.refresh()} />}
               {j.status === "waiting" ? (
                 <>
-                  <label className="fld">الوزن اللي داخل (كجم)<input value={v(k).a} onChange={(e) => set(k, { a: e.target.value })} placeholder={j.prev_out ? String(j.prev_out) : ""} inputMode="decimal" dir="ltr" style={{ height: 52, fontSize: 20 }} /></label>
+                  <label className="fld">الوزن الداخل (كجم)<input value={v(k).a} onChange={(e) => set(k, { a: e.target.value })} placeholder={j.prev_out ? String(j.prev_out) : ""} inputMode="decimal" dir="ltr" style={{ height: 52, fontSize: 20 }} /></label>
                   {j.prev_out && v(k).a && Number(v(k).a) < j.prev_out * 0.98 && (
-                    <div className="badmsg" style={{ fontSize: 15 }}>⚖️ ناقص {Math.round((j.prev_out - Number(v(k).a)) * 1000) / 1000} كجم عن اللي اتسلّم ({j.prev_out} كجم) — هيتسجّل فرق ويتبعت للمسؤول</div>
+                    <div className="badmsg" style={{ fontSize: 15 }}>⚖️ ناقص {Math.round((j.prev_out - Number(v(k).a)) * 1000) / 1000} كجم عن المستلَم ({j.prev_out} كجم) — سيُسجَّل فرق ويُرسل للمسؤول</div>
                   )}
                   <button className="btn pri" onClick={() => go(j)} disabled={pending} style={{ height: 60, fontSize: 20 }}>▶ ابدأ</button>
                 </>
@@ -94,7 +94,7 @@ export default function Station({ jobs }: { jobs: Job[] }) {
                   {Number(v(k).b) > 0 && (
                     <div className="row" style={{ gap: 6 }}>
                       <span className="muted">سبب الهالك:</span>
-                      {["عضم", "دهن", "جلد", "تالف", "تصافي", "تاني"].map((r) => (
+                      {["عضم", "دهن", "جلد", "تالف", "تصافي", "أخرى"].map((r) => (
                         <button key={r} type="button" className={v(k).r === r ? "btn pri" : "btn"} style={{ height: 40, fontSize: 16 }} onClick={() => set(k, { r })}>{r}</button>
                       ))}
                     </div>
@@ -106,7 +106,7 @@ export default function Station({ jobs }: { jobs: Job[] }) {
           );
         })}
       </div>
-      {!jobs.length && <div className="card muted" style={{ fontSize: 18, textAlign: "center", padding: 40 }}>مفيش شغل للغرفة دي دلوقتي</div>}
+      {!jobs.length && <div className="card muted" style={{ fontSize: 18, textAlign: "center", padding: 40 }}>لا يوجد عمل لهذه الغرفة الآن</div>}
     </>
   );
 }

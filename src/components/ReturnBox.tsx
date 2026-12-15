@@ -66,17 +66,17 @@ export default function ReturnBox({ shiftClient, loc, onDone, onClose, onExchang
         <div className="row" style={{ justifyContent: "space-between" }}><b>إجمالي المرتجع</b><b>{f2(done.total)}</b></div>
         {done.refund_cash > 0 && <div className="row" style={{ justifyContent: "space-between" }}><span>كاش للعميل</span><span>{f2(done.refund_cash)}</span></div>}
         {done.refund_card > 0 && <div className="row" style={{ justifyContent: "space-between" }}><span>يترجع على الفيزا</span><span>{f2(done.refund_card)}</span></div>}
-        {done.refund_credit > 0 && <div className="row" style={{ justifyContent: "space-between" }}><span>اتخصم من حساب الآجل</span><span>{f2(done.refund_credit)}</span></div>}
-        {done.refund_staff > 0 && <div className="row" style={{ justifyContent: "space-between" }}><span>اتشال من حساب الموظف</span><span>{f2(done.refund_staff)}</span></div>}
+        {done.refund_credit > 0 && <div className="row" style={{ justifyContent: "space-between" }}><span>خُصم من حساب الآجل</span><span>{f2(done.refund_credit)}</span></div>}
+        {done.refund_staff > 0 && <div className="row" style={{ justifyContent: "space-between" }}><span>أُزيل من حساب الموظف</span><span>{f2(done.refund_staff)}</span></div>}
         {done.points_back > 0 && <div className="row" style={{ justifyContent: "space-between" }}><span>نقاط رجعت</span><span>+{done.points_back}</span></div>}
-        {done.points_taken > 0 && <div className="row" style={{ justifyContent: "space-between" }}><span>نقاط اتشالت</span><span>-{done.points_taken}</span></div>}
+        {done.points_taken > 0 && <div className="row" style={{ justifyContent: "space-between" }}><span>نقاط أُزيلت</span><span>-{done.points_taken}</span></div>}
         <div>السبب: {done.reason}</div>
         <div style={{ marginTop: 12 }}>توقيع العميل: ..................</div>
       </div>
       {done.refund_cash > 0 && <div className="okmsg">ادّي العميل {f2(done.refund_cash)} ج كاش من الدرج</div>}
       {done.refund_card > 0 && <div className="okmsg">رجّع {f2(done.refund_card)} ج على ماكينة الفيزا</div>}
-      <div className="row"><button className="btn pri" onClick={print}>🖨 اطبع إيصال المرتجع</button>{onExchange && done.refund_cash > 0 && <button className="btn pri" onClick={() => onExchange(done)}>🔁 بدّل بصنف تاني ({f2(done.refund_cash)} ج)</button>}{onClose && <button className="btn" onClick={onClose}>قفل</button>}</div>
-      {onExchange && done.refund_cash > 0 && <div className="muted" style={{ fontSize: 12.5 }}>التبديل: متدّيش العميل الكاش — دوس «بدّل» وامسح الصنف الجديد، وقيمة المرتجع هتتحسب من الدفع.</div>}
+      <div className="row"><button className="btn pri" onClick={print}>🖨 اطبع إيصال المرتجع</button>{onExchange && done.refund_cash > 0 && <button className="btn pri" onClick={() => onExchange(done)}>🔁 استبدل بصنف آخر ({f2(done.refund_cash)} ج)</button>}{onClose && <button className="btn" onClick={onClose}>قفل</button>}</div>
+      {onExchange && done.refund_cash > 0 && <div className="muted" style={{ fontSize: 12.5 }}>الاستبدال: لا تعطِ العميل الكاش — اضغط «بدّل» وامسح الصنف الجديد، وستُحسب قيمة المرتجع من الدفع.</div>}
     </div>
   );
 
@@ -86,16 +86,16 @@ export default function ReturnBox({ shiftClient, loc, onDone, onClose, onExchang
       <div className="row"><input value={no} onChange={(e) => setNo(e.target.value)} onKeyDown={(e) => e.key === "Enter" && find()} placeholder="ادخل رقم الفاتورة أو رقم الطلب الأونلاين" inputMode="text" dir="ltr" style={{ flex: 1 }} autoFocus /><button className="btn" onClick={find}>بحث</button></div>
       {online && (
         <div className="note" style={{ display: "grid", gap: 6 }}>
-          <b>ده طلب أونلاين #{online.no}</b>
+          <b>هذا طلب أونلاين #{online.no}</b>
           {online.status === "delivered"
-            ? <>مرتجعه بيتعمل من صفحة الطلب (بيتسجّل «مرتجع أونلاين» لوحده، والفلوس ترجع للعميل أو تتحط رصيد له).<a className="btn pri" href={`/orders/${online.id}#fix`} target="_blank" rel="noreferrer" style={{ justifySelf: "start" }}>افتح الطلب واعمل المرتجع</a></>
-            : <>الطلب لسه مااتسلّمش — عدّل أصنافه أو الغيه من تبويب «الطلبات».</>}
+            ? <>مرتجعه يُعمل من صفحة الطلب (يُسجَّل «مرتجع أونلاين» تلقائياً، وتعود الأموال للعميل أو توضع رصيداً له).<a className="btn pri" href={`/orders/${online.id}#fix`} target="_blank" rel="noreferrer" style={{ justifySelf: "start" }}>افتح الطلب واعمل المرتجع</a></>
+            : <>الطلب لم يُسلَّم بعد — عدّل أصنافه أو ألغه من تبويب «الطلبات».</>}
         </div>
       )}
       {s && (
         <>
-          <div className="muted">S-{s.no} · {s.branch} · {new Date(s.at).toLocaleString("ar-EG")} · {f2(s.total)} ج{s.customer ? ` · ${s.customer}` : ""}{s.returned > 0 ? ` · اترجع منها قبل كده ${f2(s.returned)} ج` : ""}</div>
-          <div className="muted" style={{ fontSize: 12 }}>اندفعت: {[["كاش", s.paid.cash], ["فيزا", s.paid.card], ["آجل", s.paid.credit], ["حساب موظف", s.paid.staff], ["نقاط", s.paid.points]].filter(([, v]) => Number(v) > 0).map(([k, v]) => `${k} ${f2(Number(v))}`).join(" · ")} — المرتجع بيرجع بنفس النسبة</div>
+          <div className="muted">S-{s.no} · {s.branch} · {new Date(s.at).toLocaleString("ar-EG")} · {f2(s.total)} ج{s.customer ? ` · ${s.customer}` : ""}{s.returned > 0 ? ` · تم إرجاع منها من قبل ${f2(s.returned)} ج` : ""}</div>
+          <div className="muted" style={{ fontSize: 12 }}>اندفعت: {[["كاش", s.paid.cash], ["فيزا", s.paid.card], ["آجل", s.paid.credit], ["حساب موظف", s.paid.staff], ["نقاط", s.paid.points]].filter(([, v]) => Number(v) > 0).map(([k, v]) => `${k} ${f2(Number(v))}`).join(" · ")} — المرتجع يُرجع بنفس النسبة</div>
           {late && <div className="badmsg">عدّى {s.days} يوم — المسموح {s.max_days}</div>}
           <table><tbody>{s.lines.map((l) => {
             const left = l.qty - l.returned;

@@ -10,7 +10,7 @@ type H = { kind: string; points: number; at: string; note: string | null; expire
 type Cfg = { on?: boolean; earn_per?: number; point_value?: number; min_redeem?: number; expire_months?: number; vip_mult?: number; wholesale?: boolean; max_pct?: number; channels?: string[]; code_minutes?: number };
 export const dynamic = "force-dynamic";
 const TIER: Record<string, string> = { normal: "عادي", vip: "VIP", wholesale: "جملة" };
-const KIND: Record<string, string> = { earn: "كسب من طلب", redeem: "استبدال", refund: "رجوع نقاط طلب اتلغى", reverse: "طلب رجع", expire: "انتهت مدتها", adjust: "تعديل يدوي" };
+const KIND: Record<string, string> = { earn: "كسب من طلب", redeem: "استبدال", refund: "إرجاع نقاط طلب ملغي", reverse: "طلب رجع", expire: "انتهت مدتها", adjust: "تعديل يدوي" };
 const CH: [string, string][] = [["app", "التطبيق"], ["store", "الفروع (الكاشير بكود التطبيق)"], ["web", "الموقع"], ["phone", "تليفون"], ["whatsapp", "واتساب"]];
 const msg = (e: { message?: string } | null) => (e?.message ?? "").replace(/^.*?ERROR:\s*/, "");
 const S = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
@@ -27,7 +27,7 @@ async function saveCfg(fd: FormData) {
     on: fd.get("on") === "on", earn_per: Number(S(fd, "earn_per")), point_value: Number(S(fd, "point_value")), min_redeem: Number(S(fd, "min_redeem")),
     expire_months: Number(S(fd, "expire_months")), vip_mult: Number(S(fd, "vip_mult")), wholesale: fd.get("wholesale") === "on", max_pct: Number(S(fd, "max_pct")), code_minutes: Number(S(fd, "code_minutes")),
     channels: fd.getAll("ch").map(String) } });
-  back("", error, "اتحفظت إعدادات النقاط");
+  back("", error, "تم حفظ إعدادات النقاط");
 }
 async function adjustPts(fd: FormData) {
   "use server";
@@ -35,14 +35,14 @@ async function adjustPts(fd: FormData) {
   const sb = await supabaseServer();
   const sign = S(fd, "sign") === "minus" ? -1 : 1;
   const { error } = await sb.rpc("points_adjust", { p_cust: Number(S(fd, "cust")), p_points: sign * Math.round(Number(S(fd, "pts"))), p_note: S(fd, "note") });
-  back(`c=${S(fd, "cust")}`, error, "اتسجّل التعديل");
+  back(`c=${S(fd, "cust")}`, error, "تم تسجيل التعديل");
 }
 async function setTier(fd: FormData) {
   "use server";
   await need("loyalty.edit");
   const sb = await supabaseServer();
   const { error } = await sb.rpc("customer_tier_set", { p_cust: Number(S(fd, "cust")), p_tier: S(fd, "tier") });
-  back(`c=${S(fd, "cust")}`, error, "اتغيّرت الشريحة");
+  back(`c=${S(fd, "cust")}`, error, "تم تغيير الشريحة");
 }
 
 /** نقاط الولاء: الإعدادات (كل رقم في إيد صاحب الصلاحية)، رصيد كل عميل وتاريخه، والتعديل اليدوي بحد */
@@ -68,13 +68,13 @@ export default async function Loyalty({ searchParams }: { searchParams: Promise<
       {sp.err && <div className="badmsg">{sp.err}</div>}
       {sp.ok && <div className="okmsg">{sp.ok}</div>}
       <div className="card muted" style={{ marginBottom: 10 }}>
-        {cfg.on === false ? "النقاط مقفولة دلوقتي." : <>كل <b>{cfg.earn_per}</b> ج = نقطة · النقطة بـ <b>{pv}</b> ج · أقل استبدال <b>{cfg.min_redeem}</b> نقطة · أقصى استبدال <b>{cfg.max_pct}%</b> من الطلب · بتنتهي بعد <b>{cfg.expire_months}</b> شهور · VIP × {cfg.vip_mult} · الجملة {cfg.wholesale ? "بتاخد نقاط" : "مابتاخدش نقاط"} · القنوات: {(cfg.channels ?? []).map((c) => CH.find((x) => x[0] === c)?.[1] ?? c).join("، ")}</>}
+        {cfg.on === false ? "النقاط متوقفة الآن." : <>كل <b>{cfg.earn_per}</b> ج = نقطة · النقطة بـ <b>{pv}</b> ج · أقل استبدال <b>{cfg.min_redeem}</b> نقطة · أقصى استبدال <b>{cfg.max_pct}%</b> من الطلب · تنتهي بعد <b>{cfg.expire_months}</b> شهور · VIP × {cfg.vip_mult} · الجملة {cfg.wholesale ? "تكسب نقاطاً" : "لا تكسب نقاطاً"} · القنوات: {(cfg.channels ?? []).map((c) => CH.find((x) => x[0] === c)?.[1] ?? c).join("، ")}</>}
         <div style={{ marginTop: 4 }}>الرصيد الظاهر لكل العملاء في القايمة: <b>{totBal.toLocaleString("ar-EG")}</b> نقطة ≈ {(totBal * pv).toLocaleString("ar-EG")} ج</div>
       </div>
       <form className="row" style={{ marginBottom: 8 }}><SuggestInput name="q" kind="customer" defaultValue={sp.q ?? ""} placeholder="دوّر بالاسم أو الموبايل" style={{ flex: 1 }} /><button className="btn">دوّر</button></form>
       <div className="card" style={{ overflowX: "auto" }}>
         <table>
-          <thead><tr><th>العميل</th><th>الشريحة</th><th>الرصيد</th><th>قيمته</th><th>كسب</th><th>استبدل</th><th>هينتهي خلال 30 يوم</th><th></th></tr></thead>
+          <thead><tr><th>العميل</th><th>الشريحة</th><th>الرصيد</th><th>قيمته</th><th>كسب</th><th>استبدل</th><th>ستنتهي خلال 30 يوماً</th><th></th></tr></thead>
           <tbody>{L.map((x) => (
             <tr key={x.id}>
               <td><b>{x.company ?? x.name}</b><div className="muted" dir="ltr" style={{ fontSize: 12, textAlign: "end" }}>{x.phone}</div></td>
@@ -85,7 +85,7 @@ export default async function Loyalty({ searchParams }: { searchParams: Promise<
               <td className="num" style={{ color: x.expiring_30 > 0 ? "#ea580c" : undefined }}>{x.expiring_30 || "—"}</td>
               <td><Link className="btn" href={`/loyalty?c=${x.id}${sp.q ? `&q=${encodeURIComponent(sp.q)}` : ""}`}>فتح</Link></td>
             </tr>))}
-            {!L.length && <tr><td colSpan={8} className="muted">{sp.q ? "مفيش عميل بالبحث ده" : "لسه محدش كسب نقاط"}</td></tr>}
+            {!L.length && <tr><td colSpan={8} className="muted">{sp.q ? "لا يوجد عميل بهذا البحث" : "لم يكسب أحد نقاطاً بعد"}</td></tr>}
           </tbody>
         </table>
       </div>
@@ -110,7 +110,7 @@ export default async function Loyalty({ searchParams }: { searchParams: Promise<
               </form>)}
           </div>
           <table>
-            <thead><tr><th>التاريخ</th><th>الحركة</th><th>النقاط</th><th>تفاصيل</th><th>مين</th></tr></thead>
+            <thead><tr><th>التاريخ</th><th>الحركة</th><th>النقاط</th><th>تفاصيل</th><th>مَن</th></tr></thead>
             <tbody>{H.map((h, i) => (
               <tr key={i}>
                 <td>{new Date(h.at).toLocaleDateString("ar-EG")}</td><td>{KIND[h.kind] ?? h.kind}</td>
@@ -126,16 +126,16 @@ export default async function Loyalty({ searchParams }: { searchParams: Promise<
           <b>إعدادات النقاط</b>
           <label className="row" style={{ gap: 6 }}><input type="checkbox" name="on" defaultChecked={cfg.on !== false} /> النقاط شغالة</label>
           <div className="row">
-            <label className="fld">كل كام جنيه = نقطة<input name="earn_per" inputMode="decimal" dir="ltr" defaultValue={cfg.earn_per ?? 10} style={{ width: 90 }} /></label>
+            <label className="fld">كل كم جنيه = نقطة<input name="earn_per" inputMode="decimal" dir="ltr" defaultValue={cfg.earn_per ?? 10} style={{ width: 90 }} /></label>
             <label className="fld">قيمة النقطة (ج)<input name="point_value" inputMode="decimal" dir="ltr" defaultValue={cfg.point_value ?? 0.1} style={{ width: 90 }} /></label>
             <label className="fld">أقل استبدال (نقطة)<input name="min_redeem" type="number" min={0} defaultValue={cfg.min_redeem ?? 200} style={{ width: 90 }} /></label>
             <label className="fld">أقصى استبدال % من الطلب<input name="max_pct" type="number" min={0} max={100} defaultValue={cfg.max_pct ?? 50} style={{ width: 90 }} /></label>
-            <label className="fld">بتنتهي بعد (شهور)<input name="expire_months" type="number" min={1} defaultValue={cfg.expire_months ?? 6} style={{ width: 90 }} /></label>
+            <label className="fld">تنتهي بعد (شهور)<input name="expire_months" type="number" min={1} defaultValue={cfg.expire_months ?? 6} style={{ width: 90 }} /></label>
             <label className="fld">كود الفرع شغال (دقايق)<input name="code_minutes" type="number" min={1} max={60} defaultValue={cfg.code_minutes ?? 5} style={{ width: 90 }} /></label>
             <label className="fld">مضاعف VIP<input name="vip_mult" inputMode="decimal" dir="ltr" defaultValue={cfg.vip_mult ?? 1.5} style={{ width: 90 }} /></label>
           </div>
-          <label className="row" style={{ gap: 6 }}><input type="checkbox" name="wholesale" defaultChecked={!!cfg.wholesale} /> عملاء الجملة ياخدوا نقاط (الطلبات الآجل مابتاخدش نقاط)</label>
-          <div className="row" style={{ gap: 12 }}><b>بتتكسب من:</b>{CH.map(([k, t]) => <label key={k} className="row" style={{ gap: 4 }}><input type="checkbox" name="ch" value={k} defaultChecked={(cfg.channels ?? ["app"]).includes(k)} /> {t}</label>)}</div>
+          <label className="row" style={{ gap: 6 }}><input type="checkbox" name="wholesale" defaultChecked={!!cfg.wholesale} /> عملاء الجملة يكسبون نقاطاً (الطلبات الآجلة لا تكسب نقاطاً)</label>
+          <div className="row" style={{ gap: 12 }}><b>تُكسب من:</b>{CH.map(([k, t]) => <label key={k} className="row" style={{ gap: 4 }}><input type="checkbox" name="ch" value={k} defaultChecked={(cfg.channels ?? ["app"]).includes(k)} /> {t}</label>)}</div>
           <button className="btn pri" style={{ justifySelf: "start" }}>حفظ</button>
         </form>)}
     </>

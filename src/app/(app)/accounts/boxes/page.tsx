@@ -31,19 +31,19 @@ export default async function BoxProfit({ searchParams }: { searchParams: Promis
         <label className="fld" style={{ minWidth: 220 }}>رقم العلبة (أو امسح ملصقها)<input name="sn" defaultValue={sp.sn ?? ""} inputMode="numeric" dir="ltr" autoFocus /></label>
         <button className="btn pri">اعرض</button>
       </form>
-      {sn && !b && <div className="card badmsg">مفيش علبة بالرقم ده</div>}
+      {sn && !b && <div className="card badmsg">لا توجد علبة بهذا الرقم</div>}
       {b && (
         <div className="card" style={{ lineHeight: 1.9 }}>
-          <div><b>علبة #{b.sn}</b> · {b.item} · <span className="num">{f(b.weight)}</span> كجم · اتعبت {new Date(b.packed_at).toLocaleString("ar-EG", { timeZone: "Africa/Cairo" })}</div>
-          <div>أمر الإنتاج: {b.order.no ? <b className="num">#{b.order.no}</b> : "—"} {b.order.costed ? <>· الناتج <span className="num">{f(b.order.out)}</span> كجم · خامات <span className="num">{f(b.order.material)}</span> + تشغيل <span className="num">{f(b.order.overhead)}</span> = <b className="num">{f(b.order.unit_cost)}</b> ج/كجم</> : "· تكلفة الأمر لسه ماتحسبتش (بيتحسب لما الأمر يخلص)"}</div>
+          <div><b>علبة #{b.sn}</b> · {b.item} · <span className="num">{f(b.weight)}</span> كجم · تم التعبئة {new Date(b.packed_at).toLocaleString("ar-EG", { timeZone: "Africa/Cairo" })}</div>
+          <div>أمر الإنتاج: {b.order.no ? <b className="num">#{b.order.no}</b> : "—"} {b.order.costed ? <>· الناتج <span className="num">{f(b.order.out)}</span> كجم · خامات <span className="num">{f(b.order.material)}</span> + تشغيل <span className="num">{f(b.order.overhead)}</span> = <b className="num">{f(b.order.unit_cost)}</b> ج/كجم</> : "· تكلفة الأمر لم تُحسب بعد (تُحسب عند انتهاء الأمر)"}</div>
           {!!b.lots.length && (
             <table style={{ margin: "6px 0" }}>
-              <thead><tr><th>اللوت</th><th>الخامة</th><th>المورد</th><th>الكمية في الأمر</th><th>سعر الخامة</th><th>اتستلمت</th></tr></thead>
+              <thead><tr><th>اللوت</th><th>الخامة</th><th>المورد</th><th>الكمية في الأمر</th><th>سعر الخامة</th><th>تم الاستلام</th></tr></thead>
               <tbody>{b.lots.map((l) => <tr key={l.lot}><td className="num">{l.lot}</td><td>{l.item}</td><td>{l.supplier ?? "—"}</td><td className="num">{f(l.qty)}</td><td className="num">{f(l.cost)}</td><td className="num">{l.received_at?.slice(0, 10)}</td></tr>)}</tbody>
             </table>
           )}
-          <div>تكلفة العلبة: <b className="num">{f(b.cost)}</b> ج {b.cost_basis === "average" && <span className="muted">(بمتوسط تكلفة الصنف — الأمر لسه ماتحسبش)</span>}</div>
-          <div>{b.sale ? <>اتباعت في فاتورة <b className="num">#{b.sale.no}</b> بـ <b className="num">{f(b.sale.total)}</b> ج · الربح: <b className="num" style={{ color: (b.profit ?? 0) < 0 ? "var(--bad)" : "var(--ok, #16a34a)" }}>{f(b.profit)}</b> ج</> : <span className="muted">لسه ماتباعتش (الحالة: {b.status})</span>}</div>
+          <div>تكلفة العلبة: <b className="num">{f(b.cost)}</b> ج {b.cost_basis === "average" && <span className="muted">(بمتوسط تكلفة الصنف — الأمر لم يُحسب بعد)</span>}</div>
+          <div>{b.sale ? <>تم بيعها في فاتورة <b className="num">#{b.sale.no}</b> بـ <b className="num">{f(b.sale.total)}</b> ج · الربح: <b className="num" style={{ color: (b.profit ?? 0) < 0 ? "var(--bad)" : "var(--ok, #16a34a)" }}>{f(b.profit)}</b> ج</> : <span className="muted">لم تُبع بعد (الحالة: {b.status})</span>}</div>
         </div>
       )}
       {(can(me, "acc.view") || can(me, "acc.pnl")) && (
@@ -56,10 +56,10 @@ export default async function BoxProfit({ searchParams }: { searchParams: Promis
           </form>
           <div className="card" style={{ overflowX: "auto" }}>
             <table>
-              <thead><tr><th>الأمر</th><th>المنتج</th><th>الناتج كجم</th><th>تكلفة الكيلو</th><th>العلب</th><th>اتباع</th><th>الإيراد</th><th>التكلفة</th><th>الربح</th></tr></thead>
+              <thead><tr><th>الأمر</th><th>المنتج</th><th>الناتج كجم</th><th>تكلفة الكيلو</th><th>العلب</th><th>تم البيع</th><th>الإيراد</th><th>التكلفة</th><th>الربح</th></tr></thead>
               <tbody>
                 {orders.map((o) => <tr key={o.no}><td className="num">#{o.no}</td><td>{o.item}</td><td className="num">{f(o.out_qty)}</td><td className="num">{f(o.unit_cost)}</td><td className="num">{o.boxes}</td><td className="num">{o.sold}</td><td className="num">{f(o.revenue)}</td><td className="num">{f(o.cost)}</td><td className="num" style={{ color: (o.profit ?? 0) < 0 ? "var(--bad)" : undefined }}><b>{f(o.profit)}</b></td></tr>)}
-                {!orders.length && <tr><td colSpan={9} className="muted">مفيش أوامر خلصت في الفترة دي</td></tr>}
+                {!orders.length && <tr><td colSpan={9} className="muted">لا توجد أوامر منتهية في هذه الفترة</td></tr>}
               </tbody>
             </table>
           </div>

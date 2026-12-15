@@ -39,7 +39,7 @@ export default function NewProject({ people, me, onClose }: { people: Person[]; 
     // المراحل الفاضية مش بتتبعت — فنعيد ترقيم مرحلة كل مخرج على اللي فاضل
     const keep = phases.map((p, i) => [p.trim(), i] as const).filter(([p]) => p.length > 1);
     const idx = (ph: string) => { const k = keep.findIndex(([, i]) => String(i) === ph); return k < 0 ? "" : String(k); };
-    return act("project_create_full", { p: { ...f, members: mem, phases: keep.map(([p]) => p), deliverables: dls.map((d) => ({ ...d, phase: idx(d.phase) })) } }, "اتفتح المشروع 🎉", (id) => {
+    return act("project_create_full", { p: { ...f, members: mem, phases: keep.map(([p]) => p), deliverables: dls.map((d) => ({ ...d, phase: idx(d.phase) })) } }, "تم فتح المشروع 🎉", (id) => {
       onClose();
       router.push(`/projects/${id}`);
     });
@@ -50,7 +50,7 @@ export default function NewProject({ people, me, onClose }: { people: Person[]; 
       {step > 0 && <button className="b" onClick={() => setStep(step - 1)}>رجوع</button>}
       <span className="sp" />
       {step < 2 ? <button className="b k" onClick={next}>التالي ←</button> : null}
-      {step === 2 && <button className="b y" disabled={busy} onClick={create}>{busy ? "بيتفتح…" : "✓ افتح المشروع"}</button>}
+      {step === 2 && <button className="b y" disabled={busy} onClick={create}>{busy ? "جارٍ الفتح…" : "✓ افتح المشروع"}</button>}
     </>
   );
 
@@ -62,7 +62,7 @@ export default function NewProject({ people, me, onClose }: { people: Person[]; 
       {step === 0 && (
         <>
           <label className="f">اسم المشروع<input autoFocus value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} placeholder="مثلاً: إطلاق فرع المعادي" /></label>
-          <label className="f">الهدف — إيه اللي لازم يكون حصل لما المشروع يخلص؟<textarea value={f.goal} onChange={(e) => setF({ ...f, goal: e.target.value })} placeholder="مثلاً: الفرع يفتح يوم ١ يناير بـ٨ موظفين متدربين وكل التجهيزات" /></label>
+          <label className="f">الهدف — ما الذي يجب أن يتحقق عند انتهاء المشروع؟<textarea value={f.goal} onChange={(e) => setF({ ...f, goal: e.target.value })} placeholder="مثلاً: الفرع يفتح يوم ١ يناير بـ٨ موظفين متدربين وكل التجهيزات" /></label>
           <label className="f">القسم<input value={f.dept} onChange={(e) => setF({ ...f, dept: e.target.value })} list="pm-depts" placeholder="اختار أو اكتب" /></label>
           <datalist id="pm-depts">{["الموارد البشرية", "التسويق", "البرمجة", "التشغيل", "المصنع", "المشتريات", "الحسابات", "خدمة العملاء"].map((d) => <option key={d} value={d} />)}</datalist>
           <div className="row" style={{ flexWrap: "nowrap" }}>
@@ -86,7 +86,7 @@ export default function NewProject({ people, me, onClose }: { people: Person[]; 
               <div key={m.user} className="mrow">
                 <Av name={pn(m.user)} />
                 <div style={{ minWidth: 0 }}><b>{pn(m.user)}</b>{m.user === me && <div className="sub">أنت — مدير المشروع</div>}</div>
-                {m.user !== me ? <button className="b ghost sm" onClick={() => toggle(m.user)} aria-label="شيل">✕</button> : <span />}
+                {m.user !== me ? <button className="b ghost sm" onClick={() => toggle(m.user)} aria-label="إزالة">✕</button> : <span />}
                 {m.user !== me && (
                   <div className="seg">
                     {ROLES.map(([k, l]) => <button key={k} className={m.role === k ? "on" : ""} onClick={() => setMem(mem.map((x) => (x.user === m.user ? { ...x, role: k } : x)))}>{l}</button>)}
@@ -122,7 +122,7 @@ export default function NewProject({ people, me, onClose }: { people: Person[]; 
           </div>
 
           <div className="box" style={{ marginBottom: 0 }}>
-            <h3>المخرجات — الحاجات اللي لازم تتسلّم</h3>
+            <h3>المخرجات — الأشياء التي يجب تسليمها</h3>
             {dls.map((d, i) => (
               <div key={i} className="it" style={{ cursor: "default" }}>
                 <div className="sp"><b>{d.title}</b>
@@ -140,7 +140,7 @@ export default function NewProject({ people, me, onClose }: { people: Person[]; 
               <input value={draft.title} onChange={(e) => setDraft({ ...draft, title: e.target.value })} placeholder="مثلاً: عقد الإيجار متوقّع" onKeyDown={(e) => e.key === "Enter" && addDl()} />
               <div className="row" style={{ flexWrap: "nowrap" }}>
                 <select value={draft.assignee} onChange={(e) => setDraft({ ...draft, assignee: e.target.value })}>
-                  <option value="">مين المسؤول؟</option>
+                  <option value="">مَن المسؤول؟</option>
                   {team.filter((m) => m.role !== "viewer").map((m) => <option key={m.user} value={m.user}>{pn(m.user)}</option>)}
                 </select>
                 <input type="date" value={draft.due} onChange={(e) => setDraft({ ...draft, due: e.target.value })} />

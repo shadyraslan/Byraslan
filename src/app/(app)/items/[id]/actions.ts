@@ -35,7 +35,7 @@ export async function setStock(fd: FormData) {
   if (error) redirect(`/items/${item}?err=${encodeURIComponent(error.message.replace(/^.*?ERROR:\s*/, ""))}`);
   revalidatePath(`/items/${item}`);
   revalidatePath("/stock");
-  redirect(`/items/${item}?ok=${encodeURIComponent(`اتعدل الرصيد (${Number(data) >= 0 ? "+" : ""}${Number(data)})`)}`);
+  redirect(`/items/${item}?ok=${encodeURIComponent(`تم تعديل الرصيد (${Number(data) >= 0 ? "+" : ""}${Number(data)})`)}`);
 }
 
 /** حد إعادة الطلب من المورد لصنف السوبر ماركت (على مستوى الصنف — نفس عمود الشيت) */
@@ -58,7 +58,7 @@ export async function deleteItem(fd: FormData) {
   const { data, error } = await sb.rpc("item_delete", { p_item: id });
   if (error) redirect(`/items/${id}?err=${encodeURIComponent(error.message.replace(/^.*?ERROR:\s*/, ""))}`);
   revalidatePath("/items");
-  redirect(`/items?msg=${encodeURIComponent(data === "deleted" ? `الصنف «${fd.get("name")}» اتمسح` : `الصنف «${fd.get("name")}» ليه حركات قديمة فاتأرشف: اختفى من كل حتة والكود والباركود بتوعه بقوا متاحين، وتاريخه في التقارير زي ما هو`)}`);
+  redirect(`/items?msg=${encodeURIComponent(data === "deleted" ? `الصنف «${fd.get("name")}» تم حذفه` : `الصنف «${fd.get("name")}» له حركات قديمة فتمت أرشفته: اختفى من كل مكان وأصبح الكود والباركود الخاصين به متاحين، وتاريخه في التقارير كما هو`)}`);
 }
 
 /** أقسام الصنف: قسم أساسي + أقسام إضافية يظهر فيها كمان في التطبيق */
@@ -77,7 +77,7 @@ export async function saveFamilies(fd: FormData) {
   const add = extra.filter((x) => !old.includes(x)).map((family_id) => ({ item_id: item, family_id }));
   if (add.length) await sb.from("item_extra_families").insert(add);
   revalidatePath(`/items/${item}`);
-  redirect(`/items/${item}?ok=${encodeURIComponent("اتحفظت أقسام الصنف")}`);
+  redirect(`/items/${item}?ok=${encodeURIComponent("تم حفظ أقسام الصنف")}`);
 }
 
 /** مخزن الاستلام في المصنع للخامة/المستهلك */

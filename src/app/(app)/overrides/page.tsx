@@ -5,7 +5,7 @@ import { can,getMe, canSee } from "@/lib/perms";
 import Tabs from "../purchasing/Tabs";
 import { decideOverride } from "../purchasing/actions";
 
-const ST: Record<string, [string, string]> = { pending: ["مستني", "#b7791f"], approved: ["متوافق عليه", "var(--good)"], rejected: ["مرفوض", "var(--bad)"], used: ["اتنفّذ", "var(--muted)"] };
+const ST: Record<string, [string, string]> = { pending: ["في الانتظار", "#b7791f"], approved: ["متوافق عليه", "var(--good)"], rejected: ["مرفوض", "var(--bad)"], used: ["تم التنفيذ", "var(--muted)"] };
 
 export default async function Overrides() {
   { const me_ = await getMe(); if (!(canSee(me_, "override.recv") || canSee(me_, "purchase.edit"))) redirect("/dashboard"); }
@@ -44,7 +44,7 @@ export default async function Overrides() {
       <Tabs cur="/overrides" />
       <h2>مستنية قرار ({pend.length})</h2>
       {pend.map((r) => <Item key={r.id} r={r} />)}
-      {!pend.length && <div className="card muted">مفيش طلبات مستنية</div>}
+      {!pend.length && <div className="card muted">لا توجد طلبات في الانتظار</div>}
       <h2 style={{ marginTop: 16 }}>السجل</h2>
       {R.filter((r) => r.status !== "pending").map((r) => <Item key={r.id} r={r} />)}
     </>

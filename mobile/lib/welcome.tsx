@@ -23,7 +23,7 @@ export function Welcome() {
           <View style={{ alignSelf: "center", width: 70, height: 70, borderRadius: 20, backgroundColor: C.y, alignItems: "center", justifyContent: "center" }}><Text style={{ fontSize: 34 }}>👋</Text></View>
           <T w="x" style={{ fontSize: 20, textAlign: "center" }}>{w.title}</T>
           <T style={{ color: "#555", textAlign: "center", lineHeight: 24 }}>{w.body}</T>
-          <Btn y title="يلا نبدأ" onPress={close} />
+          <Btn y title="هيا نبدأ" onPress={close} />
         </View>
       </View>
     </Modal>

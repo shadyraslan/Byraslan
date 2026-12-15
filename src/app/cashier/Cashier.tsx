@@ -55,8 +55,8 @@ export default function Cashier() {
   const addUnk = () => {
     const p = Number(unk?.price.replace(",", "."));
     if (!unk || !(p > 0) || !snap?.unknown_item) return bad("اكتب السعر");
-    setLines((L) => [...L, { item_id: snap.unknown_item!, name: `صنف مش معروف ${unk.code}`, unit: "قطعة", box_sn: null, qty: 1, unit_price: p, unknown_code: unk.code }]);
-    setMsg({ ok: true, t: `✓ ${unk.code} بسعر ${p} — هيتراجع ويتربط بصنف` }); setUnk(null);
+    setLines((L) => [...L, { item_id: snap.unknown_item!, name: `صنف غير معروف ${unk.code}`, unit: "قطعة", box_sn: null, qty: 1, unit_price: p, unknown_code: unk.code }]);
+    setMsg({ ok: true, t: `✓ ${unk.code} بسعر ${p} — ستتم مراجعته وربطه بصنف` }); setUnk(null);
   };
   const [cash, setCash] = useState("");
   // تبديل: قيمة المرتجع بتتحط في الكاش بدل ما تتدفع للعميل
@@ -149,7 +149,7 @@ export default function Cashier() {
     const nd = done.map((x) => (x.client_id === d.client_id ? { ...x, voided: voidWhy } : x));
     setDone(nd); await kv.set("done", nd);
     setVoidOf(null); setVoidWhy("");
-    setVoidMsg({ ok: true, t: `اتلغت الفاتورة #${d.no} — ${f2(Number((data as Ret).refund_cash))} ج اتشالوا من الدرج، والأصناف رجعت المخزون` });
+    setVoidMsg({ ok: true, t: `تم إلغاء الفاتورة #${d.no} — ${f2(Number((data as Ret).refund_cash))} ج أُخرجت من الدرج، وعادت الأصناف للمخزون` });
   };
   // تبويب الصلاحية: فاضل كام يوم (زي تقرير المخزن)
   const [expDays, setExpDays] = useState<number | null>(null);
@@ -301,7 +301,7 @@ export default function Cashier() {
   const soldLocal = useMemo(() => new Set([...outbox, ...done].flatMap((s) => s.lines.map((l) => l.box_sn).filter((x): x is number => !!x))), [outbox, done]);
   const bad = (t: string) => { setMsg({ ok: false, t }); try { navigator.vibrate?.(200); } catch {} };
   const lookup = (raw: string): Line | string => {
-    if (!snap) return "لسه مفيش نسخة من أصناف الفرع على الجهاز — وصّل النت مرة";
+    if (!snap) return "لا توجد نسخة من أصناف الفرع على الجهاز بعد — اتصل بالإنترنت مرة";
     const code = raw.trim();
     const v = code.toUpperCase();
     const item = (id: number) => snap.items.find((i) => i.id === id);
@@ -310,7 +310,7 @@ export default function Cashier() {
       const plu = v.substr(sc.prefix.length, sc.plu_digits);
       const w = Number(v.substr(sc.prefix.length + sc.plu_digits, sc.weight_digits)) / 10 ** sc.decimals;
       const it = snap.items.find((i) => (i.plu ?? "").padStart(sc.plu_digits, "0") === plu);
-      if (!it) return `كود الميزان ${plu} مش متسجّل أو مالوش سعر في الفرع`;
+      if (!it) return `كود الميزان ${plu} غير مسجّل أو ليس له سعر في الفرع`;
       // الميزان ممكن يطبع السعر بدل الوزن: الوزن = السعر ÷ سعر الكيلو
       const qty = (sc as { type?: string }).type === "price" ? Math.round((w / it.price) * 1000) / 1000 : w;
       return { item_id: it.id, name: it.name, unit: it.unit, box_sn: null, qty, unit_price: it.price };
@@ -318,23 +318,23 @@ export default function Cashier() {
     const bc = snap.barcodes.find((b) => b.code === code);
     if (!bc && /^R?\d{3,9}(\|.*)?$/.test(v)) {
       const sn = Number((v.split("|")[0].match(/\d+/) ?? ["0"])[0]);
-      if (soldLocal.has(sn) || lines.some((l) => l.box_sn === sn)) return `العلبة #${sn} اتباعت قبل كده`;
+      if (soldLocal.has(sn) || lines.some((l) => l.box_sn === sn)) return `العلبة #${sn} تم بيعها من قبل`;
       const b = snap.boxes.find((x) => x.sn === sn);
-      if (!b) return `العلبة #${sn} مش في مخزون الفرع (حسب آخر تحديث ${hhmm(snap.at)})`;
+      if (!b) return `العلبة #${sn} ليست في مخزون الفرع (حسب آخر تحديث ${hhmm(snap.at)})`;
       // صلاحيتها خلصت: ممنوع تتباع
-      if (b.exp && new Date(b.exp).getTime() < Date.now()) return `⛔ صلاحية العلبة #${sn} خلصت — متتباعش، حطها على جنب وبلّغ المسؤول`;
+      if (b.exp && new Date(b.exp).getTime() < Date.now()) return `⛔ صلاحية العلبة #${sn} منتهية — لا تُباع، ضعها جانباً وبلّغ المسؤول`;
       const it = item(b.item_id);
-      if (!it) return `مفيش سعر لصنف العلبة #${sn} في الفرع`;
+      if (!it) return `لا يوجد سعر لصنف العلبة #${sn} في الفرع`;
       return { item_id: it.id, name: it.name, unit: it.unit, box_sn: sn, qty: it.sold_by === "piece" || it.unit === "قطعة" ? 1 : b.weight, unit_price: it.price };
     }
-    if (!bc) return "الكود ده مش متسجّل";
+    if (!bc) return "هذا الكود غير مسجّل";
     const it = item(bc.item_id);
-    if (!it) return "مفيش سعر للصنف ده في الفرع";
-    if (it.arm === "rostos" && it.kind === "product") return `${it.name} بيتباع بالعلبة — امسح QR العلبة`;
+    if (!it) return "لا يوجد سعر لهذا الصنف في الفرع";
+    if (it.arm === "rostos" && it.kind === "product") return `${it.name} يُباع بالعلبة — امسح QR العلبة`;
     return { item_id: it.id, name: it.name, unit: it.unit, box_sn: null, qty: 1, unit_price: it.price };
   };
   const onScan = async (code: string) => {
-    if (shift?.closing) return bad("الوردية بتتقفل — مفيش بيع");
+    if (shift?.closing) return bad("جارٍ إغلاق الوردية — لا يوجد بيع");
     if (!navigator.onLine) return bad(OFF);
     if (!shift) return;
     let l: Line | string;
@@ -345,11 +345,11 @@ export default function Cashier() {
       const r = (Array.isArray(data) ? data[0] : data) as { item_id: number; item_name: string; unit: string; box_sn: number | null; qty: number; unit_price: number } | undefined;
       if (!error && !r && snap?.unknown_item && /^\d{6,14}$/.test(code.trim())) {
         // باركود مش معروف: يتباع بسعر يدوي (بصلاحية) ويتسجّل عشان يتربط بصنف بعدين
-        if (!snap.can_unknown) return bad(`الباركود ${code} مش متسجّل — نادي المدير أو حطه على جنب`);
+        if (!snap.can_unknown) return bad(`الباركود ${code} غير مسجّل — نادِ المدير أو ضعه جانباً`);
         setUnk({ code: code.trim(), price: "" }); return;
       }
-      if (error || !r) l = error ? errText(error) : "الكود ده مش متسجّل";
-      else if (r.box_sn && lines.some((x) => x.box_sn === r.box_sn)) l = `العلبة #${r.box_sn} في الفاتورة قبل كده`;
+      if (error || !r) l = error ? errText(error) : "هذا الكود غير مسجّل";
+      else if (r.box_sn && lines.some((x) => x.box_sn === r.box_sn)) l = `العلبة #${r.box_sn} موجودة في الفاتورة من قبل`;
       else l = { item_id: r.item_id, name: r.item_name, unit: r.unit, box_sn: r.box_sn, qty: Number(r.qty), unit_price: Number(r.unit_price) };
     }
     if (typeof l === "string") return bad(l);
@@ -373,7 +373,7 @@ export default function Cashier() {
   const hold = () => {
     if (!lines.length) return;
     saveHeld([...held, { id: uuid(), lines, disc, pcode, bPhone, label: bInfo?.name ?? "", at: new Date().toISOString() }]);
-    clearSale(); setMsg({ ok: true, t: "الفاتورة اتعلّقت — ترجعلها من فوق" });
+    clearSale(); setMsg({ ok: true, t: "تم تعليق الفاتورة — يمكنك الرجوع إليها من الأعلى" });
   };
   const resume = (i: number) => {
     const h = held[i]; if (!h) return;
@@ -440,7 +440,7 @@ export default function Cashier() {
   const [wAsk, setWAsk] = useState<{ it: Item; w: string } | null>(null);
   const tapItem = (it: Item) => {
     if (!navigator.onLine) return bad(OFF);
-    if (it.arm === "rostos" && it.kind === "product") return bad(`«${it.name}» بيتباع بمسح QR العلبة`);
+    if (it.arm === "rostos" && it.kind === "product") return bad(`«${it.name}» يُباع بمسح QR العلبة`);
     if (isKg(it)) return setWAsk({ it, w: "" });
     addLine({ item_id: it.id, name: it.name, unit: it.unit, box_sn: null, qty: 1, unit_price: it.price });
   };
@@ -500,16 +500,16 @@ export default function Cashier() {
       if (drw.kind === "out" && drw.pin) token = await approve(drw.pin, "drawer", `صرف ${drw.amount}: ${drw.reason}`);
       const { error } = await sb.rpc("pos_drawer", { p_shift_client: shift.client_id, p_kind: drw.kind, p_amount: Number(drw.amount.replace(",", ".")) || 0, p_reason: drw.reason, p_token: token });
       if (error) throw new Error(errText(error));
-      setMsg({ ok: true, t: drw.kind === "in" ? `اتسجّل إيداع ${drw.amount} ج في الدرج` : drw.kind === "out" ? `اتسجّل صرف ${drw.amount} ج من الدرج` : "اتسجّل فتح الدرج" });
+      setMsg({ ok: true, t: drw.kind === "in" ? `تم تسجيل إيداع ${drw.amount} ج في الدرج` : drw.kind === "out" ? `تم تسجيل صرف ${drw.amount} ج من الدرج` : "تم تسجيل فتح الدرج" });
       setDrw(null); setDrawerTick((x) => x + 1);
     } catch (e) { setDrwErr((e as Error).message); } finally { setWorking(false); }
   };
   const savePin = async () => {
     if (!pinBox) return;
-    if (pinBox.pin !== pinBox.pin2) return setPinBox({ ...pinBox, msg: "الرقمين مش زي بعض" });
+    if (pinBox.pin !== pinBox.pin2) return setPinBox({ ...pinBox, msg: "الرقمان غير متطابقين" });
     const { error } = await sb.rpc("set_pos_pin", { p_pin: pinBox.pin });
     if (error) return setPinBox({ ...pinBox, msg: errText(error) });
-    setPinBox(null); setMsg({ ok: true, t: "اتحفظ رقمك السري للموافقة" });
+    setPinBox(null); setMsg({ ok: true, t: "تم حفظ رقمك السري للموافقة" });
   };
   // خصم بموافقة المدير (للكاشير اللي ماعندوش صلاحية الخصم)
   const [discPin, setDiscPin] = useState("");
@@ -612,22 +612,22 @@ export default function Cashier() {
     if (noRef) return bad(`اكتب رقم العملية (المرجع) لـ «${noRef.name}»`);
     if (stAmt && !stInfo) return bad("دوّر على الموظف برقم موبايله الأول");
     if (st > total - k) return bad("المبلغ على حساب الموظف أكبر من الباقي من الفاتورة");
-    if (stInfo && st > stInfo.available) return bad(`المتاح للموظف ${f2(stInfo.available)} ج بس`);
+    if (stInfo && st > stInfo.available) return bad(`المتاح للموظف ${f2(stInfo.available)} ج فقط`);
     if (crPhone && !crInfo) return bad("دوّر على عميل الآجل برقمه الأول");
     if (crInfo?.blocked) return bad(`مينفعش آجل: ${crInfo.blocked}`);
-    if (crInfo && cr > crInfo.available) return bad(`المتاح آجل للعميل ${f2(crInfo.available)} ج بس`);
+    if (crInfo && cr > crInfo.available) return bad(`المتاح آجل للعميل ${f2(crInfo.available)} ج فقط`);
     if (cr + st > total - k) return bad("الآجل أكبر من الباقي من الفاتورة");
-    if (ptCode && !ptInfo) return bad("اتأكد من كود النقاط الأول");
+    if (ptCode && !ptInfo) return bad("تأكد من كود النقاط أولاً");
     if ((bUse || bKeep || bDue) && !bInfo) return bad("دوّر على العميل برقم موبايله الأول (رصيد العميل)");
     const c = cash ? Number(cash) || 0 : Math.max(total - k - st - cr - ptOff - bUseAmt, 0);
-    if (c + k + st + cr + ptOff + bUseAmt + bDueAmt < total) return bad(`المدفوع أقل من الإجمالي (${f2(total)} ج) — لو العميل هيكمّل بعدين علّم «فاضل عليه»`);
+    if (c + k + st + cr + ptOff + bUseAmt + bDueAmt < total) return bad(`المدفوع أقل من الإجمالي (${f2(total)} ج) — إذا كان العميل سيكمل لاحقاً علّم «متبقٍ عليه»`);
     if (k > total) return bad("الدفع الإلكتروني أكتر من الإجمالي");
     const s: Sale = { client_id: uuid(), shift: shift.client_id, at: new Date().toISOString(), local_no: "", lines: lines.map((l, i) => (promo.per[i] > 0 ? { ...l, save: promo.per[i] } : l)), promo_names: promo.names, discount: d, cash: c, card: k, offline: false, promo_code: pcode.trim().toUpperCase() || null, credit: cr, credit_customer: crInfo?.customer_id ?? null, credit_name: crInfo ? crInfo.company ?? crInfo.name : null, points_code: ptInfo ? ptCode.replace(/\D/g, "") : null, points: ptMax, points_off: ptOff, points_earn: ptEarn, pay_detail: payDetail, approval: discTok?.token ?? null, delivery_fee: dlvFee, delivery_addr: dlvOn ? dlvAddr.trim() || null : null, cust_name: bInfo?.name ?? null, cust_phone: bPhone.trim() || null };
     setWorking(true);
     const { data, error } = await sb.rpc("pos_sync", { p_loc: shift.loc, p_shifts: [{ client_id: shift.client_id, opening_cash: shift.opening_cash, opened_at: shift.opened_at }],
       p_sales: [{ ...s, staff: st, staff_id: stInfo?.id ?? null, bal_cust: bInfo?.id ?? null, bal_use: bUseAmt, bal_due: bDueAmt, bal_over: bOverAmt, lines: lines.map(({ item_id, box_sn, qty, unit_price, unknown_code, gift, list_price }) => ({ item_id, box_sn, qty, unit_price, unknown_code, gift, list_price })) }] });
     setWorking(false);
-    if (error) return bad(`الفاتورة ماتسجلتش: ${errText(error)}`);
+    if (error) return bad(`لم تُسجَّل الفاتورة: ${errText(error)}`);
     const r = (data as { sales: { no: number; conflicts?: string[] }[] }).sales[0];
     const dn: Done = { ...s, no: r?.no, conflicts: r?.conflicts ?? [], total: totalOf(s), change: r2(Math.max(c + k + st + cr + ptOff + bUseAmt + bDueAmt - bOverAmt - totalOf(s), 0)), bal_name: bInfo?.name, bal_use: bUseAmt, bal_due: bDueAmt, bal_over: bOverAmt };
     const all = [dn, ...((await kv.get<Done[]>("done")) ?? [])].slice(0, 300); await kv.set("done", all); setDone(all);
@@ -671,7 +671,7 @@ export default function Cashier() {
     await kv.del("shift"); await kv.set("done", []); setShift(null); setDone([]); setView("sell");
     void diff;
     setDen({});
-    setMsg({ ok: true, t: `الوردية اتقفلت — معاك ${f2(r2(expected - sh.opening_cash))} ج كاش اتضافوا لعهدتك${denSum > 0 && Math.abs(denSum - expected) > 0.009 ? ` · ${denSum > expected ? "زيادة" : "عجز"} ${f2(Math.abs(denSum - expected))} ج في العدّ` : ""}` });
+    setMsg({ ok: true, t: `تم إغلاق الوردية — معك ${f2(r2(expected - sh.opening_cash))} ج كاش أُضيفت لعهدتك${denSum > 0 && Math.abs(denSum - expected) > 0.009 ? ` · ${denSum > expected ? "زيادة" : "عجز"} ${f2(Math.abs(denSum - expected))} ج في العدّ` : ""}` });
   };
 
   // ---------- الشاشات ----------
@@ -682,13 +682,13 @@ export default function Cashier() {
       {me && <span style={{ fontWeight: 700 }}>👤 {me.name}</span>}
       {shift && <span style={{ background: "#f5c800", color: "#0d0d0d", borderRadius: 99, padding: "2px 12px", fontWeight: 800 }}>فرع {shift.loc_name} · وردية من {new Date(shift.opened_at).toDateString() === new Date().toDateString() ? hhmm(shift.opened_at) : new Date(shift.opened_at).toLocaleString("ar-EG", { day: "numeric", month: "numeric", hour: "numeric", minute: "2-digit" })}</span>}
       <span style={{ marginInlineStart: "auto", padding: "3px 12px", borderRadius: 99, fontWeight: 700, fontSize: 13, background: online ? "#16a34a" : "#dc2626" }}>{online ? "متصل" : "النت قاطع — البيع واقف"}</span>
-      {!!outbox.length && <span style={{ fontSize: 13, color: "#f5c800" }}>{syncing ? "بيرفع…" : `${outbox.length} فاتورة قديمة مستنية ترتفع`}</span>}
+      {!!outbox.length && <span style={{ fontSize: 13, color: "#f5c800" }}>{syncing ? "جارٍ الرفع…" : `${outbox.length} فاتورة قديمة مستنية ترتفع`}</span>}
       {snap && <span style={{ fontSize: 12, color: "#888" }}>الأسعار والعلب: {hhmm(snap.at)}</span>}
       {install && <button className="btn" style={{ height: 32 }} onClick={() => { install.prompt(); setInstall(null); }}>ثبّت على الجهاز</button>}
     </div>
   );
 
-  if (!booted) return <div style={{ padding: 30 }}>بيحمّل…</div>;
+  if (!booted) return <div style={{ padding: 30 }}>جارٍ التحميل…</div>;
   if (!me) return (<>{bar}<div className="card" style={{ margin: 20 }}><b>محتاج تدخل بحسابك مرة وانت متصل بالنت.</b> <a className="btn pri" href="/login" style={{ display: "inline-grid", placeItems: "center", marginTop: 10 }}>الدخول</a></div></>);
 
   if (!shift) return (
@@ -697,15 +697,15 @@ export default function Cashier() {
         <h1 style={{ margin: 0 }}>افتح الوردية</h1>
         {stale && (
           <div className="card" style={{ display: "grid", gap: 10, borderColor: "#FFD21F" }}>
-            <b>عندك وردية لسه مفتوحة في {stale.loc_name}</b>
-            <div style={{ opacity: 0.8 }}>اتفتحت {new Date(stale.opened_at).toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" })} — الكاش أولها {f2(stale.opening_cash)}. مينفعش تفتح وردية جديدة قبل ما تقفلها.</div>
-            <button className="btn pri" style={{ height: 48 }} onClick={() => resumeShift(stale)}>كمّل في الوردية دي</button>
-            <div style={{ fontSize: 13, opacity: 0.7 }}>لو عايز تشتغل في فرع تاني: كمّل فيها، اقفلها من «قفل الوردية»، وبعدين افتح الجديدة.</div>
+            <b>لديك وردية ما زالت مفتوحة في {stale.loc_name}</b>
+            <div style={{ opacity: 0.8 }}>فُتحت {new Date(stale.opened_at).toLocaleString("ar-EG", { dateStyle: "medium", timeStyle: "short" })} — الكاش أولها {f2(stale.opening_cash)}. مينفعش تفتح وردية جديدة قبل ما تقفلها.</div>
+            <button className="btn pri" style={{ height: 48 }} onClick={() => resumeShift(stale)}>أكمل في هذه الوردية</button>
+            <div style={{ fontSize: 13, opacity: 0.7 }}>إذا أردت العمل في فرع آخر: أكمل فيها، أغلقها من «قفل الوردية»، ثم افتح الجديدة.</div>
           </div>
         )}
         <div className="card" style={{ display: "grid", gap: 12 }}>
           <label className="fld">الفرع<select value={openLoc} onChange={(e) => setOpenLoc(e.target.value)}>{locs.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
-          <div className="muted" style={{ fontSize: 13 }}>الوردية بتبدأ من دلوقتي ({new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" })}) — من غير عدّ الدرج. وفي الآخر هيطلعلك تقرير بكل أوردر والكاش اللي معاك.</div>
+          <div className="muted" style={{ fontSize: 13 }}>الوردية تبدأ من الآن ({new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" })}) — بدون عدّ الدرج. وفي النهاية سيظهر لك تقرير بكل طلب والكاش الذي معك.</div>
           <button className="btn pri" style={{ height: 52, fontSize: 17 }} onClick={openShift} disabled={!locs.length || !online || working}>{working ? "…" : "افتح الوردية"}</button>
           {!online && <div className="badmsg">{OFF}</div>}
           {openErr && <div className="badmsg">{openErr}</div>}
@@ -718,10 +718,10 @@ export default function Cashier() {
   if (shift.closing) return (
     <>{bar}
       <div className="card" style={{ margin: 20, display: "grid", gap: 10, maxWidth: 560 }}>
-        <h2 style={{ margin: 0 }}>الوردية بتتقفل</h2>
-        <div>الكاش المتوقع في الدرج: <b className="num">{f2(expected)}</b> · اللي اتعدّ: <b className="num">{f2(shift.closing.counted)}</b></div>
+        <h2 style={{ margin: 0 }}>جارٍ إغلاق الوردية</h2>
+        <div>الكاش المتوقع في الدرج: <b className="num">{f2(expected)}</b> · المعدود: <b className="num">{f2(shift.closing.counted)}</b></div>
         <div className={shift.closing.counted - expected === 0 ? "okmsg" : "badmsg"}>{shift.closing.counted - expected === 0 ? "الدرج مظبوط" : `${shift.closing.counted - expected > 0 ? "زيادة" : "عجز"} ${f2(Math.abs(shift.closing.counted - expected))} ج`}</div>
-        <div className="muted">{online ? (outbox.length ? `بيرفع ${outbox.length} فاتورة وبعدين يقفل…` : "بيقفل…") : "هتتقفل في السيستم أول ما النت يرجع — سيب الجهاز مفتوح أو افتحه تاني لما النت يرجع."}</div>
+        <div className="muted">{online ? (outbox.length ? `جارٍ رفع ${outbox.length} فاتورة وبعدين يقفل…` : "جارٍ الإغلاق…") : "ستُغلق في النظام بمجرد عودة الإنترنت — اترك الجهاز مفتوحاً أو افتحه مرة أخرى عند عودة الإنترنت."}</div>
         {syncErr && <div className="badmsg">{syncErr}</div>}
       </div>
     </>
@@ -738,31 +738,31 @@ export default function Cashier() {
 
       {!!ord.fresh.length && view !== "orders" && (
         <button className="noprint" onClick={() => setView("orders")} style={{ display: "block", width: "calc(100% - 32px)", margin: "0 16px 10px", padding: 14, borderRadius: 12, border: 0, background: "var(--bad)", color: "#fff", fontSize: 17, fontWeight: 800, cursor: "pointer" }}>
-          🔔 {ord.fresh.length === 1 ? "طلب أونلاين جديد" : `${ord.fresh.length} طلبات أونلاين جديدة`} — دوس هنا
+          🔔 {ord.fresh.length === 1 ? "طلب أونلاين جديد" : `${ord.fresh.length} طلبات أونلاين جديدة`} — اضغط هنا
         </button>
       )}
       {view === "return" && (
         <div style={{ padding: "0 16px" }}>
           {online ? <ReturnBox key={retKey} shiftClient={shift?.client_id} loc={shift?.loc} onDone={(r) => setRets((x) => [...x, r])} onClose={() => setRetKey((k) => k + 1)} onExchange={(r) => { setExch({ no: r.no, amount: Number(r.refund_cash) }); setCash(String(r.refund_cash)); setRetKey((k) => k + 1); setView("sell"); }} /> : <div className="badmsg">المرتجع محتاج نت</div>}
-          {riderIn > 0 && <div className="muted" style={{ marginTop: 8 }}>كاش استلمته من الطيارين في الوردية دي: {f2(riderIn)} ج — اتضاف للمتوقع في الدرج</div>}
-          {rets.length > 0 && <div className="muted" style={{ marginTop: 8 }}>مرتجعات الوردية: {rets.map((r) => `R-${r.no} (${f2(r.total)} ج)`).join(" · ")} — الكاش اللي اترجع {f2(retCash)} ج اتخصم من المتوقع في الدرج</div>}
+          {riderIn > 0 && <div className="muted" style={{ marginTop: 8 }}>كاش استلمته من الطيارين في هذه الوردية: {f2(riderIn)} ج — أُضيف للمتوقع في الدرج</div>}
+          {rets.length > 0 && <div className="muted" style={{ marginTop: 8 }}>مرتجعات الوردية: {rets.map((r) => `R-${r.no} (${f2(r.total)} ج)`).join(" · ")} — الكاش المُرجَع {f2(retCash)} ج خُصم من المتوقع في الدرج</div>}
         </div>)}
       {view === "expiry" && (
         <div style={{ padding: "0 16px" }}>
           <div className="card" style={{ display: "grid", gap: 6 }}>
             <b>الصلاحية في الفرع ({expN})</b>
             <div className="row" style={{ gap: 6 }}>
-              {[[0, "اللي خلص بس"], [1, "فاضل يوم"], [2, "فاضل يومين"], [3, "3 أيام"], [7, "أسبوع"]].map(([d, l]) => (
+              {[[0, "المنتهي فقط"], [1, "متبقٍ يوم"], [2, "متبقٍ يومان"], [3, "3 أيام"], [7, "أسبوع"]].map(([d, l]) => (
                 <button key={d} className={(expDays ?? snap?.warn_days ?? 1) === d ? "btn pri" : "btn"} style={{ height: 34 }} onClick={() => setExpDays(Number(d))}>{l}</button>
               ))}
             </div>
-            <div className="muted" style={{ fontSize: 13 }}>اللي صلاحيته خلصت الكاشير بيرفضه لو اتمسح. حط الأطباق دي على جنب{snap?.can_waste ? " وحوّلها هالك أو تبرعات من الداشبورد" : " وبلّغ المسؤول يحوّلها هالك أو تبرعات"}. (حسب آخر تحديث {snap ? hhmm(snap.at) : ""})</div>
+            <div className="muted" style={{ fontSize: 13 }}>المنتهي صلاحيته يرفضه الكاشير إذا مُسح. ضع هذه الأطباق جانباً{snap?.can_waste ? " وحوّلها هالك أو تبرعات من الداشبورد" : " وبلّغ المسؤول يحوّلها هالك أو تبرعات"}. (حسب آخر تحديث {snap ? hhmm(snap.at) : ""})</div>
             {expList.map((b) => { const gone = new Date(String(b.exp)).getTime() < Date.now(); const h = Math.round((new Date(String(b.exp)).getTime() - Date.now()) / 36e5); return (
               <div key={b.sn} className="row" style={{ justifyContent: "space-between", borderTop: "1px solid var(--line)", padding: "6px 0", color: gone ? "var(--bad)" : "#b7791f" }}>
                 <span><b className="num">#{b.sn}</b> · {snap?.items.find((i) => i.id === b.item_id)?.name ?? ""} · <span className="num">{b.weight}</span></span>
-                <b>{gone ? `خلصت من ${Math.abs(h) >= 24 ? `${Math.floor(Math.abs(h) / 24)} يوم` : `${Math.abs(h)} ساعة`}` : `فاضل ${h >= 24 ? `${Math.floor(h / 24)} يوم` : `${h} ساعة`}`}</b>
+                <b>{gone ? `انتهت منذ ${Math.abs(h) >= 24 ? `${Math.floor(Math.abs(h) / 24)} يوم` : `${Math.abs(h)} ساعة`}` : `متبقٍ ${h >= 24 ? `${Math.floor(h / 24)} يوم` : `${h} ساعة`}`}</b>
               </div>); })}
-            {!expN && <div className="muted">مفيش حاجة صلاحيتها خلصت أو قربت 👍</div>}
+            {!expN && <div className="muted">لا يوجد شيء انتهت صلاحيته أو اقتربت 👍</div>}
             {snap?.can_waste && shift && <a className="btn pri" href={`/stock/expiry?loc=${shift.loc}`} target="_blank" rel="noreferrer" style={{ display: "inline-grid", placeItems: "center", justifySelf: "start" }}>حوّلهم هالك / تبرعات</a>}
           </div>
         </div>
@@ -775,7 +775,7 @@ export default function Cashier() {
         </div>
       )}
       {view === "sell" && exch && (
-        <div className="okmsg" style={{ margin: "0 16px 8px" }}>🔁 تبديل من مرتجع R-{exch.no}: {f2(exch.amount)} ج اتحطوا في خانة الكاش — امسح الصنف الجديد، والعميل يدفع الفرق بس (أو ياخد الباقي). <button className="btn" style={{ height: 28 }} onClick={() => { setExch(null); setCash(""); }}>إلغاء التبديل</button></div>
+        <div className="okmsg" style={{ margin: "0 16px 8px" }}>🔁 تبديل من مرتجع R-{exch.no}: {f2(exch.amount)} ج وُضعت في خانة الكاش — امسح الصنف الجديد، ويدفع العميل الفرق فقط (أو يأخذ الباقي). <button className="btn" style={{ height: 28 }} onClick={() => { setExch(null); setCash(""); }}>إلغاء التبديل</button></div>
       )}
       {view === "sell" && (
         <div className="pos2 noprint">
@@ -789,7 +789,7 @@ export default function Cashier() {
               <ScanInput onScan={onScan} placeholder="امسح باركود أو QR أو ملصق الميزان" />
               {unk && (
                 <div className="row" style={{ gap: 6, alignItems: "center", background: "#FFF7E6", padding: 8, borderRadius: 10 }}>
-                  <span>الباركود <b dir="ltr">{unk.code}</b> مش متسجّل — بيعه بسعر:</span>
+                  <span>الباركود <b dir="ltr">{unk.code}</b> غير مسجّل — بِعه بسعر:</span>
                   <input autoFocus inputMode="decimal" dir="ltr" value={unk.price} onChange={(e) => setUnk({ ...unk, price: e.target.value })} onKeyDown={(e) => { if (e.key === "Enter") addUnk(); }} style={{ width: 90 }} />
                   <button className="btn pri" onClick={addUnk}>ضيف</button><button className="btn" onClick={() => setUnk(null)}>لا</button>
                 </div>
@@ -799,7 +799,7 @@ export default function Cashier() {
                   <div className="row" style={{ gap: 10, alignItems: "center", flexWrap: "nowrap" }}>
                     <span className="av">{bInfo.name.trim().slice(0, 1) || "ع"}</span>
                     <div style={{ flex: 1, minWidth: 0 }}><b>{bInfo.name}</b> <span className="muted num" dir="ltr">{bPhone}</span>
-                      <div className="muted" style={{ fontSize: 12.5 }}>{bInfo.balance > 0 ? `ليه رصيد ${f2(bInfo.balance)} ج` : bInfo.balance < 0 ? `عليه ${f2(-bInfo.balance)} ج` : "مالوش رصيد"}</div></div>
+                      <div className="muted" style={{ fontSize: 12.5 }}>{bInfo.balance > 0 ? `له رصيد ${f2(bInfo.balance)} ج` : bInfo.balance < 0 ? `عليه ${f2(-bInfo.balance)} ج` : "ليس له رصيد"}</div></div>
                     <button className="btn" style={{ height: 32 }} onClick={() => { setBPhone(""); setBInfo(null); setBUse(false); setBKeep(false); setBDue(false); }}>×</button>
                   </div>
                 ) : (
@@ -834,12 +834,12 @@ export default function Cashier() {
                       </span>)}
                     <b className="num" style={{ minWidth: 70, textAlign: "left" }}>{f2(r2(l.qty * l.unit_price))}</b>
                     {snap?.can_gift && !l.unknown_code && <button className={l.gift ? "btn pri" : "btn"} title="هدية ببلاش للعميل" style={{ height: 32, padding: "0 8px" }} onClick={() => setLines((L) => L.map((x, j) => (j === i ? (x.gift ? { ...x, gift: false, unit_price: x.list_price ?? x.unit_price, list_price: undefined } : { ...x, gift: true, list_price: x.unit_price, unit_price: 0 }) : x)))}>🎁</button>}
-                    <button className="btn" style={{ height: 32, padding: "0 10px" }} onClick={() => setLines((L) => L.filter((_, j) => j !== i))} aria-label="شيل">×</button>
+                    <button className="btn" style={{ height: 32, padding: "0 10px" }} onClick={() => setLines((L) => L.filter((_, j) => j !== i))} aria-label="إزالة">×</button>
                   </div>
                 ))}
-                {!lines.length && <div className="muted" style={{ padding: "18px 4px" }}>امسح أول صنف أو دوس على صنف من الأزرار</div>}
+                {!lines.length && <div className="muted" style={{ padding: "18px 4px" }}>امسح أول صنف أو اضغط على صنف من الأزرار</div>}
               </div>
-              {promo.amt > 0 && <div className="okmsg" style={{ padding: "8px 12px" }}>عرض اتطبق لوحده: {promo.names.join(" + ")} — وفّر {f2(promo.amt)} ج</div>}
+              {promo.amt > 0 && <div className="okmsg" style={{ padding: "8px 12px" }}>عرض تم تطبيقه تلقائياً: {promo.names.join(" + ")} — وفّر {f2(promo.amt)} ج</div>}
               <div className="tot">
                 <div className="row" style={{ justifyContent: "space-between" }}><span className="muted">{lines.length} صنف · المجموع {f2(sub)}</span>{d > 0 && <span className="muted">خصم −{f2(d)}</span>}</div>
                 {!dlvOn ? <button className="btn" style={{ justifySelf: "start", height: 36 }} onClick={() => setDlvOn(true)}>＋ توصيل</button> : (
@@ -847,9 +847,9 @@ export default function Cashier() {
                     <span style={{ fontWeight: 700 }}>رسوم التوصيل</span>
                     <input autoFocus value={dlv} onChange={(e) => setDlv(e.target.value)} inputMode="decimal" dir="ltr" placeholder="0" style={{ width: 90, height: 38 }} />
                     <span className="muted">ج</span>
-                    <button className="btn" style={{ height: 34, marginInlineStart: "auto" }} onClick={() => { setDlvOn(false); setDlv(""); }} aria-label="شيل التوصيل">×</button>
+                    <button className="btn" style={{ height: 34, marginInlineStart: "auto" }} onClick={() => { setDlvOn(false); setDlv(""); }} aria-label="إزالة التوصيل">×</button>
                   </div>)}
-                {dlvOn && <input value={dlvAddr} onChange={(e) => setDlvAddr(e.target.value)} placeholder="عنوان التوصيل (بيتطبع في الفاتورة)" style={{ height: 40 }} />}
+                {dlvOn && <input value={dlvAddr} onChange={(e) => setDlvAddr(e.target.value)} placeholder="عنوان التوصيل (يُطبع في الفاتورة)" style={{ height: 40 }} />}
                 <div className="row" style={{ justifyContent: "space-between", alignItems: "baseline" }}><b>المطلوب</b><b className="num" style={{ fontSize: 32 }}>{f2(total)} ج</b></div>
                 <div className="row" style={{ gap: 8, flexWrap: "nowrap" }}>
                   <button className="btn" style={{ height: 56, padding: "0 16px" }} onClick={hold} disabled={!lines.length}>علّق</button>
@@ -862,19 +862,19 @@ export default function Cashier() {
               {!kq.trim() && kfam && (
                 <div className="row" style={{ gap: 8, alignItems: "center" }}>
                   <button className="btn" onClick={() => setKfam(null)}>→ الأقسام</button>
-                  <b style={{ fontSize: 17 }}>{kfam === "__top" ? "الأكتر بيع" : kfam}</b>
+                  <b style={{ fontSize: 17 }}>{kfam === "__top" ? "الأكثر مبيعاً" : kfam}</b>
                 </div>
               )}
               {!kq.trim() && !kfam && (
                 <div className="cats2">
-                  <button className="cat2" onClick={() => setKfam("__top")}><span className="cat2-img" style={{ background: "var(--y)", display: "grid", placeItems: "center", fontSize: 30, fontWeight: 800, color: "#0d0d0d" }}>★</span><b>الأكتر بيع</b></button>
+                  <button className="cat2" onClick={() => setKfam("__top")}><span className="cat2-img" style={{ background: "var(--y)", display: "grid", placeItems: "center", fontSize: 30, fontWeight: 800, color: "#0d0d0d" }}>★</span><b>الأكثر مبيعاً</b></button>
                   {fams.map((x) => (
                     <button key={x.f} className="cat2" onClick={() => setKfam(x.f)}>
                       <span className="cat2-img">{x.img ? <img src={x.img} alt="" loading="lazy" /> : <span style={{ fontSize: 28 }}>🛒</span>}</span>
                       <b>{x.f}</b>
                     </button>
                   ))}
-                  {!fams.length && <div className="muted">بيحمّل الأقسام…</div>}
+                  {!fams.length && <div className="muted">جارٍ تحميل الأقسام…</div>}
                 </div>
               )}
               {(!!kq.trim() || !!kfam) && (
@@ -886,13 +886,13 @@ export default function Cashier() {
                       <span className="muted num">{f2(it.price)}{isKg(it) ? " / كجم" : ""}</span>
                     </button>
                   ))}
-                  {!keyItems.length && <div className="muted">{kfam === "__top" ? "الأصناف اللي بتتباع كتير هتظهر هنا لوحدها" : "مفيش أصناف"}</div>}
+                  {!keyItems.length && <div className="muted">{kfam === "__top" ? "الأصناف الأكثر مبيعاً ستظهر هنا تلقائياً" : "لا توجد أصناف"}</div>}
                 </div>
               )}
               <div className="row" style={{ gap: 8, marginTop: 6 }}>
                 <button className="btn" onClick={() => { setDrwErr(null); setDrw({ kind: "in", amount: "", reason: "", pin: "" }); }}>إيداع في الدرج</button>
                 <button className="btn" onClick={() => { setDrwErr(null); setDrw({ kind: "out", amount: "", reason: "", pin: "" }); }}>صرف من الدرج</button>
-                <button className="btn" onClick={() => { setDrwErr(null); setDrw({ kind: "nosale", amount: "", reason: "", pin: "" }); }}>فتح الدرج من غير بيع</button>
+                <button className="btn" onClick={() => { setDrwErr(null); setDrw({ kind: "nosale", amount: "", reason: "", pin: "" }); }}>فتح الدرج بدون بيع</button>
                 <button className="btn" onClick={() => window.open("/cashier/display", "pos-display", "popup,width=1024,height=600")}>شاشة العميل</button>
                 {canApprove && <button className="btn" onClick={() => setPinBox({ pin: "", pin2: "", msg: null })}>رقمي السري للموافقة</button>}
               </div>
@@ -911,9 +911,9 @@ export default function Cashier() {
           {drw && (
             <div className="sheet-bg" onClick={() => setDrw(null)}>
               <div className="sheet-box" onClick={(e) => e.stopPropagation()}>
-                <b style={{ fontSize: 18 }}>{drw.kind === "in" ? "إيداع في الدرج" : drw.kind === "out" ? "صرف من الدرج" : "فتح الدرج من غير بيع"}</b>
+                <b style={{ fontSize: 18 }}>{drw.kind === "in" ? "إيداع في الدرج" : drw.kind === "out" ? "صرف من الدرج" : "فتح الدرج بدون بيع"}</b>
                 {drw.kind !== "nosale" && <input autoFocus value={drw.amount} onChange={(e) => setDrw({ ...drw, amount: e.target.value })} placeholder="المبلغ" inputMode="decimal" dir="ltr" style={{ height: 50, fontSize: 20 }} />}
-                <div className="chips">{(drw.kind === "in" ? ["فكة الصبح", "فكة من الفرع", "رجوع فلوس صرف"] : drw.kind === "out" ? ["مشتريات للفرع", "مواصلات", "بقشيش طيار", "فكة لفرع تاني"] : ["فكة لعميل", "مراجعة الدرج", "غلطة"]).map((r) => <button key={r} className={drw.reason === r ? "chip on" : "chip"} onClick={() => setDrw({ ...drw, reason: r })}>{r}</button>)}</div>
+                <div className="chips">{(drw.kind === "in" ? ["فكة الصبح", "فكة من الفرع", "رجوع فلوس صرف"] : drw.kind === "out" ? ["مشتريات للفرع", "مواصلات", "بقشيش طيار", "فكة لفرع آخر"] : ["فكة لعميل", "مراجعة الدرج", "غلطة"]).map((r) => <button key={r} className={drw.reason === r ? "chip on" : "chip"} onClick={() => setDrw({ ...drw, reason: r })}>{r}</button>)}</div>
                 <input value={drw.reason} onChange={(e) => setDrw({ ...drw, reason: e.target.value })} placeholder="السبب" />
                 {drw.kind === "out" && <input value={drw.pin} onChange={(e) => setDrw({ ...drw, pin: e.target.value })} type="password" inputMode="numeric" dir="ltr" placeholder="رقم المدير السري (لو الصرف كبير)" />}
                 {drwErr && <div className="badmsg">{drwErr}</div>}
@@ -925,9 +925,9 @@ export default function Cashier() {
             <div className="sheet-bg" onClick={() => setPinBox(null)}>
               <div className="sheet-box" onClick={(e) => e.stopPropagation()}>
                 <b style={{ fontSize: 18 }}>رقمك السري للموافقة</b>
-                <div className="muted" style={{ fontSize: 13 }}>بتكتبه بنفسك على جهاز الكاشير لما توافق على خصم أو صرف من الدرج. ٤ لـ ٦ أرقام، ماتقولوش لحد.</div>
+                <div className="muted" style={{ fontSize: 13 }}>تكتبه بنفسك على جهاز الكاشير عند الموافقة على خصم أو صرف من الدرج. من ٤ إلى ٦ أرقام، لا تخبر به أحداً.</div>
                 <input value={pinBox.pin} onChange={(e) => setPinBox({ ...pinBox, pin: e.target.value })} type="password" inputMode="numeric" dir="ltr" placeholder="الرقم" />
-                <input value={pinBox.pin2} onChange={(e) => setPinBox({ ...pinBox, pin2: e.target.value })} type="password" inputMode="numeric" dir="ltr" placeholder="اكتبه تاني" />
+                <input value={pinBox.pin2} onChange={(e) => setPinBox({ ...pinBox, pin2: e.target.value })} type="password" inputMode="numeric" dir="ltr" placeholder="اكتبه مرة أخرى" />
                 {pinBox.msg && <div className="badmsg">{pinBox.msg}</div>}
                 <button className="btn pri" style={{ height: 50 }} onClick={savePin}>احفظ</button>
               </div>
@@ -942,7 +942,7 @@ export default function Cashier() {
               <div style={{ display: "grid", gap: 4 }}>
                 <input value={pcode} onChange={(e) => setPcode(e.target.value)} placeholder="بروموكود" dir="ltr" style={{ textTransform: "uppercase" }} />
                 {promo.amt > 0 && <div className="okmsg" style={{ padding: "6px 10px" }}>عرض: {promo.names.join(" + ")} — {f2(promo.amt)} ج</div>}
-                {!!pcode.trim() && !promo.codeOk && <div className="muted" style={{ fontSize: 12 }}>الكود مش منطبق على الفاتورة دي</div>}
+                {!!pcode.trim() && !promo.codeOk && <div className="muted" style={{ fontSize: 12 }}>الكود لا ينطبق على هذه الفاتورة</div>}
               </div>
             )}
             {snap?.can_discount ? <label className="fld">خصم على الفاتورة (ج)<input value={disc} onChange={(e) => setDisc(e.target.value)} inputMode="decimal" dir="ltr" /></label> : (
@@ -953,7 +953,7 @@ export default function Cashier() {
                   {!discTok && <input value={discPin} onChange={(e) => setDiscPin(e.target.value)} placeholder="رقم المدير السري" type="password" inputMode="numeric" dir="ltr" style={{ flex: 1 }} />}
                   {!discTok && <button className="btn" onClick={approveDisc} disabled={!(Number(disc) > 0) || discPin.length < 4}>وافق</button>}
                 </div>
-                <div className="muted" style={{ fontSize: 12 }}>المدير يكتب رقمه السري بنفسه على الجهاز. الموافقة بتتسجّل باسمه.</div>
+                <div className="muted" style={{ fontSize: 12 }}>المدير يكتب رقمه السري بنفسه على الجهاز. تُسجَّل الموافقة باسمه.</div>
                 {discErr && <div className="badmsg">{discErr}</div>}
               </details>)}
             <div className="row" style={{ justifyContent: "space-between", fontSize: 22 }}><span>الإجمالي</span><b className="num">{f2(total)}</b></div>
@@ -969,7 +969,7 @@ export default function Cashier() {
                 </div>
               ))}
             </div>
-            <div className="muted" style={{ fontSize: 12.5 }}>تقدر تقسّم الفاتورة على أكتر من طريقة: اكتب مبلغ كل واحدة، والباقي بيتحسب كاش. الكاش يتحسب لوحده لو سبته فاضي.</div>
+            <div className="muted" style={{ fontSize: 12.5 }}>يمكنك تقسيم الفاتورة على أكثر من طريقة: اكتب مبلغ كل واحدة، والباقي يُحسب كاش. الكاش يُحسب تلقائياً إذا تركته فارغاً.</div>
             <details>
               <summary style={{ cursor: "pointer" }}>على حساب موظف {stInfo ? `— ${stInfo.name}` : ""}</summary>
               <div className="row" style={{ gap: 6, marginTop: 6 }}>
@@ -977,17 +977,17 @@ export default function Cashier() {
                 <input value={stAmt} onChange={(e) => setStAmt(e.target.value)} placeholder="المبلغ" inputMode="decimal" dir="ltr" style={{ width: 90 }} />
               </div>
               {stInfo && <div className="muted">{stInfo.name} — المتاح آجل {f2(stInfo.available)} ج{stDisc > 0 ? ` · خصم موظفين ${stInfo.discount_pct}% = ${f2(stDisc)} ج` : ""}</div>}
-              <div className="muted" style={{ fontSize: 12 }}>اكتب موبايل الموظف حتى لو دافع كاش عشان ياخد خصم الموظفين — والمبلغ بس لو على حسابه.</div>
+              <div className="muted" style={{ fontSize: 12 }}>اكتب موبايل الموظف حتى لو دفع كاش ليحصل على خصم الموظفين — والمبلغ فقط إذا كان على حسابه.</div>
               {stErr && <div className="badmsg">{stErr}</div>}
             </details>
             <details open={!!ptCode}>
               <summary style={{ cursor: "pointer" }}>نقاط العميل (كود من التطبيق) {ptInfo ? `— ${ptInfo.name}` : ""}</summary>
               <input value={ptCode} onChange={(e) => { setPtCode(e.target.value); if (e.target.value.replace(/\D/g, "").length === 6) checkPts(e.target.value); else setPtInfo(null); }} placeholder="الكود 6 أرقام" inputMode="numeric" dir="ltr" style={{ marginTop: 6, width: "100%", letterSpacing: 4, fontSize: 18 }} />
-              {ptInfo && <div className="muted">{ptInfo.name} (…{ptInfo.phone_tail}) — رصيده {ptInfo.balance} نقطة{ptEarn > 0 ? ` · هيكسب ${ptEarn} نقطة` : ""}{ptInfo.no_points ? " · حساب جملة مابياخدش نقاط" : ""}</div>}
+              {ptInfo && <div className="muted">{ptInfo.name} (…{ptInfo.phone_tail}) — رصيده {ptInfo.balance} نقطة{ptEarn > 0 ? ` · سيكسب ${ptEarn} نقطة` : ""}{ptInfo.no_points ? " · حساب جملة لا يكسب نقاطاً" : ""}</div>}
               {ptInfo && (ptInfo.can_redeem
-                ? <label className="row" style={{ gap: 6 }}><input type="checkbox" checked={ptUse} onChange={(e) => setPtUse(e.target.checked)} /> استبدل {ptUse ? `${ptMax} نقطة = ${f2(ptOff)} ج` : "نقاط على الفاتورة دي"}</label>
+                ? <label className="row" style={{ gap: 6 }}><input type="checkbox" checked={ptUse} onChange={(e) => setPtUse(e.target.checked)} /> استبدل {ptUse ? `${ptMax} نقطة = ${f2(ptOff)} ج` : "نقاط على هذه الفاتورة"}</label>
                 : <div className="muted" style={{ fontSize: 12 }}>الاستبدال من أول {ptInfo.min_redeem} نقطة</div>)}
-              <div className="muted" style={{ fontSize: 12 }}>العميل يفتح «نقاطي» في التطبيق ← «كود الفرع». من غير التطبيق مفيش نقاط.</div>
+              <div className="muted" style={{ fontSize: 12 }}>العميل يفتح «نقاطي» في التطبيق ← «كود الفرع». بدون التطبيق لا توجد نقاط.</div>
               {ptErr && <div className="badmsg">{ptErr}</div>}
             </details>
             {snap?.can_credit && (
@@ -999,11 +999,11 @@ export default function Cashier() {
                 </div>
                 {crInfo && (crInfo.blocked ? <div className="badmsg">{crInfo.blocked}</div>
                   : <div className="muted">رصيده {f2(crInfo.balance)} ج — المتاح {f2(crInfo.available)} ج{crInfo.overdue > 0 ? ` · متأخر ${f2(crInfo.overdue)} ج` : ""}</div>)}
-                <div className="muted" style={{ fontSize: 12 }}>لو سبت المبلغ فاضي، الباقي كله بيتسجّل آجل.</div>
+                <div className="muted" style={{ fontSize: 12 }}>إذا تركت المبلغ فارغاً، يُسجَّل الباقي كله آجل.</div>
                 {crErr && <div className="badmsg">{crErr}</div>}
               </details>)}
             <details open={!!bPhone}>
-              <summary style={{ cursor: "pointer" }}>رصيد العميل {bInfo ? `— ${bInfo.name} (${bInfo.balance >= 0 ? `ليه ${f2(bInfo.balance)}` : `عليه ${f2(-bInfo.balance)}`} ج)` : "(دفع زيادة / أقل / رصيد)"}</summary>
+              <summary style={{ cursor: "pointer" }}>رصيد العميل {bInfo ? `— ${bInfo.name} (${bInfo.balance >= 0 ? `لماذا ${f2(bInfo.balance)}` : `عليه ${f2(-bInfo.balance)}`} ج)` : "(دفع زيادة / أقل / رصيد)"}</summary>
               <div className="row" style={{ gap: 6, marginTop: 6 }}>
                 <input value={bPhone} onChange={(e) => { setBPhone(e.target.value); setBInfo(null); }} onBlur={findBal} placeholder="موبايل العميل" inputMode="tel" dir="ltr" style={{ flex: 1 }} />
                 <button className="btn" onClick={findBal} style={{ height: 40 }}>دوّر</button>
@@ -1017,11 +1017,11 @@ export default function Cashier() {
               {bInfo && (
                 <div style={{ display: "grid", gap: 4, marginTop: 6 }}>
                   {bInfo.balance > 0 && <label className="row" style={{ gap: 6 }}><input type="checkbox" checked={bUse} onChange={(e) => setBUse(e.target.checked)} /> يدفع من رصيده ({f2(Math.min(bInfo.balance, total))} ج)</label>}
-                  <label className="row" style={{ gap: 6 }}><input type="checkbox" checked={bKeep} onChange={(e) => { setBKeep(e.target.checked); if (e.target.checked) setBDue(false); }} /> دفع زيادة — الباقي يتساب رصيد ليه بدل ما ياخده</label>
-                  {snap?.can_due && <label className="row" style={{ gap: 6 }}><input type="checkbox" checked={bDue} onChange={(e) => { setBDue(e.target.checked); if (e.target.checked) setBKeep(false); }} /> دفع أقل — الباقي يتسجّل عليه (اكتب اللي دفعه في خانة الكاش)</label>}
-                  {bUseAmt > 0 && <div className="muted">هيتخصم من رصيده {f2(bUseAmt)} ج</div>}
-                  {bOverAmt > 0 && <div className="okmsg">هيتساب رصيد للعميل: {f2(bOverAmt)} ج (مش هياخد باقي)</div>}
-                  {bDueAmt > 0 && <div className="badmsg">هيتسجّل على العميل: {f2(bDueAmt)} ج لحد ما يسدّد</div>}
+                  <label className="row" style={{ gap: 6 }}><input type="checkbox" checked={bKeep} onChange={(e) => { setBKeep(e.target.checked); if (e.target.checked) setBDue(false); }} /> دفع زيادة — يبقى الباقي رصيداً له بدلاً من أخذه</label>
+                  {snap?.can_due && <label className="row" style={{ gap: 6 }}><input type="checkbox" checked={bDue} onChange={(e) => { setBDue(e.target.checked); if (e.target.checked) setBKeep(false); }} /> دفع أقل — يُسجَّل الباقي عليه (اكتب ما دفعه في خانة الكاش)</label>}
+                  {bUseAmt > 0 && <div className="muted">سيُخصم من رصيده {f2(bUseAmt)} ج</div>}
+                  {bOverAmt > 0 && <div className="okmsg">سيبقى رصيداً للعميل: {f2(bOverAmt)} ج (لن يأخذ باقياً)</div>}
+                  {bDueAmt > 0 && <div className="badmsg">سيُسجَّل على العميل: {f2(bDueAmt)} ج لحد ما يسدّد</div>}
                   {bInfo.balance !== 0 && online && (
                     <details style={{ marginTop: 4 }}>
                       <summary style={{ cursor: "pointer", fontWeight: 700 }}>سوّي رصيده من غير فاتورة</summary>
@@ -1039,7 +1039,7 @@ export default function Cashier() {
               {bErr && <div className="badmsg">{bErr}</div>}
             </details>
             {paid > total && <div className="okmsg">الباقي للعميل: {f2(paid - total)} ج</div>}
-            <button className="btn pri" onClick={pay} disabled={!lines.length || !online || working} style={{ height: 56, fontSize: 18 }}>{working ? "بيسجّل…" : `ادفع ${f2(total)} ج`}</button>
+            <button className="btn pri" onClick={pay} disabled={!lines.length || !online || working} style={{ height: 56, fontSize: 18 }}>{working ? "جارٍ التسجيل…" : `ادفع ${f2(total)} ج`}</button>
               </div>
             </div>
           )}
@@ -1048,7 +1048,7 @@ export default function Cashier() {
 
       {view === "list" && (
         <div className="card noprint" style={{ margin: "0 16px", overflowX: "auto" }}>
-          {rep.r ? <ShiftReportView r={rep.r} /> : <div className="muted">{rep.err ?? "بيحمّل التقرير…"}</div>}
+          {rep.r ? <ShiftReportView r={rep.r} /> : <div className="muted">{rep.err ?? "جارٍ تحميل التقرير…"}</div>}
           <h2 style={{ marginTop: 14 }}>فواتير الكاشير (للإلغاء والطباعة)</h2>
           <table>
             <thead><tr><th>الفاتورة</th><th>الوقت</th><th>الإجمالي</th><th>كاش / إلكتروني</th><th>الحالة</th><th></th></tr></thead>
@@ -1060,7 +1060,7 @@ export default function Cashier() {
                   <td>{s.voided ? <span style={{ color: "var(--bad)" }}>⛔ ملغية — {s.voided}</span> : s.no ? (s.conflicts?.length ? <span style={{ color: "var(--bad)" }}>{s.conflicts.join("، ")}</span> : "متسجّلة ✓") : <span style={{ color: "#b7791f" }}>مستنية تترفع</span>}</td>
                   <td>
                     <div className="row" style={{ gap: 4 }}>
-                      <button className="btn" style={{ height: 30 }} onClick={() => { setRec(s); setTimeout(printReceipt, 50); }}>اطبع تاني</button>
+                      <button className="btn" style={{ height: 30 }} onClick={() => { setRec(s); setTimeout(printReceipt, 50); }}>اطبع مرة أخرى</button>
                       {snap?.can_void && s.no && !s.voided && online && voidOf !== s.client_id && <button className="btn" style={{ height: 30, color: "var(--bad)" }} onClick={() => { setVoidOf(s.client_id); setVoidWhy(""); setVoidMsg(null); }}>إلغاء الفاتورة</button>}
                     </div>
                     {voidOf === s.client_id && (
@@ -1073,31 +1073,31 @@ export default function Cashier() {
                   </td>
                 </tr>
               ))}
-              {!done.length && <tr><td colSpan={6} className="muted">لسه مفيش فواتير في الوردية دي</td></tr>}
+              {!done.length && <tr><td colSpan={6} className="muted">لا توجد فواتير في هذه الوردية بعد</td></tr>}
             </tbody>
           </table>
           {voidMsg && <div className={voidMsg.ok ? "okmsg" : "badmsg"}>{voidMsg.t}</div>}
-          <div className="muted" style={{ fontSize: 12.5, marginTop: 6 }}>إلغاء الفاتورة للفواتير اللي في الوردية المفتوحة بس؛ الفواتير القديمة بتتعمل «مرتجع».</div>
+          <div className="muted" style={{ fontSize: 12.5, marginTop: 6 }}>إلغاء الفاتورة متاح لفواتير الوردية المفتوحة فقط؛ الفواتير القديمة يُعمل لها «مرتجع».</div>
         </div>
       )}
 
       {view === "close" && (
         <div className="card noprint" style={{ margin: "0 16px", display: "grid", gap: 10, maxWidth: 560 }}>
-          {oldDay && <div className="badmsg">الوردية دي اتفتحت يوم {cday(shift.opened_at)} — كل وردية بتبدأ وتخلص في نفس اليوم. اقفلها وافتح وردية جديدة عشان تبيع.</div>}
+          {oldDay && <div className="badmsg">هذه الوردية فُتحت يوم {cday(shift.opened_at)} — كل وردية تبدأ وتنتهي في نفس اليوم. أغلقها وافتح وردية جديدة لتبيع.</div>}
           <h2 style={{ margin: 0 }}>تقرير الوردية</h2>
-          {rep.r ? <ShiftReportView r={rep.r} /> : <div className="muted">{rep.err ?? "بيحمّل التقرير…"}</div>}
+          {rep.r ? <ShiftReportView r={rep.r} /> : <div className="muted">{rep.err ?? "جارٍ تحميل التقرير…"}</div>}
           {(() => {
             const ov = done.filter((x) => x.bal_over && !x.voided), du = done.filter((x) => x.bal_due && !x.voided);
             const st = custCash.rows.filter((x) => !["over", "under", "use"].includes(x.kind));
             if (!ov.length && !du.length && !st.length) return null;
-            const K: Record<string, string> = { settle_in: "سدّد اللي عليه", settle_out: "رجعناله رصيده", comp: "تعويض كاش", refund: "رد مرتجع" };
+            const K: Record<string, string> = { settle_in: "سدّد ما عليه", settle_out: "رجعناله رصيده", comp: "تعويض كاش", refund: "رد مرتجع" };
             return (
               <div style={{ border: "1px solid var(--line)", borderRadius: 12, padding: 10, display: "grid", gap: 4 }}>
-                <b>أرصدة العملاء في الوردية دي</b>
-                {ov.map((x) => <div key={x.client_id} style={{ color: "#16a34a" }}>دفع زيادة: {x.bal_name} — {f2(x.bal_over!)} ج اتسابوا رصيد (فاتورة #{x.no ?? x.local_no})</div>)}
-                {du.map((x) => <div key={x.client_id} style={{ color: "var(--bad)" }}>دفع أقل: {x.bal_name} — فاضل عليه {f2(x.bal_due!)} ج (فاتورة #{x.no ?? x.local_no})</div>)}
+                <b>أرصدة العملاء في هذه الوردية</b>
+                {ov.map((x) => <div key={x.client_id} style={{ color: "#16a34a" }}>دفع زيادة: {x.bal_name} — {f2(x.bal_over!)} ج تُركت رصيداً (فاتورة #{x.no ?? x.local_no})</div>)}
+                {du.map((x) => <div key={x.client_id} style={{ color: "var(--bad)" }}>دفع أقل: {x.bal_name} — متبقٍ عليه {f2(x.bal_due!)} ج (فاتورة #{x.no ?? x.local_no})</div>)}
                 {st.map((x, i) => <div key={i}>{K[x.kind] ?? x.kind}: {x.customers?.name} — {Number(x.cash) >= 0 ? "دخل الدرج" : "خرج من الدرج"} {f2(Math.abs(Number(x.cash)))} ج</div>)}
-                <div className="muted" style={{ fontSize: 12.5 }}>الزيادة فضلت في الدرج ومحسوبة في المتوقع، والأقل مش في الدرج — والاتنين متسجّلين على العميل لحد التسوية.</div>
+                <div className="muted" style={{ fontSize: 12.5 }}>الزيادة بقيت في الدرج ومحسوبة في المتوقع، والأقل ليس في الدرج — والاثنان مسجّلان على العميل حتى التسوية.</div>
               </div>
             );
           })()}
@@ -1114,10 +1114,10 @@ export default function Cashier() {
                 </label>
               ))}
             </div>
-            <div className="row" style={{ justifyContent: "space-between" }}><span>اللي اتعدّ</span><b className="num">{f2(denSum)}</b></div>
+            <div className="row" style={{ justifyContent: "space-between" }}><span>المعدود</span><b className="num">{f2(denSum)}</b></div>
             <div className="row" style={{ justifyContent: "space-between" }}><span>المفروض في الدرج</span><b className="num">{f2(expected)}</b></div>
             {denSum > 0 && <div className={Math.abs(denSum - expected) < 0.01 ? "okmsg" : "badmsg"}>{Math.abs(denSum - expected) < 0.01 ? "الدرج مظبوط" : `${denSum > expected ? "زيادة" : "عجز"} ${f2(Math.abs(denSum - expected))} ج`}</div>}
-            <div className="muted" style={{ fontSize: 12.5 }}>عدّ اللي في الدرج فعلًا. لو سبته فاضي الوردية بتتقفل على المتوقع زي الأول.</div>
+            <div className="muted" style={{ fontSize: 12.5 }}>عُدّ ما في الدرج فعلاً. إذا تركته فارغاً تُغلق الوردية على المتوقع كما كان.</div>
           </div>
           {!!(rep.r as unknown as { by_account?: unknown[] })?.by_account?.length && (
             <div style={{ border: "1px solid var(--line)", borderRadius: 14, padding: 12, display: "grid", gap: 4 }}>
@@ -1125,17 +1125,17 @@ export default function Cashier() {
               {(rep.r as unknown as { by_account: { name: string; amount: number; count: number }[] }).by_account.map((x) => <div key={x.name} className="row" style={{ justifyContent: "space-between" }}><span>{x.name} ({x.count})</span><b className="num">{f2(Number(x.amount))}</b></div>)}
             </div>)}
           {rep.r && (rep.r as unknown as { flags?: Flags }).flags && (() => { const f = (rep.r as unknown as { flags: Flags }).flags; const rows: [string, string, boolean][] = [
-            ["فواتير اتلغت", String(f.voids), f.voids > 2], ["خصومات", `${f.discounts} (${f2(Number(f.discount_sum))} ج)`, f.discounts > 3], ["مرتجعات", `${f.returns} (${f2(Number(f.returns_sum))} ج)`, f.returns > 2],
-            ["فتح الدرج من غير بيع", String(f.nosale), f.nosale > 2], ["موافقات المدير", String(f.approvals), false], ["رقم مدير غلط", String(f.bad_pins), f.bad_pins > 0]];
+            ["فواتير ملغاة", String(f.voids), f.voids > 2], ["خصومات", `${f.discounts} (${f2(Number(f.discount_sum))} ج)`, f.discounts > 3], ["مرتجعات", `${f.returns} (${f2(Number(f.returns_sum))} ج)`, f.returns > 2],
+            ["فتح الدرج بدون بيع", String(f.nosale), f.nosale > 2], ["موافقات المدير", String(f.approvals), false], ["رقم مدير غلط", String(f.bad_pins), f.bad_pins > 0]];
             return (
               <div style={{ border: "1px solid var(--line)", borderRadius: 14, padding: 12, display: "grid", gap: 4 }}>
-                <b>حاجات تتراجع</b>
+                <b>أشياء تحتاج مراجعة</b>
                 {rows.map(([l, v, w]) => <div key={l} className="row" style={{ justifyContent: "space-between", color: w ? "var(--bad)" : undefined }}><span>{l}</span><b className="num">{v}</b></div>)}
                 {f.drawer.filter((m) => m.kind !== "nosale").map((m, i) => <div key={i} className="muted" style={{ fontSize: 13 }}>{m.kind === "in" ? "إيداع" : "صرف"} {f2(Number(m.amount))} ج — {m.reason}{m.approved ? " (بموافقة المدير)" : ""}</div>)}
               </div>); })()}
-          <button className="btn pri" style={{ height: 50 }} disabled={!online || working} onClick={closeShift}>اقفل الوردية — الكاش ده يتضاف لعهدتي</button>
+          <button className="btn pri" style={{ height: 50 }} disabled={!online || working} onClick={closeShift}>أغلق الوردية — يُضاف هذا الكاش لعهدتي</button>
           {(closeErr || !online) && <div className="badmsg">{closeErr ?? OFF}</div>}
-          <div className="muted" style={{ fontSize: 13 }}>الكاش المتوقع في الوردية بيتسجّل عهدة عليك لحد ما تسلّمه، والعجز أو الزيادة في العدّ بيظهروا في تقرير الوردية.</div>
+          <div className="muted" style={{ fontSize: 13 }}>الكاش المتوقع في الوردية يُسجَّل عهدة عليك حتى تسلّمه، والعجز أو الزيادة في العدّ يظهران في تقرير الوردية.</div>
         </div>
       )}
 
@@ -1181,7 +1181,7 @@ export default function Cashier() {
             {!!rec.points_off && <div className="tot lt"><span>خصم النقاط</span><span className="ltr">− {f2(rec.points_off)} ج</span></div>}
             {(rec.delivery_fee ?? 0) > 0 && <div className="tot lt"><span>رسوم التوصيل</span><span className="ltr">{f2(rec.delivery_fee ?? 0)} ج</span></div>}
             <div className="blk grand"><span>الإجمالي المستحق</span><span className="ltr">{f2(rec.total)} ج</span></div>
-            {r2(rec.discount + (rec.points_off ?? 0)) > 0 && <div className="saved">🎉 وفّرت {f2(r2(rec.discount + (rec.points_off ?? 0)))} ج في الفاتورة دي</div>}
+            {r2(rec.discount + (rec.points_off ?? 0)) > 0 && <div className="saved">🎉 وفّرت {f2(r2(rec.discount + (rec.points_off ?? 0)))} ج في هذه الفاتورة</div>}
             <div className="cap" style={{ padding: "6px 2mm 0" }}>طريقة الدفع</div>
             <div className="pays">
               <span className={used.has("cash") ? "pm on" : "pm"}>كاش{used.size > 1 && rec.cash > 0 ? ` ${f2(r2(rec.cash - rec.change))}` : ""}</span>
@@ -1190,8 +1190,8 @@ export default function Cashier() {
             </div>
             {!!rec.credit && <div className="tot lt"><span>آجل على {rec.credit_name ?? "حساب العميل"}</span><span className="ltr">{f2(rec.credit)} ج</span></div>}
             {!!(rec as Done).bal_use && <div className="tot lt"><span>من رصيد {(rec as Done).bal_name}</span><span className="ltr">{f2((rec as Done).bal_use!)} ج</span></div>}
-            {!!(rec as Done).bal_due && <div className="tot lt"><span>فاضل على {(rec as Done).bal_name}</span><span className="ltr">{f2((rec as Done).bal_due!)} ج</span></div>}
-            {!!(rec as Done).bal_over && <div className="tot lt"><span>اتساب رصيد لـ {(rec as Done).bal_name}</span><span className="ltr">{f2((rec as Done).bal_over!)} ج</span></div>}
+            {!!(rec as Done).bal_due && <div className="tot lt"><span>متبقٍ على {(rec as Done).bal_name}</span><span className="ltr">{f2((rec as Done).bal_due!)} ج</span></div>}
+            {!!(rec as Done).bal_over && <div className="tot lt"><span>تُرك رصيد لـ {(rec as Done).bal_name}</span><span className="ltr">{f2((rec as Done).bal_over!)} ج</span></div>}
             <div className="tot"><span>المدفوع <span className="ltr">{f2(r2(rec.total + rec.change))}</span></span><span>الباقي <span className="ltr">{f2(rec.change)}</span></span></div>
             {!!rec.points_earn && <div className="tot lt"><span>كسبت نقاط</span><span className="ltr">+{rec.points_earn}</span></div>}
             {!!rec.credit && <div style={{ marginTop: 8, borderTop: "1px dashed #000", paddingTop: 12, textAlign: "center" }}>توقيع المستلم: ..................</div>}

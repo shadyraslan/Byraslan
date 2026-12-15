@@ -39,7 +39,7 @@ export default async function StationPage({ searchParams }: { searchParams: Prom
       <div className="row" style={{ marginBottom: 12 }}>
         {(secs ?? []).map((s) => <Link key={s.id} href={`/station?room=${s.id}`} className={s.id === room ? "btn pri" : "btn"} style={{ display: "inline-grid", placeItems: "center", height: 48, fontSize: 16 }}>{s.name}</Link>)}
       </div>
-      {room ? <Station jobs={jobs} /> : <div className="card muted" style={{ fontSize: 17 }}>اختار الغرفة اللي التابلت ده فيها — وبعدين احفظ الصفحة على الشاشة الرئيسية للتابلت.</div>}
+      {room ? <Station jobs={jobs} /> : <div className="card muted" style={{ fontSize: 17 }}>اختر الغرفة التي يوجد بها هذا التابلت — ثم احفظ الصفحة على الشاشة الرئيسية للتابلت.</div>}
     </>
   );
 }

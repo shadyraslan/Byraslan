@@ -107,7 +107,7 @@ export default async function ItemStats({ searchParams }: { searchParams: Promis
           <div><div className="muted" style={{ fontSize: 12 }}>الربح (المبيعات − التكلفة)</div><b className="num" style={{ fontSize: 20 }}>{fmt(S.total.profit)} ج</b></div>
         </div>
         <table>
-          <thead><tr><th>الصنف</th>{th("qty", "الكمية")}{th("sales", "المبيعات")}<th>% من المبيعات</th>{th("invs", "في كام فاتورة")}<th>% من الفواتير</th>{th("profit", "الربح")}<th>% من الربح</th>{th("margin", "هامش")}<th></th></tr></thead>
+          <thead><tr><th>الصنف</th>{th("qty", "الكمية")}{th("sales", "المبيعات")}<th>% من المبيعات</th>{th("invs", "في كم فاتورة")}<th>% من الفواتير</th>{th("profit", "الربح")}<th>% من الربح</th>{th("margin", "هامش")}<th></th></tr></thead>
           <tbody>
             {rows.map((r) => (
               <tr key={r.item_id} style={item === r.item_id ? { background: "var(--sunk)" } : undefined}>
@@ -122,10 +122,10 @@ export default async function ItemStats({ searchParams }: { searchParams: Promis
                 <td className="num">{r.margin == null ? "—" : `${r.margin}%`}</td>
                 <td><Link className="btn" href={q({ item: String(r.item_id) })} style={{ height: 30, display: "inline-grid", placeItems: "center" }}>المنحنى</Link></td>
               </tr>))}
-            {!rows.length && <tr><td colSpan={10} className="muted">مفيش مبيعات في الفترة دي</td></tr>}
+            {!rows.length && <tr><td colSpan={10} className="muted">لا توجد مبيعات في هذه الفترة</td></tr>}
           </tbody>
         </table>
-        <div className="note" style={{ marginTop: 8 }}>المبيعات = الكاشير + الأونلاين اللي اتسلّم، بعد توزيع الخصم على السطور، ومن غير الفواتير الملغية. «% من الفواتير» = في كام فاتورة من كل 100 الصنف ده كان موجود. التكلفة = سعر آخر استلام قبل البيع، ولو مفيش = تكلفة الصنف المسجلة.</div>
+        <div className="note" style={{ marginTop: 8 }}>المبيعات = الكاشير + الأونلاين المسلَّم، بعد توزيع الخصم على السطور، وبدون الفواتير الملغاة. «% من الفواتير» = في كم فاتورة من كل 100 كان هذا الصنف موجوداً. التكلفة = سعر آخر استلام قبل البيع، وإذا لم يوجد = تكلفة الصنف المسجّلة.</div>
       </div>
     </>
   );

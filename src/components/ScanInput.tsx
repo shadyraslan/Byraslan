@@ -50,7 +50,7 @@ export default function ScanInput({ onScan, placeholder, autoFocus = true }: { o
         if (e.key === "Enter") { e.preventDefault(); fire(); }
       }}
     />
-    <button type="button" className="btn" title="لو بتكتب الرقم بإيدك" onClick={fire} style={{ height: 52, minWidth: 64, fontWeight: 800 }}>✓</button>
+    <button type="button" className="btn" title="إذا كنت تكتب الرقم يدوياً" onClick={fire} style={{ height: 52, minWidth: 64, fontWeight: 800 }}>✓</button>
     </div>
   );
 }

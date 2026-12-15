@@ -52,7 +52,7 @@ export default async function Accounts({ searchParams }: { searchParams: Promise
         <table><thead><tr><th>اليوم</th><th>المبيعات</th><th>فواتير</th><th>المصروفات</th><th>المشتريات</th><th>الفرق</th></tr></thead>
           <tbody>{days.map((d) => { const D = R.filter((r) => r.day === d); const s = D.reduce((a, r) => a + r.sales, 0), e = D.reduce((a, r) => a + r.expenses, 0), p = D.reduce((a, r) => a + r.purchases, 0), n = D.reduce((a, r) => a + Number(r.invoices), 0);
             return <tr key={d}><td className="num">{d}</td><td className="num">{f(s)}</td><td className="num">{n}</td><td className="num">{f(e)}</td><td className="num">{f(p)}</td><td className="num">{f(s - e - p)}</td></tr>; })}
-            {!days.length && <tr><td colSpan={6} className="muted">مفيش حركة في الفترة دي</td></tr>}</tbody></table>
+            {!days.length && <tr><td colSpan={6} className="muted">لا توجد حركة في هذه الفترة</td></tr>}</tbody></table>
       </div>
     </>
   );

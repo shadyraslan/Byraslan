@@ -42,8 +42,8 @@ export default function Orders() {
         ListEmptyComponent={
           <View style={{ alignItems: "center", gap: 12, marginTop: 50 }}>
             <Text style={{ fontSize: 46 }}>📋</Text>
-            <T style={{ color: C.mid }}>{list ? "مفيش طلبات هنا" : "بيحمّل…"}</T>
-            {list && !tokens.length && <Btn y title="اطلب دلوقتي" onPress={() => router.push("/")} style={{ alignSelf: "stretch" }} />}
+            <T style={{ color: C.mid }}>{list ? "لا توجد طلبات هنا" : "جارٍ التحميل…"}</T>
+            {list && !tokens.length && <Btn y title="اطلب الآن" onPress={() => router.push("/")} style={{ alignSelf: "stretch" }} />}
           </View>
         }
         renderItem={({ item: o }) => {

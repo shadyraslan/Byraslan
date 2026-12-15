@@ -45,15 +45,15 @@ export default async function Settle({ searchParams }: { searchParams: Promise<{
               <button className="btn pri">اعتمد — يقفل حساب الموظف ويشيل صلاحياته</button>
             </form>
           )}
-          {cur.status === "approved" && <div className="okmsg" style={{ marginTop: 8 }}>اتعمدت {cur.approved_at?.slice(0, 10)}</div>}
-          <div className="note">الأرقام محسوبة من الحضور واللايحة والسلف والعهد والمشتريات. المحاسب يراجع قبل الاعتماد، وأي حاجة ناقصة اتعمل لها تسوية في المرتبات.</div>
+          {cur.status === "approved" && <div className="okmsg" style={{ marginTop: 8 }}>تم الاعتماد {cur.approved_at?.slice(0, 10)}</div>}
+          <div className="note">الأرقام محسوبة من الحضور واللائحة والسلف والعهد والمشتريات. يراجعها المحاسب قبل الاعتماد، وأي شيء ناقص تُعمل له تسوية في المرتبات.</div>
         </div>
       )}
       <div className="card" style={{ overflowX: "auto" }}>
         <table>
           <thead><tr><th>الموظف</th><th>آخر يوم</th><th>الصافي</th><th>الحالة</th></tr></thead>
-          <tbody>{L.map((s) => <tr key={s.id}><td><a href={`/hr/settle?id=${s.id}`}><b>{PN.get(s.user_id)}</b></a></td><td>{s.last_day}</td><td className="num">{money(Number(s.total))} ج</td><td>{s.status === "draft" ? "مسودة" : "اتعمدت"}</td></tr>)}
-            {!L.length && <tr><td colSpan={4} className="muted">مفيش مخالصات</td></tr>}</tbody>
+          <tbody>{L.map((s) => <tr key={s.id}><td><a href={`/hr/settle?id=${s.id}`}><b>{PN.get(s.user_id)}</b></a></td><td>{s.last_day}</td><td className="num">{money(Number(s.total))} ج</td><td>{s.status === "draft" ? "مسودة" : "تم الاعتماد"}</td></tr>)}
+            {!L.length && <tr><td colSpan={4} className="muted">لا توجد مخالصات</td></tr>}</tbody>
         </table>
       </div>
     </>

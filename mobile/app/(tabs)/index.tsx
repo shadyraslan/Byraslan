@@ -113,16 +113,16 @@ export default function Home() {
           <View style={{ marginHorizontal: 18, marginTop: 14, backgroundColor: C.white, borderRadius: 16, padding: 14, gap: 10, flexDirection: "row", alignItems: "center" }}>
             <T style={{ fontSize: 22 }}>📍</T>
             <View style={{ flex: 1 }}>
-              <T w="x" style={{ fontSize: 13.5 }}>{district ? "بتتفرّج على الأسعار العامة" : "ساكن فين؟"}</T>
-              <T style={{ color: C.muted, fontSize: 12 }}>{geo?.msg || "حدد مكانك عشان تشوف المتاح عندك وسعر التوصيل"}</T>
+              <T w="x" style={{ fontSize: 13.5 }}>{district ? "أنت تتصفح الأسعار العامة" : "ساكن فين؟"}</T>
+              <T style={{ color: C.muted, fontSize: 12 }}>{geo?.msg || "حدد مكانك لترى المتاح عندك وسعر التوصيل"}</T>
             </View>
             <Pressable onPress={() => locate()} disabled={locating} style={{ backgroundColor: C.y, borderRadius: 12, paddingHorizontal: 12, height: 40, alignItems: "center", justifyContent: "center" }}><T w="x" style={{ fontSize: 12.5 }}>{locating ? "…" : "حدد مكاني"}</T></Pressable>
           </View>
         )}
         {district && !district.branch && (
-          <View style={{ margin: 18, backgroundColor: "#FFF3CD", borderRadius: 14, padding: 14 }}><T w="b" style={{ color: "#7A5B00" }}>منطقة {district.name} لسه مش متغطية — قريب إن شاء الله. جرّب منطقة تانية.</T></View>
+          <View style={{ margin: 18, backgroundColor: "#FFF3CD", borderRadius: 14, padding: 14 }}><T w="b" style={{ color: "#7A5B00" }}>منطقة {district.name} غير مغطّاة بعد — قريباً إن شاء الله. جرّب منطقة أخرى.</T></View>
         )}
-        {config && !config.open && <View style={{ marginHorizontal: 18, marginTop: 14, backgroundColor: "#FFF3CD", borderRadius: 14, padding: 12 }}><T w="b" style={{ color: "#7A5B00" }}>الطلبات مقفولة دلوقتي</T></View>}
+        {config && !config.open && <View style={{ marginHorizontal: 18, marginTop: 14, backgroundColor: "#FFF3CD", borderRadius: 14, padding: 12 }}><T w="b" style={{ color: "#7A5B00" }}>الطلبات مغلقة الآن</T></View>}
 
         {!!fams.length && (
           // وهو نازل لتحت الشريط بيبقى فوق ثابت، فده بيستخبى (من غير ما يشيل مكانه عشان الصفحة ماتتنططش)
@@ -175,7 +175,7 @@ export default function Home() {
 
             {!fam && !!boughtIds.length && (
               <View>
-                <SecHead title="🔁 اشتريته قبل كده" />
+                <SecHead title="🔁 اشتريته من قبل" />
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12 }}>{boughtIds.map((id) => (menu ?? []).find((m) => m.item_id === id)).filter((m): m is MenuItem => !!m).map((m) => <HCard key={m.item_id} m={m} />)}</ScrollView>
               </View>
             )}
@@ -206,7 +206,7 @@ export default function Home() {
 
             <View>
               <SecHead title={fam ?? "جديد عندنا"} more={fam ? undefined : `${shown.length} منتج`} />
-              {menu === null ? <T style={{ color: C.mid }}>بيحمّل…</T> : shown.length ? <Grid items={shown} /> : <T style={{ color: C.mid }}>مفيش منتجات متاحة في فرعك دلوقتي</T>}
+              {menu === null ? <T style={{ color: C.mid }}>جارٍ التحميل…</T> : shown.length ? <Grid items={shown} /> : <T style={{ color: C.mid }}>لا توجد منتجات متاحة في فرعك الآن</T>}
             </View>
           </View>
         )}

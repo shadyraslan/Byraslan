@@ -77,7 +77,7 @@ export async function deleteFamily(fd: FormData) {
   const { data, error } = await sb.rpc("family_delete", { p_fam: Number(fd.get("id")), p_to: to ? Number(to) : null });
   revalidatePath("/items");
   const r = data as { items: number; families: number } | null;
-  redirect(`/items?msg=${encodeURIComponent(error ? `❌ ${error.message.replace(/^.*?ERROR:\s*/, "")}` : `العائلة «${fd.get("name")}» اتمسحت${r?.items ? ` — ${r.items} صنف اتنقلوا` : ""}${r?.families ? ` و${r.families} قسم فرعي` : ""}`)}`);
+  redirect(`/items?msg=${encodeURIComponent(error ? `❌ ${error.message.replace(/^.*?ERROR:\s*/, "")}` : `العائلة «${fd.get("name")}» تم حذفها${r?.items ? ` — ${r.items} صنف تم نقلها` : ""}${r?.families ? ` و${r.families} قسم فرعي` : ""}`)}`);
 }
 
 /** القسم الفرعي يتنقل تحت قسم رئيسي تاني (أو يبقى رئيسي) */

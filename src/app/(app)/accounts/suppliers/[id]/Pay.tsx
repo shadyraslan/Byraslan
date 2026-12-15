@@ -21,7 +21,7 @@ export default function Pay({ sup, balance }: { sup: number; balance: number }) 
         <label className="fld" style={{ flex: "1 1 200px" }}>ملاحظة<input value={note} onChange={(e) => setNote(e.target.value)} /></label>
         <button className="btn pri" disabled={pending} onClick={() => start(async () => {
           const r = await paySupplier(sup, Number(amt), m, ref, note);
-          setMsg(r.ok ? { ok: true, t: `اتسجلت الدفعة PAY-${r.no}` } : { ok: false, t: r.error }); if (r.ok) { setRef(""); setNote(""); router.refresh(); }
+          setMsg(r.ok ? { ok: true, t: `تم تسجيل الدفعة PAY-${r.no}` } : { ok: false, t: r.error }); if (r.ok) { setRef(""); setNote(""); router.refresh(); }
         })}>سجّل الدفعة</button>
       </div>
       {msg && <div className={msg.ok ? "okmsg" : "badmsg"}>{msg.t}</div>}

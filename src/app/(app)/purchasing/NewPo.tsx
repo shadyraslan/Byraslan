@@ -23,7 +23,7 @@ export default function NewPo({ suppliers, items, locs }: { suppliers: { id: num
       <h2>أمر توريد جديد</h2>
       <div className="row">
         <label className="fld">المورد<select value={sup} onChange={(e) => setSup(Number(e.target.value))}><option value={0}>—</option>{suppliers.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></label>
-        <label className="fld">هيوصل فين<select value={loc} onChange={(e) => setLoc(e.target.value)}>{locs.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
+        <label className="fld">مكان التوصيل<select value={loc} onChange={(e) => setLoc(e.target.value)}>{locs.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
         <label className="fld">ميعاد الوصول<input type="date" value={exp} onChange={(e) => setExp(e.target.value)} /></label>
         <label className="fld" style={{ flex: "1 1 200px" }}>ملاحظة<input value={note} onChange={(e) => setNote(e.target.value)} /></label>
       </div>
@@ -39,7 +39,7 @@ export default function NewPo({ suppliers, items, locs }: { suppliers: { id: num
               const before = sup ? hit.filter((x) => x.prices[sup] != null) : [];
               const rest = sup ? hit.filter((x) => x.prices[sup] == null) : hit;
               const opt = (x: It) => <option key={x.id} value={x.id}>{x.name} ({x.unit}){x.prices[sup] != null ? ` · آخر سعر ${x.prices[sup]}` : ""}</option>;
-              return before.length ? <><optgroup label="اتشرى من المورد ده قبل كده">{before.map(opt)}</optgroup><optgroup label="باقي الأصناف">{rest.map(opt)}</optgroup></> : rest.map(opt);
+              return before.length ? <><optgroup label="تم الشراء من هذا المورد من قبل">{before.map(opt)}</optgroup><optgroup label="باقي الأصناف">{rest.map(opt)}</optgroup></> : rest.map(opt);
             })()}
           </select>
           <input value={l.qty || ""} onChange={(e) => set(i, { qty: Number(e.target.value) || 0 })} placeholder="الكمية" inputMode="decimal" dir="ltr" style={{ width: 100 }} />
@@ -55,14 +55,14 @@ export default function NewPo({ suppliers, items, locs }: { suppliers: { id: num
         <button className="btn pri" disabled={pending} onClick={() => start(async () => {
           const r = await createPo(sup, exp, note, lines, loc);
           if (!r.ok) return setMsg({ ok: false, t: r.error });
-          setMsg({ ok: true, t: "اتعمل أمر التوريد" }); setLines([{ item_id: 0, qty: 0, price: 0 }]); router.refresh();
+          setMsg({ ok: true, t: "تم إنشاء أمر التوريد" }); setLines([{ item_id: 0, qty: 0, price: 0 }]); router.refresh();
         })}>اعمل أمر التوريد</button>
         {/* المورد واقف على الباب (السوبر ماركت): نعمل الأمر ونفتح الاستلام على طول */}
         <button className="btn" disabled={pending} onClick={() => start(async () => {
           const r = await createPo(sup, new Date().toISOString().slice(0, 10), note || "استلام مباشر", lines, loc);
           if (!r.ok) return setMsg({ ok: false, t: r.error });
           router.push(`/purchasing/receive/${r.id}`);
-        })}>المورد وصل — استلم دلوقتي</button>
+        })}>وصل المورد — استلم الآن</button>
       </div>
       {msg && <div className={msg.ok ? "okmsg" : "badmsg"}>{msg.t}</div>}
     </div>

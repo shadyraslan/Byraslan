@@ -30,21 +30,21 @@ export default function Punch() {
   useEffect(() => {
     (async () => {
       const { status } = await Location.requestForegroundPermissionsAsync();
-      if (status !== "granted") return setLocErr("لازم تسمح للتطبيق بالموقع عشان تسجّل");
-      try { setPos(await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High })); } catch { setLocErr("مش قادر يجيب موقعك — شغّل الـ GPS"); }
+      if (status !== "granted") return setLocErr("يجب أن تسمح للتطبيق بالوصول للموقع لتسجّل");
+      try { setPos(await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High })); } catch { setLocErr("تعذّر تحديد موقعك — شغّل الـ GPS"); }
     })();
   }, []);
 
   const selfie = async () => {
     const perm = await ImagePicker.requestCameraPermissionsAsync();
-    if (!perm.granted) return setErr("لازم تسمح بالكاميرا عشان السيلفي");
+    if (!perm.granted) return setErr("يجب أن تسمح بالكاميرا للسيلفي");
     const r = await ImagePicker.launchCameraAsync({ cameraType: ImagePicker.CameraType.front, quality: 0.35, allowsEditing: false });
     if (!r.canceled) setPhoto(r.assets[0].uri);
   };
 
   const send = async () => {
     setErr(null);
-    if (!pos) return setErr(locErr ?? "لسه بيجيب موقعك…");
+    if (!pos) return setErr(locErr ?? "ما زال يحدد موقعك…");
     if (h?.selfie && !photo) return setErr("صوّر سيلفي الأول");
     setBusy(true);
     try {
@@ -72,7 +72,7 @@ export default function Punch() {
       <View style={{ padding: 22, gap: 14 }}>
         <Card style={{ alignItems: "center", paddingVertical: 28 }}>
           <T style={{ fontSize: 60, textAlign: "center" }}>{done.status === "ok" ? "✅" : "⏳"}</T>
-          <T b style={{ fontSize: 20, textAlign: "center" }}>{done.status === "ok" ? (kind === "out" ? "اتسجّل انصرافك" : "اتسجّل حضورك") : "اتسجّل — مستني موافقة المدير"}</T>
+          <T b style={{ fontSize: 20, textAlign: "center" }}>{done.status === "ok" ? (kind === "out" ? "تم تسجيل انصرافك" : "تم تسجيل حضورك") : "تم التسجيل — في انتظار موافقة المدير"}</T>
           {done.loc && <T style={{ color: C.mid, textAlign: "center" }}>{done.loc}{done.distance != null ? ` · ${done.distance} متر` : ""}</T>}
           {done.flags.map((f) => <Badge key={f} kind="wait" t={f} />)}
         </Card>
@@ -86,19 +86,19 @@ export default function Punch() {
       <ScrollView contentContainerStyle={{ padding: 18, gap: 14, paddingBottom: 120 + ins.bottom }} keyboardShouldPersistTaps="handled">
         <Card>
           <T b>📍 الموقع</T>
-          {pos ? <T style={{ color: C.green }}>اتحدد موقعك (دقة {Math.round(pos.coords.accuracy ?? 0)} متر)</T> : <T style={{ color: locErr ? C.red : C.mid }}>{locErr ?? "بيجيب موقعك…"}</T>}
+          {pos ? <T style={{ color: C.green }}>تم تحديد موقعك (دقة {Math.round(pos.coords.accuracy ?? 0)} متر)</T> : <T style={{ color: locErr ? C.red : C.mid }}>{locErr ?? "جارٍ تحديد موقعك…"}</T>}
         </Card>
         {h?.selfie !== false && (
           <Card>
             <T b>🤳 سيلفي</T>
             {photo ? <Image source={{ uri: photo }} style={{ width: "100%", height: 260, borderRadius: 14 }} /> : null}
-            <Btn outline title={photo ? "صوّر تاني" : "صوّر سيلفي"} onPress={selfie} />
+            <Btn outline title={photo ? "صوّر مرة أخرى" : "صوّر سيلفي"} onPress={selfie} />
           </Card>
         )}
         {kind === "out" && (
           <Card>
             <T b>📝 تقرير اليوم (اختياري)</T>
-            <Input value={report} onChangeText={setReport} placeholder="عملت إيه النهارده؟" multiline style={{ minHeight: 90, textAlignVertical: "top", paddingTop: 12 }} />
+            <Input value={report} onChangeText={setReport} placeholder="ماذا عملت اليوم؟" multiline style={{ minHeight: 90, textAlignVertical: "top", paddingTop: 12 }} />
           </Card>
         )}
         <Err t={err} />

@@ -44,8 +44,8 @@ export async function grantGroup(fd: FormData) {
     if (error) bad.push(`${p.label}: ${msg(error)}`);
   }
   revalidatePath("/users");
-  if (bad.length) redirect(`/users?err=${encodeURIComponent(`اتدّى ${(perms?.length ?? 0) - bad.length} من ${perms?.length ?? 0} — ومادّتش: ${bad.join(" · ")}`)}`);
-  redirect(`/users?ok=${encodeURIComponent(`اتدّت مجموعة «${grp}» كلها (${perms?.length ?? 0} صلاحية)`)}`);
+  if (bad.length) redirect(`/users?err=${encodeURIComponent(`تم منح ${(perms?.length ?? 0) - bad.length} من ${perms?.length ?? 0} — ومادّتش: ${bad.join(" · ")}`)}`);
+  redirect(`/users?ok=${encodeURIComponent(`تم منح مجموعة «${grp}» كلها (${perms?.length ?? 0} صلاحية)`)}`);
 }
 
 export async function revokeGroup(fd: FormData) {
@@ -57,13 +57,13 @@ export async function revokeGroup(fd: FormData) {
   const have = new Set((mine ?? []).map((g) => g.perm));
   for (const p of perms ?? []) if (have.has(p.id)) await sb.rpc("secure_revoke", { p_target: user, p_perm: p.id });
   revalidatePath("/users");
-  redirect(`/users?ok=${encodeURIComponent(`اتسحبت مجموعة «${grp}»`)}`);
+  redirect(`/users?ok=${encodeURIComponent(`تم سحب مجموعة «${grp}»`)}`);
 }
 
 /** حذف حساب (للمالك): حذف ناعم — يتقفل ويختفي من القايمة، وحركاته القديمة بتفضل */
 export async function removeStaff(fd: FormData) {
   const me = await getMe();
-  if (!me?.isOwner) redirect(`/users?err=${encodeURIComponent("الحذف للمالك بس")}`);
+  if (!me?.isOwner) redirect(`/users?err=${encodeURIComponent("الحذف للمالك فقط")}`);
   const id = String(fd.get("id"));
   if (id === me!.id) redirect(`/users?err=${encodeURIComponent("مينفعش تحذف حسابك")}`);
   const admin = supabaseAdmin();
@@ -72,7 +72,7 @@ export async function removeStaff(fd: FormData) {
   const { error } = await db.from("profiles").update({ active: false, deleted_at: new Date().toISOString() }).eq("id", id).eq("is_owner", false);
   revalidatePath("/users");
   if (error) redirect(`/users?err=${encodeURIComponent(msg(error))}`);
-  redirect(`/users?ok=${encodeURIComponent("الحساب اتحذف")}`);
+  redirect(`/users?ok=${encodeURIComponent("تم حذف الحساب")}`);
 }
 
 /** كذا صلاحية مرة واحدة (من مربعات الاختيار) — كل واحدة بقواعد secure_grant */
@@ -91,14 +91,14 @@ export async function grantMany(fd: FormData) {
     if (error) bad.push(`${labels?.find((l) => l.id === p)?.label ?? p}: ${msg(error)}`);
   }
   revalidatePath("/users");
-  if (bad.length) redirect(`/users?err=${encodeURIComponent(`اتدّى ${list.length - bad.length} من ${list.length} — ومادّتش: ${bad.join(" · ")}`)}#u-${user}`);
-  redirect(`/users?ok=${encodeURIComponent(`اتدّت ${list.length} صلاحية`)}#u-${user}`);
+  if (bad.length) redirect(`/users?err=${encodeURIComponent(`تم منح ${list.length - bad.length} من ${list.length} — ومادّتش: ${bad.join(" · ")}`)}#u-${user}`);
+  redirect(`/users?ok=${encodeURIComponent(`تم منح ${list.length} صلاحية`)}#u-${user}`);
 }
 
 /** رجّع حساب اتحذف (للمالك): يرجع شغال باسمه وصلاحياته القديمة، من غير ما يتعمل من الأول */
 export async function restoreStaff(fd: FormData) {
   const me = await getMe();
-  if (!me?.isOwner) redirect(`/users?err=${encodeURIComponent("الرجوع للمالك بس")}`);
+  if (!me?.isOwner) redirect(`/users?err=${encodeURIComponent("الاسترجاع للمالك فقط")}`);
   const id = String(fd.get("id"));
   const admin = supabaseAdmin();
   if (admin) await admin.auth.admin.updateUserById(id, { ban_duration: "none" });
@@ -119,5 +119,5 @@ export async function pauseGrants(fd: FormData) {
   const { error } = await sb.rpc("grant_pause", { p_target: user, p_perm: perm, p_pause: pause });
   revalidatePath("/users");
   if (error) redirect(`/users?err=${encodeURIComponent(msg(error))}#u-${user}`);
-  redirect(`/users?ok=${encodeURIComponent(pause ? (perm ? "الصلاحية اتوقفت" : "كل صلاحياته اتوقفت") : (perm ? "الصلاحية رجعت" : "صلاحياته رجعت"))}#u-${user}`);
+  redirect(`/users?ok=${encodeURIComponent(pause ? (perm ? "تم إيقاف الصلاحية" : "تم إيقاف كل صلاحياته") : (perm ? "الصلاحية رجعت" : "صلاحياته رجعت"))}#u-${user}`);
 }

@@ -21,13 +21,13 @@ export async function payrollCalc(fd: FormData) {
   const sb = await supabaseServer();
   const m = S(fd, "m");
   const { error } = await sb.rpc("payroll_calc", { p_month: `${m}-01` });
-  await done(`/hr/payroll?m=${m}`, error, "اتحسبت المرتبات من الحضور واللايحة");
+  await done(`/hr/payroll?m=${m}`, error, "تم حساب المرتبات من الحضور واللائحة");
 }
 export async function payrollSend(fd: FormData) {
   await need("hr.pay");
   const sb = await supabaseServer();
   const { error } = await sb.rpc("payroll_send", { p_run: N(fd, "run") });
-  await done(`/hr/payroll?m=${S(fd, "m")}`, error, "اتبعتت للاعتماد");
+  await done(`/hr/payroll?m=${S(fd, "m")}`, error, "تم الإرسال للاعتماد");
 }
 export async function payrollBack(fd: FormData) {
   await need("hr.pay");
@@ -39,20 +39,20 @@ export async function payrollApprove(fd: FormData) {
   await need("hr.pay");
   const sb = await supabaseServer();
   const { error } = await sb.rpc("payroll_approve", { p_run: N(fd, "run") });
-  await done(`/hr/payroll?m=${S(fd, "m")}`, error, "اتعتمدت — اتسجّلت في المصروفات ووصل إشعار لكل موظف");
+  await done(`/hr/payroll?m=${S(fd, "m")}`, error, "تم الاعتماد — سُجّلت في المصروفات ووصل إشعار لكل موظف");
 }
 export async function payrollAdjust(fd: FormData) {
   await need("hr.pay");
   const sb = await supabaseServer();
   const m = S(fd, "m");
   const { error } = await sb.rpc("payroll_adjust", { p_user: S(fd, "user"), p_month: `${m}-01`, p_kind: S(fd, "kind"), p_label: S(fd, "label"), p_amount: N(fd, "amount"), p_reason: S(fd, "reason") });
-  await done(`/hr/payroll?m=${m}`, error, "اتسجّلت — احسب المرتبات تاني عشان تدخل");
+  await done(`/hr/payroll?m=${m}`, error, "تم التسجيل — احسب المرتبات مرة أخرى حتى تدخل");
 }
 export async function adjustCancel(fd: FormData) {
   await need("hr.pay");
   const sb = await supabaseServer();
   const { error } = await sb.from("payroll_adjustments").update({ cancelled: true }).eq("id", N(fd, "id")).is("payslip_id", null);
-  await done(`/hr/payroll?m=${S(fd, "m")}`, error, "اتلغت");
+  await done(`/hr/payroll?m=${S(fd, "m")}`, error, "تم الإلغاء");
 }
 export async function savePay(fd: FormData) {
   await need("hr.pay");
@@ -62,7 +62,7 @@ export async function savePay(fd: FormData) {
     shift_start: S(fd, "shift") || "09:00", rest_day: N(fd, "rest"), hire_date: S(fd, "hire") || new Date().toISOString().slice(0, 10),
     custody_max: S(fd, "cmax") ? N(fd, "cmax") : null, presence_checks: S(fd, "pchk") ? N(fd, "pchk") : null, manager_id: S(fd, "mgr") || null, updated_at: new Date().toISOString(),
   });
-  await done("/hr/payroll/setup", error, "اتحفظ");
+  await done("/hr/payroll/setup", error, "تم الحفظ");
 }
 
 // ===== العهد =====
@@ -70,19 +70,19 @@ export async function custodyGive(fd: FormData) {
   await need();
   const sb = await supabaseServer();
   const { error } = await sb.rpc("custody_give", { p_user: S(fd, "user"), p_amount: N(fd, "amount"), p_note: S(fd, "note") });
-  await done("/hr/custody", error, "اتسجّلت العهدة ووصله إشعار");
+  await done("/hr/custody", error, "تم تسجيل العهدة ووصله إشعار");
 }
 export async function custodyDecide(fd: FormData) {
   await need();
   const sb = await supabaseServer();
   const { error } = await sb.rpc("custody_decide", { p_id: N(fd, "id"), p_ok: S(fd, "ok") === "1", p_note: S(fd, "note") });
-  await done("/hr/custody", error, "اتسجّل الرد");
+  await done("/hr/custody", error, "تم تسجيل الرد");
 }
 export async function custodyConfirm(fd: FormData) {
   await need();
   const sb = await supabaseServer();
   const { error } = await sb.rpc("custody_confirm_return", { p_id: N(fd, "id"), p_received: Number(S(fd, "received") || -1), p_note: S(fd, "note") });
-  await done("/hr/custody", error, "اتأكّد الاستلام");
+  await done("/hr/custody", error, "تم تأكيد الاستلام");
 }
 
 // ===== الاعتراضات والأوراق =====
@@ -90,13 +90,13 @@ export async function disputeDecide(fd: FormData) {
   await need("hr.pay");
   const sb = await supabaseServer();
   const { error } = await sb.rpc("dispute_decide", { p_id: N(fd, "id"), p_accept: S(fd, "ok") === "1", p_amount: N(fd, "amount"), p_reply: S(fd, "reply") });
-  await done("/hr/requests", error, "اتبعت الرد للموظف");
+  await done("/hr/requests", error, "تم إرسال الرد للموظف");
 }
 export async function docDecide(fd: FormData) {
   await need("hr.docs");
   const sb = await supabaseServer();
   const { error } = await sb.rpc("doc_decide", { p_id: N(fd, "id"), p_status: S(fd, "status"), p_reply: S(fd, "reply"), p_file: S(fd, "file") });
-  await done("/hr/requests", error, "اتسجّل");
+  await done("/hr/requests", error, "تم التسجيل");
 }
 
 // ===== اللايحة والأرصدة =====
@@ -120,7 +120,7 @@ export async function saveRules(fd: FormData) {
     { key: "hr.permits", updated_at: now, value: { max_paid_month: N(fd, "max_permits") } },
     { key: "hr.staff_credit", updated_at: now, value: { on: fd.get("credit_on") === "on", limit_month: N(fd, "credit_limit"), discount_pct: Math.min(Math.max(N(fd, "credit_disc"), 0), 100) } },
   ]);
-  await done("/hr/rules", error, "اتحفظت — بتطبّق من أول حساب مرتبات جاي");
+  await done("/hr/rules", error, "تم الحفظ — تُطبَّق من أول حساب مرتبات قادم");
 }
 
 // ===== الورديات والأذون =====
@@ -137,7 +137,7 @@ export async function saveShifts(fd: FormData) {
     else {
       // الوردية بميعاد البداية بس — النهاية = البداية + ساعات اليوم
       const x = t.match(/^(\d{1,2})(?::(\d{2}))?\s*(ص|م|am|pm)?$/i);
-      if (!x) await done(`/hr/shifts?w=${S(fd, "w")}`, { message: `"${t}" مش مفهومة — اكتب ميعاد البداية زي 9 أو 9:30 أو 14 أو راحة` }, "");
+      if (!x) await done(`/hr/shifts?w=${S(fd, "w")}`, { message: `"${t}" غير مفهومة — اكتب موعد البداية مثل 9 أو 9:30 أو 14 أو راحة` }, "");
       let h = Number(x![1]); const ap = (x![3] ?? "").toLowerCase();
       if ((ap === "م" || ap === "pm") && h < 12) h += 12;
       if ((ap === "ص" || ap === "am") && h === 12) h = 0;
@@ -146,19 +146,19 @@ export async function saveShifts(fd: FormData) {
     }
   }
   const { data, error } = await sb.rpc("shift_set", { p_rows: rows });
-  await done(`/hr/shifts?w=${S(fd, "w")}`, error, `اتحفظ (${data ?? 0} تغيير) — الإشعارات بتتبعت لوحدها قبل كل يوم`);
+  await done(`/hr/shifts?w=${S(fd, "w")}`, error, `تم الحفظ (${data ?? 0} تغيير) — الإشعارات تُرسل تلقائياً قبل كل يوم`);
 }
 export async function grantPermit(fd: FormData) {
   await need();
   const sb = await supabaseServer();
   const { error } = await sb.rpc("permit_grant", { p_user: S(fd, "user"), p_day: S(fd, "day"), p_kind: S(fd, "kind"), p_time: S(fd, "time") || null, p_paid: fd.get("paid") === "on", p_reason: S(fd, "reason") });
-  await done(`/hr/shifts?w=${S(fd, "w")}`, error, "اتسجّل الإذن ووصل للموظف");
+  await done(`/hr/shifts?w=${S(fd, "w")}`, error, "تم تسجيل الإذن ووصل للموظف");
 }
 export async function decidePermit(fd: FormData) {
   await need();
   const sb = await supabaseServer();
   const { error } = await sb.rpc("permit_decide", { p_id: N(fd, "id"), p_ok: S(fd, "ok") === "1", p_paid: fd.get("paid") === "on" });
-  await done(`/hr/shifts?w=${S(fd, "w")}`, error, "اتسجّل");
+  await done(`/hr/shifts?w=${S(fd, "w")}`, error, "تم التسجيل");
 }
 
 // ===== أيام الشركة والإجازات الرسمية =====
@@ -173,13 +173,13 @@ export async function addDay(fd: FormData) {
     day, kind: S(fd, "kind"), name: S(fd, "name") || "إجازة", scope,
     locs: scope === "loc" ? fd.getAll("locs").map(String) : [], users: scope === "users" ? fd.getAll("users").map(String) : [], for_day: S(fd, "kind") === "substitute" ? S(fd, "for_day") || null : null,
   })));
-  await done("/hr/days", error, "اتسجّلت — بتدخل في المرتبات والأرصدة لوحدها");
+  await done("/hr/days", error, "تم التسجيل — تدخل في المرتبات والأرصدة تلقائياً");
 }
 export async function cancelDay(fd: FormData) {
   await need("hr.days");
   const sb = await supabaseServer();
   const { error } = await sb.from("company_days").update({ cancelled: true }).eq("id", N(fd, "id"));
-  await done("/hr/days", error, "اتلغت");
+  await done("/hr/days", error, "تم الإلغاء");
 }
 
 // ===== تقييم الأداء =====
@@ -189,7 +189,7 @@ export async function saveTemplate(fd: FormData) {
   const items = S(fd, "items").split(/\n/).map((l) => l.split("|").map((x) => x.trim())).filter((p) => p[0])
     .map(([name, weight, target, unit, lower]) => ({ name, weight: Number(weight) || 1, target: Number(target) || 0, unit: unit || "", lower: /أقل|lower|-/.test(lower ?? "") }));
   const { error } = await sb.from("kpi_templates").upsert({ job: S(fd, "job"), items, updated_at: new Date().toISOString() });
-  await done(`/hr/appraisals?m=${S(fd, "m")}`, error, "اتحفظت مؤشرات الوظيفة");
+  await done(`/hr/appraisals?m=${S(fd, "m")}`, error, "تم حفظ مؤشرات الوظيفة");
 }
 export async function saveAppraisal(fd: FormData) {
   await need();
@@ -197,20 +197,20 @@ export async function saveAppraisal(fd: FormData) {
   const n = N(fd, "n");
   const items = Array.from({ length: n }, (_, i) => ({ name: S(fd, `name${i}`), weight: N(fd, `w${i}`) || 1, target: N(fd, `t${i}`), unit: S(fd, `u${i}`), lower: S(fd, `l${i}`) === "1", actual: S(fd, `a${i}`) === "" ? null : N(fd, `a${i}`), note: S(fd, `note${i}`) })).filter((i) => i.name);
   const { error } = await sb.rpc("appraisal_save", { p_user: S(fd, "user"), p_month: `${S(fd, "m")}-01`, p_items: items, p_comment: S(fd, "comment"), p_submit: S(fd, "submit") === "1" });
-  await done(`/hr/appraisals?m=${S(fd, "m")}`, error, S(fd, "submit") === "1" ? "اتبعت للاعتماد" : "اتحفظ مسودة");
+  await done(`/hr/appraisals?m=${S(fd, "m")}`, error, S(fd, "submit") === "1" ? "تم الإرسال للاعتماد" : "تم الحفظ كمسودة");
 }
 export async function decideAppraisal(fd: FormData) {
   await need();
   const sb = await supabaseServer();
   const { error } = await sb.rpc("appraisal_decide", { p_id: N(fd, "id"), p_ok: S(fd, "ok") === "1", p_note: S(fd, "note") });
-  await done(`/hr/appraisals?m=${S(fd, "m")}`, error, S(fd, "ok") === "1" ? "اتعتمد — المكافأة نزلت في المرتب ووصل إشعار للموظف" : "رجع للمدير");
+  await done(`/hr/appraisals?m=${S(fd, "m")}`, error, S(fd, "ok") === "1" ? "تم الاعتماد — أُضيفت المكافأة إلى المرتب ووصل إشعار للموظف" : "رجع للمدير");
 }
 export async function saveAppraisalRules(fd: FormData) {
   await need("settings.edit");
   const sb = await supabaseServer();
   const grades = S(fd, "grades").split(/\n/).map((l) => l.match(/^\s*([\d.]+)\s*=\s*([^=]+?)\s*=\s*([\d.]+)\s*$/)).filter(Boolean).map((m) => ({ min: +m![1], name: m![2], bonus_pct: +m![3] })).sort((a, b) => b.min - a.min);
   const { error } = await sb.from("settings").upsert({ key: "hr.appraisal", value: { cap: N(fd, "cap") || 120, grades }, updated_at: new Date().toISOString() });
-  await done(`/hr/appraisals?m=${S(fd, "m")}`, error, "اتحفظت التقديرات");
+  await done(`/hr/appraisals?m=${S(fd, "m")}`, error, "تم حفظ التقديرات");
 }
 
 // ===== نص اللايحة =====
@@ -218,5 +218,5 @@ export async function publishPolicy(fd: FormData) {
   await need("settings.edit");
   const sb = await supabaseServer();
   const { data, error } = await sb.rpc("policy_publish", { p_text: S(fd, "text") });
-  await done("/hr/policy", error, `اتنشرت النسخة ${data ?? ""} — كل موظف لازم يوافق عليها من التطبيق`);
+  await done("/hr/policy", error, `تم نشر النسخة ${data ?? ""} — كل موظف لازم يوافق عليها من التطبيق`);
 }

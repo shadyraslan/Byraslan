@@ -28,10 +28,10 @@ export default function Hours() {
   const left = b ? b.annual_total - used("annual") - used("casual") - Number(b.company_from_balance ?? 0) : 0;
   return (
     <View style={{ flex: 1 }}>
-      <Head title="ساعاتي وأيامي" sub="الشهر ده" />
+      <Head title="ساعاتي وأيامي" sub="هذا الشهر" />
       <ScrollView contentContainerStyle={{ padding: 18, gap: 14, paddingBottom: 40 + ins.bottom }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}>
         <Err t={err} />
-        {s && <Card><T b>الشهر لحد النهارده</T><SumGrid s={s} /></Card>}
+        {s && <Card><T b>الشهر حتى اليوم</T><SumGrid s={s} /></Card>}
         {b && (
           <Card>
             <T b>رصيد الإجازات</T>

@@ -29,12 +29,12 @@ export default async function Unknown({ searchParams }: { searchParams: Promise<
   for (const x of data ?? []) { const g = G.get(x.code) ?? { n: 0, price: x.price, at: x.at, locs: new Set<string>() }; g.n++; if (x.location_id) g.locs.add(LN.get(x.location_id) ?? x.location_id); G.set(x.code, g); }
   return (
     <>
-      <div className="top"><h1>باركودات مش معروفة</h1></div>
+      <div className="top"><h1>باركودات غير معروفة</h1></div>
       {sp.err && <div className="badmsg">{sp.err}</div>}
-      {sp.ok && <div className="okmsg">اتربط — الكاشير هيعرفه من دلوقتي</div>}
+      {sp.ok && <div className="okmsg">تم الربط — سيتعرّف عليه الكاشير من الآن</div>}
       <div className="card" style={{ overflowX: "auto" }}>
         <table>
-          <thead><tr><th>الباركود</th><th>اتباع</th><th>آخر سعر يدوي</th><th>فين</th><th>{can(me, "items.edit") ? "اربطه بصنف" : ""}</th></tr></thead>
+          <thead><tr><th>الباركود</th><th>تم البيع</th><th>آخر سعر يدوي</th><th>أين</th><th>{can(me, "items.edit") ? "اربطه بصنف" : ""}</th></tr></thead>
           <tbody>{[...G.entries()].map(([code, g]) => (
             <tr key={code}>
               <td dir="ltr"><b>{code}</b></td><td className="num">{g.n} مرة</td><td className="num">{g.price != null ? `${money(Number(g.price))} ج` : ""}</td><td>{[...g.locs].join("، ")}</td>
@@ -42,9 +42,9 @@ export default async function Unknown({ searchParams }: { searchParams: Promise<
                 <select name="item" required defaultValue=""><option value="" disabled>الصنف…</option>{(items ?? []).map((i) => <option key={i.id} value={i.id}>{i.name}</option>)}</select>
                 <button className="btn">اربط</button></form>}</td>
             </tr>
-          ))}{!G.size && <tr><td colSpan={5} className="muted">مفيش باركودات مش معروفة 👌</td></tr>}</tbody>
+          ))}{!G.size && <tr><td colSpan={5} className="muted">لا توجد باركودات غير معروفة 👌</td></tr>}</tbody>
         </table>
-        <div className="note">صنف جديد خالص؟ ضيفه من الإكسل بالباركود ده وهيختفي من هنا لوحده.</div>
+        <div className="note">صنف جديد تماماً؟ أضفه من الإكسل بهذا الباركود وسيختفي من هنا تلقائياً.</div>
       </div>
     </>
   );

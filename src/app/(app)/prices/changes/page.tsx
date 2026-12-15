@@ -33,18 +33,18 @@ export default async function PriceChanges({ searchParams }: { searchParams: Pro
           <input name="price" defaultValue={c.new_price} inputMode="decimal" dir="ltr" style={{ width: 80, height: 32 }} />
           <button name="ok" value="1" className="btn pri" style={{ height: 32 }}>طبّق</button>
           <button name="ok" value="0" className="btn" style={{ height: 32 }}>سيبه</button>
-        </form>) : "مستني") : c.status === "applied" ? "✓ اتطبّق" : "اتساب"}</td>
+        </form>) : "في الانتظار") : c.status === "applied" ? "✓ تم التطبيق" : "تم التجاهل"}</td>
     </tr>);
-  const head = <thead><tr><th>الصنف</th><th>فين</th><th>التكلفة</th><th>سعر الرف</th><th>الاستلام</th><th></th></tr></thead>;
+  const head = <thead><tr><th>الصنف</th><th>أين</th><th>التكلفة</th><th>سعر الرف</th><th>الاستلام</th><th></th></tr></thead>;
   return (
     <>
-      <div className="crumbs"><Link href="/prices">الأسعار</Link> ‹ <span>أسعار اتغيّرت من الاستلام</span></div>
-      <div className="top"><h1>سعر الرف بيتبع سعر الاستلام</h1><Link className="btn pri" href="/items/labels" style={{ display: "inline-grid", placeItems: "center" }}>اطبع ملصقات الأسعار الجديدة</Link></div>
-      <div className="note" style={{ marginBottom: 12 }}>لما صنف سوبر ماركت يتستلم بتكلفة مختلفة، سعر الرف بيتحرك بنفس النسبة عشان يفضل نفس هامش الربح (لو التكلفة نزلت بعرض من المورد، السعر بينزل). {auto ? "السعر الجديد بيتطبّق لوحده" : "السعر الجديد بيستنى موافقتك هنا"} — من <Link href="/settings">الإعدادات</Link>.{ref ? <> عارض {ref} بس — <Link href="/prices/changes">اعرض الكل</Link></> : null}</div>
+      <div className="crumbs"><Link href="/prices">الأسعار</Link> ‹ <span>أسعار تغيّرت من الاستلام</span></div>
+      <div className="top"><h1>سعر الرف يتبع سعر الاستلام</h1><Link className="btn pri" href="/items/labels" style={{ display: "inline-grid", placeItems: "center" }}>اطبع ملصقات الأسعار الجديدة</Link></div>
+      <div className="note" style={{ marginBottom: 12 }}>عند استلام صنف سوبر ماركت بتكلفة مختلفة، يتحرك سعر الرف بنفس النسبة ليبقى نفس هامش الربح (إذا نزلت التكلفة بعرض من المورد، ينزل السعر). {auto ? "السعر الجديد يُطبَّق تلقائياً" : "السعر الجديد ينتظر موافقتك هنا"} — من <Link href="/settings">الإعدادات</Link>.{ref ? <> عارض {ref} فقط — <Link href="/prices/changes">اعرض الكل</Link></> : null}</div>
       {pend.length > 0 && <div className="card" style={{ overflowX: "auto", borderColor: "var(--y)" }}><h2>مستنية موافقتك</h2><table>{head}<tbody>{pend.map(row)}</tbody></table></div>}
       <div className="card" style={{ overflowX: "auto" }}>
         <h2>آخر التغييرات</h2>
-        <table>{head}<tbody>{done.map(row)}{!done.length && <tr><td colSpan={6} className="muted">لسه مفيش</td></tr>}</tbody></table>
+        <table>{head}<tbody>{done.map(row)}{!done.length && <tr><td colSpan={6} className="muted">لا يوجد شيء بعد</td></tr>}</tbody></table>
       </div>
     </>
   );

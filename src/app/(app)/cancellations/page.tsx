@@ -28,7 +28,7 @@ export default async function Cancellations({ searchParams }: { searchParams: Pr
       </div>
       <div className="card" style={{ overflowX: "auto" }}>
         <table>
-          <thead><tr><th>الوقت</th><th>إيه اللي اتلغى</th><th>السبب</th><th>مين</th><th>تفاصيل</th></tr></thead>
+          <thead><tr><th>الوقت</th><th>ما الذي تم إلغاؤه</th><th>السبب</th><th>مَن</th><th>تفاصيل</th></tr></thead>
           <tbody>{rows.map((c) => (
             <tr key={c.id}>
               <td className="num" style={{ fontSize: 12.5 }}>{new Date(c.at).toLocaleString("en-GB", { dateStyle: "short", timeStyle: "short", timeZone: "Africa/Cairo" })}</td>
@@ -37,7 +37,7 @@ export default async function Cancellations({ searchParams }: { searchParams: Pr
               <td>{c.by ? P.get(c.by) ?? "—" : "السيستم"}</td>
               <td className="muted" style={{ fontSize: 12.5 }}>{c.detail}</td>
             </tr>))}
-            {!rows.length && <tr><td colSpan={5} className="muted">مفيش إلغاءات</td></tr>}
+            {!rows.length && <tr><td colSpan={5} className="muted">لا توجد إلغاءات</td></tr>}
           </tbody>
         </table>
         <div className="note" style={{ marginTop: 8 }}>كل إلغاء لطلب أو رحلة أو أمر إنتاج أو أمر توريد لازم يتكتب سببه، وبيوصل رسالة للمالك ولأي حد معاه صلاحية «الإلغاءات».</div>
