@@ -111,7 +111,8 @@ const VIDEOS = {
         await cap(p, 'التسليم بيوصل لمدير المشروع إشعار، والمخرج يتنقل لـ«اتسلّم»'); await shot(p, 4.5); }
       if (await p.locator('.pm-sh button:has-text("اقبل")').count()) {
         await cap(p, 'وأنت كمدير: تقبله ✅ — أو ترجّعه للتعديل ↩️ بملاحظة واضحة', '.pm-sh button:has-text("اقبل")'); await shot(p, 5); await clearHl(p);
-        await p.locator('.pm-sh button:has-text("اقبل")').click(); await p.waitForTimeout(2500); await cap(p, 'اتقبل ✅ — والنسبة بتطلع لوحدها'); await shot(p, 3.5); }
+        await p.locator('.pm-sh button:has-text("اقبل")').click(); await p.waitForTimeout(2500); await cap(p, 'اتقبل ✅ — والنسبة بتطلع لوحدها'); await shot(p, 3.5); } else {
+        await cap(p, 'المخرج بقى «مستني المراجعة». مدير المشروع (أو أنت كمتابع) يفتحه ويشوف التسليم:\n✅ «اقبل» — أو ↩️ «رجّعه للتعديل» بملاحظة واضحة. والنسبة بتطلع مع كل قبول'); await shot(p, 7); }
       await p.keyboard.press('Escape'); await p.waitForTimeout(800); await clearHl(p); await shot(p, 3); });
     await T(async () => { await cap(p, 'مخرج جديد في أي وقت: زرار «＋» تحت', '.fab'); await shot(p, 3); await clearHl(p); await cap(p, ''); await p.locator('.fab').click(); await p.waitForTimeout(900);
       await p.fill('.pm-sh .sh-bd input >> nth=0', 'تصوير ٤ فيديوهات'); await cap(p, 'اسم المخرج، والتفاصيل، والمسؤول، والميعاد، والمرحلة، والأولوية — وبعدين «حفظ»'); await shot(p, 5);
