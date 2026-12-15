@@ -106,6 +106,7 @@ export default function Home() {
           {h.is_manager && <Tile ic="people-outline" t="فريقي" s="ساعاتهم والأذون" onPress={() => router.push("/team")} />}
           <Tile ic="chatbubbles-outline" t="رسايل الإدارة" s={h.unread ? `${h.unread} جديدة` : "لا يوجد جديد"} badge={h.unread} onPress={() => router.push("/messages")} />
           {h.is_driver && <Tile ic="car-outline" t="رحلاتي" s="التحميل والفروع" onPress={() => router.push("/trips")} />}
+          {(h.is_driver || has("fleet.manage")) && <Tile ic="speedometer-outline" t="عربيتي" s="سولار · زيت · صيانة" onPress={() => router.push("/car")} />}
           <Tile ic="document-text-outline" t="اللايحة" s="لايحة الشغل" onPress={() => router.push({ pathname: "/policy", params: { view: "1" } })} />
         </View>
       </View>

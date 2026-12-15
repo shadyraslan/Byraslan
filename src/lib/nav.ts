@@ -47,6 +47,7 @@ export const NAV: NavGroup[] = [
     { href: "/pack", label: "محطة التغليف", icon: "box", color: "#dc2626", perms: ["prod.pack"] },
     { href: "/station/store", label: "التسكين", icon: "box", color: "#0891b2", perms: ["stock.putaway", "prod.pack", "stock.edit"] },
     { href: "/trips", label: "تحميل العربيات", icon: "truck", color: "#0891b2", perms: ["trips.load"] },
+    { href: "/fleet", label: "العربيات: سولار وزيت وصيانة وحرارة", icon: "truck", color: "#0e7490", perms: ["fleet.manage", "trips.load", "stock.view"] },
     { href: "/stock", label: "المخزون", icon: "stock", color: "#d97706", perms: ["stock.view"] },
     { href: "/stock/stores", label: "مخازن المصنع", icon: "stock", color: "#0891b2", perms: ["stock.view", "stock.edit"] },
     { href: "/stock/market", label: "كميات السوبر ماركت", icon: "stock", color: "#65a30d", perms: ["market.stock", "stock.view", "stock.adjust", "partner.manage", "partner.upload"] },
