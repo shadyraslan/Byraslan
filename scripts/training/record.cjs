@@ -166,6 +166,7 @@ const VIDEOS = {
 
     // ===== ٤) التقرير لشادي =====
     await card(p, 'التقرير لشادي', 'تقريرك نفسه مخرج عليك — تسلّمه، وشادي يقبله أو يرجعه', 4.5);
+    await go(p, `/projects/${pid}`);
     await T(p, async () => { await openItem(p, 'تقرير الأسبوع');
       await cap(p, 'افتح «تقرير الأسبوع لشادي» واكتب: ما الذي تم، وما المتأخر ولماذا، وما المطلوب منه', '.pm-sh textarea[placeholder="عملت إيه؟"]'); await shot(p, 5.5); await clearHl(p);
       await p.fill('.pm-sh textarea[placeholder="عملت إيه؟"]', 'تم: خطة المحتوى وتصميم ١٢ بوست (اتقبلوا).\nالجاري: تصوير الفيديوهات — في الموعد.\nمطلوب منك: الموافقة على ميزانية الإعلانات.'); await shot(p, 4);
