@@ -21,6 +21,9 @@ on:
       pw2:
         description: "الرقم السري للحساب التاني"
         default: ""
+      paths:
+        description: "صفحات للتصوير (shot…) مفصولة بفاصلة"
+        default: "/dashboard"
 
 permissions:
   contents: write
@@ -52,7 +55,7 @@ jobs:
           OUT: ${{ github.workspace }}/out
           PROJECT: "5"
           SELL: "1"
-          SHOT_PATHS: ${{ github.event.inputs.user2 == '' && '/stock/replenish?t=manual,/stock/replenish' || '/stock/replenish?t=manual,/stock/replenish' }}
+          SHOT_PATHS: ${{ github.event.inputs.paths }}
         run: |
           V=${{ github.event.inputs.video }}
           if [ "${V#shot}" != "$V" ]; then node scripts/training/page-shot.cjs $V; elif [ "${V#itmp}" != "$V" ]; then node scripts/training/items-photo-test.cjs $V; elif [ "${V#itm}" != "$V" ]; then node scripts/training/items-shots.cjs $V; elif [ "${V#posr}" != "$V" ]; then node scripts/training/pos-receipt.cjs $V; elif [ "${V#posl}" != "$V" ]; then node scripts/training/pos-layout.cjs $V; elif [ "${V#posf}" != "$V" ]; then node scripts/training/pos-full.cjs $V; elif [ "${V#pos}" != "$V" ]; then node scripts/training/pos-shots.cjs $V; elif [ "${V#pm}" != "$V" ]; then node scripts/training/pm-shots.cjs $V; else node scripts/training/record.cjs $V; fi

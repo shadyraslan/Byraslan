@@ -4,8 +4,9 @@ import { useState } from "react";
 import Link from "next/link";
 import NewProject from "./NewProject";
 import { Av, STATUS, dd, isLate, ago, useAct, type Person } from "./kit";
+import { leftOf, paceOf, timeUsed } from "./ui";
 
-export type PRow = { id: number; name: string; goal: string; dept: string; status: string; due: string | null; my_role: string | null; managers: string | null;
+export type PRow = { id: number; name: string; goal: string; dept: string; status: string; starts: string | null; due: string | null; my_role: string | null; managers: string | null;
   members: number; d_total: number; d_done: number; d_waiting: number; d_late: number; t_open: number; t_late: number; last_at: string | null; progress: number;
   phase: string | null; phases: number; next_ms: string | null; next_ms_due: string | null; ms_late: number; color: string; team: string[] };
 export type Work = {
@@ -99,6 +100,20 @@ export default function Home({ rows, work, people, me, all, scope }: { rows: PRo
               </div>
               <div className="ring" style={{ ["--p" as string]: r.progress }}><span>{r.progress}%</span></div>
             </div>
+            {r.status === "active" && r.due && (() => {
+              const used = timeUsed(r.starts, r.due); const pc = paceOf(r.progress, used); const lf = leftOf(r.due);
+              return (
+                <div className="tline">
+                  <div className="tbar"><i style={{ width: `${r.progress}%` }} />{used != null && <b style={{ insetInlineStart: `${used}%` }} title={`مرّ من الوقت ${used}%`} />}</div>
+                  <div className="row" style={{ fontSize: 12 }}>
+                    <span className={lf.late ? "bad-t" : "sub"}>{lf.t}</span>
+                    {used != null && <span className="sub">· مرّ {used}% من الوقت</span>}
+                    <span className="sp" />
+                    {pc && <span className={`tag ${pc.k}`}>{pc.t}</span>}
+                  </div>
+                </div>
+              );
+            })()}
             <div className="row">
               {r.d_late + r.t_late > 0 && <span className="tag bad">⚠️ {r.d_late + r.t_late} متأخر</span>}
               {r.d_waiting > 0 && <span className="tag warn">📥 {r.d_waiting} في انتظار المراجعة</span>}

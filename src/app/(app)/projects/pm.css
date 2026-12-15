@@ -98,3 +98,29 @@
 .pm .prio button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .pm .ptitle{margin:0;font-size:19px;line-height:1.35}
 @media(max-width:760px){.pm .hd h1{font-size:20px}.pm-sh .kv{grid-template-columns:86px 1fr!important}}
+
+/* ===== الوقت قدام الإنجاز ===== */
+.pm .tline{display:grid;gap:4px}
+.pm .tbar{position:relative;height:8px;border-radius:5px;background:var(--sunk)}
+.pm .tbar.big{height:12px;border-radius:7px}
+.pm .tbar i{position:absolute;inset-block:0;inset-inline-start:0;border-radius:inherit;background:var(--y,#f5c800)}
+.pm .tbar b{position:absolute;inset-block:-4px;width:2px;background:var(--ink);border-radius:2px}
+.pm .bad-t{color:var(--bad);font-weight:700}
+
+/* ===== الخط الزمني (جانت) ===== */
+.pm .gantt{--lab:clamp(130px,32%,260px);overflow-x:auto}
+.pm .gantt .g-body{position:relative}
+.pm .g-row{display:grid;grid-template-columns:var(--lab) 1fr;align-items:center;min-height:34px;border-bottom:1px solid var(--line,rgba(0,0,0,.06))}
+.pm .g-row.click{cursor:pointer}
+.pm .g-row.click:hover{background:color-mix(in srgb,var(--y,#f5c800) 8%,transparent)}
+.pm .g-lab{display:grid;padding-inline-end:10px;min-width:0}
+.pm .g-lab span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+.pm .g-lab .g-ph{font-weight:800;font-size:14px}
+.pm .g-lab small{color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pm .g-trk{position:relative;height:100%;min-height:24px;background:repeating-linear-gradient(to left,transparent 0 calc(100%/8 - 1px),rgba(0,0,0,.04) calc(100%/8 - 1px) calc(100%/8))}
+.pm .g-trk i{position:absolute;top:50%;transform:translateY(-50%);border-radius:5px;min-width:4px}
+.pm .g-head{min-height:26px;border-bottom:2px solid var(--line,rgba(0,0,0,.1))}
+.pm .g-tick{position:absolute;top:4px;font-size:11px;color:var(--muted);transform:translateX(50%)}
+.pm .g-ms{position:absolute;top:50%;transform:translate(50%,-50%);font-size:16px}
+.pm .g-today{position:absolute;top:0;bottom:0;width:2px;background:var(--bad);z-index:2;pointer-events:none}
+.pm .g-today span{position:absolute;top:-18px;transform:translateX(50%);font-size:10.5px;color:var(--bad);font-weight:800;white-space:nowrap}

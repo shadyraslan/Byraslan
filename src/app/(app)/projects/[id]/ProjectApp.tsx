@@ -3,11 +3,13 @@ import "../pm.css";
 import { createContext, useContext, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { leftOf, paceOf, timeUsed } from "../ui";
+import Gantt from "./Gantt";
 import { Sheet, PeoplePicker, Attach, FileChip, Av, COLORS, PRIO, STATUS, ROLES, dd, isLate, when, ago, todayStr, useAct, type Person } from "../kit";
 
 export type Prj = { id: number; name: string; goal: string; dept: string; status: string; starts: string | null; due: string | null; color: string; created_at: string };
 export type Mem = { user_id: string; role: string };
-export type Del = { id: number; phase_id: number | null; title: string; details: string; assignee: string | null; due: string | null; status: string; priority: string; sort: number };
+export type Del = { id: number; phase_id: number | null; title: string; details: string; assignee: string | null; due: string | null; status: string; priority: string; sort: number; created_at?: string };
 export type Tsk = { id: number; deliverable_id: number | null; title: string; assignee: string | null; due: string | null; done_at: string | null };
 export type Sub = { id: number; deliverable_id: number; by: string; note: string; files: string[]; link: string; at: string; decision: string | null; reply: string; decided_by: string | null };
 export type Msg = { id: number; by: string; body: string; files: string[]; mentions: string[]; at: string; deliverable_id: number | null };
@@ -23,7 +25,7 @@ type Sheetk = null | "new" | "people" | "edit" | "phase" | "ms" | "event";
 const Ctx = createContext<C>(null as unknown as C);
 
 const COLS = ["todo", "doing", "submitted", "returned", "accepted"];
-const TABS: [string, string][] = [["work", "المهام"], ["plan", "الخطة"], ["chat", "النقاش"], ["team", "الفريق"], ["files", "الملفات"], ["log", "النشاط"]];
+const TABS: [string, string][] = [["work", "المهام"], ["time", "📅 الخط الزمني"], ["plan", "الخطة"], ["chat", "النقاش"], ["team", "الفريق"], ["files", "الملفات"], ["log", "النشاط"]];
 
 export default function ProjectApp(d: Data) {
   const { p, role, me, members, dels, tasks, subs, msgs, evts, phases, ms, log, people } = d;
@@ -77,6 +79,21 @@ export default function ProjectApp(d: Data) {
           {lateN > 0 && <span className="tag bad">⚠️ {lateN} متأخر</span>}
           {p.due && <span className={`tag${isLate(p.due) && p.status === "active" ? " bad" : ""}`}>🏁 {dd(p.due)}</span>}
         </div>
+        {p.status === "active" && p.due && (() => {
+          const used = timeUsed(p.starts ?? p.created_at, p.due); const pc = paceOf(progress, used); const lf = leftOf(p.due);
+          return (
+            <div className="tline" style={{ marginTop: 10 }}>
+              <div className="tbar big"><i style={{ width: `${progress}%` }} />{used != null && <b style={{ insetInlineStart: `${used}%` }} />}</div>
+              <div className="row" style={{ fontSize: 13 }}>
+                <b>الإنجاز {progress}%</b>
+                {used != null && <span className="sub">· مرّ من الوقت {used}% (الخط الأسود)</span>}
+                <span className={lf.late ? "bad-t" : "sub"}>· {lf.t}</span>
+                <span className="sp" />
+                {pc && <span className={`tag ${pc.k}`}>{pc.t}</span>}
+              </div>
+            </div>
+          );
+        })()}
       </div>
 
       {!live && (
@@ -161,6 +178,8 @@ export default function ProjectApp(d: Data) {
       )}
 
       {/* ===== الخطة: المراحل والمعالم والمواعيد ===== */}
+      {tab === "time" && <Gantt p={p} dels={dels} phases={phases} ms={ms} name={name} open={(id) => setItem(id)} />}
+
       {tab === "plan" && (
         <>
           <div className="box">

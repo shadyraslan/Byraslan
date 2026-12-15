@@ -17,7 +17,7 @@ export default async function Project({ params }: { params: Promise<{ id: string
   if (!p || !role) redirect("/projects");
   const [m, d, t, e, ph, ms, lg, ppl, msg] = await Promise.all([
     sb.from("project_members").select("user_id,role").eq("project_id", id).is("removed_at", null),
-    sb.from("project_deliverables").select("id,phase_id,title,details,assignee,due,status,priority,sort").eq("project_id", id).is("removed_at", null).order("sort").order("id"),
+    sb.from("project_deliverables").select("id,phase_id,title,details,assignee,due,status,priority,sort,created_at").eq("project_id", id).is("removed_at", null).order("sort").order("id"),
     sb.from("project_tasks").select("id,deliverable_id,title,assignee,due,done_at").eq("project_id", id).is("removed_at", null).order("done_at", { nullsFirst: true }).order("id"),
     sb.from("project_events").select("id,title,starts,ends,place").eq("project_id", id).is("removed_at", null).order("starts"),
     sb.from("project_phases").select("id,name,starts,due,sort").eq("project_id", id).is("removed_at", null).order("sort").order("id"),
