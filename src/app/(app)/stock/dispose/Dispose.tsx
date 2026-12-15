@@ -7,8 +7,8 @@ import { checkBox, type BoxInfo } from "../../transfers/actions";
 import { disposeBoxes } from "../../boxes/actions";
 
 type Loc = { id: string; name: string };
-const WASTE = ["انتهت الصلاحية", "اتلف في التخزين", "مرتجع عميل تالف", "عطل تلاجة", "سبب تاني"];
-const DON = ["قربت تخلص وسليمة", "مرتجع عميل سليم", "طلب اترفض على الباب", "زيادة عن البيع", "سبب تاني"];
+const WASTE = ["انتهت الصلاحية", "اتلف في التخزين", "مرتجع عميل تالف", "عطل ثلاجة", "سبب آخر"];
+const DON = ["قربت تخلص وسليمة", "مرتجع عميل سليم", "طلب اترفض على الباب", "زيادة عن البيع", "سبب آخر"];
 
 export default function Dispose({ locs, canWaste, canDonate, wdays }: { locs: Loc[]; canWaste: boolean; canDonate: boolean; wdays: number }) {
   const sb = supabaseBrowser();
@@ -56,7 +56,7 @@ export default function Dispose({ locs, canWaste, canDonate, wdays }: { locs: Lo
       <div className="card">
         <div className="grid2">
           <label className="fld">من<select value={loc} onChange={(e) => { setLoc(e.target.value); setBoxes([]); }}>{locs.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}</select></label>
-          <label className="fld">رايحة فين<select value={kind} onChange={(e) => { const k = e.target.value as "waste" | "donate"; setKind(k); setWhy((k === "waste" ? WASTE : DON)[0]); }}>
+          <label className="fld">إلى<select value={kind} onChange={(e) => { const k = e.target.value as "waste" | "donate"; setKind(k); setWhy((k === "waste" ? WASTE : DON)[0]); }}>
             {canWaste && <option value="waste">🗑 هالك (إعدام)</option>}
             {canDonate && <option value="donate">🤲 مخزن التبرعات</option>}
           </select></label>

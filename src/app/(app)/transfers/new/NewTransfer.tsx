@@ -6,7 +6,7 @@ import { boxSn } from "@/lib/scan";
 import { checkBox, sendTransfer, type BoxInfo } from "../actions";
 
 type Loc = { id: string; name: string };
-const WHY = ["فرع ناقصه حاجة مستعجلة", "نقل زيادة من فرع لفرع", "مرتجع للمصنع", "طلبية خاصة / عميل جملة", "سبب تاني"];
+const WHY = ["فرع ناقصه حاجة مستعجلة", "نقل زيادة من فرع لفرع", "مرتجع للمصنع", "طلبية خاصة / عميل جملة", "سبب آخر"];
 
 export default function NewTransfer({ locs }: { locs: Loc[] }) {
   const router = useRouter();
