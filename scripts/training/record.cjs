@@ -155,7 +155,8 @@ const VIDEOS = {
 
     // الموظف يعدّل ويسلّم مرة أخرى
     await go(e, '/projects');
-    await T(e, async () => { await cap(e, 'عند الموظف: المهمة ظاهرة «رجع للتعديل» ومعها ملاحظتك', '.it:has-text("تصميم")'); await shot(e, 5); await clearHl(e);
+    await T(e, async () => { await e.locator('.chips').first().locator('.chip:has-text("الكل")').click(); await e.waitForTimeout(800);
+      await cap(e, 'عند الموظف: المهمة ظاهرة «رجع للتعديل» ومعها ملاحظتك', '.it:has-text("تصميم")'); await shot(e, 5); await clearHl(e);
       await go(e, `/projects/${pid}`); await openItem(e, 'تصميم ١٢ بوست');
       await e.fill('.pm-sh textarea[placeholder="عملت إيه؟"]', 'تم التعديل: ألوان البراند واللوجو أكبر'); await shot(e, 2.5);
       await e.locator('.pm-sh button.b.y:has-text("سلّم")').first().click(); await e.waitForTimeout(2500);
