@@ -35,9 +35,10 @@ async function cap(p, text, sel) {
 }
 async function clearHl(p) { await p.evaluate(() => document.querySelectorAll('.__hl').forEach((e) => e.remove())); }
 async function card(p, title, sub, sec = 4) {
+  await p.goto('about:blank').catch(() => {});
   await p.setContent(`<html dir="rtl"><head><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&display=swap" rel="stylesheet"></head><body style="margin:0;height:100vh;display:grid;place-items:center;background:#111;font-family:Cairo,Tahoma,sans-serif">
-    <div style="text-align:center"><div style="display:inline-block;background:#F5C800;color:#111;font-weight:800;border-radius:999px;padding:6px 22px;font-size:22px">باي رسلان · تدريب</div>
-    <div style="color:#fff;font-size:54px;font-weight:800;margin-top:22px">${title}</div><div style="color:#F5C800;font-size:28px;margin-top:10px;font-weight:600">${sub}</div></div></body></html>`);
+    <div style="text-align:center;padding:0 40px;max-width:900px"><div style="display:inline-block;background:#F5C800;color:#111;font-weight:800;border-radius:999px;padding:6px 22px;font-size:22px">باي رسلان · تدريب</div>
+    <div style="color:#fff;font-size:46px;font-weight:800;margin-top:22px">${title}</div><div style="color:#F5C800;font-size:24px;line-height:1.6;margin-top:12px;font-weight:600">${sub}</div></div></body></html>`);
   await p.waitForTimeout(1500); await shot(p, sec);
 }
 async function go(p, url) { await p.goto(BASE + url, { waitUntil: 'networkidle', timeout: 90000 }).catch(() => {}); await p.waitForTimeout(2500); }
