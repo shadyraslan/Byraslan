@@ -1,6 +1,6 @@
 import { Pressable, RefreshControl, ScrollView, View } from "react-native";
-import { useEffect, useState } from "react";
-import { router } from "expo-router";
+import { useCallback, useEffect, useState } from "react";
+import { router, useFocusEffect } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useHome } from "@/lib/home";
@@ -18,6 +18,9 @@ export default function Home() {
   const { h, err, load } = useHome();
   const [refreshing, setRefreshing] = useState(false);
   useEffect(() => { registerPush(); }, []);
+  const [nAppr, setNAppr] = useState(0);
+  const loadAppr = useCallback(async () => { const { data } = await sb.rpc("my_approvals"); setNAppr(Array.isArray(data) ? data.length : 0); }, []);
+  useFocusEffect(useCallback(() => { loadAppr(); }, [loadAppr]));
   if (err) return <View style={{ flex: 1, padding: 24, paddingTop: ins.top + 40, gap: 12 }}><Err t={err} /><Btn title="خروج" onPress={() => sb.auth.signOut()} /></View>;
   if (!h) return <View style={{ flex: 1, backgroundColor: C.black }} />;
   if (!h.policy_ok && h.policy) { router.replace("/policy"); return null; }
@@ -32,7 +35,7 @@ export default function Home() {
   return (
     <>
     <Welcome />
-    <ScrollView contentContainerStyle={{ paddingBottom: 40 + ins.bottom }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}>
+    <ScrollView contentContainerStyle={{ paddingBottom: 40 + ins.bottom }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await Promise.all([load(), loadAppr()]); setRefreshing(false); }} />}>
       <View style={{ backgroundColor: C.black, paddingTop: ins.top + 16, paddingHorizontal: 20, paddingBottom: 70, borderBottomLeftRadius: 28, borderBottomRightRadius: 28 }}>
         <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
           <View>
@@ -58,6 +61,15 @@ export default function Home() {
           {h.last?.status === "pending" && <Badge kind="wait" t="آخر تسجيل في انتظار موافقة المدير" />}
           {(h.shift_today || h.shift_tomorrow) && <T style={{ color: C.mid, fontSize: 13, textAlign: "center" }}>{[h.shift_today && `اليوم: ${shiftLine(h.shift_today)}`, h.shift_tomorrow && `غداً: ${shiftLine(h.shift_tomorrow)}`].filter(Boolean).join("  ·  ")}</T>}
         </Card>
+        {nAppr > 0 && (
+          <Pressable onPress={() => router.push("/approvals")}>
+            <Card style={{ backgroundColor: C.y, borderColor: C.black, flexDirection: "row", alignItems: "center", gap: 12 }}>
+              <Ionicons name="checkmark-done-circle" size={30} color={C.black} />
+              <View style={{ flex: 1 }}><T b style={{ fontSize: 16 }}>{nAppr} في انتظار موافقتك</T><T style={{ fontSize: 12.5 }}>اضغط لتوافق أو ترفض</T></View>
+              <Ionicons name="chevron-back" size={22} color={C.black} />
+            </Card>
+          </Pressable>
+        )}
         <Presence />
         {!!h.today.length && (
           <Card>
@@ -79,6 +91,7 @@ export default function Home() {
           <Tile ic="star-outline" t="تقييمي" s="تقييم الأداء" onPress={() => router.push("/appraisal")} />
           <Tile ic="alert-circle-outline" t="جزاءاتي" s="حسب اللايحة" onPress={() => router.push("/penalties")} />
           <Tile ic="receipt-outline" t="كشف حسابي" s="ليك وعليك" onPress={() => router.push("/ledger")} />
+          <Tile ic="checkmark-done-outline" t="موافقاتي" s={nAppr ? `${nAppr} في انتظارك` : "لا يوجد شيء الآن"} badge={nAppr} onPress={() => router.push("/approvals")} />
           {h.is_manager && <Tile ic="people-outline" t="فريقي" s="ساعاتهم والأذون" onPress={() => router.push("/team")} />}
           <Tile ic="chatbubbles-outline" t="رسايل الإدارة" s={h.unread ? `${h.unread} جديدة` : "لا يوجد جديد"} badge={h.unread} onPress={() => router.push("/messages")} />
           {h.is_driver && <Tile ic="car-outline" t="رحلاتي" s="التحميل والفروع" onPress={() => router.push("/trips")} />}
