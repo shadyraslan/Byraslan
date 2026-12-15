@@ -39,7 +39,7 @@ jobs:
           node-version: 20
       - run: |
           V=${{ github.event.inputs.video }}
-          if [ "${V#pos}" != "$V" ] || [ "${V#pm}" != "$V" ] || [ "${V#itm}" != "$V" ]; then sudo apt-get install -y -qq --no-install-recommends fonts-noto-core > /dev/null || true
+          if [ "${V#pos}" != "$V" ] || [ "${V#shot}" != "$V" ] || [ "${V#pm}" != "$V" ] || [ "${V#itm}" != "$V" ]; then sudo apt-get install -y -qq --no-install-recommends fonts-noto-core > /dev/null || true
           else sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-noto-core fonts-noto-ui-core > /dev/null; fi
       - run: npm i --no-save playwright@1.49.1 && npx playwright install --with-deps chromium
       - name: Record
@@ -52,9 +52,10 @@ jobs:
           OUT: ${{ github.workspace }}/out
           PROJECT: "5"
           SELL: "1"
+          SHOT_PATHS: ${{ github.event.inputs.user2 == '' && '/stock/replenish?t=manual,/stock/replenish' || '/stock/replenish?t=manual,/stock/replenish' }}
         run: |
           V=${{ github.event.inputs.video }}
-          if [ "${V#itmp}" != "$V" ]; then node scripts/training/items-photo-test.cjs $V; elif [ "${V#itm}" != "$V" ]; then node scripts/training/items-shots.cjs $V; elif [ "${V#posr}" != "$V" ]; then node scripts/training/pos-receipt.cjs $V; elif [ "${V#posl}" != "$V" ]; then node scripts/training/pos-layout.cjs $V; elif [ "${V#posf}" != "$V" ]; then node scripts/training/pos-full.cjs $V; elif [ "${V#pos}" != "$V" ]; then node scripts/training/pos-shots.cjs $V; elif [ "${V#pm}" != "$V" ]; then node scripts/training/pm-shots.cjs $V; else node scripts/training/record.cjs $V; fi
+          if [ "${V#shot}" != "$V" ]; then node scripts/training/page-shot.cjs $V; elif [ "${V#itmp}" != "$V" ]; then node scripts/training/items-photo-test.cjs $V; elif [ "${V#itm}" != "$V" ]; then node scripts/training/items-shots.cjs $V; elif [ "${V#posr}" != "$V" ]; then node scripts/training/pos-receipt.cjs $V; elif [ "${V#posl}" != "$V" ]; then node scripts/training/pos-layout.cjs $V; elif [ "${V#posf}" != "$V" ]; then node scripts/training/pos-full.cjs $V; elif [ "${V#pos}" != "$V" ]; then node scripts/training/pos-shots.cjs $V; elif [ "${V#pm}" != "$V" ]; then node scripts/training/pm-shots.cjs $V; else node scripts/training/record.cjs $V; fi
       - name: Encrypt and push
         run: |
           V=${{ github.event.inputs.video }}
