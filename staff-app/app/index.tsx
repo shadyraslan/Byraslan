@@ -26,6 +26,7 @@ export default function Home() {
   }, []);
   // كل واحد يشوف الشاشات اللي تخصّه حسب صلاحياته
   const has = (...k: string[]) => perms.includes("*") || k.some((x) => perms.includes(x));
+  const reporter = has("acc.view", "pos.shift", "stock.view", "stock.waste", "orders.handle", "hr.attendance") || !!h?.is_manager;
   const approver = has("hr.leaves", "hr.attendance", "acc.approve", "col.approve", "prices.edit", "replenish.approve", "projects.all") || !!h?.is_manager || nAppr > 0;
   useFocusEffect(useCallback(() => { loadAppr(); }, [loadAppr]));
   if (err) return <View style={{ flex: 1, padding: 24, paddingTop: ins.top + 40, gap: 12 }}><Err t={err} /><Btn title="خروج" onPress={() => sb.auth.signOut()} /></View>;
@@ -99,6 +100,7 @@ export default function Home() {
           <Tile ic="alert-circle-outline" t="جزاءاتي" s="حسب اللايحة" onPress={() => router.push("/penalties")} />
           <Tile ic="receipt-outline" t="كشف حسابي" s="ليك وعليك" onPress={() => router.push("/ledger")} />
           {approver && <Tile ic="checkmark-done-outline" t="موافقاتي" s={nAppr ? `${nAppr} في انتظارك` : "لا يوجد شيء الآن"} badge={nAppr} onPress={() => router.push("/approvals")} />}
+          {reporter && <Tile ic="stats-chart-outline" t="تقاريري" s="أرقام اليوم والأسبوع" onPress={() => router.push("/reports")} />}
           {h.is_manager && <Tile ic="people-outline" t="فريقي" s="ساعاتهم والأذون" onPress={() => router.push("/team")} />}
           <Tile ic="chatbubbles-outline" t="رسايل الإدارة" s={h.unread ? `${h.unread} جديدة` : "لا يوجد جديد"} badge={h.unread} onPress={() => router.push("/messages")} />
           {h.is_driver && <Tile ic="car-outline" t="رحلاتي" s="التحميل والفروع" onPress={() => router.push("/trips")} />}
