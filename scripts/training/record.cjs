@@ -180,7 +180,7 @@ const VIDEOS = {
   const logs = [];
   const _log = console.log; console.log = (...a) => { logs.push(a.join(' ')); _log(...a); };
   p.on('pageerror', (e) => logs.push('PAGEERROR ' + e.message));
-  try { await VIDEOS[which](p); } catch (e) { logs.push('CRASH ' + String(e && e.stack || e).slice(0, 1500)); try { await p.screenshot({ path: path.join(out, which, 'crash.png') }); } catch {} }
+  try { await (VIDEOS[which] || VIDEOS[which.replace(/\d+$/, '1')])(p); } catch (e) { logs.push('CRASH ' + String(e && e.stack || e).slice(0, 1500)); try { await p.screenshot({ path: path.join(out, which, 'crash.png') }); } catch {} }
   await b.close();
   fs.writeFileSync(path.join(out, which, 'log.txt'), logs.join('\n') || 'ok');
   // صور + مدد ← فيديو واحد
