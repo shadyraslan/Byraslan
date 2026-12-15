@@ -9,9 +9,14 @@ const logs = [];
   for (const [tag, vp] of [['desk', { width: 1280, height: 800 }], ['phone', { width: 390, height: 844 }]]) {
     const ctx = await b.newContext({ viewport: vp, deviceScaleFactor: 1, locale: 'ar-EG', timezoneId: 'Africa/Cairo' });
     const p = await ctx.newPage(); p.on('pageerror', (e) => logs.push(tag + ' PAGEERROR ' + e.message));
-    await p.goto(BASE + '/login', { waitUntil: 'domcontentloaded' });
-    await p.fill('input[autocomplete=username]', process.env.TRAIN_USER); await p.fill('input[type=password]', process.env.TRAIN_PW);
-    await Promise.all([p.waitForURL((u) => !String(u).includes('/login'), { timeout: 60000 }).catch(() => {}), p.click('button.btn.pri')]);
+    for (let t = 0; t < 3; t++) {
+      await p.goto(BASE + '/login', { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(1500);
+      await p.fill('input[autocomplete=username]', process.env.TRAIN_USER); await p.fill('input[type=password]', process.env.TRAIN_PW);
+      await Promise.all([p.waitForURL((u) => !String(u).includes('/login'), { timeout: 40000 }).catch(() => {}), p.click('button.btn.pri')]);
+      if (!p.url().includes('/login')) break;
+      logs.push(tag + ' login retry ' + t + ': ' + (await p.locator('.badmsg, .err, [role=alert]').first().textContent().catch(() => '')));
+      await p.waitForTimeout(5000);
+    }
     let i = 0;
     for (const u of (process.env.SHOT_PATHS || '/dashboard').split(',')) {
       await p.goto(BASE + u, { waitUntil: 'domcontentloaded' }).catch(() => {}); await p.waitForTimeout(5000);
