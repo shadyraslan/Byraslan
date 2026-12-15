@@ -6,6 +6,9 @@ export const NAV: NavGroup[] = [
   { id: "live", title: "لايف", icon: "reports", color: "#e11d48", links: [
     { href: "/live", label: "لايف: المبيعات والفلوس والإنتاج الآن", icon: "reports", color: "#e11d48", perms: ["acc.view", "pos.shift", "money.view", "prod.orders", "prod.pack", "stock.view", "stock.waste", "hr.attendance"] },
   ] },
+  { id: "chat", title: "المحادثات", icon: "chat", color: "#16a34a", links: [
+    { href: "/chat", label: "المحادثات (فردي وجروبات)", icon: "chat", color: "#16a34a" },
+  ] },
   { id: "projects", title: "المشاريع", icon: "reports", color: "#0f766e", links: [
     { href: "/projects", label: "المشاريع وشغلي", icon: "reports", color: "#0f766e" },
     { href: "/projects/calendar", label: "تقويم المشاريع", icon: "calendar", color: "#7c3aed" },

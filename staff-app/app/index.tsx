@@ -20,8 +20,10 @@ export default function Home() {
   useEffect(() => { registerPush(); }, []);
   const [nAppr, setNAppr] = useState(0);
   const [perms, setPerms] = useState<string[]>([]);
+  const [nChat, setNChat] = useState(0);
   const loadAppr = useCallback(async () => {
-    const [{ data }, { data: p }] = await Promise.all([sb.rpc("my_approvals"), sb.rpc("my_perms")]);
+    const [{ data }, { data: p }, { data: c }] = await Promise.all([sb.rpc("my_approvals"), sb.rpc("my_perms"), sb.rpc("chat_unread")]);
+    setNChat(Number(c ?? 0));
     setNAppr(Array.isArray(data) ? data.length : 0); setPerms((p ?? []) as string[]);
   }, []);
   // كل واحد يشوف الشاشات اللي تخصّه حسب صلاحياته
@@ -104,6 +106,7 @@ export default function Home() {
           {(reporter || has("money.view", "prod.orders", "prod.pack")) && <Tile ic="pulse-outline" t="لايف 🔴" s="المبيعات والفلوس الآن" onPress={() => router.push("/live")} />}
           {reporter && <Tile ic="stats-chart-outline" t="تقاريري" s="أرقام اليوم والأسبوع" onPress={() => router.push("/reports")} />}
           {h.is_manager && <Tile ic="people-outline" t="فريقي" s="ساعاتهم والأذون" onPress={() => router.push("/team")} />}
+          <Tile ic="chatbubble-ellipses-outline" t="المحادثات" s={nChat ? `${nChat} رسالة جديدة` : "فردي وجروبات"} badge={nChat} onPress={() => router.push("/chat")} />
           <Tile ic="chatbubbles-outline" t="رسايل الإدارة" s={h.unread ? `${h.unread} جديدة` : "لا يوجد جديد"} badge={h.unread} onPress={() => router.push("/messages")} />
           {h.is_driver && <Tile ic="car-outline" t="رحلاتي" s="التحميل والفروع" onPress={() => router.push("/trips")} />}
           {(h.is_driver || has("fleet.manage")) && <Tile ic="speedometer-outline" t="عربيتي" s="سولار · زيت · صيانة" onPress={() => router.push("/car")} />}
