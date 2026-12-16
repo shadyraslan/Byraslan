@@ -20,7 +20,7 @@ async function latest(): Promise<Record<string, { url: string; at: string } | un
 
 const APPS = [
   { key: "customer", name: "باي رسلان", tag: "للعملاء", desc: "اطلب من روستوز ورسلان ماركت وتابع طلبك حتى باب البيت." },
-  { key: "staff", name: "باي رسلان — الموظفين", tag: "للموظفين والسواقين", desc: "الحضور، الورديات، المرتب، العهدة، الإجازات، والرسايل." },
+  { key: "staff", name: "باي رسلان — الموظفين", tag: "للموظفين والسواقين", desc: "الحضور، الورديات، المرتب، الإجازات، الموافقات، التقارير، المشاريع، المحادثات، والعربيات. رابط سريع: byraslan.vercel.app/staff" },
 ] as const;
 
 const BASE = "https://byraslan.vercel.app";
