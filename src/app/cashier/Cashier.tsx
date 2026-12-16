@@ -25,9 +25,10 @@ type Me = { id: string; name: string; home: string | null };
 type Flags = { voids: number; discounts: number; discount_sum: number; returns: number; returns_sum: number; nosale: number; approvals: number; bad_pins: number; drawer: { kind: string; amount: number; reason: string; approved: boolean }[] };
 
 // ملصق الميزان: البادئة + كود الصنف + الوزن، وبعدها رقم تحقق أو من غيره (بعض الموازين بتطبع 12 رقم)
+// البادئة ممكن فيها «?» = أي رقم (مهمَل) — مثلاً «?» + ٦ كود + ٥ وزن + رقم تحقق = ١٣ رقم
 const isScale = (v: string, sc: { prefix: string; plu_digits: number; weight_digits: number }) => {
   const n = sc.prefix.length + sc.plu_digits + sc.weight_digits;
-  return /^\d+$/.test(v) && (v.length === n || v.length === n + 1) && v.startsWith(sc.prefix);
+  return /^\d+$/.test(v) && (v.length === n || v.length === n + 1) && [...sc.prefix].every((c, i) => c === "?" || c === v[i]);
 };
 const f2 = (n: number) => n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const r2 = (n: number) => Math.round(n * 100) / 100;
@@ -306,7 +307,7 @@ export default function Cashier() {
     const v = code.toUpperCase();
     const item = (id: number) => snap.items.find((i) => i.id === id);
     const sc = snap.scale;
-    if (sc && isScale(v, sc)) {
+    if (sc && isScale(v, sc) && !snap.barcodes.some((b) => b.code === code)) {
       const plu = v.substr(sc.prefix.length, sc.plu_digits);
       const w = Number(v.substr(sc.prefix.length + sc.plu_digits, sc.weight_digits)) / 10 ** sc.decimals;
       const it = snap.items.find((i) => (i.plu ?? "").padStart(sc.plu_digits, "0") === plu);

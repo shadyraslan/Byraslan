@@ -19,7 +19,7 @@ async function save(fd: FormData) {
     { key: "pos.refresh_minutes", value: Math.max(Number(fd.get("posmin") || 1), 0.25) },
     { key: "online.offline_reroute_minutes", value: Math.max(Number(fd.get("reroute") || 0), 0) },
     { key: "scale_barcode", value: {
-      prefix: String(fd.get("sc_prefix") || "20").trim(), plu_digits: Number(fd.get("sc_plu") || 5), weight_digits: Number(fd.get("sc_w") || 5),
+      prefix: String(fd.get("sc_prefix") || "20").trim().replace(/[؟]/g, "?"), plu_digits: Number(fd.get("sc_plu") || 5), weight_digits: Number(fd.get("sc_w") || 5),
       decimals: Number(fd.get("sc_dec") || 3), type: String(fd.get("sc_type") || "weight"), double_read_sec: 1 } },
     { key: "receipt", value: {
       thanks: String(fd.get("rc_thanks") || "").trim(), motto: String(fd.get("rc_motto") || "").trim(), policy: String(fd.get("rc_policy") || "").trim(), cs_phone: String(fd.get("rc_cs") || "").trim(),
@@ -80,13 +80,13 @@ export default async function Settings() {
         {(() => { const sc = (g("scale_barcode") ?? {}) as { prefix?: string; plu_digits?: number; weight_digits?: number; decimals?: number; type?: string }; return (
           <>
             <div className="row">
-              <label className="fld">يبدأ بـ<input name="sc_prefix" defaultValue={sc.prefix ?? "20"} dir="ltr" style={{ width: 70 }} /></label>
+              <label className="fld">يبدأ بـ (؟ = أي رقم مهمَل)<input name="sc_prefix" defaultValue={sc.prefix ?? "20"} dir="ltr" style={{ width: 70 }} /></label>
               <label className="fld">أرقام كود الصنف<input name="sc_plu" defaultValue={sc.plu_digits ?? 5} dir="ltr" style={{ width: 70 }} /></label>
               <label className="fld">الملصق فيه<select name="sc_type" defaultValue={sc.type ?? "weight"}><option value="weight">الوزن</option><option value="price">السعر</option></select></label>
               <label className="fld">أرقام الوزن/السعر<input name="sc_w" defaultValue={sc.weight_digits ?? 5} dir="ltr" style={{ width: 70 }} /></label>
               <label className="fld">منهم عشري<input name="sc_dec" defaultValue={sc.decimals ?? 3} dir="ltr" style={{ width: 70 }} /></label>
             </div>
-            <div className="muted" style={{ fontSize: 13 }}>مثال بهذه الإعدادات: <b dir="ltr">{sc.prefix ?? "20"}{"0".repeat(Math.max((sc.plu_digits ?? 5) - 3, 0))}123{"0".repeat(Math.max((sc.weight_digits ?? 5) - 4, 0))}1250X</b> = صنف كود 123 و{(sc.type ?? "weight") === "price" ? "سعر" : "وزن"} {1250 / 10 ** (sc.decimals ?? 3)}. كود الصنف على الميزان يُكتب في الصنف (كود الميزان).</div>
+            <div className="muted" style={{ fontSize: 13 }}>مثال بهذه الإعدادات: <b dir="ltr">{(sc.prefix ?? "20").replace(/\?/g, "5")}{"0".repeat(Math.max((sc.plu_digits ?? 5) - 3, 0))}123{"0".repeat(Math.max((sc.weight_digits ?? 5) - 4, 0))}1250X</b> = صنف كود 123 و{(sc.type ?? "weight") === "price" ? "سعر" : "وزن"} {1250 / 10 ** (sc.decimals ?? 3)}. كود الصنف على الميزان يُكتب في الصنف (كود الميزان).</div>
           </>
         ); })()}
         <h2 style={{ marginTop: 14 }}>خدمة العملاء (تظهر في التطبيق)</h2>
