@@ -111,8 +111,9 @@ export function PeoplePicker({ people, picked, onPick, exclude = [] }: { people:
 export function safeName(name: string, max = 80) {
   const dot = name.lastIndexOf(".");
   const ext = dot > 0 ? name.slice(dot + 1).replace(/[^A-Za-z0-9]/g, "").slice(0, 8) : "";
-  const base = (dot > 0 ? name.slice(0, dot) : name).replace(/[^A-Za-z0-9_-]+/g, "_").replace(/^_+|_+$/g, "") || "file";
-  return (base.slice(0, max - ext.length - 1) + (ext ? "." + ext : "")).toLowerCase();
+  const base = (dot > 0 ? name.slice(0, dot) : name).replace(/[^A-Za-z0-9_-]+/g, "_").replace(/^[_-]+|[_-]+$/g, "");
+  const b = /[A-Za-z0-9]/.test(base) ? base : "file";
+  return (b.slice(0, max - ext.length - 1) + (ext ? "." + ext : "")).toLowerCase();
 }
 
 export function Attach({ project, files, setFiles }: { project: number; files: string[]; setFiles: (f: string[]) => void }) {
