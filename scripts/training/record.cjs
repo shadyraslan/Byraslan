@@ -38,7 +38,7 @@ async function card(p, title, sub, sec = 4) {
   await p.goto('about:blank').catch(() => {});
   await p.setContent(`<html dir="rtl"><head><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&display=swap" rel="stylesheet"></head><body style="margin:0;height:100vh;display:grid;place-items:center;background:#111;font-family:Cairo,Tahoma,sans-serif">
     <div style="text-align:center;padding:0 40px;max-width:900px"><div style="display:inline-block;background:#F5C800;color:#111;font-weight:800;border-radius:999px;padding:6px 22px;font-size:22px">باي رسلان · تدريب</div>
-    <div style="color:#fff;font-size:46px;font-weight:800;margin-top:22px">${title}</div><div style="color:#F5C800;font-size:24px;line-height:1.6;margin-top:12px;font-weight:600">${sub}</div></div></body></html>`);
+    <div style="color:#fff;font-size:46px;font-weight:800;margin-top:22px">${title}</div><div style="color:#F5C800;font-size:24px;line-height:1.6;margin-top:12px;font-weight:600;white-space:pre-line">${sub}</div></div></body></html>`);
   await p.waitForTimeout(1500); await shot(p, sec);
 }
 async function go(p, url) { await p.goto(BASE + url, { waitUntil: 'networkidle', timeout: 90000 }).catch(() => {}); await p.waitForTimeout(2500); }
@@ -193,6 +193,70 @@ const VIDEOS = {
     await card(p, 'ومن الموبايل كمان', 'في تطبيق الموظفين ← «مشاريعي»: الموظف يشوف مهامه والخط الزمني، ويسلّم بصورة من الكاميرا على طول', 6);
     await card(p, 'انتهى الفيديو ✓', 'افتح مشروعك الأول ووزّع أول مهمة', 4);
     await ctx2.close();
+  },
+  // قواعد الحضور — لشؤون العاملين: أماكن الفروع، مواعيد ثابتة أو مرنة، يحضر منين، ومن البيت
+  async vhr1(p) {
+    p.setDefaultTimeout(15000);
+    const T = async (fn) => { try { await fn(); } catch (err) { console.log('step skipped:', String(err).split('\n')[0]); await clearHl(p); } };
+    const R = `#u-${process.env.ROW_ID || '2ceabe39-134b-4907-bb8d-44a117e37ba8'}`;
+    const chip = (t) => p.locator(`${R} label.chip-r:has-text("${t}")`).first();
+    await card(p, 'قواعد الحضور', 'لكل موظف: مواعيده ثابتة ولا مرنة، ويحضر منين — فرعه، أو فروع معيّنة، أو أي مكان، أو البيت', 5);
+    await card(p, 'الخطة في الفيديو', '١ أماكن الفروع على الخريطة  ←  ٢ المواعيد: ثابتة أو مرنة  ←  ٣ يحضر منين  ←  ٤ من البيت  ←  ٥ احفظي', 6);
+    await go(p, '/login');
+    await p.fill('input[autocomplete=username]', process.env.TRAIN_USER); await p.fill('input[type=password]', process.env.TRAIN_PW);
+    await Promise.all([p.waitForURL((u) => !String(u).includes('/login'), { timeout: 60000 }).catch(() => {}), p.click('button.btn.pri')]);
+    await p.waitForTimeout(3000);
+    await go(p, '/hr/attendance-rules');
+    await T(async () => { await cap(p, 'من القايمة: «الموظفين» ← «قواعد الحضور (المواعيد والمكان)»', 'a[href="/hr/attendance-rules"]'); await shot(p, 5); await clearHl(p); });
+
+    // ١) أماكن الفروع
+    await T(async () => {
+      await cap(p, 'أول حاجة: «أماكن الفروع على الخريطة». من غيرها التطبيق مش هيعرف الموظف في الفرع ولا لأ', 'details.card > summary'); await shot(p, 6); await clearHl(p);
+      await card(p, 'تجيبي مكان الفرع إزاي؟', 'افتحي جوجل مابس ← دوّري على الفرع ← كليك يمين على مكانه (أو دوسي عليه جامد من الموبايل)\n← أول سطر فيه أرقام زي 31.2346, 29.9590 ← اضغطي عليها تتنسخ', 8);
+      await go(p, '/hr/attendance-rules');
+      const inp = p.locator('details.card tr:has-text("رشدي") input[name=geo]');
+      await inp.fill(''); await inp.type('31.2346, 29.9590', { delay: 40 });
+      await cap(p, 'والصقيها قدام الفرع. النطاق = المسافة المسموحة حوالين الفرع (150 متر مناسبة)، وبعدين «احفظ» قدامه', 'details.card tr:has-text("رشدي")'); await shot(p, 7); await clearHl(p);
+      await go(p, '/hr/attendance-rules'); // (مش بنحفظ مكان تجريبي على فرع حقيقي)
+    });
+
+    // ٢) الموظف
+    await T(async () => {
+      await p.fill('input[name=q]', 'Claude'); await p.click('button:has-text("دوّر")'); await p.waitForTimeout(2500);
+      await cap(p, 'تحت: كل موظف في كارت. دوّري باسمه لو عايزة واحد بعينه.\nالكارت فيه ٣ حاجات: المواعيد، ويحضر منين، والبيت', R); await shot(p, 7); await clearHl(p);
+    });
+    // المواعيد
+    await T(async () => {
+      await cap(p, '⏰ المواعيد «ثابتة»: له ميعاد بداية، واللي بعده بالسماح يبقى تأخير.\n(الميعاد نفسه ويوم الراحة من «المرتبات ← إعداد المرتبات»)', chip('ثابتة')); await shot(p, 7); await clearHl(p);
+      await chip('مرنة').click(); await p.waitForTimeout(600);
+      const fh = p.locator(`${R} input[name=flex_hours]`); await fh.fill('8');
+      await cap(p, '«مرنة»: يحضر في أي وقت، واكتبي عدد الساعات اللي لازم يكمّلها في اليوم.\nمفيش عليه تأخير — لو مشي قبل ما يكمّل يتحسب انصراف بدري، واللي يزيد إضافي', fh); await shot(p, 8); await clearHl(p);
+    });
+    // المكان
+    await T(async () => {
+      await cap(p, '📍 يحضر من: «فرعه بس» = الفرع المتسجّل عليه. لو سجّل من فرع تاني بيتعلّم عليه', chip('فرعه بس')); await shot(p, 6); await clearHl(p);
+      await chip('فروع معيّنة').click(); await p.waitForTimeout(600);
+      for (const b of ['رشدي', 'العجمي']) { const c = p.locator(`${R} label:has-text("${b}") input[name=places]`); if (!(await c.isChecked())) await c.check(); }
+      await cap(p, '«فروع معيّنة»: علّمي على الفروع اللي مسموح يحضر منها — زي اللي بيلف على أكتر من فرع', `${R} input[name=places]`); await shot(p, 7); await clearHl(p);
+      await cap(p, '«أي مكان»: مفيش تحقق مكان خالص — للسواقين واللي شغلهم برّه.\n(اللي مكان شغله «خارج الفروع» بيبدأ على «أي مكان» لوحده)', chip('أي مكان')); await shot(p, 7); await clearHl(p);
+    });
+    // البيت
+    await T(async () => {
+      await chip('مسموح من البيت').click(); await p.waitForTimeout(600);
+      const hg = p.locator(`${R} input[name=home_geo]`); await hg.type('31.2201, 29.9412', { delay: 40 });
+      await cap(p, '🏠 «مسموح من البيت»: الصقي مكان بيته من جوجل مابس بنفس الطريقة (الموظف يبعتلك اللوكيشن)', hg); await shot(p, 7); await clearHl(p);
+      for (const d of ['الحد', 'الأربع']) await p.locator(`${R} label:has-text("${d}") input[name=home_days]`).check();
+      await cap(p, 'واختاري أيام البيت — أو سيبيها فاضية يبقى أي يوم.\nتسجيله من البيت بيتقبل على طول ومكتوب جنبه «من البيت»', `${R} input[name=home_days]`); await shot(p, 7); await clearHl(p);
+    });
+    // احفظ
+    await T(async () => {
+      await cap(p, 'خلصتي؟ «احفظ» اللي فوق الكارت', `${R} button.btn.pri`); await shot(p, 4); await clearHl(p);
+      await p.locator(`${R} button.btn.pri`).click(); await p.waitForTimeout(3500);
+      await cap(p, 'اتحفظ ✓ — والقاعدة الجديدة بتشتغل من أول تسجيل جاي', '.okmsg'); await shot(p, 5); await clearHl(p);
+    });
+    await card(p, 'لو حد سجّل من مكان مش مسموح', 'التسجيل بيتعمل بس بيروح للمدير يوافق عليه — من «الحضور اليوم» أو «موافقاتي» في التطبيق.\nونفس الكلام لو سجّل من موبايل جديد', 8);
+    await card(p, 'ملخص لهدير', '١ املي مكان كل فرع مرة واحدة\n٢ لكل موظف: ثابتة ولا مرنة (وكام ساعة)\n٣ يحضر منين: فرعه / فروع / أي مكان\n٤ البيت: مكانه والأيام\n٥ احفظي', 9);
+    await card(p, 'انتهى الفيديو ✓', 'أي موظف جديد: ابدئي بيه من الصفحة دي', 4);
   },
   // إدارة المشاريع — للعضو: يعرف المطلوب منه، يقراه، يقسّمه بمواعيده، يسلّم، ولو رجع يعدّل ويسلّم تاني
   async vpm2(p, b, ctx) {
