@@ -117,7 +117,12 @@ const VIDEOS = {
     await p.waitForTimeout(4000);
     const pid = (p.url().match(/projects\/(\d+)/) || [])[1]; console.log('PROJECT_ID', pid);
     await cap(p, 'صفحة المشروع: الدائرة = نسبة الإنجاز. وكل شخص وصله إشعار «🎯 مطلوب منك تسلّم» بمهمته وموعدها'); await shot(p, 6);
+    await T(p, async () => { await cap(p, 'شريط الوقت: الأصفر = نسبة الإنجاز، والخط الأسود = الوقت اللي فات من المشروع.\nوجنبه: ماشي في معاده ولا متأخر، وفاضل كام يوم', '.tbar.big'); await shot(p, 6.5); await clearHl(p); });
     await T(p, async () => { await cap(p, '«المهام» لوحة: كل عمود حالة. المخرج ينتقل بين الأعمدة وحده مع الشغل', '.board'); await shot(p, 5.5); await clearHl(p); });
+    await T(p, async () => { await p.locator('.tabs .chip:has-text("الخط الزمني")').click(); await p.waitForTimeout(1800);
+      await cap(p, '«📅 الخط الزمني»: كل مرحلة وكل مخرج على التقويم من أول يوم لآخر موعد', '.gantt'); await shot(p, 6); await clearHl(p);
+      await cap(p, 'الخط الأحمر = النهارده. أي مخرج موعده فات ولسه ما خلصش بيبان أحمر — فتعرف المتأخر من نظرة', '.g-today'); await shot(p, 6); await clearHl(p);
+      await p.locator('.tabs .chip:has-text("المهام")').click(); await p.waitForTimeout(1200); });
 
     // ===== ٢) الموظف يستلم ويسلّم =====
     await card(p, 'عند الموظف', 'نفس السيستم بحساب الموظف — هكذا يرى مهامه ويسلّمها', 4);
@@ -178,11 +183,14 @@ const VIDEOS = {
       await cap(p, 'تم التسليم ✓ — شادي يصله إشعار «📥 تسليم في انتظار مراجعتك» فيقبله أو يرجعه بملاحظة'); await shot(p, 5.5); await esc(p); });
     await T(p, async () => { await p.locator('.tabs .chip:has-text("النشاط")').click(); await p.waitForTimeout(1500);
       await cap(p, '«النشاط»: من عمل ماذا ومتى — كل تسليم وقبول وإرجاع مسجّل'); await shot(p, 5.5); });
+    await go(p, '/projects');
+    await T(p, async () => { await cap(p, 'وفي صفحة المشاريع: كل كارت عليه نفس الشريط — تعرف أي مشروع متأخر عن وقته من غير ما تفتحه', '.tline'); await shot(p, 6); await clearHl(p); });
     await go(p, '/projects/people');
     await cap(p, '«👥 الناس»: كل شخص معه كم مخرج وكم متأخر، وآخر حركة له'); await shot(p, 5.5);
     await go(p, '/projects');
     await cap(p, 'روتينك اليومي:\n١) الصباح: «متأخر» — كلّم صاحبه  ٢) راجع التسليمات: اقبل أو أرجع\n٣) آخر الأسبوع: سلّم تقريرك لشادي'); await shot(p, 8);
     await cap(p, 'والسيستم يرسل وحده تذكيراً صباحاً بالمطلوب، وملخصاً للمديرين الساعة ٩ مساءً بالمتأخر'); await shot(p, 5.5);
+    await card(p, 'ومن الموبايل كمان', 'في تطبيق الموظفين ← «مشاريعي»: الموظف يشوف مهامه والخط الزمني، ويسلّم بصورة من الكاميرا على طول', 6);
     await card(p, 'انتهى الفيديو ✓', 'افتح مشروعك الأول ووزّع أول مهمة', 4);
     await ctx2.close();
   },
