@@ -39,7 +39,7 @@ async function cap(p, text, loc) {
 const clear = (p) => p.evaluate(() => { document.querySelectorAll('.__hl').forEach((e) => e.remove()); const c = document.getElementById('__cap'); if (c) c.style.display = 'none'; });
 async function card(p, title, sub, sec = 4) {
   const q = await p.context().newPage(); await q.setViewportSize({ width: VW, height: VH });
-  await q.setContent(`<html dir="rtl"><head><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&display=swap" rel="stylesheet"></head><body style="margin:0;height:100vh;display:grid;place-items:center;background:#111;font-family:Cairo,Tahoma,sans-serif">
+  await q.setContent(`<html dir="rtl"><head><meta name="viewport" content="width=device-width,initial-scale=1"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;800&display=swap" rel="stylesheet"></head><body style="margin:0;height:100vh;display:grid;place-items:center;background:#111;font-family:Cairo,Tahoma,sans-serif">
     <div style="text-align:center;padding:0 22px"><div style="display:inline-block;background:#F5C800;color:#111;font-weight:800;border-radius:999px;padding:4px 16px;font-size:15px">باي رسلان · تدريب</div>
     <div style="color:#fff;font-size:30px;font-weight:800;margin-top:18px;line-height:1.35">${title}</div><div style="color:#F5C800;font-size:18px;line-height:1.7;margin-top:12px;font-weight:600;white-space:pre-line">${sub}</div></div></body></html>`);
   await q.waitForTimeout(1500); await shot(q, sec); await q.close();
@@ -74,7 +74,7 @@ async function pic(ctx, label, bg, w = 600, h = 800) {
     await e.goto(APP + '/', { waitUntil: 'domcontentloaded' }); await e.waitForTimeout(5000);
     await T('login', async () => {
       await cap(e, 'ادخل برقم موبايلك والرقم السري اللي الإدارة عملتهولك', ph('رقم الموبايل')); await shot(e, 4.5); await clear(e);
-      const u = process.env.TRAIN_USER; for (let i = 2; i <= u.length; i += 2) { await ph('رقم الموبايل').fill(u.slice(0, i)); await shot(e, 0.2); }
+      const u = process.env.TRAIN_USER; for (let i = 2; i < u.length + 2; i += 2) { await ph('رقم الموبايل').fill(u.slice(0, Math.min(i, u.length))); await shot(e, 0.2); }
       const pw = process.env.TRAIN_PW; for (let i = 1; i <= pw.length; i++) { await ph('الرقم السري').fill(pw.slice(0, i)); await shot(e, 0.2); }
       await tap('دخول'); await e.waitForTimeout(4000);
     });
