@@ -253,7 +253,7 @@ const VIDEOS = {
     await T(async () => {
       await cap(p, 'خلصتي؟ «احفظ» اللي فوق الكارت', `${R} button.btn.pri`); await shot(p, 4); await clearHl(p);
       await p.locator(`${R} button.btn.pri`).click(); await p.waitForTimeout(3500);
-      await cap(p, 'اتحفظ ✓ — والقاعدة الجديدة بتشتغل من أول تسجيل جاي', '.okmsg'); await shot(p, 5); await clearHl(p);
+      await cap(p, 'اتحفظ ✓ (مكتوب فوق «اتحفظ») — والقاعدة الجديدة بتشتغل من أول تسجيل جاي', R); await shot(p, 5); await clearHl(p);
     });
     await card(p, 'لو حد سجّل من مكان مش مسموح', 'التسجيل بيتعمل بس بيروح للمدير يوافق عليه — من «الحضور اليوم» أو «موافقاتي» في التطبيق.\nونفس الكلام لو سجّل من موبايل جديد', 8);
     await card(p, 'ملخص لهدير', '١ املي مكان كل فرع مرة واحدة\n٢ لكل موظف: ثابتة ولا مرنة (وكام ساعة)\n٣ يحضر منين: فرعه / فروع / أي مكان\n٤ البيت: مكانه والأيام\n٥ احفظي', 9);
