@@ -108,6 +108,13 @@ export function PeoplePicker({ people, picked, onPick, exclude = [] }: { people:
 }
 
 /** رفع ملفات للمشروع — بيرجّع المسارات */
+export function safeName(name: string, max = 80) {
+  const dot = name.lastIndexOf(".");
+  const ext = dot > 0 ? name.slice(dot + 1).replace(/[^A-Za-z0-9]/g, "").slice(0, 8) : "";
+  const base = (dot > 0 ? name.slice(0, dot) : name).replace(/[^A-Za-z0-9_-]+/g, "_").replace(/^_+|_+$/g, "") || "file";
+  return (base.slice(0, max - ext.length - 1) + (ext ? "." + ext : "")).toLowerCase();
+}
+
 export function Attach({ project, files, setFiles }: { project: number; files: string[]; setFiles: (f: string[]) => void }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
@@ -117,7 +124,8 @@ export function Attach({ project, files, setFiles }: { project: number; files: s
     const got: string[] = [];
     for (const f of Array.from(list)) {
       if (f.size > 25 * 1024 * 1024) { setErr(`${f.name}: أكبر من ٢٥ ميجا`); continue; }
-      const clean = f.name.replace(/[^\w.\-؀-ۿ]+/g, "_").slice(-80);
+      // التخزين بيرفض أي حرف مش إنجليزي في اسم الملف — بنسيب الإنجليزي والأرقام والامتداد بس
+      const clean = safeName(f.name, 80);
       const path = `${project}/${Date.now()}-${clean}`;
       const { error } = await supabaseBrowser().storage.from("projects").upload(path, f, { contentType: f.type || undefined });
       if (error) setErr(error.message); else got.push(path);

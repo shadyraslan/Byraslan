@@ -1,4 +1,5 @@
 "use client";
+import { safeName } from "../projects/kit";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase/client";
 
@@ -59,7 +60,7 @@ export default function Chat({ me, start }: { me: string; start: number | null }
   const upload = async (f: File | undefined) => {
     if (!f || !cur) return;
     if (f.size > 15 * 1024 * 1024) return setMsg("الملف أكبر من ١٥ ميجا");
-    const path = `${cur}/${Date.now()}-${f.name.replace(/[^\w.\-؀-ۿ]+/g, "_").slice(-60)}`;
+    const path = `${cur}/${Date.now()}-${safeName(f.name, 60)}`;
     const { error } = await sb.storage.from("chat").upload(path, f, { contentType: f.type || undefined });
     if (error) return setMsg(err(error));
     send([path]);
