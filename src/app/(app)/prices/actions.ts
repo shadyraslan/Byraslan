@@ -18,19 +18,30 @@ export async function savePrice(item: number, loc: string, price: string, channe
   return { ok: true, v };
 }
 
-// كل صنف ليه سعر فرع ومالوش سعر أونلاين في نفس الفرع: ياخد سعر الفرع (عشان يظهر في التطبيق والحجوزات)
+// كل صنف ليه سعر فرع ومالوش سعر أونلاين في نفس الفرع: ياخد سعر الفرع (في الداتابيز مرة واحدة — مش أول ١٠٠٠ بس)
 export async function copyDirectToApp(): Promise<void> {
   { const g = await deny("prices.edit"); if (g) return; }
   const sb = await supabaseServer();
-  const [{ data: d }, { data: a }] = await Promise.all([
-    sb.from("prices").select("item_id,location_id,price").eq("channel", "direct"),
-    sb.from("prices").select("item_id,location_id").eq("channel", "app"),
-  ]);
-  const has = new Set((a ?? []).map((x) => `${x.item_id}|${x.location_id}`));
-  const rows = (d ?? []).filter((x) => !has.has(`${x.item_id}|${x.location_id}`)).map((x) => ({ item_id: x.item_id, location_id: x.location_id, channel: "app", price: x.price }));
-  if (rows.length) await sb.from("prices").upsert(rows);
+  await sb.rpc("prices_copy_direct_to_app");
   const { revalidatePath } = await import("next/cache");
   revalidatePath("/prices");
+}
+
+/** سعر موحّد: نفس السعر لكل الفروع النشطة */
+export async function savePriceAll(item: number, price: string, channel: "direct" | "app" = "direct"): Promise<Result<{ v: number; warn?: string }>> {
+  { const g = await deny("prices.edit"); if (g) return g; }
+  const sb = await supabaseServer();
+  const v = Number(price);
+  if (!Number.isFinite(v) || v < 0) return { ok: false, error: "السعر يجب أن يكون رقماً" };
+  const { data: locs } = await sb.from("locations").select("id").eq("active", true).in("type", ["dark", "shop"]);
+  const rows = (locs ?? []).map((l) => ({ item_id: item, location_id: l.id, channel, price: v }));
+  if (!rows.length) return { ok: false, error: "لا توجد فروع" };
+  const { error } = await sb.from("prices").upsert(rows);
+  if (error) return { ok: false, error: dbMsg(error.message) };
+  const { data: it } = await sb.from("items").select("cost").eq("id", item).maybeSingle();
+  const c = Number(it?.cost ?? 0);
+  if (c > 0 && v < c) return { ok: true, v, warn: `أقل من التكلفة (${Math.round(c * 100) / 100} ج)` };
+  return { ok: true, v };
 }
 
 /** اقتراح سعر جديد من الاستلام (لما «طبّق لوحده» مقفول في الإعدادات) */
