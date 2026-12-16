@@ -199,7 +199,8 @@ const VIDEOS = {
     p.setDefaultTimeout(15000);
     const T = async (fn) => { try { await fn(); } catch (err) { console.log('step skipped:', String(err).split('\n')[0]); await clearHl(p); } };
     const R = `#u-${process.env.ROW_ID || '2ceabe39-134b-4907-bb8d-44a117e37ba8'}`;
-    const chip = (t) => p.locator(`${R} label.chip-r:has-text("${t}")`).first();
+    const chip = (t) => `${R} label.chip-r:has-text("${t}")`;
+    const click = async (sel) => { await p.locator(sel).first().click(); await p.waitForTimeout(600); };
     await card(p, 'قواعد الحضور', 'لكل موظف: مواعيده ثابتة ولا مرنة، ويحضر منين — فرعه، أو فروع معيّنة، أو أي مكان، أو البيت', 5);
     await card(p, 'الخطة في الفيديو', '١ أماكن الفروع على الخريطة  ←  ٢ المواعيد: ثابتة أو مرنة  ←  ٣ يحضر منين  ←  ٤ من البيت  ←  ٥ احفظي', 6);
     await go(p, '/login');
@@ -228,22 +229,22 @@ const VIDEOS = {
     // المواعيد
     await T(async () => {
       await cap(p, '⏰ المواعيد «ثابتة»: له ميعاد بداية، واللي بعده بالسماح يبقى تأخير.\n(الميعاد نفسه ويوم الراحة من «المرتبات ← إعداد المرتبات»)', chip('ثابتة')); await shot(p, 7); await clearHl(p);
-      await chip('مرنة').click(); await p.waitForTimeout(600);
-      const fh = p.locator(`${R} input[name=flex_hours]`); await fh.fill('8');
+      await click(chip('مرنة'));
+      const fh = `${R} input[name=flex_hours]`; await p.fill(fh, '8');
       await cap(p, '«مرنة»: يحضر في أي وقت، واكتبي عدد الساعات اللي لازم يكمّلها في اليوم.\nمفيش عليه تأخير — لو مشي قبل ما يكمّل يتحسب انصراف بدري، واللي يزيد إضافي', fh); await shot(p, 8); await clearHl(p);
     });
     // المكان
     await T(async () => {
       await cap(p, '📍 يحضر من: «فرعه بس» = الفرع المتسجّل عليه. لو سجّل من فرع تاني بيتعلّم عليه', chip('فرعه بس')); await shot(p, 6); await clearHl(p);
-      await chip('فروع معيّنة').click(); await p.waitForTimeout(600);
+      await click(chip('فروع معيّنة'));
       for (const b of ['رشدي', 'العجمي']) { const c = p.locator(`${R} label:has-text("${b}") input[name=places]`); if (!(await c.isChecked())) await c.check(); }
       await cap(p, '«فروع معيّنة»: علّمي على الفروع اللي مسموح يحضر منها — زي اللي بيلف على أكتر من فرع', `${R} input[name=places]`); await shot(p, 7); await clearHl(p);
       await cap(p, '«أي مكان»: مفيش تحقق مكان خالص — للسواقين واللي شغلهم برّه.\n(اللي مكان شغله «خارج الفروع» بيبدأ على «أي مكان» لوحده)', chip('أي مكان')); await shot(p, 7); await clearHl(p);
     });
     // البيت
     await T(async () => {
-      await chip('مسموح من البيت').click(); await p.waitForTimeout(600);
-      const hg = p.locator(`${R} input[name=home_geo]`); await hg.type('31.2201, 29.9412', { delay: 40 });
+      await click(chip('مسموح من البيت'));
+      const hg = `${R} input[name=home_geo]`; await p.locator(hg).type('31.2201, 29.9412', { delay: 40 });
       await cap(p, '🏠 «مسموح من البيت»: الصقي مكان بيته من جوجل مابس بنفس الطريقة (الموظف يبعتلك اللوكيشن)', hg); await shot(p, 7); await clearHl(p);
       for (const d of ['الحد', 'الأربع']) await p.locator(`${R} label:has-text("${d}") input[name=home_days]`).check();
       await cap(p, 'واختاري أيام البيت — أو سيبيها فاضية يبقى أي يوم.\nتسجيله من البيت بيتقبل على طول ومكتوب جنبه «من البيت»', `${R} input[name=home_days]`); await shot(p, 7); await clearHl(p);
