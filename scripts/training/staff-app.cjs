@@ -73,8 +73,8 @@ async function pic(ctx, label, bg, w = 600, h = 800) {
     // ١) الدخول
     await e.goto(APP + '/', { waitUntil: 'domcontentloaded' }); await e.waitForTimeout(5000);
     await T('login', async () => {
-      await cap(e, 'ادخل برقم موبايلك والرقم السري اللي الإدارة عملتهولك', ph('رقم الموبايل')); await shot(e, 4.5); await clear(e);
-      const u = process.env.TRAIN_USER; for (let i = 2; i < u.length + 2; i += 2) { await ph('رقم الموبايل').fill(u.slice(0, Math.min(i, u.length))); await shot(e, 0.2); }
+      await cap(e, 'ادخل بنفس اسم المستخدم والرقم السري بتوعك على الموقع (أو رقم موبايلك)', ph('اسم المستخدم أو رقم الموبايل')); await shot(e, 4.5); await clear(e);
+      const u = process.env.TRAIN_USER; for (let i = 2; i < u.length + 2; i += 2) { await ph('اسم المستخدم أو رقم الموبايل').fill(u.slice(0, Math.min(i, u.length))); await shot(e, 0.2); }
       const pw = process.env.TRAIN_PW; for (let i = 1; i <= pw.length; i++) { await ph('الرقم السري').fill(pw.slice(0, i)); await shot(e, 0.2); }
       await tap('دخول'); await e.waitForTimeout(4000);
     });
