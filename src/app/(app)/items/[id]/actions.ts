@@ -91,3 +91,14 @@ export async function saveStore(fd: FormData) {
   revalidatePath(`/items/${item}`);
   redirect(`/items/${item}?ok=1`);
 }
+
+/** تعديل اسم الصنف — صلاحية items.rename أو items.edit (item_rename بيتأكد) */
+export async function renameItem(fd: FormData) {
+  const item = Number(fd.get("item"));
+  const sb = await supabaseServer();
+  const { error } = await sb.rpc("item_rename", { p_id: item, p_name: String(fd.get("name") ?? "") });
+  if (error) redirect(`/items/${item}?err=${encodeURIComponent(error.message.replace(/^.*?ERROR:\s*/, ""))}`);
+  revalidatePath(`/items/${item}`);
+  revalidatePath("/items");
+  redirect(`/items/${item}?ok=${encodeURIComponent("تم تعديل اسم الصنف")}`);
+}

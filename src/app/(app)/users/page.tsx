@@ -22,6 +22,9 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
     u.work_place === "outside" ? "خارج الفروع" : u.work_place === "supplier" ? `مورد: ${sn(u.supplier_id ?? null)}` : ln(u.home_loc);
   const ln = (id: string | null) => (locs ?? []).find((l) => l.id === id)?.name ?? "";
   const edit = can(me, "users.manage");
+  // حذف الحسابات: المالك أي حد، واللي معاه users.delete أي حد مش معاه نفس الصلاحية (والقاعدة نفسها متأكدة في staff_can_remove)
+  const canDel = can(me, "users.delete");
+  const delOk = (id: string) => !!me && id !== me.id && (me.isOwner || (canDel && !(grants ?? []).some((g) => g.user_id === id && g.perm === "users.delete" && !g.paused)));
   const grps = [...new Set((perms ?? []).map((p) => p.grp))];
   return (
     <>
@@ -55,8 +58,11 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
                   const allPaused = (grants ?? []).filter((g) => g.user_id === u.id).every((g) => g.paused);
                   return <form action={pauseGrants}><input type="hidden" name="user_id" value={u.id} /><input type="hidden" name="pause" value={allPaused ? "0" : "1"} /><button className="btn" style={{ height: 34 }} title="الصلاحيات تبقى مسجّلة لكنها غير مفعّلة — والموظف يمكنه الدخول">{allPaused ? "▶ رجّع كل صلاحياته" : "⏸ وقّف كل صلاحياته"}</button></form>;
                 })()}
-                {me?.isOwner && <form action={removeStaff}><input type="hidden" name="id" value={u.id} /><button className="btn" style={{ height: 34, color: "var(--bad)" }} title="يُغلق الحساب ويختفي من هنا، وتبقى حركاته القديمة">🗑 احذف الحساب</button></form>}
+                {delOk(u.id) && <form action={removeStaff}><input type="hidden" name="id" value={u.id} /><button className="btn" style={{ height: 34, color: "var(--bad)" }} title="يُغلق الحساب ويختفي من هنا، وتبقى حركاته القديمة">🗑 احذف الحساب</button></form>}
               </div>
+            )}
+            {!edit && !u.is_owner && delOk(u.id) && (
+              <div className="row" style={{ gap: 6 }}><form action={removeStaff}><input type="hidden" name="id" value={u.id} /><button className="btn" style={{ height: 34, color: "var(--bad)" }} title="يُغلق الحساب ويختفي من هنا، وتبقى حركاته القديمة">🗑 احذف الحساب</button></form></div>
             )}
             {!u.is_owner && (
               <>
@@ -94,7 +100,7 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
           </div>
         );
       })}
-      {me?.isOwner && (gone ?? []).length > 0 && (
+      {(me?.isOwner || canDel) && (gone ?? []).length > 0 && (
         <details className="card">
           <summary><b>🗑 حسابات محذوفة ({(gone ?? []).length})</b> — رجّع أي حد بدل ما تعمله من الأول</summary>
           {(gone ?? []).map((g) => (

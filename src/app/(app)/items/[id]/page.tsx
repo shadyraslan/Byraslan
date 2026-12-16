@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
 import { getMe, can, canSee } from "@/lib/perms";
-import { saveMins, setStock, saveReorder, deleteItem, saveFamilies, saveStore } from "./actions";
+import { saveMins, setStock, saveReorder, deleteItem, saveFamilies, saveStore, renameItem } from "./actions";
 import Photo from "./Photo";
 
 type S = { location_id: string; qty: number; boxes: number };
@@ -53,6 +53,17 @@ export default async function Item({ params, searchParams }: { params: Promise<{
   return (
     <>
       <div className="top"><h1>{it.name}</h1>{(can(me, "acc.view") || can(me, "acc.pnl")) && <Link className="btn" href={`/statistics/items?item=${iid}`} style={{ display: "inline-grid", placeItems: "center" }}>📈 منحنى السنة ونصيبه</Link>}<Link className="btn" href="/items" style={{ display: "inline-grid", placeItems: "center" }}>→ الأصناف</Link></div>
+      {(can(me, "items.rename") || can(me, "items.edit")) && (
+        <details className="card" style={{ marginBottom: 8 }}>
+          <summary style={{ cursor: "pointer", fontWeight: 700 }}>✏️ عدّل اسم الصنف</summary>
+          <form action={renameItem} className="row" style={{ marginTop: 8, alignItems: "center" }}>
+            <input type="hidden" name="item" value={iid} />
+            <input name="name" defaultValue={it.name as string} required maxLength={150} style={{ flex: 1, minWidth: 220 }} />
+            <button className="btn pri">احفظ الاسم</button>
+          </form>
+          <div className="muted" style={{ fontSize: 12.5, marginTop: 6 }}>الاسم الجديد بيظهر في الكاشير والتطبيق والتقارير. الكود والباركود والحركات القديمة زي ما هي.</div>
+        </details>
+      )}
       {can(me, "items.delete") && (
         <details className="card" style={{ marginBottom: 8 }}>
           <summary style={{ cursor: "pointer", color: "var(--bad)", fontWeight: 700 }}>🗑 حذف الصنف</summary>

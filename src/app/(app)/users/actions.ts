@@ -60,18 +60,16 @@ export async function revokeGroup(fd: FormData) {
   redirect(`/users?ok=${encodeURIComponent(`تم سحب مجموعة «${grp}»`)}`);
 }
 
-/** حذف حساب (للمالك): حذف ناعم — يتقفل ويختفي من القايمة، وحركاته القديمة بتفضل */
+/** حذف حساب: حذف ناعم — يتقفل ويختفي من القايمة، وحركاته القديمة بتفضل.
+ *  المالك أي حد، واللي معاه users.delete أي حد مش معاه نفس الصلاحية (staff_remove بيتأكد) */
 export async function removeStaff(fd: FormData) {
-  const me = await getMe();
-  if (!me?.isOwner) redirect(`/users?err=${encodeURIComponent("الحذف للمالك فقط")}`);
   const id = String(fd.get("id"));
-  if (id === me!.id) redirect(`/users?err=${encodeURIComponent("لا يمكنك حذف حسابك")}`);
+  const sb = await supabaseServer();
+  const { error } = await sb.rpc("staff_remove", { p_target: id, p_restore: false });
+  if (error) redirect(`/users?err=${encodeURIComponent(msg(error))}`);
   const admin = supabaseAdmin();
   if (admin) await admin.auth.admin.updateUserById(id, { ban_duration: "876000h" });
-  const db = admin ?? (await supabaseServer());
-  const { error } = await db.from("profiles").update({ active: false, deleted_at: new Date().toISOString() }).eq("id", id).eq("is_owner", false);
   revalidatePath("/users");
-  if (error) redirect(`/users?err=${encodeURIComponent(msg(error))}`);
   redirect(`/users?ok=${encodeURIComponent("تم حذف الحساب")}`);
 }
 
@@ -95,17 +93,15 @@ export async function grantMany(fd: FormData) {
   redirect(`/users?ok=${encodeURIComponent(`تم منح ${list.length} صلاحية`)}#u-${user}`);
 }
 
-/** رجّع حساب اتحذف (للمالك): يرجع شغال باسمه وصلاحياته القديمة، من غير ما يتعمل من الأول */
+/** رجّع حساب اتحذف: يرجع شغال باسمه وصلاحياته القديمة، من غير ما يتعمل من الأول */
 export async function restoreStaff(fd: FormData) {
-  const me = await getMe();
-  if (!me?.isOwner) redirect(`/users?err=${encodeURIComponent("الاسترجاع للمالك فقط")}`);
   const id = String(fd.get("id"));
+  const sb = await supabaseServer();
+  const { error } = await sb.rpc("staff_remove", { p_target: id, p_restore: true });
+  if (error) redirect(`/users?err=${encodeURIComponent(msg(error))}`);
   const admin = supabaseAdmin();
   if (admin) await admin.auth.admin.updateUserById(id, { ban_duration: "none" });
-  const db = admin ?? (await supabaseServer());
-  const { error } = await db.from("profiles").update({ active: true, deleted_at: null }).eq("id", id).eq("is_owner", false);
   revalidatePath("/users");
-  if (error) redirect(`/users?err=${encodeURIComponent(msg(error))}`);
   redirect(`/users?ok=${encodeURIComponent("الحساب رجع — يقدر يدخل بنفس اسم الدخول، ولو ناسي الرقم السري غيّره له")}#u-${id}`);
 }
 
