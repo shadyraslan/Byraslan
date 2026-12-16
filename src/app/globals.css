@@ -315,3 +315,7 @@ html,body{max-width:100%;overflow-x:hidden}
 .ch-empty{margin:auto;color:#666}
 @media (max-width:760px){.ch{grid-template-columns:1fr;height:auto}.ch-side{max-height:40vh}.ch-main{min-height:70vh}}
 @media (prefers-color-scheme:dark){.ch-main{background:#0b141a}.ch-b{background:#202c33;color:#e9edef}.ch-b.me{background:#005c4b}}
+
+/* قواعد الحضور: اختيارات على شكل حبوب */
+.chip-r{display:inline-flex;gap:6px;align-items:center;border:1.5px solid var(--line);border-radius:999px;padding:5px 12px;cursor:pointer;background:var(--card,#fff)}
+.chip-r:has(input:checked){border-color:#141410;background:#FFF3C4;font-weight:700}
