@@ -319,3 +319,4 @@ html,body{max-width:100%;overflow-x:hidden}
 /* قواعد الحضور: اختيارات على شكل حبوب */
 .chip-r{display:inline-flex;gap:6px;align-items:center;border:1.5px solid var(--line);border-radius:999px;padding:5px 12px;cursor:pointer;background:var(--card,#fff)}
 .chip-r:has(input:checked){border-color:#141410;background:#FFF3C4;font-weight:700}
+.ar-grid{border:0;padding:0;margin:0;display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
