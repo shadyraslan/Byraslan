@@ -30,7 +30,7 @@ export default function Row({ s, locs, dayHours, edit }: { s: Staff; locs: Loc[]
           </div>
           {hm === "flex" && <>
             <label className="row" style={{ gap: 6, alignItems: "center" }}>يكمّل<input name="flex_hours" type="number" step="0.5" min="1" max="16" defaultValue={s.flex_hours ?? dayHours} style={{ width: 70 }} dir="ltr" />ساعة في اليوم</label>
-            <div className="muted" style={{ fontSize: 12 }}>يحضر في أي وقت ومفيش تأخير. لو مشي قبل ما يكمّل يتحسب انصراف بدري، واللي يزيد إضافي.</div>
+            <div className="muted" style={{ fontSize: 12 }}>يحضر في أي وقت ومفيش تأخير — إلا لو حددتله ميعاد اليوم من «الورديات». يمشي قبل ما يكمّل بموافقة مسؤول بس، والناقص رصيد ساعات بيتسدّ من الإضافي.</div>
           </>}
         </div>
         <div style={box}>

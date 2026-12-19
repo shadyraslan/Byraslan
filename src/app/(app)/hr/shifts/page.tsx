@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
 import { getMe, can, canSee } from "@/lib/perms";
 import Tabs, { Flash } from "../Tabs";
-import { decidePermit, grantPermit, saveShifts } from "../pay-actions";
+import { decidePermit, grantPermit, saveShifts, shiftGroup, permitGroup } from "../pay-actions";
 
 const DN = ["الحد", "الاتنين", "التلات", "الأربع", "الخميس", "الجمعة", "السبت"];
 const cairoToday = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Africa/Cairo" }).format(new Date());
@@ -22,12 +22,13 @@ export default async function Shifts({ searchParams }: { searchParams: Promise<{
   const today = cairoToday();
   const w = /^\d{4}-\d{2}-\d{2}$/.test(sp.w ?? "") ? sp.w! : addDays(today, 1);
   const days = Array.from({ length: 7 }, (_, i) => addDays(w, i));
-  const [{ data: people }, { data: pays }, { data: plans }, { data: perms }, { data: cfg }] = await Promise.all([
+  const [{ data: people }, { data: pays }, { data: plans }, { data: perms }, { data: cfg }, { data: locs }] = await Promise.all([
     sb.from("profiles").select("id,name,job,is_test").eq("active", true).order("name"),
     sb.from("employee_pay").select("user_id,manager_id,shift_start,rest_day"),
     sb.from("shift_plans").select("user_id,day,start_at,off,late_change").gte("day", days[0]).lte("day", days[6]),
     sb.from("attendance_permits").select("*").order("id", { ascending: false }).limit(80),
     sb.from("settings").select("value").eq("key", "hr.shifts").maybeSingle(),
+    sb.from("locations").select("id,name,parent,type").eq("active", true).in("type", ["dark", "shop", "factory", "section", "warehouse"]).order("sort"),
   ]);
   const PM = new Map<string, { manager_id: string | null; shift_start: string; rest_day: number }>((pays ?? []).map((p) => [p.user_id as string, p as { manager_id: string | null; shift_start: string; rest_day: number }]));
   const mine = (people ?? []).filter((p) => !p.is_test && (all || PM.get(p.id)?.manager_id === me.id));
@@ -75,6 +76,33 @@ export default async function Shifts({ searchParams }: { searchParams: Promise<{
       </form>
 
       <div className="card">
+        <h2>ميعاد لمجموعة مرة واحدة</h2>
+        <div className="muted" style={{ fontSize: 13, marginTop: -4, marginBottom: 8 }}>للمصنع كله أو قسم أو فرع أو الشركة كلها. اليوم اللي له ميعاد التأخير فيه بيتخصم باللايحة. «يوم سداد رصيد» = ساعاته بتسدّ رصيد الساعات اللي على الموظف.</div>
+        <form action={shiftGroup} className="row" style={{ alignItems: "end" }}>
+          <input type="hidden" name="w" value={w} />
+          <label className="fld">مين<select name="loc" required><option value="*">كل الشركة</option>{(locs ?? []).filter((l) => l.type !== "warehouse" || !l.parent).map((l) => <option key={l.id} value={l.id}>{l.parent ? "↳ " : ""}{l.name}</option>)}</select></label>
+          <label className="fld">اليوم<input type="date" name="day" defaultValue={addDays(today, 1)} required /></label>
+          <label className="fld">يبدأ الساعة<input type="time" name="start" /></label>
+          <label className="fld">النوع<select name="mode"><option value="work">يوم شغل عادي</option><option value="payback">يوم سداد رصيد</option><option value="off">راحة</option></select></label>
+          <button className="btn pri">حدّد</button>
+        </form>
+      </div>
+
+      <div className="card">
+        <h2>روّح مجموعة بدري</h2>
+        <div className="muted" style={{ fontSize: 13, marginTop: -4, marginBottom: 8 }}>لكل اللي حاضر النهارده في المكان ده. مفيش خصم، والوقت الناقص بيتسجّل رصيد ساعات عليهم بيتسدّ من الإضافي بعدين — أو اختار «مسامح».</div>
+        <form action={permitGroup} className="row" style={{ alignItems: "end" }}>
+          <input type="hidden" name="w" value={w} />
+          <label className="fld">مين<select name="loc" required>{(locs ?? []).filter((l) => l.type !== "warehouse" || !l.parent).map((l) => <option key={l.id} value={l.id}>{l.parent ? "↳ " : ""}{l.name}</option>)}<option value="*">كل الشركة</option></select></label>
+          <label className="fld">اليوم<input type="date" name="day" defaultValue={today} required /></label>
+          <label className="fld">ينصرفوا الساعة<input type="time" name="time" required /></label>
+          <label className="fld">الوقت الناقص<select name="bal"><option value="balance">رصيد ساعات عليهم</option><option value="forgive">مسامح (من غير رصيد)</option></select></label>
+          <label className="fld" style={{ flex: 1 }}>السبب<input name="reason" placeholder="مثلاً: الإنتاج خلص" /></label>
+          <button className="btn pri">روّحهم</button>
+        </form>
+      </div>
+
+      <div className="card">
         <h2>إذن انصراف بدري / تأخير</h2>
         <form action={grantPermit} className="row" style={{ alignItems: "end" }}>
           <input type="hidden" name="w" value={w} />
@@ -82,7 +110,7 @@ export default async function Shifts({ searchParams }: { searchParams: Promise<{
           <label className="fld">اليوم<input type="date" name="day" defaultValue={today} required /></label>
           <label className="fld">النوع<select name="kind"><option value="early">انصراف بدري</option><option value="late">تأخير</option></select></label>
           <label className="fld">الساعة<input type="time" name="time" /></label>
-          <label className="row" style={{ gap: 6 }}><input type="checkbox" name="paid" defaultChecked style={{ width: 20, height: 20 }} /> مدفوع (من غير خصم)</label>
+          <label className="fld">الوقت الناقص<select name="bal"><option value="balance">رصيد ساعات عليه</option><option value="forgive">مسامح (من غير رصيد)</option></select></label>
           <label className="fld" style={{ flex: 1 }}>السبب<input name="reason" /></label>
           <button className="btn pri">سجّل الإذن</button>
         </form>
@@ -93,10 +121,10 @@ export default async function Shifts({ searchParams }: { searchParams: Promise<{
             <td>{x.status === "pending" ? (
               <form action={decidePermit} className="row" style={{ gap: 4, flexWrap: "nowrap" }}>
                 <input type="hidden" name="w" value={w} /><input type="hidden" name="id" value={x.id} />
-                <label className="row" style={{ gap: 4 }}><input type="checkbox" name="paid" defaultChecked /> مدفوع</label>
+                <label className="row" style={{ gap: 4 }} title="من غير ما يتسجّل رصيد ساعات"><input type="checkbox" name="forgive" /> مسامح</label>
                 <Choice name="ok" style={{ height: 30 }} opts={[{ v: "1", label: "وافق", pri: true }, { v: "0", label: "ارفض" }]} />
               </form>
-            ) : x.status === "approved" ? (x.paid ? "✓ مدفوع" : "✓ يُخصم وقته") : x.status === "rejected" ? "تم الرفض" : "ملغي"}</td>
+            ) : x.status === "approved" ? (x.paid ? "✓ مسامح" : "✓ رصيد ساعات") : x.status === "rejected" ? "تم الرفض" : "ملغي"}</td>
           </tr>
         ))}</tbody></table>
         {!P2.length && <div className="muted">لا توجد أذون</div>}

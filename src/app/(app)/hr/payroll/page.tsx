@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
 import { getMe, can, canSee } from "@/lib/perms";
 import Tabs, { Flash } from "../Tabs";
-import { adjustCancel, payrollAdjust, payrollApprove, payrollBack, payrollCalc, payrollSend } from "../pay-actions";
+import { adjustCancel, balanceDecide, payrollAdjust, payrollApprove, payrollBack, payrollCalc, payrollSend } from "../pay-actions";
 
 type Line = { id: number; payslip_id: number; kind: string; code: string; label: string; amount: number; reason: string | null };
 type Slip = { id: number; user_id: string; gross: number; deductions: number; net: number; summary: Record<string, number | string>; received_at: string | null };
@@ -33,6 +33,10 @@ export default async function Payroll({ searchParams }: { searchParams: Promise<
   const prev = new Date(`${m}-01T12:00:00Z`); prev.setUTCMonth(prev.getUTCMonth() - 1);
   const next = new Date(`${m}-01T12:00:00Z`); next.setUTCMonth(next.getUTCMonth() + 1);
   const editable = !run || run.status === "draft";
+  type Bal = { user_id: string; name: string; job: string | null; opening: number; short: number; payback: number; ot: number; offset: number; ot_paid: number; use_ot: boolean; forgive_req: number; deduct_req: number; forgive: number; deduct: number; closing: number; note: string | null; hour_rate: number };
+  const bal = ((await sb.rpc("hour_balance_list", { p_month: `${m}-01` })).data ?? []) as Bal[];
+  const canBal = can(me, "hr.hours") || canPay;
+  const hh = (min: number) => (min ? `${Math.floor(min / 60)}:${String(min % 60).padStart(2, "0")}` : "—");
 
   return (
     <>
@@ -117,6 +121,34 @@ export default async function Payroll({ searchParams }: { searchParams: Promise<
         {!adj?.length && <div className="muted">لا يوجد</div>}
         <div className="muted" style={{ marginTop: 8 }}>المكافأة التي تتجاوز حدّك في صلاحية "المرتبات" تحتاج من لديه حد أعلى. أقساط السلف وعجز العهدة والاعتراضات المقبولة تدخل تلقائياً.</div>
       </div>
+      {bal.length > 0 && (
+        <div className="card" style={{ overflowX: "auto" }}>
+          <h2>رصيد الساعات (ساعات:دقايق)</h2>
+          <div className="muted" style={{ fontSize: 13, marginTop: -4, marginBottom: 8 }}>الرصيد = وقت الانصراف أو التأخير اللي اتوافق عليه. الإضافي بيسدّه الأول، وتقدر تقبّضه إضافي وترحّل الرصيد. اكتب كام ساعة تعفو وكام تخصم (بقيمة الساعة)، والباقي يترحّل للشهر الجاي.</div>
+          <table>
+            <thead><tr><th>الموظف</th><th>من الشهر اللي فات</th><th>اتسجّل الشهر ده</th><th>أيام سداد</th><th>الإضافي</th><th>سدّ من الإضافي</th><th>اتعفى</th><th>اتخصم</th><th>يترحّل</th>{canBal && editable && <th>قرارك</th>}</tr></thead>
+            <tbody>{bal.map((b) => (
+              <tr key={b.user_id}>
+                <td><b>{b.name}</b><div className="muted" style={{ fontSize: 12 }}>{b.job} · الساعة {b.hour_rate} ج</div></td>
+                <td className="num">{hh(b.opening)}</td><td className="num">{hh(b.short)}</td><td className="num">{hh(b.payback)}</td><td className="num">{hh(b.ot)}</td>
+                <td className="num">{hh(b.offset)}</td><td className="num">{hh(b.forgive)}</td><td className="num">{hh(b.deduct)}{b.deduct > 0 && <div className="muted" style={{ fontSize: 11 }}>{(b.deduct / 60 * b.hour_rate).toFixed(2)} ج</div>}</td>
+                <td className="num"><b>{hh(b.closing)}</b></td>
+                {canBal && editable && (
+                  <td>
+                    <form action={balanceDecide} className="row" style={{ gap: 4, flexWrap: "nowrap", alignItems: "center" }}>
+                      <input type="hidden" name="m" value={m} /><input type="hidden" name="user" value={b.user_id} />
+                      <select name="use_ot" defaultValue={b.use_ot ? "yes" : "no"} style={{ width: 150 }}><option value="yes">الإضافي يسدّ الرصيد</option><option value="no">الإضافي يتقبض والرصيد يترحّل</option></select>
+                      <input name="forgive" type="number" step="0.25" min="0" defaultValue={b.forgive_req ? b.forgive_req / 60 : ""} placeholder="عفو (ساعة)" style={{ width: 90 }} dir="ltr" />
+                      <input name="deduct" type="number" step="0.25" min="0" defaultValue={b.deduct_req ? b.deduct_req / 60 : ""} placeholder="خصم (ساعة)" style={{ width: 90 }} dir="ltr" />
+                      <button className="btn">احفظ</button>
+                    </form>
+                  </td>
+                )}
+              </tr>
+            ))}</tbody>
+          </table>
+        </div>
+      )}
     </>
   );
 }

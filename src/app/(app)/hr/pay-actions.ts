@@ -151,13 +151,37 @@ export async function saveShifts(fd: FormData) {
 export async function grantPermit(fd: FormData) {
   await need();
   const sb = await supabaseServer();
-  const { error } = await sb.rpc("permit_grant", { p_user: S(fd, "user"), p_day: S(fd, "day"), p_kind: S(fd, "kind"), p_time: S(fd, "time") || null, p_paid: fd.get("paid") === "on", p_reason: S(fd, "reason") });
+  const { error } = await sb.rpc("permit_grant", { p_user: S(fd, "user"), p_day: S(fd, "day"), p_kind: S(fd, "kind"), p_time: S(fd, "time") || null, p_paid: S(fd, "bal") === "forgive", p_reason: S(fd, "reason") });
   await done(`/hr/shifts?w=${S(fd, "w")}`, error, "تم تسجيل الإذن ووصل للموظف");
+}
+/** ميعاد يوم لمكان/قسم/الشركة كلها مرة واحدة — أو يوم سداد رصيد */
+export async function shiftGroup(fd: FormData) {
+  await need();
+  const sb = await supabaseServer();
+  const off = S(fd, "mode") === "off";
+  const { data, error } = await sb.rpc("shift_group_set", { p_loc: S(fd, "loc"), p_day: S(fd, "day"), p_start: off ? null : S(fd, "start") || null, p_end: null, p_off: off, p_payback: S(fd, "mode") === "payback" });
+  await done(`/hr/shifts?w=${S(fd, "w")}`, error, `اتحدد لـ ${data ?? 0} موظف — والإشعار بيوصلهم`);
+}
+/** المسؤول يروّح مجموعة بدري: الوقت الناقص رصيد ساعات (أو مسامح) */
+export async function permitGroup(fd: FormData) {
+  await need();
+  const sb = await supabaseServer();
+  const { data, error } = await sb.rpc("permit_group", { p_loc: S(fd, "loc"), p_day: S(fd, "day"), p_time: S(fd, "time") || null, p_reason: S(fd, "reason"), p_forgive: S(fd, "bal") === "forgive" });
+  await done(`/hr/shifts?w=${S(fd, "w")}`, error, `اتسجّل انصراف ${data ?? 0} موظف ووصلهم إشعار`);
+}
+/** رصيد الساعات في المرتب: الإضافي يسدّ ولا لأ، كام ساعة عفو وكام خصم */
+export async function balanceDecide(fd: FormData) {
+  await need();
+  const sb = await supabaseServer();
+  const mins = (k: string) => Math.round(Number(S(fd, k) || 0) * 60);
+  const { error } = await sb.rpc("hour_balance_decide", { p_user: S(fd, "user"), p_month: `${S(fd, "m")}-01`, p_use_ot: S(fd, "use_ot") !== "no", p_forgive_min: mins("forgive"), p_deduct_min: mins("deduct"), p_note: S(fd, "note") });
+  if (!error) await sb.rpc("payroll_calc", { p_month: `${S(fd, "m")}-01` });
+  await done(`/hr/payroll?m=${S(fd, "m")}`, error, "اتحفظ واتحسبت المرتبات تاني");
 }
 export async function decidePermit(fd: FormData) {
   await need();
   const sb = await supabaseServer();
-  const { error } = await sb.rpc("permit_decide", { p_id: N(fd, "id"), p_ok: S(fd, "ok") === "1", p_paid: fd.get("paid") === "on" });
+  const { error } = await sb.rpc("permit_decide", { p_id: N(fd, "id"), p_ok: S(fd, "ok") === "1", p_paid: fd.get("forgive") === "on" });
   await done(`/hr/shifts?w=${S(fd, "w")}`, error, "تم التسجيل");
 }
 
