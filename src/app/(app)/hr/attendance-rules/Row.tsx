@@ -3,7 +3,7 @@ import { useState } from "react";
 import { saveRule, addPlace, removePlace } from "./actions";
 
 export type Staff = { id: string; name: string; job: string | null; home_loc: string | null; shift_start: string | null; rest_day: number | null;
-  hours_mode: "fixed" | "flex"; flex_hours: number | null; place_mode: "branch" | "places" | "any"; places: string[];
+  hours_mode: "fixed" | "flex"; flex_hours: number | null; place_mode: "branch" | "places" | "any" | "pilot"; places: string[];
   extra: { id: number; name: string; lat: number; lng: number; radius: number }[]; saved: boolean };
 type Loc = { id: string; name: string };
 
@@ -38,10 +38,12 @@ export default function Row({ s, locs, dayHours, edit }: { s: Staff; locs: Loc[]
               <label className="chip-r"><input type="radio" name="place_mode" value="branch" checked={pm === "branch"} onChange={() => setPm("branch")} /> فرعه بس{s.home_loc ? ` (${ln(s.home_loc)})` : ""}</label>
               <label className="chip-r"><input type="radio" name="place_mode" value="places" checked={pm === "places"} onChange={() => setPm("places")} /> فروع معيّنة</label>
               <label className="chip-r"><input type="radio" name="place_mode" value="any" checked={pm === "any"} onChange={() => setPm("any")} /> أي مكان</label>
+              <label className="chip-r"><input type="radio" name="place_mode" value="pilot" checked={pm === "pilot"} onChange={() => setPm("pilot")} /> 🛵 طيار</label>
             </div>
             {pm === "branch" && !s.home_loc && <div style={{ color: "var(--bad)", fontSize: 12 }}>مالوش فرع متحدد — حدده من «الموظفين والصلاحيات» ← مكان الشغل</div>}
             {pm === "places" && <div className="row" style={{ gap: "4px 12px" }}>{locs.map((l) => <label key={l.id} className="row" style={{ gap: 4, alignItems: "center" }}><input type="checkbox" name="places" value={l.id} defaultChecked={s.places.includes(l.id) || (!s.places.length && l.id === s.home_loc)} />{l.name}</label>)}</div>}
             {pm === "any" && <div className="muted" style={{ fontSize: 12 }}>مفيش تحقق مكان ولا انصراف أوتوماتيك.</div>}
+            {pm === "pilot" && <div className="muted" style={{ fontSize: 12 }}>الحضور من أي فرع لنا، والانصراف من أي مكان، ومفيش انصراف أوتوماتيك.</div>}
           </div>
         </fieldset>
       </form>
