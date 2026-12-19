@@ -3,7 +3,7 @@ import { supabaseServer } from "@/lib/supabase/server";
 import { getMe, can, canSee } from "@/lib/perms";
 import { Flash } from "../Tabs";
 import Row, { type Staff } from "./Row";
-import { saveLoc } from "./actions";
+import { saveLoc, saveAuto } from "./actions";
 
 type Loc = { id: string; name: string; type: string; lat: number | null; lng: number | null; radius: number };
 
@@ -16,7 +16,7 @@ export default async function AttendanceRules({ searchParams }: { searchParams: 
   const sb = await supabaseServer();
   const { data, error } = await sb.rpc("att_rules_list");
   if (error) return <div className="badmsg">{error.message}</div>;
-  const d = data as { staff: Staff[]; locs: Loc[]; day_hours: number };
+  const d = data as { staff: Staff[]; locs: Loc[]; day_hours: number; auto: { on: boolean; break_min: number } };
   const q = (sp.q ?? "").trim();
   const staff = q ? d.staff.filter((s) => s.name.includes(q) || (s.job ?? "").includes(q)) : d.staff;
   const noGeo = d.locs.filter((l) => l.lat == null);
@@ -42,6 +42,14 @@ export default async function AttendanceRules({ searchParams }: { searchParams: 
           ))}
         </tbody></table>
       </details>
+
+      <form action={saveAuto} className="card row" style={{ alignItems: "center", gap: 8, marginBottom: 14 }}>
+        <b>🚶 الانصراف الأوتوماتيك</b>
+        <select name="on" defaultValue={d.auto.on ? "1" : "0"} disabled={!edit}><option value="1">شغّال</option><option value="0">مقفول</option></select>
+        <span>البريك في اليوم</span><input name="break_min" type="number" min="0" max="240" defaultValue={d.auto.break_min} style={{ width: 70 }} dir="ltr" disabled={!edit} /><span>دقيقة (ممكن تتقسم)</span>
+        {edit && <button className="btn">احفظ</button>}
+        <div className="muted" style={{ fontSize: 12.5, flexBasis: "100%" }}>التطبيق بيراقب المكان اللي الموظف سجّل منه. لو مجموع وقته برّه المكان عدّى البريك وهو لسه برّه، بيتسجّله انصراف بالساعة اللي خرج فيها. محتاج الموظف يدّي التطبيق إذن الموقع «طول الوقت». مش بيتطبّق على «أي مكان».</div>
+      </form>
 
       <form className="row" style={{ marginBottom: 10 }}><input name="q" defaultValue={q} placeholder="🔍 دوّر باسم الموظف أو وظيفته" style={{ flex: 1, maxWidth: 360 }} /><button className="btn">دوّر</button></form>
       {staff.map((s) => <Row key={s.id} s={s} locs={d.locs.map((l) => ({ id: l.id, name: l.name }))} dayHours={d.day_hours} edit={edit} />)}

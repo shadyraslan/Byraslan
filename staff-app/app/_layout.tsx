@@ -7,6 +7,7 @@ import type { Session } from "@supabase/supabase-js";
 import * as Notifications from "expo-notifications";
 import { sb } from "@/lib/supabase";
 import { C } from "@/lib/theme";
+import { syncFence } from "@/lib/fence";
 
 I18nManager.allowRTL(true);
 I18nManager.forceRTL(true);
@@ -29,6 +30,8 @@ export default function Root() {
     if (!session && !atLogin) router.replace("/login");
     if (session && atLogin) router.replace("/");
   }, [session, seg]);
+  // الانصراف الأوتوماتيك: كل ما التطبيق يفتح، اتأكد إن المراقبة ماشية لو الموظف حاضر
+  useEffect(() => { if (session) syncFence(false); }, [session]);
   return (
     <SafeAreaProvider>
       <StatusBar style="light" />

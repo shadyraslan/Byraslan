@@ -6,6 +6,7 @@ import * as Location from "expo-location";
 import * as ImagePicker from "expo-image-picker";
 import * as Application from "expo-application";
 import * as Device from "expo-device";
+import { syncFence } from "@/lib/fence";
 import { errMsg, sb } from "@/lib/supabase";
 import { useHome } from "@/lib/home";
 import { Badge, Btn, Card, Err, Head, Input, T } from "@/lib/ui";
@@ -62,6 +63,7 @@ export default function Punch() {
       });
       if (error) throw error;
       setDone(data as { status: string; flags: string[]; loc: string | null; distance: number | null });
+      syncFence(true);
     } catch (e) { setErr(errMsg(e)); } finally { setBusy(false); }
   };
 

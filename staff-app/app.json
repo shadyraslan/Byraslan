@@ -16,7 +16,9 @@
         "ITSAppUsesNonExemptEncryption": false,
         "CFBundleDevelopmentRegion": "ar",
         "NSCameraUsageDescription": "عشان تصوّر سيلفي وانت بتسجّل حضورك",
-        "NSLocationWhenInUseUsageDescription": "عشان نتأكد إنك في مكان الشغل وانت بتسجّل حضورك"
+        "NSLocationWhenInUseUsageDescription": "عشان نتأكد إنك في مكان الشغل وانت بتسجّل حضورك",
+        "NSLocationAlwaysAndWhenInUseUsageDescription": "عشان انصرافك يتسجّل لوحده لما تسيب مكان الشغل",
+        "UIBackgroundModes": ["location"]
       }
     },
     "android": {
@@ -29,7 +31,8 @@
       "permissions": [
         "CAMERA",
         "ACCESS_FINE_LOCATION",
-        "ACCESS_COARSE_LOCATION"
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_BACKGROUND_LOCATION"
       ]
     },
     "plugins": [
@@ -46,7 +49,9 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "عشان نتأكد إنك في مكان الشغل وانت بتسجّل حضورك"
+          "locationWhenInUsePermission": "عشان نتأكد إنك في مكان الشغل وانت بتسجّل حضورك",
+          "locationAlwaysAndWhenInUsePermission": "عشان انصرافك يتسجّل لوحده لما تسيب مكان الشغل",
+          "isAndroidBackgroundLocationEnabled": true
         }
       ],
       [
