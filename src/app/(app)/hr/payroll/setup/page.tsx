@@ -5,16 +5,17 @@ import Tabs, { Flash } from "../../Tabs";
 import { savePay } from "../../pay-actions";
 
 const DAYS = ["الحد", "الاتنين", "التلات", "الأربع", "الخميس", "الجمعة", "السبت"];
-type P = { user_id: string; pay_type: string; base: number; allowances: number; insurance_wage: number; shift_start: string; rest_day: number; hire_date: string; custody_max: number | null; manager_id: string | null; presence_checks: number | null };
+type P = { user_id: string; pay_type: string; base: number; allowances: number; insurance_wage: number; shift_start: string; rest_day: number; hire_date: string; custody_max: number | null; manager_id: string | null; presence_checks: number | null; per_order: number; rider_id: number | null };
 
 export default async function PaySetup({ searchParams }: { searchParams: Promise<{ ok?: string; err?: string }> }) {
   const sp = await searchParams;
   const me = await getMe();
   if (!canSee(me, "hr.pay")) redirect("/hr/payroll");
   const sb = await supabaseServer();
-  const [{ data: people }, { data: pays }] = await Promise.all([
+  const [{ data: people }, { data: pays }, { data: riders }] = await Promise.all([
     sb.from("profiles").select("id,name,job,is_test").eq("active", true).order("name"),
     sb.from("employee_pay").select("*"),
+    sb.from("riders").select("id,name,phone").eq("active", true).order("name"),
   ]);
   const PM = new Map(((pays ?? []) as P[]).map((p) => [p.user_id, p]));
   const today = new Date().toISOString().slice(0, 10);
@@ -23,18 +24,20 @@ export default async function PaySetup({ searchParams }: { searchParams: Promise
       <div className="top"><h1>بيانات الصرف</h1></div>
       <Tabs cur="/hr/payroll" />
       <Flash sp={sp} />
-      <div className="card muted">المرتب يُحسب من هذه البيانات + الحضور + اللائحة. اليومية: اكتب أجر اليوم مكان المرتب. موعد بداية الوردية الثابت يُحسب منه التأخير إذا لم يحدد المدير وردية لليوم. المدير المباشر هو من يعمل الورديات والأذون والتقييم لموظفيه.</div>
+      <div className="card muted">المرتب يُحسب من هذه البيانات + الحضور + اللائحة. اليومية: اكتب أجر اليوم مكان المرتب. بالساعة (الطيارين): اكتب سعر الساعة — بيتحسب على الساعات اللي اشتغلها فعلاً، ومفيش خصم غياب ولا تأخير، وممكن «خدمة توصيل» على كل طلب سلّمه (اختار اسمه كمندوب). موعد بداية الوردية الثابت يُحسب منه التأخير إذا لم يحدد المدير وردية لليوم. المدير المباشر هو من يعمل الورديات والأذون والتقييم لموظفيه.</div>
       <div className="card" style={{ overflowX: "auto" }}>
         <table>
-          <thead><tr><th>الموظف</th><th>النظام</th><th>المرتب / اليومية</th><th>البدلات</th><th>أجر التأمينات</th><th>بداية الوردية</th><th>الراحة</th><th>التعيين</th><th>أقصى عهدة</th><th>تأكيدات تواجد/يوم</th><th>المدير المباشر</th><th></th></tr></thead>
+          <thead><tr><th>الموظف</th><th>النظام</th><th>المرتب / اليومية / سعر الساعة</th><th>خدمة توصيل للطلب</th><th>اسمه كمندوب</th><th>البدلات</th><th>أجر التأمينات</th><th>بداية الوردية</th><th>الراحة</th><th>التعيين</th><th>أقصى عهدة</th><th>تأكيدات تواجد/يوم</th><th>المدير المباشر</th><th></th></tr></thead>
           <tbody>{(people ?? []).filter((p) => !p.is_test).map((p) => {
             const x = PM.get(p.id);
             const fid = `f-${p.id}`;
             return (
               <tr key={p.id}>
                 <td><b>{p.name}</b><div className="muted" style={{ fontSize: 12 }}>{p.job}</div><form id={fid} action={savePay}><input type="hidden" name="user" value={p.id} /></form></td>
-                <td><select form={fid} name="pay_type" defaultValue={x?.pay_type ?? "monthly"}><option value="monthly">شهري</option><option value="daily">يومية</option></select></td>
+                <td><select form={fid} name="pay_type" defaultValue={x?.pay_type ?? "monthly"}><option value="monthly">شهري</option><option value="daily">يومية</option><option value="hourly">بالساعة</option></select></td>
                 <td><input form={fid} name="base" defaultValue={x?.base ?? ""} inputMode="decimal" dir="ltr" style={{ width: 90 }} /></td>
+                <td><input form={fid} name="per_order" defaultValue={x?.per_order || ""} placeholder="—" inputMode="decimal" dir="ltr" style={{ width: 70 }} /></td>
+                <td><select form={fid} name="rider" defaultValue={x?.rider_id ?? ""}><option value="">—</option>{(riders ?? []).map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></td>
                 <td><input form={fid} name="allowances" defaultValue={x?.allowances ?? 0} inputMode="decimal" dir="ltr" style={{ width: 80 }} /></td>
                 <td><input form={fid} name="ins" defaultValue={x?.insurance_wage ?? 0} inputMode="decimal" dir="ltr" style={{ width: 80 }} /></td>
                 <td><input form={fid} name="shift" type="time" defaultValue={(x?.shift_start ?? "09:00").slice(0, 5)} /></td>
