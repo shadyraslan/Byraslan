@@ -6,7 +6,8 @@ import { errMsg, sb } from "@/lib/supabase";
 import { Badge, Btn, Card, Chip, Err, Head, Input, Ok, T } from "@/lib/ui";
 import { C, day } from "@/lib/theme";
 
-const KINDS: [string, string][] = [["annual", "إجازة سنوية"], ["casual", "عارضة"], ["sick", "مرضي"], ["unpaid", "بدون مرتب"], ["advance", "سلفة"], ["early", "إذن انصراف بدري"], ["late", "إذن تأخير"]];
+const KINDS: [string, string][] = [["annual", "إجازة سنوية"], ["casual", "عارضة"], ["sick", "مرضي"], ["unpaid", "بدون مرتب"], ["advance", "سلفة"], ["early", "إذن انصراف بدري"], ["late", "إذن تأخير"], ["shift", "تغيير وردية"]];
+type Shf = { mine: { id: number; name: string } | null; templates: { id: number; name: string; kind: string; start: string | null; end: string | null; flex: number | null }[]; requests: { id: number; template: string; from: string; to: string | null; status: string; note: string | null }[] };
 type Pm = { id: number; day: string; kind: string; time: string | null; paid: boolean; status: string; reason: string | null };
 const ST: Record<string, ["ok" | "wait" | "bad", string]> = { pending: ["wait", "في الانتظار"], approved: ["ok", "تمت الموافقة"], rejected: ["bad", "تم الرفض"], cancelled: ["bad", "ملغي"] };
 type Req = { id: number; kind: string; from_date: string | null; to_date: string | null; amount: number | null; installments: number; note: string | null; status: string; at: string; decision_note: string | null };
@@ -28,7 +29,11 @@ export default function Leaves() {
   const [ok, setOk] = useState<string | null>(null);
   const [team, setTeam] = useState<{ id: string; name: string }[]>([]);
   const [forWho, setForWho] = useState("");
+  const [shf, setShf] = useState<Shf | null>(null);
+  const [tpl, setTpl] = useState<number | null>(null);
+  const [always, setAlways] = useState(false);
   const load = useCallback(async () => {
+    sb.rpc("my_shift_info").then(({ data }) => setShf((data ?? null) as Shf | null));
     sb.rpc("my_team").then(({ data }) => setTeam((data ?? []) as { id: string; name: string }[]));
     const { data: u } = await sb.auth.getUser();
     const { data } = await sb.from("leave_requests").select("*").eq("user_id", u.user?.id ?? "").order("id", { ascending: false }).limit(30);
@@ -41,6 +46,16 @@ export default function Leaves() {
   const pm = kind === "early" || kind === "late";
   const send = async () => {
     setErr(null); setOk(null);
+    if (kind === "shift") {
+      if (!tpl) return setErr("اختار الوردية");
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(from) || (!always && (!/^\d{4}-\d{2}-\d{2}$/.test(to) || to < from))) return setErr("التاريخ يجب أن يكون هكذا: 2026-11-20، والنهاية بعد البداية");
+      setBusy(true);
+      const { error } = await sb.rpc("shift_change_request", { p_template: tpl, p_from: from, p_to: always ? null : to, p_reason: note, p_user: forWho || null });
+      setBusy(false);
+      if (error) return setErr(errMsg(error));
+      setOk(forWho ? "اتغيّرت الوردية ووصله إشعار" : "تم الإرسال للمدير — سيصلك الرد كإشعار"); setNote(""); load();
+      return;
+    }
     if (pm) {
       if (!/^\d{4}-\d{2}-\d{2}$/.test(from)) return setErr("التاريخ يجب أن يكون هكذا: 2026-11-20");
       if (ptime && !/^\d{1,2}:\d{2}$/.test(ptime)) return setErr("الساعة يجب أن تكون هكذا: 15:00");
@@ -86,7 +101,23 @@ export default function Leaves() {
             </View>
           )}
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>{KINDS.map(([k, l]) => <Chip key={k} label={l} on={kind === k} onPress={() => setKind(k)} />)}</View>
-          {adv ? (
+          {kind === "shift" ? (
+            <View style={{ gap: 8 }}>
+              {shf?.mine && <T style={{ color: C.mid }}>ورديتك دلوقتي: {shf.mine.name}</T>}
+              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+                {(shf?.templates ?? []).map((t) => <Chip key={t.id} label={`${t.name} · ${t.kind === "flex" ? `مرنة ${t.flex} س` : `${t.start}${t.end ? `–${t.end}` : ""}`}`} on={tpl === t.id} onPress={() => setTpl(t.id)} />)}
+              </View>
+              {!shf?.templates.length && <T style={{ color: C.mid }}>لسه مفيش ورديات متسجّلة</T>}
+              <View style={{ flexDirection: "row", gap: 8 }}>
+                <Chip label="لفترة" on={!always} onPress={() => setAlways(false)} />
+                <Chip label="على طول" on={always} onPress={() => setAlways(true)} />
+              </View>
+              <View style={{ flexDirection: "row", gap: 8 }}>
+                <View style={{ flex: 1 }}><T style={{ color: C.mid, fontSize: 12 }}>من</T><Input value={from} onChangeText={setFrom} placeholder="2026-11-20" style={{ textAlign: "left" }} /></View>
+                {!always && <View style={{ flex: 1 }}><T style={{ color: C.mid, fontSize: 12 }}>حتى</T><Input value={to} onChangeText={setTo} placeholder="2026-11-21" style={{ textAlign: "left" }} /></View>}
+              </View>
+            </View>
+          ) : adv ? (
             <View style={{ flexDirection: "row", gap: 8 }}>
               <View style={{ flex: 2 }}><T style={{ color: C.mid, fontSize: 12 }}>المبلغ</T><Input value={amount} onChangeText={setAmount} placeholder="جنيه" keyboardType="numeric" style={{ textAlign: "left" }} /></View>
               <View style={{ flex: 1 }}><T style={{ color: C.mid, fontSize: 12 }}>على كم قسط</T><Input value={inst} onChangeText={setInst} keyboardType="numeric" style={{ textAlign: "left" }} /></View>
@@ -106,6 +137,16 @@ export default function Leaves() {
           <Btn y title="أرسل الطلب" onPress={send} busy={busy} />
           <Err t={err} /><Ok t={ok} />
         </Card>
+        {!!shf?.requests.length && <T b>تغيير الوردية</T>}
+        {(shf?.requests ?? []).map((r) => (
+          <Card key={`s${r.id}`}>
+            <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+              <T b>← {r.template} · من {day(r.from)}{r.to ? ` لـ ${day(r.to)}` : " وعلى طول"}</T>
+              <Badge kind={ST[r.status]?.[0] ?? "wait"} t={ST[r.status]?.[1] ?? r.status} />
+            </View>
+            {r.note && <T style={{ color: C.mid }}>{r.note}</T>}
+          </Card>
+        ))}
         {!!perms.length && <T b>الأذون</T>}
         {perms.map((p) => (
           <Card key={`p${p.id}`}>
