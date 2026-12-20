@@ -22,7 +22,7 @@ export default function Upload() {
     try {
       const wb = XLSX.read(await f.arrayBuffer());
       const ws = wb.Sheets[wb.SheetNames[0]];
-      const grid = XLSX.utils.sheet_to_json<unknown[]>(ws, { header: 1, defval: "", raw: false });
+      const grid = XLSX.utils.sheet_to_json<unknown[]>(ws, { header: 1, defval: "", raw: true });
       const h = grid.findIndex((r) => r.some((c) => norm(c) === "الباركود") && r.some((c) => norm(c) === "الصنف"));
       if (h < 0) throw new Error("مش لاقي عمود «الباركود» وعمود «الصنف» في الملف");
       const head = grid[h].map(norm);
@@ -31,7 +31,7 @@ export default function Upload() {
       if (!stores.length) throw new Error("مش لاقي أعمدة ماركتات في الملف");
       const rows: MarketRow[] = []; const odd: string[] = [];
       for (const r of grid.slice(h + 1)) {
-        const barcode = norm(r[iB]).replace(/\s/g, ""), name = norm(r[iN]);
+        const bv = r[iB]; const barcode = (typeof bv === "number" ? bv.toFixed(0) : norm(bv)).replace(/\s/g, ""), name = norm(r[iN]);
         if (!barcode || !name) continue;
         const vals = stores.map(({ x, i }) => ({ x, v: num(r[i]) }));
         const ok = vals.map((s) => s.v).filter((v): v is number => v != null).sort((a, b) => a - b);
