@@ -106,6 +106,7 @@ export const NAV: NavGroup[] = [
     { href: "/hr", label: "الحضور اليوم", icon: "finger", color: "#db2777", perms: ["hr.view", "hr.attendance"] },
     { href: "/hr/hours", label: "الساعات والأيام", icon: "clock", color: "#9333ea" },
     { href: "/hr/shifts", label: "الورديات والأذون", icon: "shifts", color: "#0891b2" },
+    { href: "/hr/rest-days", label: "أيام الراحة المرنة", icon: "shifts", color: "#0f766e" },
     { href: "/hr/shift-templates", label: "الورديات الثابتة", icon: "shifts", color: "#0e7490", perms: ["hr.shifts", "hr.view"] },
     { href: "/hr/attendance-rules", label: "قواعد الحضور (المواعيد والمكان)", icon: "pin", color: "#be185d", perms: ["hr.shifts", "hr.view"] },
     { href: "/hr/leaves", label: "الإجازات والسلف", icon: "calendar", color: "#16a34a", perms: ["hr.view", "hr.leaves"] },
