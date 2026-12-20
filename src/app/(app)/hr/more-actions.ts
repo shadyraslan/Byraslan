@@ -21,6 +21,14 @@ export async function issuePenalty(fd: FormData) {
   const r = data as { no: number; occurrence: number; action: string; days: number } | null;
   await done("/hr/penalties", error, r ? `تم تسجيل جزاء ${r.no} — المرة ${r.occurrence}: ${r.action === "deduct" ? `خصم ${r.days} يوم` : r.action === "warning" ? "إنذار كتابي" : "لفت نظر"} — ووصل للموظف يأكّد` : "");
 }
+export async function issueCustomPenalty(fd: FormData) {
+  await need();
+  const sb = await supabaseServer();
+  const kind = S(fd, "kind");
+  const { data, error } = await sb.rpc("penalty_issue_custom", { p_user: S(fd, "user"), p_kind: kind, p_amount: kind === "money" ? N(fd, "amount") : null, p_rest_days: kind === "rest" ? N(fd, "rest_days") : null, p_day: S(fd, "day"), p_reason: S(fd, "reason") });
+  const r = data as { no: number; proposed: boolean; rest_dates: string[] | null } | null;
+  await done("/hr/penalties", error, r ? (r.proposed ? `اتسجّل جزاء ${r.no} كاقتراح — مستني اعتماد الموارد البشرية` : `اتسجّل جزاء ${r.no} ووصل للموظف${r.rest_dates?.length ? ` — أيام الشغل: ${r.rest_dates.join("، ")}` : ""}`) : "");
+}
 export async function cancelPenalty(fd: FormData) {
   await need("hr.penalty");
   const sb = await supabaseServer();

@@ -1,10 +1,10 @@
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
 import { getMe, can, canSee } from "@/lib/perms";
-import { issuePenalty, cancelPenalty, confirmPenalty, saveRule, savePenaltyCfg } from "../more-actions";
+import { issuePenalty, issueCustomPenalty, cancelPenalty, confirmPenalty, saveRule, savePenaltyCfg } from "../more-actions";
 
 type Rule = { id: number; name: string; steps: { action: string; days?: number }[]; active: boolean; sort: number };
-type Pen = { id: number; no: number; user_id: string; rule_id: number; occurrence: number; action: string; days: number; reason: string; day: string; status: string; acked_at: string | null; cancel_note: string | null };
+type Pen = { id: number; no: number; user_id: string; rule_id: number | null; kind: string; amount: number | null; rest_days: number | null; rest_dates: string[] | null; occurrence: number; action: string; days: number; reason: string; day: string; status: string; acked_at: string | null; cancel_note: string | null };
 const A: Record<string, string> = { notice: "لفت نظر", warning: "إنذار كتابي", deduct: "خصم" };
 const stepTxt = (s: Rule["steps"]) => s.map((x) => (x.action === "deduct" ? `خصم ${x.days}` : A[x.action])).join("، ");
 
@@ -49,6 +49,21 @@ export default async function Penalties({ searchParams }: { searchParams: Promis
           <div className="muted" style={{ fontSize: 12.5 }}>النظام يحسب رقم المرة في آخر {c.window_months ?? 6} شهور، وأقصى خصم جزاءات {c.max_days_month ?? 5} يوماً من الشهر. الخصم يُضاف إلى المرتب تلقائياً.</div>
         </form>
       )}
+      {!!P.length && (
+        <form action={issueCustomPenalty} className="card" style={{ display: "grid", gap: 8 }}>
+          <b>خصم مادي أو خصم من الإجازة الأسبوعية</b>
+          <div className="row">
+            <label className="fld" style={{ flex: 1 }}>الموظف<select name="user" required defaultValue=""><option value="" disabled>اختار</option>{P.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
+            <label className="fld">النوع<select name="kind" defaultValue="money"><option value="money">خصم مادي (مبلغ)</option><option value="rest">خصم من الإجازة الأسبوعية (أيام)</option></select></label>
+            <label className="fld">المبلغ (للمادي)<input name="amount" type="number" min="1" step="0.5" dir="ltr" style={{ width: 100 }} /></label>
+            <label className="fld">عدد أيام الراحة<input name="rest_days" type="number" min="1" max="8" dir="ltr" style={{ width: 80 }} /></label>
+            <label className="fld">اليوم<input type="date" name="day" required defaultValue={new Date().toLocaleDateString("sv-SE", { timeZone: "Africa/Cairo" })} /></label>
+          </div>
+          <label className="fld">السبب<input name="reason" required placeholder="اللي هيوصل للموظف" /></label>
+          <button className="btn pri" style={{ justifySelf: "start" }}>سجّل</button>
+          <div className="muted" style={{ fontSize: 12.5 }}>المادي بيتخصم من مرتب الشهر. خصم الإجازة الأسبوعية: أيام راحته الجاية بتتحول أيام شغل عادية، ولو ماجاش يتحسب غياب. اللي مش معاه صلاحية الجزاءات (المدير المباشر) بيتسجّل «مقترح» لحد ما الموارد البشرية تعتمده.</div>
+        </form>
+      )}
       <form className="card row" style={{ alignItems: "end" }}>
         <label className="fld">الشهر<input type="month" name="m" defaultValue={m} /></label>
         <label className="fld">الموظف<select name="u" defaultValue={sp.u ?? ""}><option value="">الكل</option>{(people ?? []).map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
@@ -60,8 +75,8 @@ export default async function Penalties({ searchParams }: { searchParams: Promis
           <tbody>
             {L.map((p) => (
               <tr key={p.id} style={{ opacity: p.status === "cancelled" ? 0.5 : 1 }}>
-                <td>{p.no}</td><td><b>{PN.get(p.user_id)}</b><div className="muted" style={{ fontSize: 12 }}>{p.day}</div></td><td>{RN.get(p.rule_id)}</td><td className="num">{p.occurrence}</td>
-                <td>{A[p.action]}{p.action === "deduct" ? ` ${p.days} يوم` : ""}</td><td style={{ fontSize: 13 }}>{p.reason}</td>
+                <td>{p.no}</td><td><b>{PN.get(p.user_id)}</b><div className="muted" style={{ fontSize: 12 }}>{p.day}</div></td><td>{p.kind === "money" ? "خصم مادي" : p.kind === "rest" ? "خصم من الإجازة الأسبوعية" : RN.get(p.rule_id as number)}<div><a href={`/hr/penalties/timeline?u=${p.user_id}`} style={{ fontSize: 12 }}>📜 سجلّه</a></div></td><td className="num">{p.kind === "rule" ? p.occurrence : "—"}</td>
+                <td>{p.kind === "money" ? <b>{p.amount} ج</b> : p.kind === "rest" ? <>{p.rest_days} يوم راحة{p.rest_dates?.length ? <div className="muted" style={{ fontSize: 12 }}>{p.rest_dates.map((d) => d.slice(5).split("-").reverse().join("/")).join("، ")}</div> : null}</> : <>{A[p.action]}{p.action === "deduct" ? ` ${p.days} يوم` : ""}</>}</td><td style={{ fontSize: 13 }}>{p.reason}</td>
                 <td>{p.status === "proposed" ? "📝 مقترح من المدير المباشر — مستني اعتمادك" : p.status === "cancelled" ? `تم الإلغاء${p.cancel_note ? `: ${p.cancel_note}` : ""}` : p.acked_at ? "✅ استلم" : "⏳ لم يتم بعد"}</td>
                 <td>{all && p.status === "proposed" ? <form action={confirmPenalty} className="row" style={{ gap: 4 }}><input type="hidden" name="id" value={p.id} /><input name="note" placeholder="ملاحظة" style={{ width: 110 }} /><button name="ok" value="1" className="btn pri">اعتمد</button><button name="ok" value="0" className="btn">ارفض</button></form>
                   : all && p.status !== "cancelled" && <form action={cancelPenalty} className="row" style={{ gap: 4 }}><input type="hidden" name="id" value={p.id} /><input name="note" placeholder="سبب الإلغاء" style={{ width: 120 }} /><button className="btn">إلغاء</button></form>}</td>

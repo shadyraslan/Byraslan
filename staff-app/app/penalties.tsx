@@ -6,7 +6,7 @@ import { errMsg, sb } from "@/lib/supabase";
 import { Badge, Btn, Card, Err, Head, T } from "@/lib/ui";
 import { C, day } from "@/lib/theme";
 
-type P = { id: number; no: number; rule: string; occurrence: number; action: string; days: number; reason: string; day: string; month: string; status: string; acked_at: string | null; cancel_note: string | null; by: string | null };
+type P = { id: number; no: number; rule: string; kind?: string; amount?: number | null; rest_days?: number | null; rest_dates?: string[] | null; occurrence: number; action: string; days: number; reason: string; day: string; month: string; status: string; acked_at: string | null; cancel_note: string | null; by: string | null };
 const A: Record<string, string> = { notice: "لفت نظر", warning: "إنذار كتابي", deduct: "خصم" };
 
 /** جزاءاتي: كل جزاء بسببه والمرة الكام — ولازم أأكّد إني استلمته */
@@ -31,7 +31,7 @@ export default function Penalties() {
               <Badge kind={p.status === "issued" ? "wait" : p.status === "cancelled" ? "ok" : "bad"} t={p.status === "issued" ? "محتاج تأكيدك" : p.status === "cancelled" ? "ملغي" : "تم التأكيد"} />
             </View>
             <T>{p.reason}</T>
-            <T style={{ color: C.mid, fontSize: 13 }}>{day(p.day)} · المرة {p.occurrence} · {A[p.action]}{p.action === "deduct" ? ` ${p.days} يوم` : ""}{p.by ? ` · ${p.by}` : ""}</T>
+            <T style={{ color: C.mid, fontSize: 13 }}>{day(p.day)} · {p.kind === "money" ? `خصم ${p.amount} ج` : p.kind === "rest" ? `${p.rest_days} يوم راحة بقوا شغل${p.rest_dates?.length ? `: ${p.rest_dates.map(day).join("، ")}` : ""}` : `المرة ${p.occurrence} · ${A[p.action]}${p.action === "deduct" ? ` ${p.days} يوم` : ""}`}{p.by ? ` · ${p.by}` : ""}</T>
             {p.cancel_note && <T style={{ color: C.green, fontSize: 13 }}>{p.cancel_note}</T>}
             {p.status === "issued" && <Btn y title="استلمت الجزاء" busy={busy === p.id} onPress={() => ack(p.id)} />}
           </Card>
