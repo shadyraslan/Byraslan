@@ -37,6 +37,7 @@ export const NAV: NavGroup[] = [
     { href: "/sales", label: "المبيعات بالتفصيل (يوماً بيوم، كل طلب)", icon: "reports", color: "#4f46e5", perms: ["pos.shift", "acc.view"] },
     { href: "/returns", label: "تقرير المرتجعات (مرتجع من المبيعات)", icon: "reports", color: "#e11d48", perms: ["pos.return", "pos.shift", "acc.view"] },
     { href: "/prices", label: "الأسعار", icon: "tag", color: "#059669", perms: ["prices.edit"] },
+    { href: "/prices/compare", label: "مقارنة الأسعار", icon: "tag", color: "#0f766e", perms: ["prices.compare", "prices.edit"] },
     { href: "/offers", label: "العروض والبروموكود", icon: "star", color: "#e11d48", perms: ["promo.edit", "prices.edit"] },
     { href: "/offers/ranking", label: "ترتيب المنتجات في التطبيق", icon: "star", color: "#7c3aed", perms: ["app.ranking"] },
     { href: "/offers/campaigns", label: "مهرجانات التخفيضات", icon: "tag", color: "#ea580c", perms: ["promo.edit", "promo.approve", "promo.colors", "labels.hang", "pos.shift", "prices.edit"] },
