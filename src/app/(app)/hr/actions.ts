@@ -2,6 +2,7 @@
 import { need } from "@/lib/perms";
 import { revalidatePath } from "next/cache";
 import { supabaseServer } from "@/lib/supabase/server";
+import { redirect } from "next/navigation";
 
 export async function decideAttendance(fd: FormData) {
   await need("hr.attendance");
@@ -20,8 +21,9 @@ export async function decideLeave(fd: FormData) {
   await need();
   const sb = await supabaseServer();
   if (!["0", "1"].includes(String(fd.get("ok")))) return; // مفيش قرار وصل — منعملش رفض بالغلط
-  await sb.rpc("decide_leave", { p_id: Number(fd.get("id")), p_ok: fd.get("ok") === "1", p_note: String(fd.get("note") || "") });
+  const { error } = await sb.rpc("decide_leave", { p_id: Number(fd.get("id")), p_ok: fd.get("ok") === "1", p_note: String(fd.get("note") || "") });
   revalidatePath("/hr/leaves");
+  if (error) redirect(`/hr/leaves?err=${encodeURIComponent(error.message.replace(/^.*?ERROR:\s*/, ""))}`);
 }
 export async function sendMessage(fd: FormData) {
   await need("hr.messages");

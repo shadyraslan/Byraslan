@@ -27,6 +27,14 @@ export async function cancelPenalty(fd: FormData) {
   const { error } = await sb.rpc("penalty_cancel", { p_id: N(fd, "id"), p_note: S(fd, "note") });
   await done("/hr/penalties", error, "تم إلغاء الجزاء");
 }
+/** اعتماد/رفض جزاء اقترحه المدير المباشر */
+export async function confirmPenalty(fd: FormData) {
+  await need("hr.penalty");
+  const sb = await supabaseServer();
+  const ok = S(fd, "ok") === "1";
+  const { error } = await sb.rpc("penalty_confirm", { p_id: N(fd, "id"), p_ok: ok, p_note: S(fd, "note") });
+  await done("/hr/penalties", error, ok ? "اتعتمد الجزاء ووصل للموظف" : "الجزاء ما اتعتمدش");
+}
 export async function saveRule(fd: FormData) {
   await need("settings.edit", "hr.penalty");
   const sb = await supabaseServer();

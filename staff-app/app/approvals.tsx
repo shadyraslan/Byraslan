@@ -70,8 +70,8 @@ export default function Approvals() {
                     <Err t={err} />
                     {a.opt === "paid" ? (
                       <>
-                        <Btn y title="✓ موافقة بدون خصم" busy={busy} onPress={() => decide(a, true, true)} />
-                        <Btn outline title="موافقة مع خصم الوقت" busy={busy} onPress={() => decide(a, true, false)} />
+                        <Btn y title="✓ موافقة — الوقت رصيد ساعات" busy={busy} onPress={() => decide(a, true, false)} />
+                        <Btn outline title="موافقة — مسامح" busy={busy} onPress={() => decide(a, true, true)} />
                       </>
                     ) : <Btn y title="✓ موافقة" busy={busy} onPress={() => decide(a, true)} />}
                     <Btn danger title="✕ رفض" busy={busy} onPress={() => decide(a, false)} />

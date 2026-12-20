@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
 import { getMe, can, canSee } from "@/lib/perms";
-import { issuePenalty, cancelPenalty, saveRule, savePenaltyCfg } from "../more-actions";
+import { issuePenalty, cancelPenalty, confirmPenalty, saveRule, savePenaltyCfg } from "../more-actions";
 
 type Rule = { id: number; name: string; steps: { action: string; days?: number }[]; active: boolean; sort: number };
 type Pen = { id: number; no: number; user_id: string; rule_id: number; occurrence: number; action: string; days: number; reason: string; day: string; status: string; acked_at: string | null; cancel_note: string | null };
@@ -62,8 +62,9 @@ export default async function Penalties({ searchParams }: { searchParams: Promis
               <tr key={p.id} style={{ opacity: p.status === "cancelled" ? 0.5 : 1 }}>
                 <td>{p.no}</td><td><b>{PN.get(p.user_id)}</b><div className="muted" style={{ fontSize: 12 }}>{p.day}</div></td><td>{RN.get(p.rule_id)}</td><td className="num">{p.occurrence}</td>
                 <td>{A[p.action]}{p.action === "deduct" ? ` ${p.days} يوم` : ""}</td><td style={{ fontSize: 13 }}>{p.reason}</td>
-                <td>{p.status === "cancelled" ? `تم الإلغاء${p.cancel_note ? `: ${p.cancel_note}` : ""}` : p.acked_at ? "✅ استلم" : "⏳ لم يتم بعد"}</td>
-                <td>{all && p.status !== "cancelled" && <form action={cancelPenalty} className="row" style={{ gap: 4 }}><input type="hidden" name="id" value={p.id} /><input name="note" placeholder="سبب الإلغاء" style={{ width: 120 }} /><button className="btn">إلغاء</button></form>}</td>
+                <td>{p.status === "proposed" ? "📝 مقترح من المدير المباشر — مستني اعتمادك" : p.status === "cancelled" ? `تم الإلغاء${p.cancel_note ? `: ${p.cancel_note}` : ""}` : p.acked_at ? "✅ استلم" : "⏳ لم يتم بعد"}</td>
+                <td>{all && p.status === "proposed" ? <form action={confirmPenalty} className="row" style={{ gap: 4 }}><input type="hidden" name="id" value={p.id} /><input name="note" placeholder="ملاحظة" style={{ width: 110 }} /><button name="ok" value="1" className="btn pri">اعتمد</button><button name="ok" value="0" className="btn">ارفض</button></form>
+                  : all && p.status !== "cancelled" && <form action={cancelPenalty} className="row" style={{ gap: 4 }}><input type="hidden" name="id" value={p.id} /><input name="note" placeholder="سبب الإلغاء" style={{ width: 120 }} /><button className="btn">إلغاء</button></form>}</td>
               </tr>
             ))}
             {!L.length && <tr><td colSpan={8} className="muted">لا توجد جزاءات في هذا الشهر</td></tr>}

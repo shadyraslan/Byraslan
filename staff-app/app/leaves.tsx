@@ -26,7 +26,10 @@ export default function Leaves() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [ok, setOk] = useState<string | null>(null);
+  const [team, setTeam] = useState<{ id: string; name: string }[]>([]);
+  const [forWho, setForWho] = useState("");
   const load = useCallback(async () => {
+    sb.rpc("my_team").then(({ data }) => setTeam((data ?? []) as { id: string; name: string }[]));
     const { data: u } = await sb.auth.getUser();
     const { data } = await sb.from("leave_requests").select("*").eq("user_id", u.user?.id ?? "").order("id", { ascending: false }).limit(30);
     setList((data ?? []) as Req[]);
@@ -43,15 +46,23 @@ export default function Leaves() {
       if (ptime && !/^\d{1,2}:\d{2}$/.test(ptime)) return setErr("الساعة يجب أن تكون هكذا: 15:00");
       if (!note.trim()) return setErr("اكتب السبب");
       setBusy(true);
-      const { error } = await sb.rpc("permit_request", { p_day: from, p_kind: kind, p_time: ptime || null, p_reason: note });
+      const { error } = forWho
+        ? await sb.rpc("permit_grant", { p_user: forWho, p_day: from, p_kind: kind, p_time: ptime || null, p_paid: false, p_reason: note })
+        : await sb.rpc("permit_request", { p_day: from, p_kind: kind, p_time: ptime || null, p_reason: note });
       setBusy(false);
       if (error) return setErr(errMsg(error));
-      setOk("تم الإرسال للمدير — سيصلك الرد كإشعار"); setNote(""); setPtime(""); load();
+      setOk(forWho ? "اتسجّل الإذن ووصله إشعار — الوقت بيتسجّل رصيد ساعات عليه" : "تم الإرسال للمدير — سيصلك الرد كإشعار"); setNote(""); setPtime(""); load();
       return;
     }
     if (adv && !(Number(amount) > 0)) return setErr("اكتب مبلغ السلفة");
     if (!adv && (!/^\d{4}-\d{2}-\d{2}$/.test(from) || !/^\d{4}-\d{2}-\d{2}$/.test(to) || to < from)) return setErr("التاريخ يجب أن يكون هكذا: 2026-11-20، والنهاية بعد البداية");
     setBusy(true);
+    if (forWho) {
+      const { error } = await sb.rpc("leave_request_for", { p_user: forWho, p_kind: kind, p_from: adv ? null : from, p_to: adv ? null : to, p_amount: adv ? Number(amount) : null, p_installments: adv ? Math.max(1, Math.round(Number(inst) || 1)) : 1, p_note: note.trim() || null });
+      setBusy(false);
+      if (error) return setErr(errMsg(error));
+      setOk("اتقدّم الطلب — راح للموارد البشرية على طول"); setNote(""); setAmount(""); return;
+    }
     const { data: u } = await sb.auth.getUser();
     const { error } = await sb.from("leave_requests").insert({ user_id: u.user?.id, kind, from_date: adv ? null : from, to_date: adv ? null : to, amount: adv ? Number(amount) : null, installments: adv ? Math.max(1, Math.round(Number(inst) || 1)) : 1, note: note.trim() || null });
     setBusy(false);
@@ -65,6 +76,15 @@ export default function Leaves() {
       <ScrollView contentContainerStyle={{ padding: 18, gap: 14, paddingBottom: 40 + ins.bottom }} keyboardShouldPersistTaps="handled">
         <Card>
           <T b>طلب جديد</T>
+          {!!team.length && (
+            <View style={{ gap: 6 }}>
+              <T style={{ color: C.mid, fontSize: 12 }}>الطلب لـ</T>
+              <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+                <Chip label="أنا" on={!forWho} onPress={() => setForWho("")} />
+                {team.map((m) => <Chip key={m.id} label={m.name} on={forWho === m.id} onPress={() => setForWho(m.id)} />)}
+              </View>
+            </View>
+          )}
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>{KINDS.map(([k, l]) => <Chip key={k} label={l} on={kind === k} onPress={() => setKind(k)} />)}</View>
           {adv ? (
             <View style={{ flexDirection: "row", gap: 8 }}>
@@ -91,7 +111,7 @@ export default function Leaves() {
           <Card key={`p${p.id}`}>
             <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
               <T b>{p.kind === "early" ? "انصراف بدري" : "تأخير"} · {day(p.day)}{p.time ? ` · ${p.time.slice(0, 5)}` : ""}</T>
-              <Badge kind={p.status === "approved" ? "ok" : p.status === "pending" ? "wait" : "bad"} t={p.status === "approved" ? (p.paid ? "تمت الموافقة بدون خصم" : "تمت الموافقة بخصم") : p.status === "pending" ? "في الانتظار" : "تم الرفض"} />
+              <Badge kind={p.status === "approved" ? "ok" : p.status === "pending" ? "wait" : "bad"} t={p.status === "approved" ? (p.paid ? "تمت الموافقة (مسامح)" : "تمت الموافقة (رصيد ساعات)") : p.status === "pending" ? "في الانتظار" : "تم الرفض"} />
             </View>
             {p.reason && <T style={{ color: C.mid }}>{p.reason}</T>}
           </Card>
