@@ -36,7 +36,7 @@ export default async function Users({ searchParams }: { searchParams: Promise<{ 
         const mine = (grants ?? []).filter((g) => g.user_id === u.id);
         return (
           <div key={u.id} id={`u-${u.id}`} className="card">
-            <h2>{u.name} {u.is_owner && <span className="pill">المالك — كل الصلاحيات</span>}{u.active === false && <span className="pill" style={{ color: "var(--bad)" }}>موقوف</span>}</h2>
+            <h2><a href={`/hr/employee/${u.id}`}>{u.name}</a> {u.is_owner && <span className="pill">المالك — كل الصلاحيات</span>}{u.active === false && <span className="pill" style={{ color: "var(--bad)" }}>موقوف</span>}</h2>
             <div className="muted" style={{ fontSize: 12.5 }}>{[u.job, where(u), u.login ? `اسم الدخول: ${u.login}` : "ليس له اسم دخول بعد"].filter(Boolean).join(" · ")}</div>
             {edit && !u.is_owner && (
               <details style={{ margin: "6px 0" }}>

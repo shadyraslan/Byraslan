@@ -1,4 +1,4 @@
-import { View } from "react-native";
+import { Pressable, View } from "react-native";
 import { T } from "./ui";
 import { C, money } from "./theme";
 
@@ -41,21 +41,21 @@ export function Legend({ items }: { items: [string, string][] }) {
 }
 
 /** أشرطة أفقية للمقارنة (فرع، موظف، صنف…) */
-export function HBars({ rows, color = COL.pos, fmt = money }: { rows: { label: string; v: number; sub?: string }[]; color?: string; fmt?: (n: number) => string }) {
+export function HBars({ rows, color = COL.pos, fmt = money }: { rows: { label: string; v: number; sub?: string; onPress?: () => void }[]; color?: string; fmt?: (n: number) => string }) {
   const max = Math.max(1, ...rows.map((r) => Math.abs(Number(r.v))));
   return (
     <View style={{ gap: 12 }}>
       {rows.map((r) => (
-        <View key={r.label} style={{ gap: 5 }}>
+        <Pressable key={r.label} disabled={!r.onPress} onPress={r.onPress} style={{ gap: 5 }}>
           <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
-            <T style={{ fontSize: 14, flex: 1 }} numberOfLines={1}>{r.label}</T>
+            <T style={{ fontSize: 14, flex: 1 }} numberOfLines={1}>{r.label}{r.onPress ? " ‹" : ""}</T>
             <T b style={{ fontSize: 14 }}>{fmt(Number(r.v))}</T>
           </View>
           <View style={{ height: 9, borderRadius: 5, backgroundColor: "#F0EEE8", overflow: "hidden" }}>
             <View style={{ width: `${Math.max(2, (Math.abs(Number(r.v)) / max) * 100)}%`, height: "100%", borderRadius: 5, backgroundColor: color }} />
           </View>
           {!!r.sub && <T style={{ fontSize: 11.5, color: C.mid }}>{r.sub}</T>}
-        </View>
+        </Pressable>
       ))}
     </View>
   );

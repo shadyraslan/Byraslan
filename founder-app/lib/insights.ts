@@ -8,11 +8,11 @@ export type Ins = {
   by_loc: { id: string; name: string; pos: number; pos_n: number; online: number }[];
   app: { orders: number; delivered: number; cancelled: number; sales: number; avg: number; customers: number; delivery_fees: number };
   app_top: { name: string; q: number; v: number }[];
-  now: { loc: string | null; name: string; people: { name: string; since: string }[] }[];
+  now: { loc: string | null; name: string; people: { id: string; name: string; since: string }[] }[];
   staff_total: number;
-  cashiers: { name: string; n: number; v: number }[];
+  cashiers: { id: string; name: string; n: number; v: number }[];
   riders: { name: string; n: number; mins: number }[];
-  attendance: { name: string; days: number }[];
+  attendance: { id: string; name: string; days: number }[];
   stock: { id: string; name: string; type: string; value: number; items: number; low: number; neg: number }[];
 };
 export function useIns(days: number) {

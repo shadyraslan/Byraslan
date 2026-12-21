@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import Choice from "@/components/Choice";
 import { supabaseServer } from "@/lib/supabase/server";
@@ -71,7 +72,7 @@ export default async function Hr() {
           <tbody>
             {rows.map(({ p, first, last, in: isIn }) => (
               <tr key={p.id}>
-                <td><b>{p.name}</b> <span className="muted" style={{ fontSize: 12 }}>{p.job}</span></td>
+                <td><Link href={`/hr/employee/${p.id}`}><b>{p.name}</b></Link> <span className="muted" style={{ fontSize: 12 }}>{p.job}</span></td>
                 <td>{LN.get(p.home_loc as string) ?? "—"}</td>
                 <td className="num">{first ? t(first.at) : <span className="muted">—</span>}</td>
                 <td>{last ? <span style={{ color: isIn ? "var(--good)" : undefined }}>{isIn ? "🟢 حاضر" : "🔴 انصرف"} <span className="num">{t(last.at)}</span>{last.status === "pending" ? " · في الانتظار" : ""}</span> : "—"}</td>
