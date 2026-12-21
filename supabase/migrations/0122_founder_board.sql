@@ -49,3 +49,19 @@ begin
 end $$;
 revoke all on function public.founder_board(date) from public, anon;
 grant execute on function public.founder_board(date) to authenticated;
+
+-- (نفس اليوم، شادي) «صرفياتي» اسمها «مصروفاتي»
+do $$ declare f text; d text; begin
+  foreach f in array array['founder_pay_save(bigint,date,numeric,text,text,text[])','founder_pay_post(bigint,text,text,text,text)','founder_pay_return(bigint,text)','founder_pay_cancel(bigint)'] loop
+    d := pg_get_functiondef(f::regprocedure);
+    d := replace(d, 'صرفية جديدة محتاجة ترحيل', 'مصروف جديد محتاج ترحيل');
+    d := replace(d, 'اترحّلت صرفيتك ✅', 'اترحّل مصروفك ✅');
+    d := replace(d, 'المحاسب عنده سؤال على صرفية', 'المحاسب عنده سؤال على مصروف');
+    d := replace(d, 'صرفية مؤسس %s', 'مصروف مؤسس %s');
+    d := replace(d, 'مش لاقي الصرفية دي', 'مش لاقي المصروف ده');
+    d := replace(d, 'الصرفية دي مش مستنية ترحيل', 'المصروف ده مش مستني ترحيل');
+    d := replace(d, 'محتاج صلاحية «صرفياتي»', 'محتاج صلاحية «مصروفاتي»');
+    execute d;
+  end loop;
+  update permissions set label = 'مصروفاتي: تسجيل اللي دفعته كمؤسس/شريك (المحاسب يرحّله)' where id = 'acc.founder';
+end $$;

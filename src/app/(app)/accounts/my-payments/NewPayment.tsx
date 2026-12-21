@@ -14,7 +14,7 @@ export default function NewPayment() {
   const [pending, start] = useTransition();
   return (
     <div className="card" style={{ display: "grid", gap: 10 }}>
-      <b style={{ fontSize: 16 }}>➕ صرفية جديدة</b>
+      <b style={{ fontSize: 16 }}>➕ مصروف جديد</b>
       <div className="row">
         <label className="fld" style={{ flex: "1 1 140px" }}>المبلغ<input value={amt} onChange={(e) => setAmt(e.target.value)} inputMode="decimal" dir="ltr" placeholder="0" style={{ fontSize: 20, fontWeight: 700 }} /></label>
         <label className="fld">التاريخ<input type="date" value={day} onChange={(e) => setDay(e.target.value)} /></label>

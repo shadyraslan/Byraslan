@@ -14,7 +14,7 @@ const VN = new Map(VIA);
 const ST: Record<string, [string, "ok" | "wait" | "bad" | "y"]> = { new: ["مستنية المحاسب", "wait"], posted: ["اترحّلت ✓", "ok"], returned: ["المحاسب بيسأل", "bad"], cancelled: ["ملغية", "y"] };
 const today = () => new Date().toLocaleDateString("sv-SE", { timeZone: "Africa/Cairo" });
 
-/** صرفياتي: المبلغ، اتصرف على إيه، دفعت منين، وصورة اختياري — والمحاسب يرحّلها */
+/** مصروفاتي: المبلغ، اتصرف على إيه، دفعت منين، وصورة اختياري — والمحاسب يرحّلها */
 export default function Payments() {
   const ins = useSafeAreaInsets();
   const [amt, setAmt] = useState(""); const [note, setNote] = useState(""); const [via, setVia] = useState("pocket"); const [d, setD] = useState(today);
@@ -65,15 +65,15 @@ export default function Payments() {
     const urls = await Promise.all(p.photos.map(async (x) => ({ path: x, uri: (await sb.storage.from("docs").createSignedUrl(x, 3600)).data?.signedUrl ?? "" })));
     setPics(urls);
   };
-  const cancel = (p: Pay) => Alert.alert("تلغي الصرفية؟", `${money(p.amount)} — ${p.note}`, [{ text: "لأ" }, { text: "إلغاء الصرفية", style: "destructive", onPress: async () => { const { error } = await sb.rpc("founder_pay_cancel", { p_id: p.id }); if (error) setErr(errMsg(error)); load(); } }]);
+  const cancel = (p: Pay) => Alert.alert("تلغي المصروف ده؟", `${money(p.amount)} — ${p.note}`, [{ text: "لأ" }, { text: "إلغاء", style: "destructive", onPress: async () => { const { error } = await sb.rpc("founder_pay_cancel", { p_id: p.id }); if (error) setErr(errMsg(error)); load(); } }]);
 
   return (
     <View style={{ flex: 1 }}>
-      <Head title="صرفياتي" sub="اكتب اللي دفعته والمحاسب يرحّله" />
+      <Head title="مصروفاتي" sub="اكتب اللي دفعته والمحاسب يرحّله" />
       <ScrollView contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: 40 + ins.bottom }} keyboardShouldPersistTaps="handled"
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}>
         <Card style={{ gap: 10 }}>
-          <T b style={{ fontSize: 16 }}>{edit ? "✏️ تعديل صرفية" : "➕ صرفية جديدة"}</T>
+          <T b style={{ fontSize: 16 }}>{edit ? "✏️ تعديل مصروف" : "➕ مصروف جديد"}</T>
           <Input value={amt} onChangeText={setAmt} placeholder="المبلغ" keyboardType="decimal-pad" style={{ fontSize: 22, fontWeight: "700", textAlign: "center" }} />
           <Input value={note} onChangeText={setNote} placeholder="اتصرف على إيه؟ (مثلاً: صيانة تلاجة المعادي)" />
           <T style={{ color: C.mid, fontSize: 13 }}>دفعت منين؟</T>
