@@ -37,6 +37,7 @@
   "exclude": [
     "node_modules",
     "mobile",
-    "staff-app"
+    "staff-app",
+    "founder-app"
   ]
 }

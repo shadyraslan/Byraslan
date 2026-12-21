@@ -15,6 +15,10 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: security }];
   },
+  // تطبيق الموظفين للآيفون (نسخة ويب في public/m): أي صفحة جوّاه بتفتح نفس index.html
+  async rewrites() {
+    return { beforeFiles: [], afterFiles: [], fallback: [{ source: "/m/:path*", destination: "/m/index.html" }] };
+  },
   async redirects() {
     // شاشة البيع القديمة اتشالت — الكاشير الجديد بس
     return [{ source: "/pos", destination: "/cashier", permanent: true }];

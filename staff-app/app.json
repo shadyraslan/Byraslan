@@ -18,7 +18,9 @@
         "NSCameraUsageDescription": "عشان تصوّر سيلفي وانت بتسجّل حضورك",
         "NSLocationWhenInUseUsageDescription": "عشان نتأكد إنك في مكان الشغل وانت بتسجّل حضورك",
         "NSLocationAlwaysAndWhenInUseUsageDescription": "عشان انصرافك يتسجّل لوحده لما تسيب مكان الشغل",
-        "UIBackgroundModes": ["location"]
+        "UIBackgroundModes": [
+          "location"
+        ]
       }
     },
     "android": {
@@ -68,7 +70,8 @@
       ]
     ],
     "experiments": {
-      "typedRoutes": false
+      "typedRoutes": false,
+      "baseUrl": "/m"
     },
     "extra": {
       "supportsRTL": true,
@@ -77,6 +80,16 @@
       "supabaseAnonKey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVuaXZuYmNheW9penZ0ZndmdWduIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM4MTQ2NDIsImV4cCI6MjEwOTM5MDY0Mn0.AKWnentjb2uSq94BPFnhu6XaJ96GnsjoobfrhO7vZ_o",
       "router": {},
       "erpUrl": "https://byraslan.vercel.app"
+    },
+    "web": {
+      "output": "single",
+      "name": "باي رسلان — الموظفين",
+      "shortName": "الموظفين",
+      "themeColor": "#0D0D0D",
+      "backgroundColor": "#0D0D0D",
+      "favicon": "./assets/icon.png",
+      "lang": "ar",
+      "dir": "rtl"
     }
   }
 }
