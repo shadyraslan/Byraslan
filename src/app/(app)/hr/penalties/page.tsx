@@ -18,18 +18,20 @@ export default async function Penalties({ searchParams }: { searchParams: Promis
   const [{ data: rules }, { data: pens }, { data: people }, { data: team }, { data: cfg }] = await Promise.all([
     sb.from("penalty_rules").select("*").order("sort"),
     sb.from("penalties").select("*").eq("month", `${m}-01`).order("id", { ascending: false }),
-    sb.from("profiles").select("id,name").eq("active", true).eq("is_owner", false).order("name"),
+    sb.from("profiles").select("id,name,is_test,active").eq("is_owner", false).order("name"),
     sb.from("employee_pay").select("user_id").eq("manager_id", me.id),
     sb.from("settings").select("value").eq("key", "hr.penalty").maybeSingle(),
   ]);
   const all = can(me, "hr.penalty");
   const mine = new Set((team ?? []).map((t) => t.user_id));
-  const P = (people ?? []).filter((p) => p.id !== me.id && (all || can(me, "hr.shifts") || mine.has(p.id)));
+  // حسابات التجربة/التدريب مش بتظهر هنا (جزاءاتهم أمثلة لفيديوهات التدريب)
+  const test = new Set((people ?? []).filter((p) => p.is_test).map((p) => p.id));
+  const P = (people ?? []).filter((p) => !p.is_test && (p as { active?: boolean }).active !== false && p.id !== me.id && (all || can(me, "hr.shifts") || mine.has(p.id)));
   if (!all && !P.length && !canSee(me, "hr.pay")) redirect("/dashboard");
   const PN = new Map((people ?? []).map((p) => [p.id, p.name]));
   const R = (rules ?? []) as Rule[];
   const RN = new Map(R.map((r) => [r.id, r.name]));
-  const L = ((pens ?? []) as Pen[]).filter((p) => !sp.u || p.user_id === sp.u);
+  const L = ((pens ?? []) as Pen[]).filter((p) => !test.has(p.user_id) && (!sp.u || p.user_id === sp.u));
   const c = (cfg?.value ?? {}) as { window_months?: number; max_days_month?: number };
   return (
     <>

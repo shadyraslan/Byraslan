@@ -69,7 +69,7 @@ function finish(name) {
   await new Promise((r) => srv.listen(8099, r));
   const b = await chromium.launch({ args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] });
   const mk = async () => {
-    const ctx = await b.newContext({ viewport: { width: VW, height: VH }, deviceScaleFactor: OW / VW, locale: 'ar-EG', timezoneId: 'Africa/Cairo', permissions: ['geolocation', 'camera'], geolocation: { latitude: 31.2357, longitude: 29.9607, accuracy: 12 }, isMobile: true, hasTouch: true });
+    const ctx = await b.newContext({ viewport: { width: VW, height: VH }, deviceScaleFactor: OW / VW, locale: 'ar-EG', timezoneId: 'Africa/Cairo', permissions: ['geolocation', 'camera'], geolocation: { latitude: 31.22695, longitude: 29.94782, accuracy: 12 }, isMobile: true, hasTouch: true });
     const e = await ctx.newPage(); e.setDefaultTimeout(15000); e.on('pageerror', (x) => log('PAGEERROR ' + x.message)); return { ctx, e };
   };
   let { ctx, e } = await mk();
