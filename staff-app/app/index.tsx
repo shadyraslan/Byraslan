@@ -102,6 +102,7 @@ export default function Home() {
           <Tile ic="alert-circle-outline" t="جزاءاتي" s="حسب اللايحة" onPress={() => router.push("/penalties")} />
           <Tile ic="receipt-outline" t="كشف حسابي" s="ليك وعليك" onPress={() => router.push("/ledger")} />
           {approver && <Tile ic="checkmark-done-outline" t="موافقاتي" s={nAppr ? `${nAppr} في انتظارك` : "لا يوجد شيء الآن"} badge={nAppr} onPress={() => router.push("/approvals")} />}
+          <Tile ic="calendar-number-outline" t="تقويمي ومهامي" s="مهامك ومواعيدك" onPress={() => router.push("/calendar")} />
           <Tile ic="git-network-outline" t="مشاريعي" s="المهام والخط الزمني" onPress={() => router.push("/projects")} />
           {(reporter || has("money.view", "prod.orders", "prod.pack")) && <Tile ic="pulse-outline" t="لايف 🔴" s="المبيعات والفلوس الآن" onPress={() => router.push("/live")} />}
           {reporter && <Tile ic="stats-chart-outline" t="تقاريري" s="أرقام اليوم والأسبوع" onPress={() => router.push("/reports")} />}

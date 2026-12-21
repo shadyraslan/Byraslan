@@ -2,6 +2,7 @@
 import { safeName } from "../projects/kit";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase/client";
+import { parseWhen } from "@/lib/when";
 
 type R = { id: number; kind: string; title: string; mine: boolean; last_at: string; last: string | null; last_by: string | null; last_files: number; unread: number; write: boolean };
 type M = { id: number; by: string; name: string | null; body: string | null; deleted: boolean; files: string[]; at: string; reply: { id: number; name: string | null; body: string | null } | null };
@@ -19,6 +20,16 @@ export default function Chat({ me, start }: { me: string; start: number | null }
   const [canWrite, setCanWrite] = useState(true);
   const [text, setText] = useState("");
   const [reply, setReply] = useState<M | null>(null);
+  const [added, setAdded] = useState<Record<number, boolean>>({});
+  const toTodo = async (m: M) => {
+    if (added[m.id] || !m.body) return;
+    const w = parseWhen(m.body);
+    const t = prompt(w.label ? `المهمة (هتتحط ${w.label})` : "المهمة (من غير ميعاد، تقدر تحدده من «تقويمي ومهامي»)", m.body.replace(/\s+/g, " ").trim().slice(0, 90));
+    if (!t) return;
+    const { error } = await sb.rpc("todo_save", { p_id: null, p_title: t, p_note: null, p_day: w.day ?? null, p_time: w.time ?? null, p_msg: m.id });
+    if (error) return setMsg(err(error));
+    setAdded((a) => ({ ...a, [m.id]: true }));
+  };
   const [urls, setUrls] = useState<Record<string, string>>({});
   const [mode, setMode] = useState<"" | "new" | "group">("");
   const [people, setPeople] = useState<P[]>([]);
@@ -127,8 +138,9 @@ export default function Chat({ me, start }: { me: string; start: number | null }
                       {m.reply && <div className="ch-q"><b>{m.reply.name}</b><span>{m.reply.body ?? "📎 ملف"}</span></div>}
                       {m.files.map((f) => urls[f] ? (/\.(jpe?g|png|webp|gif)$/i.test(f) ? <a key={f} href={urls[f]} target="_blank" rel="noreferrer"><img src={urls[f]} alt="" /></a> : <a key={f} href={urls[f]} target="_blank" rel="noreferrer">📎 {f.split("/").pop()?.replace(/^\d+-/, "")}</a>) : <span key={f}>📎 …</span>)}
                       {m.deleted ? <i className="muted">🚫 رسالة محذوفة</i> : m.body && <div className="ch-t">{m.body}</div>}
+                      {!m.deleted && m.body && !added[m.id] && (() => { const w = parseWhen(m.body); return w.label ? <button onClick={() => toTodo(m)} style={{ alignSelf: "flex-start", background: "#FFF6CC", border: 0, borderRadius: 8, padding: "2px 8px", fontSize: 12, cursor: "pointer", fontWeight: 700 }}>📅 {w.label} · اعملها مهمة</button> : null; })()}
                       <div className="ch-meta">{new Date(m.at).toLocaleTimeString("ar-EG", { hour: "numeric", minute: "2-digit" })}{my && <span style={{ color: seen >= m.id ? "#34B7F1" : undefined }}> ✓✓</span>}
-                        {!m.deleted && <button onClick={() => setReply(m)} title="رد">↩</button>}{my && !m.deleted && <button onClick={() => del(m)} title="حذف">🗑</button>}</div>
+                        {!m.deleted && <button onClick={() => setReply(m)} title="رد">↩</button>}{!m.deleted && m.body && <button onClick={() => toTodo(m)} title="اعملها مهمة في تقويمي">{added[m.id] ? "✅" : "📌"}</button>}{my && !m.deleted && <button onClick={() => del(m)} title="حذف">🗑</button>}</div>
                     </div>
                   </div>
                 );

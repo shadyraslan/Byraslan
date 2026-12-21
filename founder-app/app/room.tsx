@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ActionSheetIOS, Alert, Image, KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, TextInput, View } from "react-native";
-import { useFocusEffect, useLocalSearchParams } from "expo-router";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as ImagePicker from "expo-image-picker";
 import { Ionicons } from "@expo/vector-icons";
 import { errMsg, sb } from "@/lib/supabase";
 import { Err, Head, T } from "@/lib/ui";
 import { C } from "@/lib/theme";
+import { parseWhen } from "@/lib/when";
 
 type M = { id: number; by: string; name: string | null; body: string | null; deleted: boolean; files: string[]; at: string; reply: { id: number; name: string | null; body: string | null } | null };
 type D = { messages: M[]; seen: number; write: boolean; me: string };
@@ -74,10 +75,12 @@ export default function Room() {
     if (Platform.OS === "ios") ActionSheetIOS.showActionSheetWithOptions({ options: ["الكاميرا", "الصور", "إلغاء"], cancelButtonIndex: 2 }, (i) => { if (i < 2) photo(i === 0); });
     else Alert.alert("إرسال صورة", "", [{ text: "الكاميرا", onPress: () => photo(true) }, { text: "الصور", onPress: () => photo(false) }, { text: "إلغاء", style: "cancel" }]);
   };
+  const toTodo = (m: M) => router.push({ pathname: "/todo", params: { msg: String(m.id), text: m.body ?? "" } });
   const longPress = (m: M) => {
     const mine = m.by === d?.me;
     Alert.alert("الرسالة", m.body ?? "", [
       { text: "↩️ رد", onPress: () => setReply(m) },
+      ...(!m.deleted && m.body ? [{ text: "📌 اعملها مهمة", onPress: () => toTodo(m) }] : []),
       ...(mine && !m.deleted ? [{ text: "🗑 حذف", style: "destructive" as const, onPress: async () => { const { error } = await sb.rpc("chat_delete", { p_id: m.id }); if (error) setErr(errMsg(error)); load(); } }] : []),
       { text: "إلغاء", style: "cancel" as const },
     ]);
@@ -100,6 +103,7 @@ export default function Room() {
                   : /\.(jpe?g|png|webp|gif)$/i.test(f) ? <Pressable key={f} onPress={() => Linking.openURL(urls[f])}><Image source={{ uri: urls[f] }} style={{ width: 220, height: 220, borderRadius: 10 }} resizeMode="cover" /></Pressable>
                   : <T key={f} style={{ color: C.y }} onPress={() => Linking.openURL(urls[f])}>📎 {f.split("/").pop()?.replace(/^\d+-/, "")}</T>)}
                 {m.deleted ? <T style={{ color: C.mid, fontStyle: "italic" }}>🚫 رسالة محذوفة</T> : !!m.body && <T style={{ fontSize: 15.5, lineHeight: 23 }}>{m.body}</T>}
+                {!m.deleted && !!m.body && (() => { const w = parseWhen(m.body); return w.label ? <Pressable onPress={() => toTodo(m)} style={{ flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", backgroundColor: C.ySoft, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 4, marginTop: 2 }}><Ionicons name="calendar-outline" size={14} color={C.ink} /><T b style={{ fontSize: 12, color: C.ink }}>{w.label} · اعملها مهمة</T></Pressable> : null; })()}
                 <View style={{ flexDirection: "row", gap: 4, alignSelf: "flex-start", alignItems: "center" }}>
                   <T style={{ fontSize: 10.5, color: C.mid }}>{hm(m.at)}</T>
                   {mine && <Ionicons name="checkmark-done" size={15} color={d.seen >= m.id ? "#34B7F1" : C.mid} />}

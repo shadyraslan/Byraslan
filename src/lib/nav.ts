@@ -10,6 +10,7 @@ export const NAV: NavGroup[] = [
     { href: "/chat", label: "المحادثات (فردي وجروبات)", icon: "chat", color: "#16a34a" },
   ] },
   { id: "projects", title: "المشاريع", icon: "reports", color: "#0f766e", links: [
+    { href: "/calendar", label: "تقويمي ومهامي", icon: "calendar", color: "#ca8a04" },
     { href: "/projects", label: "المشاريع وشغلي", icon: "reports", color: "#0f766e" },
     { href: "/projects/calendar", label: "تقويم المشاريع", icon: "calendar", color: "#7c3aed" },
     { href: "/projects/people", label: "متابعة الناس في المشاريع", icon: "hr", color: "#e11d48" },
