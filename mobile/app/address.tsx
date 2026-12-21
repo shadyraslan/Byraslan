@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ScrollView, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useApp } from "@/lib/store";
-import { errMsg, sb } from "@/lib/supabase";
+import { apiPost, errMsg } from "@/lib/api";
 import { Btn, Chip, Err, Input, T } from "@/lib/ui";
 
 export default function AddressForm() {
@@ -19,12 +19,16 @@ export default function AddressForm() {
 
   const save = async () => {
     setErr(null); setBusy(true);
-    const { error } = await sb.rpc("app_save_address", { p_id: old?.id ?? null, p_label: label, p_area: area, p_address: address, p_loc: b, p_default: def });
-    setBusy(false);
-    if (error) return setErr(errMsg(error));
-    if (b && def) setBranch(b);
-    await refreshMe();
-    router.back();
+    try {
+      await apiPost("/api/rpc/app_save_address", { p_id: old?.id ?? null, p_label: label, p_area: area, p_address: address, p_loc: b, p_default: def }, true);
+      if (b && def) setBranch(b);
+      await refreshMe();
+      router.back();
+    } catch (e) {
+      setErr(errMsg(e));
+    } finally {
+      setBusy(false);
+    }
   };
   return (
     <ScrollView contentContainerStyle={{ padding: 16, gap: 12 }} keyboardShouldPersistTaps="handled">
@@ -34,7 +38,7 @@ export default function AddressForm() {
       <T w="b">أقرب فرع</T>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>{(config?.branches ?? []).map((x) => <Chip key={x.id} label={x.name} on={b === x.id} onPress={() => setB(x.id)} />)}</View>
       <Chip label={def ? "✓ العنوان الأساسي" : "خليه العنوان الأساسي"} on={def} onPress={() => setDef(!def)} />
-      <Err t={err} />
+      <Err msg={err} />
       <Btn title="حفظ العنوان" onPress={save} busy={busy} disabled={!address.trim() || !b} />
     </ScrollView>
   );

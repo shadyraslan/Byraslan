@@ -2,7 +2,7 @@ import { useCallback, useState } from "react";
 import { FlatList, Pressable, RefreshControl, View } from "react-native";
 import { router, useFocusEffect } from "expo-router";
 import { useApp } from "@/lib/store";
-import { sb } from "@/lib/supabase";
+import { apiPost } from "@/lib/api";
 import { Btn, T } from "@/lib/ui";
 import { C, STATUS, money } from "@/lib/theme";
 import type { MyOrder } from "@/lib/types";
@@ -11,7 +11,15 @@ export default function Orders() {
   const { session, setBranch, setQty, clearCart } = useApp();
   const [list, setList] = useState<MyOrder[] | null>(null);
   const [refreshing, setRefreshing] = useState(false);
-  const load = useCallback(async () => { if (!session) return; const { data } = await sb.rpc("app_my_orders"); setList((data ?? []) as MyOrder[]); }, [session]);
+  const load = useCallback(async () => {
+    if (!session) return;
+    try {
+      const data = await apiPost("/api/rpc/app_my_orders", {}, true);
+      setList((data ?? []) as MyOrder[]);
+    } catch {
+      setList([]);
+    }
+  }, [session]);
   useFocusEffect(useCallback(() => { load(); }, [load]));
 
   if (!session) return <View style={{ flex: 1, alignItems: "center", justifyContent: "center", padding: 24, gap: 12 }}><T w="b">سجّل دخول عشان تشوف طلباتك</T><Btn title="تسجيل الدخول" onPress={() => router.push("/login")} /></View>;

@@ -25,7 +25,20 @@ export const Card = ({ children, style }: { children: React.ReactNode; style?: S
   <View style={[{ backgroundColor: C.panel, borderRadius: 18, borderWidth: 1, borderColor: C.line, padding: 14, gap: 8 }, style]}>{children}</View>
 );
 
-export const Err = ({ t }: { t: string | null }) => (t ? <T style={{ color: C.bad, backgroundColor: "#FDECEC", padding: 10, borderRadius: 12 }} w="m">{t}</T> : null);
+export const Err = ({ t, msg }: { t?: string | null; msg?: string | null }) => {
+  const m = msg ?? t;
+  return m ? <T style={{ color: C.bad, backgroundColor: "#FDECEC", padding: 10, borderRadius: 12 }} w="m">{m}</T> : null;
+};
+
+export const H1 = ({ title, style }: { title: string; style?: StyleProp<ViewStyle> }) => (
+  <View style={{ paddingTop: 18, paddingHorizontal: 16 }}>
+    <T w="x" style={[{ fontSize: 24, marginBottom: 4 }, style]}>{title}</T>
+  </View>
+);
+
+export const Screen = ({ children, style }: { children: React.ReactNode; style?: StyleProp<ViewStyle> }) => (
+  <View style={[{ flex: 1, backgroundColor: C.bg }, style]}>{children}</View>
+);
 
 export function Chip({ label, on, onPress }: { label: string; on: boolean; onPress: () => void }) {
   return (

@@ -1,17 +1,21 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import type { Session } from "@supabase/supabase-js";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { sb } from "./supabase";
+import { apiPost, apiGet, getToken, clearToken } from "./api";
 import type { Config, MenuItem, Me } from "./types";
 import { registerPush } from "./push";
 
+type Session = { token: string } | null;
+
+const sessionFromToken = (token: string | null): Session => (token ? { token } : null);
 type Cart = Record<number, number>;
 type Ctx = {
-  session: Session | null;
+  session: Session;
   ready: boolean;
   config: Config | null;
   me: Me | null;
   refreshMe: () => Promise<void>;
+  signOut: () => Promise<void>;
+  setSessionToken: (token: string) => Promise<void>;
   branch: string | null;
   setBranch: (b: string) => void;
   menu: MenuItem[] | null;
@@ -38,34 +42,58 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     (async () => {
       try {
-        const [b, c] = await Promise.all([AsyncStorage.getItem("branch"), AsyncStorage.getItem("cart")]);
+        const [b, c, token] = await Promise.all([AsyncStorage.getItem("branch"), AsyncStorage.getItem("cart"), getToken()]);
         if (b) setBranchS(b);
         if (c) setCart(JSON.parse(c));
+        if (token) setSession(sessionFromToken(token));
       } catch {}
-      const { data } = await sb.auth.getSession();
-      setSession(data.session);
+      try {
+        const data = await apiGet<Config>("/api/rpc/app_config", false);
+        if (data) setConfig(data as Config);
+      } catch {}
       setReady(true);
     })();
-    sb.rpc("app_config").then(({ data }) => data && setConfig(data as Config));
-    const { data: sub } = sb.auth.onAuthStateChange((_e, s) => setSession(s));
-    return () => sub.subscription.unsubscribe();
   }, []);
 
   const refreshMe = useCallback(async () => {
-    if (!session) { setMe(null); return; }
-    const { data } = await sb.rpc("app_me");
-    if (data) {
-      const m = data as Me;
-      setMe(m);
-      const def = m.addresses.find((a) => a.is_default) ?? m.addresses[0];
-      if (def?.location_id) setBranch(def.location_id);
+    const token = await getToken();
+    if (!token) { setMe(null); setSession(null); return; }
+    setSession(sessionFromToken(token));
+    try {
+      const data = await apiPost("/api/rpc/app_me", {}, true);
+      if (data && !(data as any).message) {
+        const m = data as Me;
+        setMe(m);
+        const def = m.addresses?.find((a) => a.is_default) ?? m.addresses?.[0];
+        if (def?.location_id) setBranch(def.location_id);
+      }
+    } catch {
+      // token invalid
+      await clearToken();
+      setSession(null);
+      setMe(null);
     }
-  }, [session]);
+  }, []);
 
   useEffect(() => {
-    refreshMe();
-    if (session) registerPush().catch(() => {});
-  }, [session, refreshMe]);
+    if (session) {
+      refreshMe();
+      registerPush().catch(() => {});
+    } else {
+      setMe(null);
+    }
+  }, [session?.token]);
+
+  const setSessionToken = async (token: string) => {
+    setSession({ token });
+  };
+
+  const signOut = async () => {
+    try { await apiPost("/api/auth/logout", {}, true); } catch {}
+    await clearToken();
+    setSession(null);
+    setMe(null);
+  };
 
   const setBranch = (b: string) => {
     setBranchS((old) => {
@@ -77,11 +105,11 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const loadMenu = useCallback(async () => {
     if (!branch) return;
-    const { data } = await sb.rpc("app_menu", { p_loc: branch });
-    setMenu(((data ?? []) as MenuItem[]).map((m) => ({ ...m, price: Number(m.price), available: Number(m.available) })));
+    const data = await apiGet<MenuItem[]>("/api/rpc/app_menu", false);
+    setMenu(((data ?? []) as MenuItem[]).map((m: any) => ({ ...m, price: Number(m.price), available: Number(m.available) })));
   }, [branch]);
 
-  useEffect(() => { loadMenu(); }, [loadMenu]);
+  useEffect(() => { loadMenu().catch(() => {}); }, [loadMenu]);
 
   const save = (c: Cart) => { AsyncStorage.setItem("cart", JSON.stringify(c)).catch(() => {}); return c; };
   const add = (m: MenuItem, dir: 1 | -1) =>
@@ -94,6 +122,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const setQty = (id: number, q: number) => setCart((c) => { const n = { ...c }; if (q > 0) n[id] = q; else delete n[id]; return save(n); });
   const clearCart = () => setCart(save({}));
 
-  const v = useMemo(() => ({ session, ready, config, me, refreshMe, branch, setBranch, menu, loadMenu, cart, add, setQty, clearCart }), [session, ready, config, me, refreshMe, branch, menu, loadMenu, cart]);
+  const v = useMemo(() => ({ session, ready, config, me, refreshMe, signOut, setSessionToken, branch, setBranch, menu, loadMenu, cart, add, setQty, clearCart }), [session, ready, config, me, refreshMe, branch, menu, loadMenu, cart]);
   return <C.Provider value={v}>{children}</C.Provider>;
 }

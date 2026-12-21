@@ -4,7 +4,7 @@ import { router } from "expo-router";
 import { useApp } from "@/lib/store";
 import { Btn, Card, Chip, Err, Input, T } from "@/lib/ui";
 import { C, money } from "@/lib/theme";
-import { errMsg, sb } from "@/lib/supabase";
+import { apiPost, errMsg } from "@/lib/api";
 
 const PAY: [string, string][] = [["cash", "كاش عند الاستلام"], ["card", "فيزا عند الاستلام"], ["instapay", "إنستاباي"]];
 
@@ -34,12 +34,16 @@ export default function Cart() {
     if (!me?.name) return setErr("اكتب اسمك من صفحة حسابي");
     if (!chosen) return router.push({ pathname: "/address", params: { loc: branch ?? "" } });
     setBusy(true);
-    const { data, error } = await sb.rpc("app_place_order", { p_address: chosen.id, p_note: note, p_pay: pay, p_lines: lines.map((m) => ({ item_id: m.item_id, qty: cart[m.item_id] })) });
-    setBusy(false);
-    if (error) return setErr(errMsg(error));
-    const r = (Array.isArray(data) ? data[0] : data) as { token: string };
-    clearCart(); setNote(""); refreshMe();
-    router.push(`/order/${r.token}`);
+    try {
+      const data = await apiPost<any>("/api/rpc/app_place_order", { p_address: chosen.id, p_note: note, p_pay: pay, p_lines: lines.map((m) => ({ item_id: m.item_id, qty: cart[m.item_id] })) }, true);
+      const r = (Array.isArray(data) ? data[0] : data) as { token: string };
+      clearCart(); setNote(""); refreshMe();
+      router.push(`/order/${r.token}`);
+    } catch (e) {
+      setErr(errMsg(e));
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
@@ -82,7 +86,7 @@ export default function Cart() {
         {!!config?.note && <T style={{ color: C.muted, fontSize: 13 }}>{config.note}</T>}
         {br && sub < br.min_order && <T style={{ color: C.bad }}>أقل طلب {money(br.min_order)}</T>}
       </Card>
-      <Err t={err} />
+      <Err msg={err} />
       <Btn title="أكّد الطلب" onPress={place} busy={busy} disabled={!br?.open || (br && sub < br.min_order)} />
     </ScrollView>
   );

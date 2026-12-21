@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { RefreshControl, ScrollView, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
-import { sb } from "@/lib/supabase";
+import { apiPost } from "@/lib/api";
 import { Card, T } from "@/lib/ui";
 import { C, STATUS, money } from "@/lib/theme";
 
@@ -12,7 +12,12 @@ export default function Track() {
   const { token } = useLocalSearchParams<{ token: string }>();
   const [o, setO] = useState<Tr | null>(null);
   const [refreshing, setRefreshing] = useState(false);
-  const load = useCallback(async () => { const { data } = await sb.rpc("track_order", { p_token: token }); if (data) setO(data as Tr); }, [token]);
+  const load = useCallback(async () => {
+    try {
+      const data = await apiPost("/api/rpc/track_order", { p_token: token });
+      if (data) setO(data as Tr);
+    } catch {}
+  }, [token]);
   useEffect(() => {
     load();
     const t = setInterval(load, 15000);

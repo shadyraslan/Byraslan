@@ -6,7 +6,7 @@ import { C, F } from "@/lib/theme";
 export default function TabsLayout() {
   const { cart } = useApp();
   const n = Object.keys(cart).length;
-  const icon = (name: keyof typeof Ionicons.glyphMap) => ({ color, size }: { color: string; size: number }) => <Ionicons name={name} color={color} size={size} />;
+  const icon = (name: keyof typeof Ionicons.glyphMap) => (props: any) => <Ionicons name={name} color={props?.color ?? "#000"} size={props?.size ?? 24} />;
   return (
     <Tabs screenOptions={{
       headerStyle: { backgroundColor: C.black }, headerTintColor: C.y, headerTitleStyle: { fontFamily: F.b },

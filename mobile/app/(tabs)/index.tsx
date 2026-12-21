@@ -92,10 +92,10 @@ export default function Shop() {
       {/* Top Bar */}
       <View style={s.topBar}>
         <Pressable onPress={() => setBranch(null)} style={s.branchBadge}>
-          <T w="b" style={s.branchBadgeTxt}>📍 {br.name}</T>
+          <T w="b" style={s.branchBadgeTxt}>📍 {br ? br.name : "—"}</T>
           <T style={s.branchBadgeSub}>تغيير</T>
         </Pressable>
-        <Pressable onPress={() => router.push("/account")} style={s.accountBtn}>
+        <Pressable onPress={() => router.push("/account" as unknown as never)} style={s.accountBtn}>
           <T style={s.accountBtnTxt}>👤</T>
         </Pressable>
       </View>

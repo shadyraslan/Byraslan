@@ -1,54 +1,77 @@
-import { useEffect, useState } from "react";
-import { Alert, Pressable, ScrollView, View } from "react-native";
+import { useState } from "react";
+import { Alert, Pressable, View } from "react-native";
 import { router } from "expo-router";
 import { useApp } from "@/lib/store";
-import { errMsg, sb } from "@/lib/supabase";
-import { Btn, Card, Chip, Err, Input, T } from "@/lib/ui";
+import { apiPost, errMsg } from "@/lib/api";
+import type { Me } from "@/lib/types";
 import { C } from "@/lib/theme";
+import { Btn, Card, Err, H1, Input, Screen, T } from "@/lib/ui";
 
 export default function Account() {
-  const { session, me, refreshMe, config, branch, setBranch } = useApp();
-  const [name, setName] = useState("");
-  const [err, setErr] = useState<string | null>(null);
+  const { me, session, refreshMe, signOut } = useApp();
+  const [name, setName] = useState(me?.name ?? "");
   const [ok, setOk] = useState(false);
-  useEffect(() => { setName(me?.name ?? ""); }, [me?.name]);
+  const [err, setErr] = useState<string | null>(null);
+  if (me === undefined) return null;
+  if (!session) return <Screen><H1 title="حسابي" /><Card><T style={{ color: C.sub, marginBottom: 12 }}>سجّل عشان تتابع طلباتك وتحفظ عناوينك</T><Btn title="تسجيل الدخول" onPress={() => router.push("/login")} /></Card></Screen>;
+
+  const saveName = async () => {
+    setErr(null);
+    try {
+      await apiPost("/api/rpc/app_save_name", { p_name: name }, true);
+      setOk(true);
+      refreshMe();
+    } catch (e) { setErr(errMsg(e)); }
+  };
+
+  const removeAddress = (a: Me["addresses"][number]) => {
+    Alert.alert("تشيل العنوان ده؟", a.address, [
+      { text: "لا" },
+      { text: "شيله", style: "destructive", onPress: async () => { try { await apiPost("/api/rpc/app_remove_address", { p_id: a.id }, true); refreshMe(); } catch (e) { Alert.alert("خطأ", errMsg(e)); } } },
+    ]);
+  };
+
+  const requestDelete = () => {
+    Alert.alert("مسح الحساب", "هنمسح حسابك وبياناتك خلال 48 ساعة. متأكد؟", [
+      { text: "لا" },
+      { text: "امسح", style: "destructive", onPress: async () => { try { await apiPost("/api/rpc/app_request_delete", {}, true); await signOut(); } catch (e) { Alert.alert("خطأ", errMsg(e)); } } },
+    ]);
+  };
 
   return (
-    <ScrollView contentContainerStyle={{ padding: 12, gap: 12 }}>
+    <Screen>
+      <H1 title="حسابي" />
       <Card>
-        <T w="b">الفرع</T>
-        <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>{(config?.branches ?? []).map((b) => <Chip key={b.id} label={b.name} on={b.id === branch} onPress={() => setBranch(b.id)} />)}</View>
+        <View style={{ gap: 10 }}>
+          <T w="b">الاسم</T>
+          <Input value={name} onChangeText={(v) => { setName(v); setOk(false); }} placeholder="اسمك" />
+          <Btn kind="sec" title={ok ? "اتحفظ ✓" : "حفظ"} onPress={saveName} />
+        </View>
       </Card>
-      {!session ? <Btn title="تسجيل الدخول بالموبايل" onPress={() => router.push("/login")} /> : (
-        <>
-          <Card>
-            <T w="b">اسمك</T>
-            <Input value={name} onChangeText={(t) => { setName(t); setOk(false); }} placeholder="الاسم" />
-            <T style={{ color: C.muted }}>{me?.phone}</T>
-            <Btn kind="sec" title={ok ? "اتحفظ ✓" : "حفظ"} onPress={async () => { setErr(null); const { error } = await sb.rpc("app_save_name", { p_name: name }); if (error) setErr(errMsg(error)); else { setOk(true); refreshMe(); } }} />
-            <Err t={err} />
-          </Card>
-          <Card>
-            <T w="b">عناويني</T>
-            {(me?.addresses ?? []).map((a) => (
-              <View key={a.id} style={{ borderWidth: 1, borderColor: a.is_default ? C.y : C.line, borderRadius: 14, padding: 10, gap: 2 }}>
-                <T w="b">{a.label}{a.is_default ? " · الأساسي" : ""}</T>
-                <T style={{ color: C.muted }}>{[a.area, a.address].filter(Boolean).join(" — ")}</T>
-                <T style={{ color: C.muted, fontSize: 13 }}>فرع {config?.branches.find((b) => b.id === a.location_id)?.name ?? "—"}</T>
-                <View style={{ flexDirection: "row", gap: 16, marginTop: 4 }}>
-                  <Pressable onPress={() => router.push({ pathname: "/address", params: { id: String(a.id) } })}><T w="b" style={{ color: C.yDark }}>تعديل</T></Pressable>
-                  <Pressable onPress={() => Alert.alert("تشيل العنوان ده؟", a.address, [{ text: "لا" }, { text: "شيله", style: "destructive", onPress: async () => { await sb.rpc("app_remove_address", { p_id: a.id }); refreshMe(); } }])}><T w="b" style={{ color: C.bad }}>شيل</T></Pressable>
-                </View>
-              </View>
-            ))}
-            <Btn kind="sec" title="+ عنوان جديد" onPress={() => router.push("/address")} />
-          </Card>
-          <Btn kind="sec" title="خروج" onPress={() => sb.auth.signOut()} />
-          <Pressable onPress={() => Alert.alert("مسح الحساب", "هنمسح حسابك وبياناتك خلال 48 ساعة. متأكد؟", [{ text: "لا" }, { text: "امسح", style: "destructive", onPress: async () => { await sb.rpc("app_request_delete"); await sb.auth.signOut(); } }])}>
-            <T style={{ color: C.muted, textAlign: "center", textDecorationLine: "underline" }}>طلب مسح الحساب</T>
-          </Pressable>
-        </>
-      )}
-    </ScrollView>
+      <Card>
+        <T w="b" style={{ marginBottom: 10 }}>عناويني</T>
+        {(!me?.addresses?.length) && <T style={{ color: C.sub }}>مفيش عناوين</T>}
+        {me?.addresses?.map((a) => (
+          <View key={a.id} style={{ paddingVertical: 10, borderBottomWidth: 1, borderColor: C.line, flexDirection: "row-reverse", alignItems: "center", gap: 10 }}>
+            <View style={{ flex: 1, gap: 2 }}>
+              <T w="b">{a.label}{a.is_default ? "  (أساسي)" : ""}</T>
+              <T style={{ color: C.sub, fontSize: 13 }}>{[a.area, a.address].filter(Boolean).join(" — ")}</T>
+            </View>
+            <View style={{ gap: 8, alignItems: "flex-start" }}>
+              <Pressable onPress={() => router.push({ pathname: "/address", params: { id: a.id } })}><T w="b">عدّل</T></Pressable>
+              <Pressable onPress={() => removeAddress(a)}><T w="b" style={{ color: C.bad }}>شيل</T></Pressable>
+            </View>
+          </View>
+        ))}
+        <View style={{ marginTop: 10 }}><Btn kind="sec" title="+ عنوان جديد" onPress={() => router.push("/address")} /></View>
+      </Card>
+      <View style={{ gap: 14, marginTop: 4 }}>
+        <Btn kind="sec" title="خروج" onPress={() => signOut()} />
+        <Pressable onPress={requestDelete}>
+          <T style={{ color: C.dim, textAlign: "center", fontSize: 12, textDecorationLine: "underline" }}>طلب مسح الحساب والبيانات</T>
+        </Pressable>
+      </View>
+      <Err msg={err} />
+    </Screen>
   );
 }
