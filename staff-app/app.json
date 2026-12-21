@@ -34,7 +34,9 @@
         "CAMERA",
         "ACCESS_FINE_LOCATION",
         "ACCESS_COARSE_LOCATION",
-        "ACCESS_BACKGROUND_LOCATION"
+        "ACCESS_BACKGROUND_LOCATION",
+        "FOREGROUND_SERVICE",
+        "FOREGROUND_SERVICE_LOCATION"
       ]
     },
     "plugins": [
@@ -53,7 +55,8 @@
         {
           "locationWhenInUsePermission": "عشان نتأكد إنك في مكان الشغل وانت بتسجّل حضورك",
           "locationAlwaysAndWhenInUsePermission": "عشان انصرافك يتسجّل لوحده لما تسيب مكان الشغل",
-          "isAndroidBackgroundLocationEnabled": true
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true
         }
       ],
       [

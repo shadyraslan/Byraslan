@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
-import { Image, Platform, ScrollView, View } from "react-native";
+import { AppState, Image, Platform, ScrollView, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as Location from "expo-location";
 import * as ImagePicker from "expo-image-picker";
 import * as Application from "expo-application";
 import * as Device from "expo-device";
-import { syncFence } from "@/lib/fence";
+import { askAlways, hasAlways, syncFence } from "@/lib/fence";
 import { errMsg, sb } from "@/lib/supabase";
 import { useHome } from "@/lib/home";
 import { Badge, Btn, Card, Err, Head, Input, T } from "@/lib/ui";
@@ -26,6 +26,10 @@ export default function Punch() {
   const [report, setReport] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  const [always, setAlways] = useState<boolean | null>(null);
+  const needAlways = kind !== "out" && Platform.OS !== "web";
+  useEffect(() => { if (needAlways) hasAlways().then(setAlways); }, [needAlways]);
+  useEffect(() => { const sub = AppState.addEventListener("change", (st) => { if (st === "active" && needAlways) hasAlways().then(setAlways); }); return () => sub.remove(); }, [needAlways]);
   const [done, setDone] = useState<{ status: string; flags: string[]; loc: string | null; distance: number | null } | null>(null);
 
   useEffect(() => {
@@ -47,6 +51,7 @@ export default function Punch() {
     setErr(null);
     if (!pos) return setErr(locErr ?? "ما زال يحدد موقعك…");
     if (h?.selfie && !photo) return setErr("صوّر سيلفي الأول");
+    if (needAlways && !always) return setErr("اسمح للتطبيق بالموقع «طول الوقت» الأول");
     setBusy(true);
     try {
       let path: string | null = null;
@@ -90,6 +95,13 @@ export default function Punch() {
           <T b>📍 الموقع</T>
           {pos ? <T style={{ color: C.green }}>تم تحديد موقعك (دقة {Math.round(pos.coords.accuracy ?? 0)} متر)</T> : <T style={{ color: locErr ? C.red : C.mid }}>{locErr ?? "جارٍ تحديد موقعك…"}</T>}
         </Card>
+        {needAlways && always === false && (
+          <Card style={{ borderColor: C.red, borderWidth: 1.5 }}>
+            <T b>📍 لازم إذن الموقع «طول الوقت»</T>
+            <T style={{ color: C.mid, fontSize: 13.5 }}>عشان انصرافك يتسجّل لوحده لما تسيب مكان الشغل. اختار «السماح طول الوقت» (Allow all the time) في الشاشة اللي هتفتح، وارجع هنا.</T>
+            <Btn title="اسمح بالموقع طول الوقت" onPress={async () => setAlways(await askAlways())} />
+          </Card>
+        )}
         {h?.selfie !== false && (
           <Card>
             <T b>🤳 سيلفي</T>
@@ -106,7 +118,7 @@ export default function Punch() {
         <Err t={err} />
       </ScrollView>
       <View style={{ position: "absolute", left: 18, right: 18, bottom: 18 + ins.bottom }}>
-        <Btn y title={title} onPress={send} busy={busy} disabled={!pos} />
+        <Btn y title={title} onPress={send} busy={busy} disabled={!pos || (needAlways && !always)} />
       </View>
     </View>
   );
