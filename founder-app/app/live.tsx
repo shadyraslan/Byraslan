@@ -37,8 +37,8 @@ export default function Live() {
   useEffect(() => () => { on.current = false; }, []);
 
   const Box = ({ t, v, s, warn }: { t: string; v: string; s?: string; warn?: boolean }) => (
-    <View style={{ flex: 1, minWidth: "45%", backgroundColor: warn ? C.redSoft : C.white, borderRadius: 16, borderWidth: 1, borderColor: warn ? C.red : C.border, padding: 12, gap: 2 }}>
-      <T style={{ color: C.mid, fontSize: 12.5 }}>{t}</T><T b style={{ fontSize: 20, color: warn ? C.red : C.black }}>{v}</T>{!!s && <T style={{ color: C.mid, fontSize: 12 }}>{s}</T>}
+    <View style={{ flex: 1, minWidth: "45%", backgroundColor: warn ? C.redSoft : C.card, borderRadius: 16, borderWidth: 1, borderColor: warn ? C.red : C.border, padding: 12, gap: 2 }}>
+      <T style={{ color: C.mid, fontSize: 12.5 }}>{t}</T><T b style={{ fontSize: 20, color: warn ? C.red : C.ink }}>{v}</T>{!!s && <T style={{ color: C.mid, fontSize: 12 }}>{s}</T>}
     </View>
   );
   const Sec = ({ t }: { t: string }) => <T b style={{ fontSize: 16, marginTop: 4 }}>{t}</T>;
@@ -50,7 +50,7 @@ export default function Live() {
         <Err t={err} />
         {d?.sales && (
           <>
-            <Card style={{ backgroundColor: C.black, borderColor: C.black }}>
+            <Card style={{ backgroundColor: C.card, borderColor: C.card }}>
               <T style={{ color: "#aaa" }}>مبيعات اليوم (كاشير + أونلاين)</T>
               <T b style={{ color: C.y, fontSize: 32 }}>{m(d.sales.total + d.sales.online)} ج</T>
               <T style={{ color: "#ccc", fontSize: 13 }}>{d.sales.n} فاتورة · آخر ساعة {m(d.sales.last_hour)} ج · أونلاين {m(d.sales.online)}</T>

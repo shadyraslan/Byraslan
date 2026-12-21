@@ -18,7 +18,7 @@ export default function Money() {
       <ScrollView contentContainerStyle={{ padding: 16, gap: 14, paddingBottom: 40 + ins.bottom }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}>
         <Err t={err} />
-        <Card style={{ backgroundColor: C.black, borderColor: C.black, gap: 4 }}>
+        <Card style={{ backgroundColor: C.card, borderColor: C.card, gap: 4 }}>
           <T style={{ color: "#9a9a9a" }}>الإجمالي</T>
           <T b style={{ color: C.y, fontSize: 30 }}>{b ? money(total) : "…"}</T>
         </Card>

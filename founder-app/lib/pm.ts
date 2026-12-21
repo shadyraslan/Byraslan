@@ -2,7 +2,7 @@ import { C } from "@/lib/theme";
 
 /** حالات المخرجات وألوانها (نفس الموقع) */
 export const DST: Record<string, [string, string]> = {
-  todo: ["لم يبدأ", C.mid], doing: ["قيد العمل", "#2563EB"], submitted: ["في انتظار المراجعة", C.amber],
+  todo: ["لم يبدأ", C.mid], doing: ["قيد العمل", C.y], submitted: ["في انتظار المراجعة", C.amber],
   accepted: ["تم القبول ✅", C.green], returned: ["رجع للتعديل", C.red],
 };
 export const ROLE: Record<string, string> = { manager: "مدير", member: "عضو", viewer: "متابع" };

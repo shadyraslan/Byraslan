@@ -25,7 +25,7 @@ export default function Payroll() {
         {b && (!p || !p.people) && <Card><T style={{ color: C.mid, textAlign: "center" }}>مرتبات الشهر ده لسه ما اتحسبتش</T></Card>}
         {p && p.people > 0 && (
           <>
-            <Card style={{ backgroundColor: C.black, borderColor: C.black, gap: 6 }}>
+            <Card style={{ backgroundColor: C.card, borderColor: C.card, gap: 6 }}>
               <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
                 <T style={{ color: "#9a9a9a" }}>الصافي المطلوب صرفه</T>
                 <Badge t={PST[p.status]?.[0] ?? p.status} kind={PST[p.status]?.[1] ?? "y"} />

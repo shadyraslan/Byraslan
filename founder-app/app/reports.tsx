@@ -30,9 +30,9 @@ export default function Reports() {
   const nothing = see && !see.sales && !see.stock && !see.people && !see.orders;
 
   const Box = ({ t, v, s, warn }: { t: string; v: string; s?: string; warn?: boolean }) => (
-    <View style={{ flex: 1, minWidth: "45%", backgroundColor: warn ? C.redSoft : C.white, borderRadius: 16, borderWidth: 1, borderColor: warn ? C.red : C.border, padding: 12, gap: 2 }}>
+    <View style={{ flex: 1, minWidth: "45%", backgroundColor: warn ? C.redSoft : C.card, borderRadius: 16, borderWidth: 1, borderColor: warn ? C.red : C.border, padding: 12, gap: 2 }}>
       <T style={{ color: C.mid, fontSize: 12.5 }}>{t}</T>
-      <T b style={{ fontSize: 20, color: warn ? C.red : C.black }}>{v}</T>
+      <T b style={{ fontSize: 20, color: warn ? C.red : C.ink }}>{v}</T>
       {!!s && <T style={{ color: C.mid, fontSize: 12 }}>{s}</T>}
     </View>
   );
@@ -47,7 +47,7 @@ export default function Reports() {
         {nothing && <Card><T>لا توجد تقارير ضمن صلاحياتك.</T></Card>}
 
         {see?.sales && (
-          <Card style={{ backgroundColor: C.black, borderColor: C.black }}>
+          <Card style={{ backgroundColor: C.card, borderColor: C.card }}>
             <T style={{ color: "#aaa" }}>مبيعات اليوم {shops.length > 1 ? "(كل فروعك)" : ""}</T>
             <T b style={{ color: C.y, fontSize: 30 }}>{m(sum("today"))} ج</T>
             <T style={{ color: "#ccc", fontSize: 13 }}>كاشير {m(sum("pos_today"))} · أونلاين {m(sum("online_today"))} · {sum("n_today")} فاتورة</T>

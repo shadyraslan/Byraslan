@@ -34,19 +34,19 @@ export default function Employee() {
   useFocusEffect(useCallback(() => { load(); }, [load]));
   const last = p?.today[p.today.length - 1];
   const inNow = last?.kind === "in";
-  const Row = ({ a, v }: { a: string; v?: string | null }) => (v ? <View style={{ flexDirection: "row", justifyContent: "space-between", paddingVertical: 6 }}><T style={{ color: "#555" }}>{a}</T><T b>{v}</T></View> : null);
+  const Row = ({ a, v }: { a: string; v?: string | null }) => (v ? <View style={{ flexDirection: "row", justifyContent: "space-between", paddingVertical: 6 }}><T style={{ color: "#BBB" }}>{a}</T><T b>{v}</T></View> : null);
   return (
     <Screen title={p?.name ?? "الموظف"} sub={p ? [p.job, p.loc].filter(Boolean).join(" · ") : undefined} err={err} onRefresh={load}>
       {p && (
-        <View style={{ backgroundColor: C.black, borderRadius: 22, padding: 18, gap: 10 }}>
+        <View style={{ backgroundColor: C.card, borderRadius: 22, padding: 18, gap: 10 }}>
           <View style={{ flexDirection: "row", alignItems: "center", gap: 10 }}>
-            <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: inNow ? "#22c55e" : "#666" }} />
+            <View style={{ width: 12, height: 12, borderRadius: 6, backgroundColor: inNow ? C.y : C.mid }} />
             <T b style={{ color: C.white, fontSize: 18 }}>{inNow ? `حاضر من ${last?.at}${last?.loc ? ` في ${last.loc}` : ""}` : last ? `انصرف ${last.at}` : "ما حضرش النهارده"}</T>
           </View>
           {p.today.length > 1 && <T style={{ color: "#9a9a9a", fontSize: 12.5 }}>{p.today.map((x) => `${x.kind === "in" ? "حضور" : "انصراف"} ${x.at}`).join(" · ")}</T>}
           {!!p.phone && (
             <Pressable onPress={() => Linking.openURL(`tel:${p.phone}`)} style={{ flexDirection: "row", alignItems: "center", gap: 8, alignSelf: "flex-start", backgroundColor: C.y, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 8 }}>
-              <Ionicons name="call" size={16} color={C.black} /><T b>اتصل</T>
+              <Ionicons name="call" size={16} color={C.black} /><T b style={{ color: C.black }}>اتصل</T>
             </Pressable>
           )}
         </View>
@@ -67,7 +67,7 @@ export default function Employee() {
         <Box title="آخر أسبوعين">
           {p.days.map((x) => (
             <View key={x.d} style={{ flexDirection: "row", justifyContent: "space-between", paddingVertical: 4 }}>
-              <T style={{ color: "#555" }}>{DAYS[new Date(x.d + "T12:00:00").getDay()]} {Number(x.d.slice(8))}/{Number(x.d.slice(5, 7))}</T>
+              <T style={{ color: "#BBB" }}>{DAYS[new Date(x.d + "T12:00:00").getDay()]} {Number(x.d.slice(8))}/{Number(x.d.slice(5, 7))}</T>
               <T b>{x.i ?? "—"} ← {x.o ?? (x.d === p.days[0].d && inNow ? "لسه" : "ما سجّلش انصراف")}</T>
             </View>
           ))}

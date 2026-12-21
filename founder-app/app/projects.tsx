@@ -59,7 +59,7 @@ export default function Projects() {
           </Card>
         )}
         {!!w && (
-          <Card style={{ backgroundColor: C.black, borderColor: C.black }}>
+          <Card style={{ backgroundColor: C.card, borderColor: C.card }}>
             <T b style={{ color: C.white, fontSize: 16 }}>المطلوب منك</T>
             <View style={{ flexDirection: "row", gap: 10 }}>
               {[[String(mine.length), "مخرجات عليك"], [String((w.tasks ?? []).length), "خطوات مفتوحة"], [String(late), "متأخر"]].map(([v, l], i) => (
@@ -97,9 +97,9 @@ export default function Projects() {
                     <T b>الإنجاز {p.progress}%</T>
                     <T style={{ color: l.late && p.status === "active" ? C.red : C.mid, fontSize: 13 }}>{p.status === "done" ? "انتهى ✓" : l.t}</T>
                   </View>
-                  <View style={{ height: 10, borderRadius: 5, backgroundColor: C.off, overflow: "hidden" }}>
+                  <View style={{ height: 10, borderRadius: 5, backgroundColor: C.bg, overflow: "hidden" }}>
                     <View style={{ width: `${p.progress}%`, height: "100%", backgroundColor: C.y }} />
-                    {used != null && p.status === "active" && <View style={{ position: "absolute", top: 0, bottom: 0, start: `${used}%`, width: 2, backgroundColor: C.black }} />}
+                    {used != null && p.status === "active" && <View style={{ position: "absolute", top: 0, bottom: 0, start: `${used}%`, width: 2, backgroundColor: C.white }} />}
                   </View>
                   {used != null && p.status === "active" && <T style={{ color: C.mid, fontSize: 11.5 }}>مرّ من الوقت {used}% (الخط الأسود) · {dm(p.starts)} ← {dm(p.due)}</T>}
                 </View>

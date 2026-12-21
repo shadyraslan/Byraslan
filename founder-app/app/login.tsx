@@ -33,7 +33,7 @@ export default function Login() {
   return (
     <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1, backgroundColor: C.black }}>
       <ScrollView contentContainerStyle={{ paddingTop: ins.top + 50, paddingHorizontal: 24, gap: 14 }} keyboardShouldPersistTaps="handled">
-        <View style={{ width: 76, height: 76, borderRadius: 22, backgroundColor: C.y, alignItems: "center", justifyContent: "center" }}><T b style={{ fontSize: 34, textAlign: "center" }}>ر</T></View>
+        <View style={{ width: 76, height: 76, borderRadius: 22, backgroundColor: C.y, alignItems: "center", justifyContent: "center" }}><T b style={{ fontSize: 34, textAlign: "center", color: C.black }}>ر</T></View>
         <T b style={{ color: C.white, fontSize: 26 }}>باي رسلان — المؤسس</T>
         <T style={{ color: "#999" }}>ادخل بنفس اسم المستخدم والرقم السري بتوع الموقع</T>
         <Input value={phone} onChangeText={setPhone} placeholder="اسم المستخدم أو رقم الموبايل" autoCapitalize="none" autoCorrect={false} style={{ textAlign: "left", backgroundColor: "#1C1C1C", borderColor: "#2A2A2A", color: C.white }} />

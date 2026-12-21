@@ -31,25 +31,25 @@ export default function Home() {
   const Stat = ({ t, v, color }: { t: string; v: number; color?: string }) => (
     <View style={{ flex: 1, gap: 4 }}>
       <T style={{ color: C.mid, fontSize: 12.5 }}>{t}</T>
-      <T b style={{ fontSize: 17, color: color ?? C.black }}>{b ? money(v) : "…"}</T>
+      <T b style={{ fontSize: 17, color: color ?? C.ink }}>{b ? money(v) : "…"}</T>
     </View>
   );
-  const Tile = ({ ic, t, to, n, bg, half }: { ic: keyof typeof Ionicons.glyphMap; t: string; to: string; n?: number; bg: string; half?: boolean }) => (
-    <Pressable onPress={() => router.push(to as never)} style={({ pressed }) => ({ width: half ? "48.5%" : "31.5%", backgroundColor: C.white, borderRadius: 18, paddingVertical: 14, paddingHorizontal: 8, alignItems: "center", gap: 8, opacity: pressed ? 0.7 : 1 })}>
-      <View style={{ width: 48, height: 48, borderRadius: 16, backgroundColor: bg, alignItems: "center", justifyContent: "center" }}><Ionicons name={ic} size={24} color="#fff" /></View>
+  const Tile = ({ ic, t, to, n, half }: { ic: keyof typeof Ionicons.glyphMap; t: string; to: string; n?: number; half?: boolean }) => (
+    <Pressable onPress={() => router.push(to as never)} style={({ pressed }) => ({ width: half ? "48.5%" : "31.5%", backgroundColor: C.card, borderRadius: 18, paddingVertical: 14, paddingHorizontal: 8, alignItems: "center", gap: 8, opacity: pressed ? 0.7 : 1 })}>
+      <View style={{ width: 48, height: 48, borderRadius: 16, backgroundColor: C.black, alignItems: "center", justifyContent: "center" }}><Ionicons name={ic} size={24} color={C.y} /></View>
       <T b style={{ fontSize: 12.5, textAlign: "center" }} numberOfLines={2}>{t}</T>
-      {!!n && <View style={{ position: "absolute", top: 8, left: 8, minWidth: 22, height: 22, borderRadius: 11, backgroundColor: C.red, alignItems: "center", justifyContent: "center", paddingHorizontal: 6 }}><T b style={{ color: C.white, fontSize: 11.5 }}>{n}</T></View>}
+      {!!n && <View style={{ position: "absolute", top: 8, left: 8, minWidth: 22, height: 22, borderRadius: 11, backgroundColor: C.y, alignItems: "center", justifyContent: "center", paddingHorizontal: 6, borderWidth: 2, borderColor: C.black }}><T b style={{ color: C.black, fontSize: 11.5 }}>{n}</T></View>}
     </Pressable>
   );
   const Group = ({ t, children }: { t: string; children: React.ReactNode }) => (
     <View style={{ gap: 10 }}>
-      <T b style={{ fontSize: 14, color: "#666" }}>{t}</T>
+      <T b style={{ fontSize: 14, color: C.mid }}>{t}</T>
       <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 9 }}>{children}</View>
     </View>
   );
 
   return (
-    <View style={{ flex: 1, backgroundColor: C.off }}>
+    <View style={{ flex: 1, backgroundColor: C.bg }}>
       <ScrollView contentContainerStyle={{ paddingBottom: 40 + ins.bottom }}
         refreshControl={<RefreshControl refreshing={refreshing} tintColor={C.y} onRefresh={async () => { setRefreshing(true); await Promise.all([load(), ins14.load()]); setRefreshing(false); }} />}>
         <View style={{ backgroundColor: C.black, paddingTop: ins.top + 14, paddingHorizontal: 20, paddingBottom: 26, borderBottomLeftRadius: 28, borderBottomRightRadius: 28, gap: 18 }}>
@@ -72,7 +72,7 @@ export default function Home() {
 
         <View style={{ padding: 16, gap: 16 }}>
           <Err t={err} />
-          <Pressable onPress={() => router.push("/pnl")} style={{ backgroundColor: C.white, borderRadius: 20, padding: 16, gap: 12 }}>
+          <Pressable onPress={() => router.push("/pnl")} style={{ backgroundColor: C.card, borderRadius: 20, padding: 16, gap: 12 }}>
             <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
               <T b style={{ fontSize: 15 }}>{b ? monthLabel(b.month) : "الشهر ده"}</T>
               <T style={{ color: C.mid, fontSize: 12.5 }}>التفاصيل ‹</T>
@@ -80,12 +80,12 @@ export default function Home() {
             <View style={{ flexDirection: "row", gap: 10 }}>
               <Stat t="المبيعات" v={Number(b?.pnl.sales ?? 0)} />
               <Stat t="المصروفات" v={Number(b?.pnl.opex ?? 0)} />
-              <Stat t="صافي الربح" v={net} color={net < 0 ? C.red : C.green} />
+              <Stat t="صافي الربح" v={net} color={net < 0 ? C.red : C.ink} />
             </View>
           </Pressable>
 
           {ins14.d && (
-            <Pressable onPress={() => router.push("/sales")} style={{ backgroundColor: C.white, borderRadius: 20, padding: 16, gap: 12 }}>
+            <Pressable onPress={() => router.push("/sales")} style={{ backgroundColor: C.card, borderRadius: 20, padding: 16, gap: 12 }}>
               <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
                 <T b style={{ fontSize: 15 }}>المبيعات آخر ١٤ يوم</T>
                 <T style={{ color: C.mid, fontSize: 12.5 }}>التفاصيل ‹</T>
@@ -96,23 +96,23 @@ export default function Home() {
           )}
 
           <Group t="الشغل">
-            <Tile ic="stats-chart" t="المبيعات" to="/sales" bg="#121212" />
-            <Tile ic="phone-portrait" t="تطبيق باي رسلان" to="/app-sales" bg="#E0A800" />
-            <Tile ic="pulse" t="لايف" to="/live" bg="#EF4444" />
-            <Tile ic="people" t="الحضور والإنتاجية" to="/people" bg="#2563EB" />
-            <Tile ic="cube" t="المخزون" to="/stock" bg="#0EA5E9" />
-            <Tile ic="bar-chart" t="التقارير" to="/reports" bg="#6366F1" />
+            <Tile ic="stats-chart" t="المبيعات" to="/sales" />
+            <Tile ic="phone-portrait" t="تطبيق باي رسلان" to="/app-sales" />
+            <Tile ic="pulse" t="لايف" to="/live" />
+            <Tile ic="people" t="الحضور والإنتاجية" to="/people" />
+            <Tile ic="cube" t="المخزون" to="/stock" />
+            <Tile ic="bar-chart" t="التقارير" to="/reports" />
           </Group>
           <Group t="الفلوس">
-            <Tile ic="wallet" t="الخزن والبنوك" to="/money" bg="#0F766E" />
-            <Tile ic="trending-up" t="أرباح الشهر" to="/pnl" bg="#16A34A" />
-            <Tile ic="cash" t="المرتبات" to="/payroll" bg="#7C3AED" />
+            <Tile ic="wallet" t="الخزن والبنوك" to="/money" />
+            <Tile ic="trending-up" t="أرباح الشهر" to="/pnl" />
+            <Tile ic="cash" t="المرتبات" to="/payroll" />
           </Group>
           <Group t="ليك">
-            <Tile half ic="receipt" t="مصروفاتي" to="/payments" n={b?.waiting.payments_returned} bg="#B45309" />
-            <Tile half ic="checkmark-done" t="الموافقات" to="/approvals" n={b?.waiting.approvals} bg="#DC2626" />
-            <Tile half ic="briefcase" t="المشاريع" to="/projects" bg="#9333EA" />
-            <Tile half ic="chatbubbles" t="المحادثات" to="/chat" n={unread} bg="#0891B2" />
+            <Tile half ic="receipt" t="مصروفاتي" to="/payments" n={b?.waiting.payments_returned} />
+            <Tile half ic="checkmark-done" t="الموافقات" to="/approvals" n={b?.waiting.approvals} />
+            <Tile half ic="briefcase" t="المشاريع" to="/projects" />
+            <Tile half ic="chatbubbles" t="المحادثات" to="/chat" n={unread} />
           </Group>
         </View>
       </ScrollView>

@@ -49,8 +49,8 @@ export default function Chat() {
   const Row = ({ r }: { r: R }) => (
     <Pressable onPress={() => router.push({ pathname: "/room", params: { id: String(r.id), t: r.title } })}
       style={{ flexDirection: "row", alignItems: "center", gap: 12, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: C.border }}>
-      <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: r.kind === "dm" ? C.ySoft : C.black, alignItems: "center", justifyContent: "center" }}>
-        <Ionicons name={IC[r.kind] ?? "chatbubble-outline"} size={26} color={r.kind === "dm" ? C.black : C.y} />
+      <View style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: r.kind === "dm" ? C.ySoft : C.chip, alignItems: "center", justifyContent: "center" }}>
+        <Ionicons name={IC[r.kind] ?? "chatbubble-outline"} size={26} color={C.y} />
       </View>
       <View style={{ flex: 1, gap: 2 }}>
         <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
@@ -59,7 +59,7 @@ export default function Chat() {
         </View>
         <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 6 }}>
           <T numberOfLines={1} style={{ flex: 1, color: C.mid, fontSize: 13 }}>{r.last ? `${r.kind !== "dm" && r.last_by ? `${r.last_by}: ` : ""}${r.last}` : r.last_files ? "📎 صورة" : "لا توجد رسائل بعد"}</T>
-          {r.unread > 0 && r.mine && <View style={{ backgroundColor: C.green, borderRadius: 11, minWidth: 22, height: 22, alignItems: "center", justifyContent: "center", paddingHorizontal: 6 }}><T b style={{ color: C.white, fontSize: 12 }}>{r.unread}</T></View>}
+          {r.unread > 0 && r.mine && <View style={{ backgroundColor: C.green, borderRadius: 11, minWidth: 22, height: 22, alignItems: "center", justifyContent: "center", paddingHorizontal: 6 }}><T b style={{ color: C.black, fontSize: 12 }}>{r.unread}</T></View>}
         </View>
       </View>
     </Pressable>

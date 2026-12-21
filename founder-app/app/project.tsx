@@ -85,7 +85,7 @@ export default function Project() {
           <T style={{ fontSize: 13, flex: 1 }} numberOfLines={1}>{label}</T>
           {!!sub && <T style={{ fontSize: 11.5, color: C.mid }}>{sub}</T>}
         </View>
-        <View style={{ height: 12, backgroundColor: C.off, borderRadius: 6 }}>
+        <View style={{ height: 12, backgroundColor: C.bg, borderRadius: 6 }}>
           <View style={{ position: "absolute", start: `${s}%`, width: `${e2 - s}%`, top: 0, bottom: 0, borderRadius: 6, backgroundColor: color, opacity: faded ? 0.45 : 1 }} />
           <View style={{ position: "absolute", start: `${pos(today())}%`, top: -3, bottom: -3, width: 2, backgroundColor: C.red }} />
         </View>
@@ -102,7 +102,7 @@ export default function Project() {
       <Head title={p.name} sub={[p.dept, role && ROLE[role]].filter(Boolean).join(" · ")} />
       <ScrollView contentContainerStyle={{ padding: 18, gap: 12, paddingBottom: 40 + ins.bottom }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}>
-        <Card style={{ backgroundColor: C.black, borderColor: C.black }}>
+        <Card style={{ backgroundColor: C.card, borderColor: C.card }}>
           {!!p.goal && <T style={{ color: "#ddd" }}>🎯 {p.goal}</T>}
           <View style={{ flexDirection: "row", gap: 10 }}>
             {[[`${progress}%`, "الإنجاز"], [p.status === "done" ? "انتهى" : l.n == null ? "—" : l.late ? `${-l.n}` : `${l.n}`, p.status === "done" ? "" : l.late ? "يوم تأخير" : "يوم متبقٍ"], [`${done}/${dels.length}`, "مخرجات تم قبولها"]].map(([v, t], i) => (
@@ -116,7 +116,7 @@ export default function Project() {
             {used != null && <View style={{ position: "absolute", start: `${used}%`, top: -3, bottom: -3, width: 2, backgroundColor: C.white }} />}
           </View>
           <T style={{ color: "#bbb", fontSize: 12 }}>{dm(p.starts ?? p.created_at)} ← {dm(p.due)}{used != null ? ` · مرّ من الوقت ${used}% (الخط الأبيض)` : ""}</T>
-          {pc && <T b style={{ color: pc.c === C.green ? "#4ade80" : pc.c === C.red ? "#ff6b6b" : "#fbbf24" }}>● {pc.t}</T>}
+          {pc && <T b style={{ color: pc.c === C.green ? C.y : pc.c === C.red ? C.red : "#BBB" }}>● {pc.t}</T>}
         </Card>
 
         <View style={{ flexDirection: "row", gap: 8 }}>
@@ -137,7 +137,7 @@ export default function Project() {
               const D0 = phases.length && ph.id === phases[0].id ? dels.filter((d) => !d.phase_id) : [];
               return (
                 <View key={ph.id} style={{ gap: 2, marginTop: 6 }}>
-                  {!!ph.name && <Bar from={dt(ph.starts) ?? span.a} to={dt(ph.due) ?? span.b} color={C.black} label={`▍${ph.name}`} sub={`${dm(ph.starts)} ← ${dm(ph.due)}`} />}
+                  {!!ph.name && <Bar from={dt(ph.starts) ?? span.a} to={dt(ph.due) ?? span.b} color={C.ink} label={`▍${ph.name}`} sub={`${dm(ph.starts)} ← ${dm(ph.due)}`} />}
                   {[...D0, ...D].map((d) => (
                     <Bar key={d.id} from={dt(d.created_at)} to={dt(d.due) ?? dt(d.created_at)} color={DST[d.status]?.[1] ?? C.mid} faded={d.status === "accepted"}
                       label={`   ${d.title}`} sub={`${nm(d.assignee)} · ${dm(d.due)}`} onPress={() => setOpen(d.id)} />
@@ -147,7 +147,7 @@ export default function Project() {
             })}
             {ms.map((m) => (
               <View key={m.id} style={{ flexDirection: "row", alignItems: "center", gap: 6, marginTop: 4 }}>
-                <T style={{ color: m.reached_at ? C.green : left(m.due).late ? C.red : C.black }}>◆</T>
+                <T style={{ color: m.reached_at ? C.green : left(m.due).late ? C.red : C.ink }}>◆</T>
                 <T style={{ flex: 1, fontSize: 13 }}>{m.title}</T><T style={{ fontSize: 12, color: C.mid }}>{m.reached_at ? "تحقق ✓" : dm(m.due)}</T>
               </View>
             ))}
@@ -242,10 +242,10 @@ function DelSheet({ d, me, mgr, project, nm, tasks, subs, onClose, reload }: { d
 
   return (
     <View style={{ flex: 1, backgroundColor: "rgba(0,0,0,.45)", justifyContent: "flex-end" }}>
-      <View style={{ backgroundColor: C.off, borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: "92%" }}>
+      <View style={{ backgroundColor: C.bg, borderTopLeftRadius: 24, borderTopRightRadius: 24, maxHeight: "92%" }}>
         <View style={{ flexDirection: "row", alignItems: "center", padding: 16, gap: 10 }}>
           <T b style={{ flex: 1, fontSize: 17 }}>{d.title}</T>
-          <Pressable onPress={onClose}><Ionicons name="close" size={26} color={C.black} /></Pressable>
+          <Pressable onPress={onClose}><Ionicons name="close" size={26} color={C.ink} /></Pressable>
         </View>
         <ScrollView contentContainerStyle={{ paddingHorizontal: 16, gap: 12, paddingBottom: 30 + ins.bottom }} keyboardShouldPersistTaps="handled">
           <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
@@ -262,7 +262,7 @@ function DelSheet({ d, me, mgr, project, nm, tasks, subs, onClose, reload }: { d
               <Pressable key={t.id} disabled={!(mine || mgr)} onPress={() => run(() => sb.rpc("task_done", { p_id: t.id, p_done: !t.done_at }), t.done_at ? "أُعيدت الخطوة" : "تمت الخطوة ✓")}
                 style={{ flexDirection: "row", alignItems: "center", gap: 8, paddingVertical: 4 }}>
                 <Ionicons name={t.done_at ? "checkbox" : "square-outline"} size={22} color={t.done_at ? C.green : C.mid} />
-                <T style={{ flex: 1, textDecorationLine: t.done_at ? "line-through" : "none", color: t.done_at ? C.mid : C.black }}>{t.title}</T>
+                <T style={{ flex: 1, textDecorationLine: t.done_at ? "line-through" : "none", color: t.done_at ? C.mid : C.ink }}>{t.title}</T>
               </Pressable>
             ))}
             {!tasks.length && <T style={{ color: C.mid }}>لا توجد خطوات.</T>}
@@ -300,8 +300,8 @@ function DelSheet({ d, me, mgr, project, nm, tasks, subs, onClose, reload }: { d
                 <View key={s.id} style={{ gap: 4, borderTopWidth: 1, borderTopColor: C.border, paddingTop: 8 }}>
                   <T style={{ fontSize: 12.5, color: C.mid }}>{nm(s.by)} · {new Date(s.at).toLocaleDateString("ar-EG")}</T>
                   {!!s.note && <T>{s.note}</T>}
-                  {!!s.link && <T style={{ color: "#2563EB" }} onPress={() => Linking.openURL(s.link!)}>🔗 {s.link}</T>}
-                  {(s.files ?? []).map((f) => <T key={f} style={{ color: "#2563EB" }} onPress={() => openFile(f)}>📎 افتح الملف</T>)}
+                  {!!s.link && <T style={{ color: C.y }} onPress={() => Linking.openURL(s.link!)}>🔗 {s.link}</T>}
+                  {(s.files ?? []).map((f) => <T key={f} style={{ color: C.y }} onPress={() => openFile(f)}>📎 افتح الملف</T>)}
                   {s.decision && <Badge kind={s.decision === "accepted" ? "ok" : "bad"} t={s.decision === "accepted" ? `تم القبول${s.reply ? ` — ${s.reply}` : ""}` : `رجع للتعديل — ${s.reply ?? ""}`} />}
                 </View>
               ))}

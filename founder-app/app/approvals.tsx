@@ -63,7 +63,7 @@ export default function Approvals() {
                 </View>
                 {!!a.sub && <T style={{ color: C.mid }}>{a.sub}</T>}
                 {!!a.note && <T style={{ lineHeight: 24 }}>{a.note}</T>}
-                {!!a.link && <T style={{ color: "#2563eb" }} onPress={() => Linking.openURL(a.link!)}>🔗 افتح المرفق</T>}
+                {!!a.link && <T style={{ color: C.y }} onPress={() => Linking.openURL(a.link!)}>🔗 افتح المرفق</T>}
                 {on && (
                   <View style={{ gap: 10, marginTop: 6 }}>
                     <Input value={note} onChangeText={setNote} placeholder={a.need_note ? "ملاحظتك (إجباري)" : a.need_note_reject ? "ملاحظتك (إجبارية عند الرفض)" : "ملاحظة (اختياري)"} />

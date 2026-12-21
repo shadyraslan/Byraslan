@@ -31,10 +31,10 @@ export default function Stock() {
               <T b style={{ fontSize: 15, flex: 1 }}>{x.name}</T>
               <T b>{money(x.value)}</T>
             </View>
-            <View style={{ height: 9, borderRadius: 5, backgroundColor: "#F0EEE8", overflow: "hidden" }}><View style={{ width: `${Math.max(2, (Number(x.value) / max) * 100)}%`, height: "100%", backgroundColor: C.black, borderRadius: 5 }} /></View>
+            <View style={{ height: 9, borderRadius: 5, backgroundColor: C.line, overflow: "hidden" }}><View style={{ width: `${Math.max(2, (Number(x.value) / max) * 100)}%`, height: "100%", backgroundColor: C.black, borderRadius: 5 }} /></View>
             <View style={{ flexDirection: "row", gap: 12, alignItems: "center" }}>
               <T style={{ fontSize: 12.5, color: C.mid }}>{x.items} صنف</T>
-              {x.low > 0 && <T b style={{ fontSize: 12.5, color: C.amber }}>{x.low} تحت الحد الأدنى</T>}
+              {x.low > 0 && <T b style={{ fontSize: 12.5 }}>{x.low} تحت الحد الأدنى</T>}
               {x.neg > 0 && <T b style={{ fontSize: 12.5, color: C.red }}>{x.neg} بالسالب</T>}
               <View style={{ flex: 1 }} />
               {x.low > 0 && <Ionicons name={open === x.id ? "chevron-up" : "chevron-down"} size={16} color={C.mid} />}

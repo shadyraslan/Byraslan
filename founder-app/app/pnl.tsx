@@ -23,7 +23,7 @@ export default function Pnl() {
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}>
         <MonthBar label={monthLabel(monthOf(off))} off={off} setOff={setOff} />
         <Err t={err} />
-        <Card style={{ backgroundColor: C.black, borderColor: C.black, gap: 4 }}>
+        <Card style={{ backgroundColor: C.card, borderColor: C.card, gap: 4 }}>
           <T style={{ color: "#9a9a9a" }}>صافي الربح</T>
           <T b style={{ color: np < 0 ? "#ff8a8a" : C.y, fontSize: 30 }}>{b ? money(np) : "…"}</T>
           {b && <T style={{ color: "#9a9a9a", fontSize: 12.5 }}>من مبيعات {money(s)}{pct(np, s)}</T>}

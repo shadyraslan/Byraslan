@@ -20,9 +20,9 @@ export default function People() {
           {!d.now.length && <T style={{ color: C.mid }}>محدش عامل حضور دلوقتي</T>}
           {d.now.map((l) => (
             <View key={l.loc ?? "x"} style={{ gap: 6 }}>
-              <View style={{ flexDirection: "row", justifyContent: "space-between" }}><T b>{l.name}</T><T b style={{ color: C.green }}>{l.people.length}</T></View>
+              <View style={{ flexDirection: "row", justifyContent: "space-between" }}><T b>{l.name}</T><T b>{l.people.length}</T></View>
               <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 6 }}>
-                {l.people.map((p) => <Pressable key={p.id} onPress={() => router.push({ pathname: "/employee", params: { id: p.id } })} style={{ backgroundColor: "#F4F2EC", borderRadius: 10, paddingHorizontal: 10, paddingVertical: 5 }}><T style={{ fontSize: 12.5 }}>{p.name} · {p.since} ‹</T></Pressable>)}
+                {l.people.map((p) => <Pressable key={p.id} onPress={() => router.push({ pathname: "/employee", params: { id: p.id } })} style={{ backgroundColor: C.chip, borderRadius: 10, paddingHorizontal: 10, paddingVertical: 5 }}><T style={{ fontSize: 12.5 }}>{p.name} · {p.since} ‹</T></Pressable>)}
               </View>
             </View>
           ))}
@@ -31,7 +31,7 @@ export default function People() {
       <Period v={days} set={setDays} />
       {!!d?.cashiers.length && <Box title="الكاشير: المبيعات"><HBars rows={d.cashiers.map((x) => ({ label: x.name, onPress: () => router.push({ pathname: "/employee", params: { id: x.id } }), v: Number(x.v), sub: `${x.n} فاتورة · متوسط ${money(Number(x.v) / x.n)}` }))} /></Box>}
       {!!d?.riders.length && <Box title="الطيارين: طلبات اتسلمت"><HBars color={COL.app} fmt={(n) => `${n} طلب`} rows={d.riders.map((x) => ({ label: x.name, v: x.n, sub: x.mins ? `متوسط التوصيل ${x.mins} دقيقة` : undefined }))} /></Box>}
-      {!!d?.attendance.length && <Box title="أيام الحضور"><HBars color="#16a34a" fmt={(n) => `${n} يوم`} rows={d.attendance.map((x) => ({ label: x.name, v: x.days, onPress: () => router.push({ pathname: "/employee", params: { id: x.id } }) }))} /></Box>}
+      {!!d?.attendance.length && <Box title="أيام الحضور"><HBars color={COL.pos} fmt={(n) => `${n} يوم`} rows={d.attendance.map((x) => ({ label: x.name, v: x.days, onPress: () => router.push({ pathname: "/employee", params: { id: x.id } }) }))} /></Box>}
     </Screen>
   );
 }

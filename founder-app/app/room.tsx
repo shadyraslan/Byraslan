@@ -85,7 +85,7 @@ export default function Room() {
 
   let lastDay = "";
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: "#EFEAE2" }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
+    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.bg }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <Head title={title || "محادثة"} />
       <ScrollView ref={scroll} contentContainerStyle={{ padding: 12, gap: 6 }}>
         {d?.messages.map((m) => {
@@ -93,12 +93,12 @@ export default function Room() {
           return (
             <View key={m.id}>
               {showDay && <View style={{ alignSelf: "center", backgroundColor: "rgba(255,255,255,.85)", borderRadius: 10, paddingHorizontal: 10, paddingVertical: 3, marginVertical: 6 }}><T style={{ fontSize: 12, color: C.mid }}>{day}</T></View>}
-              <Pressable onLongPress={() => longPress(m)} style={{ alignSelf: mine ? "flex-end" : "flex-start", maxWidth: "82%", backgroundColor: mine ? "#D9FDD3" : C.white, borderRadius: 14, padding: 8, paddingHorizontal: 10, gap: 3 }}>
-                {!mine && <T b style={{ fontSize: 12.5, color: "#0E7490" }}>{m.name}</T>}
+              <Pressable onLongPress={() => longPress(m)} style={{ alignSelf: mine ? "flex-end" : "flex-start", maxWidth: "82%", backgroundColor: mine ? "#2E2A10" : C.card, borderRadius: 14, padding: 8, paddingHorizontal: 10, gap: 3 }}>
+                {!mine && <T b style={{ fontSize: 12.5, color: C.y }}>{m.name}</T>}
                 {m.reply && <View style={{ borderStartWidth: 3, borderStartColor: C.y, backgroundColor: "rgba(0,0,0,.05)", borderRadius: 8, padding: 6 }}><T b style={{ fontSize: 11.5 }}>{m.reply.name}</T><T numberOfLines={2} style={{ fontSize: 12, color: C.mid }}>{m.reply.body ?? "📎 صورة"}</T></View>}
                 {m.files.map((f) => !urls[f] ? <T key={f} style={{ color: C.mid }}>📎 …</T>
                   : /\.(jpe?g|png|webp|gif)$/i.test(f) ? <Pressable key={f} onPress={() => Linking.openURL(urls[f])}><Image source={{ uri: urls[f] }} style={{ width: 220, height: 220, borderRadius: 10 }} resizeMode="cover" /></Pressable>
-                  : <T key={f} style={{ color: "#2563EB" }} onPress={() => Linking.openURL(urls[f])}>📎 {f.split("/").pop()?.replace(/^\d+-/, "")}</T>)}
+                  : <T key={f} style={{ color: C.y }} onPress={() => Linking.openURL(urls[f])}>📎 {f.split("/").pop()?.replace(/^\d+-/, "")}</T>)}
                 {m.deleted ? <T style={{ color: C.mid, fontStyle: "italic" }}>🚫 رسالة محذوفة</T> : !!m.body && <T style={{ fontSize: 15.5, lineHeight: 23 }}>{m.body}</T>}
                 <View style={{ flexDirection: "row", gap: 4, alignSelf: "flex-start", alignItems: "center" }}>
                   <T style={{ fontSize: 10.5, color: C.mid }}>{hm(m.at)}</T>
@@ -112,11 +112,11 @@ export default function Room() {
         <Err t={err} />
       </ScrollView>
       {d?.write === false ? (
-        <View style={{ padding: 12, paddingBottom: 12 + ins.bottom, backgroundColor: C.white }}><T style={{ textAlign: "center", color: C.mid }}>الكتابة هنا للمديرين فقط</T></View>
+        <View style={{ padding: 12, paddingBottom: 12 + ins.bottom, backgroundColor: C.card }}><T style={{ textAlign: "center", color: C.mid }}>الكتابة هنا للمديرين فقط</T></View>
       ) : (
-        <View style={{ backgroundColor: C.off, paddingBottom: 8 + ins.bottom, paddingTop: 6, paddingHorizontal: 8, gap: 6 }}>
+        <View style={{ backgroundColor: C.bg, paddingBottom: 8 + ins.bottom, paddingTop: 6, paddingHorizontal: 8, gap: 6 }}>
           {reply && (
-            <View style={{ flexDirection: "row", alignItems: "center", backgroundColor: C.white, borderRadius: 10, padding: 8, gap: 8, borderStartWidth: 3, borderStartColor: C.y }}>
+            <View style={{ flexDirection: "row", alignItems: "center", backgroundColor: C.card, borderRadius: 10, padding: 8, gap: 8, borderStartWidth: 3, borderStartColor: C.y }}>
               <View style={{ flex: 1 }}><T b style={{ fontSize: 12 }}>رد على {reply.name}</T><T numberOfLines={1} style={{ fontSize: 12, color: C.mid }}>{reply.body ?? "📎 صورة"}</T></View>
               <Pressable onPress={() => setReply(null)}><Ionicons name="close" size={20} color={C.mid} /></Pressable>
             </View>
@@ -124,7 +124,7 @@ export default function Room() {
           <View style={{ flexDirection: "row", alignItems: "flex-end", gap: 8 }}>
             <Pressable onPress={attach} style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}><Ionicons name="camera-outline" size={26} color={C.mid} /></Pressable>
             <TextInput value={text} onChangeText={setText} placeholder="اكتب رسالة" multiline
-              style={{ flex: 1, minHeight: 44, maxHeight: 120, backgroundColor: C.white, borderRadius: 22, paddingHorizontal: 14, paddingVertical: 10, fontSize: 15.5, textAlign: "right" }} />
+              style={{ flex: 1, minHeight: 44, maxHeight: 120, backgroundColor: C.card, borderRadius: 22, paddingHorizontal: 14, paddingVertical: 10, fontSize: 15.5, textAlign: "right", color: C.ink }} />
             <Pressable disabled={busy || !text.trim()} onPress={() => send()} style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: text.trim() ? C.y : C.border, alignItems: "center", justifyContent: "center" }}>
               <Ionicons name="send" size={20} color={C.black} style={{ transform: [{ scaleX: -1 }] }} />
             </Pressable>
