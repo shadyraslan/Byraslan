@@ -2,7 +2,8 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import { supabaseServer } from "@/lib/supabase/server";
 import { getMe, can } from "@/lib/perms";
-import NewPayment, { VIA, Photos } from "./NewPayment";
+import NewPayment, { Photos } from "./NewPayment";
+import { VIA } from "./via";
 import { cancelPayment, postPayment, returnPayment } from "./actions";
 
 type Pay = { id: number; no: number; day: string; amount: number; note: string; paid_via: string; photos: string[]; status: string; entry_id: number | null; acc_note: string | null; by: string; at: string };

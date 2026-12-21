@@ -2,8 +2,9 @@
 import { useState, useTransition } from "react";
 import { uploadPhoto, photoUrl } from "@/lib/img";
 import { savePayment } from "./actions";
+import { VIA } from "./via";
 
-export const VIA: [string, string][] = [["pocket", "من جيبي"], ["bank", "البنك"], ["safe", "خزنة الإدارة"], ["wallet", "إنستاباي / محفظة"], ["other", "حاجة تانية"]];
+
 
 /** فورم سريع: المبلغ، اتصرف على إيه، دفعت منين، وصور اختياري */
 export default function NewPayment() {
