@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       app:
-        description: "التطبيق (mobile = العملاء، staff-app = الموظفين)"
+        description: "التطبيق (mobile = العملاء، staff-app = الموظفين، founder-app = المؤسس)"
         default: mobile
 
 permissions:
@@ -38,7 +38,7 @@ jobs:
       - name: Firebase file (push)
         env:
           GSJ: ${{ secrets.GOOGLE_SERVICES_JSON }}
-        if: ${{ env.GSJ != '' }}
+        if: ${{ env.GSJ != '' && inputs.app == 'staff-app' }}
         run: |
           printf '%s' "$GSJ" > google-services.json
           node -e "const f='app.json';const a=require('./'+f);a.expo.android.googleServicesFile='./google-services.json';require('fs').writeFileSync(f,JSON.stringify(a,null,2))"
@@ -55,6 +55,6 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          N=${{ inputs.app == 'staff-app' && 'byraslan-staff' || 'byraslan-test' }}
+          N=${{ inputs.app == 'staff-app' && 'byraslan-staff' || inputs.app == 'founder-app' && 'byraslan-founder' || 'byraslan-test' }}
           cp android/app/build/outputs/apk/release/app-release.apk $N.apk
-          gh release create "apk-${{ github.run_id }}" $N.apk -R ${{ github.repository }} --title "${{ inputs.app == 'staff-app' && 'باي رسلان الموظفين' || 'باي رسلان' }} — نسخة تجربة أندرويد" --notes "نسخة تجربة" --prerelease
+          gh release create "apk-${{ github.run_id }}" $N.apk -R ${{ github.repository }} --title "${{ inputs.app == 'staff-app' && 'باي رسلان الموظفين' || inputs.app == 'founder-app' && 'باي رسلان المؤسس' || 'باي رسلان' }} — نسخة تجربة أندرويد" --notes "نسخة تجربة" --prerelease
