@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 import { router } from "expo-router";
-import { T } from "@/lib/ui";
+import { Input, T } from "@/lib/ui";
+import { Ionicons } from "@expo/vector-icons";
 import { C, money } from "@/lib/theme";
 import { useIns } from "@/lib/insights";
 import { COL, HBars } from "@/lib/charts";
@@ -11,6 +12,9 @@ import { Box, Hero, Period, Screen } from "@/lib/screen";
 export default function People() {
   const [days, setDays] = useState(30);
   const { d, err, load } = useIns(days);
+  const [q, setQ] = useState("");
+  const staff = (d?.staff ?? []).filter((x) => !q.trim() || x.name.includes(q.trim()) || (x.job ?? "").includes(q.trim()) || x.place.includes(q.trim()));
+  const groups = staff.reduce<Record<string, typeof staff>>((g, x) => { (g[x.loc ?? "من غير فرع"] ??= []).push(x); return g; }, {});
   const present = (d?.now ?? []).reduce((a, x) => a + x.people.length, 0);
   return (
     <Screen title="الحضور والإنتاجية" err={err} onRefresh={load}>
@@ -26,6 +30,25 @@ export default function People() {
               </View>
             </View>
           ))}
+        </Box>
+      )}
+      {d && (
+        <Box title={`كل الموظفين (${d.staff.length})`}>
+          <Input value={q} onChangeText={setQ} placeholder="دوّر باسم أو وظيفة أو «أي مكان»" />
+          {Object.entries(groups).map(([loc, list]) => (
+            <View key={loc} style={{ gap: 2 }}>
+              <T b style={{ color: C.mid, fontSize: 13, marginTop: 6 }}>{loc} · {list.length}</T>
+              {list.map((x) => (
+                <Pressable key={x.id} onPress={() => router.push({ pathname: "/employee", params: { id: x.id } })} style={{ flexDirection: "row", alignItems: "center", gap: 10, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: C.line }}>
+                  <View style={{ width: 9, height: 9, borderRadius: 5, backgroundColor: x.in ? C.y : C.chip }} />
+                  <View style={{ flex: 1 }}><T b>{x.name}</T><T style={{ color: C.mid, fontSize: 12.5 }}>{[x.job, `📍 ${x.place}`].filter(Boolean).join(" · ")}</T></View>
+                  {x.place === "من أي مكان" && <View style={{ backgroundColor: C.y, borderRadius: 8, paddingHorizontal: 7, paddingVertical: 2 }}><T b style={{ color: C.black, fontSize: 11 }}>أي مكان</T></View>}
+                  <Ionicons name="chevron-back" size={18} color={C.mid} />
+                </Pressable>
+              ))}
+            </View>
+          ))}
+          {!staff.length && <T style={{ color: C.mid }}>مفيش حد بالاسم ده</T>}
         </Box>
       )}
       <Period v={days} set={setDays} />

@@ -10,6 +10,7 @@ export type Ins = {
   app_top: { name: string; q: number; v: number }[];
   now: { loc: string | null; name: string; people: { id: string; name: string; since: string }[] }[];
   staff_total: number;
+  staff: { id: string; name: string; job: string | null; loc: string | null; in: boolean; place: string }[];
   cashiers: { id: string; name: string; n: number; v: number }[];
   riders: { name: string; n: number; mins: number }[];
   attendance: { id: string; name: string; days: number }[];
