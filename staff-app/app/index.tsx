@@ -10,6 +10,7 @@ import { Welcome } from "@/lib/welcome";
 import { Presence } from "@/lib/extra";
 import { BreakCard } from "@/lib/breakcard";
 import { AttPinCard } from "@/lib/attpin";
+import { ShiftEndCard } from "@/lib/shiftend";
 import { Badge, Btn, Card, Err, T } from "@/lib/ui";
 import { C, hhmm, shiftLine } from "@/lib/theme";
 
@@ -83,6 +84,7 @@ export default function Home() {
             </Card>
           </Pressable>
         )}
+        {isIn && <ShiftEndCard />}
         {isIn && <BreakCard />}
         <AttPinCard />
         <Presence />
