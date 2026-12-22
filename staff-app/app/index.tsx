@@ -9,6 +9,7 @@ import { registerPush } from "@/lib/push";
 import { Welcome } from "@/lib/welcome";
 import { Presence } from "@/lib/extra";
 import { BreakCard } from "@/lib/breakcard";
+import { AttPinCard } from "@/lib/attpin";
 import { Badge, Btn, Card, Err, T } from "@/lib/ui";
 import { C, hhmm, shiftLine } from "@/lib/theme";
 
@@ -70,6 +71,7 @@ export default function Home() {
             <T b style={{ color: isIn ? C.white : C.black, fontSize: 18, marginTop: 6, textAlign: "center" }}>{isIn ? "انصراف" : "حضور"}</T>
           </Pressable>
           {h.last?.status === "pending" && <Badge kind="wait" t="آخر تسجيل في انتظار موافقة المدير" />}
+          <Pressable onPress={() => router.push("/buddy")} hitSlop={8}><T style={{ color: C.mid, fontSize: 13, textDecorationLine: "underline" }}>موبايل زميلك فاصل؟ سجّل له حضور أو انصراف</T></Pressable>
           {(h.shift_today || h.shift_tomorrow) && <T style={{ color: C.mid, fontSize: 13, textAlign: "center" }}>{[h.shift_today && `اليوم: ${shiftLine(h.shift_today)}`, h.shift_tomorrow && `غداً: ${shiftLine(h.shift_tomorrow)}`].filter(Boolean).join("  ·  ")}</T>}
         </Card>
         {nAppr > 0 && (
@@ -82,6 +84,7 @@ export default function Home() {
           </Pressable>
         )}
         {isIn && <BreakCard />}
+        <AttPinCard />
         <Presence />
         {!!h.today.length && (
           <Card>
