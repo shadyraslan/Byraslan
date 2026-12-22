@@ -77,7 +77,10 @@ export async function syncFence(_ask = false): Promise<void> {
         foregroundService: { notificationTitle: "باي رسلان — الحضور شغال", notificationBody: "انصرافك هيتسجّل لوحده لما تسيب مكان الشغل", notificationColor: "#F5C800", killServiceOnDestroy: false },
       });
     }
-  } catch { /* */ }
+  } catch (e) {
+    // نعرف ليه المتابعة ما اشتغلتش على الموبايل ده (بيظهر في att_track.perm)
+    try { await sb.rpc("staff_track", { p_lat: null, p_lng: null, p_acc: null, p_perm: "err: " + String((e as Error)?.message ?? e).slice(0, 180) }); } catch { /* */ }
+  }
   try {
     const { data: f } = await sb.rpc("my_fence");
     const fz = f as { lat: number; lng: number; radius: number } | null;

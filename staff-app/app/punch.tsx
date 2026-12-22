@@ -27,7 +27,7 @@ export default function Punch() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [always, setAlways] = useState<boolean | null>(null);
-  const needAlways = false; // الجزء ١٣: الموقع يتاخد في الحضور والانصراف وتأكيد التواجد بس، من غير متابعة في الخلفية
+  const needAlways = kind !== "out" && Platform.OS !== "web";
   useEffect(() => { if (needAlways) hasAlways().then(setAlways); }, [needAlways]);
   useEffect(() => { const sub = AppState.addEventListener("change", (st) => { if (st === "active" && needAlways) hasAlways().then(setAlways); }); return () => sub.remove(); }, [needAlways]);
   const [done, setDone] = useState<{ status: string; flags: string[]; loc: string | null; distance: number | null } | null>(null);
