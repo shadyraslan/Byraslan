@@ -36,7 +36,14 @@ export default function Punch() {
     (async () => {
       const { status } = await Location.requestForegroundPermissionsAsync();
       if (status !== "granted") return setLocErr("يجب أن تسمح للتطبيق بالوصول للموقع لتسجّل");
-      try { setPos(await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High })); } catch { setLocErr("تعذّر تحديد موقعك — شغّل الـ GPS"); }
+      if (!(await Location.hasServicesEnabledAsync().catch(() => true))) return setLocErr("الـ GPS (الموقع) مقفول في الموبايل — افتحه من فوق وارجع هنا");
+      // آخر مكان معروف على طول، وبعدين مكان أدق لو جه (من غير ما تفضل الشاشة مستنية للأبد)
+      try { const last = await Location.getLastKnownPositionAsync({ maxAge: 3 * 60 * 1000, requiredAccuracy: 300 }); if (last) setPos(last); } catch { /* */ }
+      const within = <X,>(ms: number, p: Promise<X>) => Promise.race([p, new Promise<X>((_, rej) => setTimeout(() => rej(new Error("timeout")), ms))]);
+      let got = false;
+      try { setPos(await within(15000, Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced }))); got = true; } catch { /* */ }
+      try { setPos(await within(20000, Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High }))); got = true; } catch { /* */ }
+      if (!got) setPos((p) => { if (!p) setLocErr("تعذّر تحديد موقعك — اطلع قريب من شباك أو افتح الواي فاي وجرّب تاني"); return p; });
     })();
   }, []);
 
