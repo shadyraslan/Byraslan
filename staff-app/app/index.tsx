@@ -8,6 +8,7 @@ import { sb } from "@/lib/supabase";
 import { registerPush } from "@/lib/push";
 import { Welcome } from "@/lib/welcome";
 import { Presence } from "@/lib/extra";
+import { BreakCard } from "@/lib/breakcard";
 import { Badge, Btn, Card, Err, T } from "@/lib/ui";
 import { C, hhmm, shiftLine } from "@/lib/theme";
 
@@ -80,6 +81,7 @@ export default function Home() {
             </Card>
           </Pressable>
         )}
+        {isIn && <BreakCard />}
         <Presence />
         {!!h.today.length && (
           <Card>
