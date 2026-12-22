@@ -19,7 +19,7 @@ type P = {
   sales_month: { n: number; v: number }; projects: { id: number; name: string; role: string }[];
 };
 const DAYS = ["الأحد", "الاتنين", "التلات", "الأربع", "الخميس", "الجمعة", "السبت"];
-const PLACE: Record<string, string> = { branch: "من فرعه بس", places: "من أماكن محددة", any: "من أي مكان", pilot: "طيار" };
+const PLACE: Record<string, string> = { branch: "من فرعه بس", places: "من فروع محددة", any: "من فرع أو مكان متسجّل ليه", free: "من أي مكان", pilot: "طيار: من فرعه" };
 const PT: Record<string, string> = { monthly: "شهري", daily: "يومي", hourly: "بالساعة" };
 
 /** ملف الموظف: النهارده، الشهر ده، آخر أسبوعين، والبيانات الأساسية */
@@ -79,7 +79,7 @@ export default function Employee() {
           <Row a="تاريخ التعيين" v={p.hire_date} />
           <Row a="الوردية" v={p.rules?.template ?? (p.rules?.hours === "flex" ? `مرنة ${p.rules.flex ?? ""} ساعة` : p.shift_start ? `من ${p.shift_start}` : null)} />
           <Row a="الراحة" v={p.rest_day == null ? null : p.rest_day === -1 ? "مرنة (المدير بيحددها)" : DAYS[p.rest_day]} />
-          <Row a="الحضور" v={p.rules ? PLACE[p.rules.place] : null} />
+          <Row a="الحضور" v={p.rules ? (PLACE[p.rules.place] ?? p.rules.place) : null} />
           {p.pay && <Row a="المرتب" v={`${money(p.pay.base)} ${PT[p.pay.type] ?? ""}${Number(p.pay.allowances) ? ` + بدلات ${money(p.pay.allowances)}` : ""}`} />}
           <Row a="طلبات مستنية" v={p.leaves_pending ? String(p.leaves_pending) : null} />
         </Box>

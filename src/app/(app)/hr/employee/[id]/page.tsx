@@ -14,7 +14,7 @@ type P = {
   sales_month: { n: number; v: number }; projects: { id: number; name: string; role: string }[];
 };
 const DAYS = ["الأحد", "الاتنين", "التلات", "الأربع", "الخميس", "الجمعة", "السبت"];
-const PLACE: Record<string, string> = { branch: "من فرعه بس", places: "من أماكن محددة", any: "من أي مكان", pilot: "طيار" };
+const PLACE: Record<string, string> = { branch: "من فرعه بس", places: "من فروع محددة", any: "من فرع أو مكان متسجّل ليه", free: "من أي مكان", pilot: "طيار: من فرعه" };
 const PT: Record<string, string> = { monthly: "شهري", daily: "يومي", hourly: "بالساعة" };
 const f = (n: number) => `${Number(n).toLocaleString("en-US", { maximumFractionDigits: 2 })} ج`;
 
@@ -62,7 +62,7 @@ export default async function Employee({ params }: { params: Promise<{ id: strin
             {[["المدير المباشر", p.manager], ["تاريخ التعيين", p.hire_date],
               ["الوردية", p.rules?.template ?? (p.rules?.hours === "flex" ? `مرنة ${p.rules.flex ?? ""} ساعة` : p.shift_start ? `من ${p.shift_start}` : null)],
               ["الراحة", p.rest_day == null ? null : p.rest_day === -1 ? "مرنة (المدير بيحددها)" : DAYS[p.rest_day]],
-              ["الحضور", p.rules ? PLACE[p.rules.place] : null],
+              ["الحضور", p.rules ? (PLACE[p.rules.place] ?? p.rules.place) : null],
               ["المرتب", p.pay ? `${f(p.pay.base)} ${PT[p.pay.type] ?? ""}${Number(p.pay.allowances) ? ` + بدلات ${f(p.pay.allowances)}` : ""}` : null],
               ["طلبات مستنية", p.leaves_pending ? String(p.leaves_pending) : null]].filter(([, v]) => v).map(([a, v]) => <tr key={a as string}><td className="muted">{a}</td><td><b>{v}</b></td></tr>)}
           </tbody></table>
