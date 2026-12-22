@@ -13,7 +13,8 @@ const security = [
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   async headers() {
-    return [{ source: "/:path*", headers: security }];
+    return [{ source: "/:path*", headers: security },
+      { source: "/dl/:file*", headers: [{ key: "Content-Type", value: "application/vnd.android.package-archive" }, { key: "Content-Disposition", value: "attachment" }, { key: "Cache-Control", value: "no-store" }] }];
   },
   // تطبيق الموظفين للآيفون (نسخة ويب في public/m): أي صفحة جوّاه بتفتح نفس index.html
   async rewrites() {
