@@ -58,3 +58,14 @@ jobs:
           N=${{ inputs.app == 'staff-app' && 'byraslan-staff' || inputs.app == 'founder-app' && 'byraslan-founder' || 'byraslan-test' }}
           cp android/app/build/outputs/apk/release/app-release.apk $N.apk
           gh release create "apk-${{ github.run_id }}" $N.apk -R ${{ github.repository }} --title "${{ inputs.app == 'staff-app' && 'باي رسلان الموظفين' || inputs.app == 'founder-app' && 'باي رسلان المؤسس' || 'باي رسلان' }} — نسخة تجربة أندرويد" --notes "نسخة تجربة" --prerelease
+      - name: Download page (byraslan.vercel.app/apps)
+        run: |
+          N=${{ inputs.app == 'staff-app' && 'byraslan-staff' || inputs.app == 'founder-app' && 'byraslan-founder' || 'byraslan' }}
+          cd "$GITHUB_WORKSPACE"
+          mkdir -p public/dl
+          cp "${{ inputs.app || 'mobile' }}/android/app/build/outputs/apk/release/app-release.apk" "public/dl/$N.apk"
+          date -u +%Y-%m-%dT%H:%M:%SZ > "public/dl/$N.txt"
+          git config user.email "noreply@byraslan.app"; git config user.name "Shady"
+          git add "public/dl/$N.apk" "public/dl/$N.txt"
+          git commit -m "لينك التحميل: آخر نسخة من $N" || exit 0
+          for i in 1 2 3; do git pull --rebase --autostash -q origin main && git push -q origin HEAD:main && break; sleep 5; done
