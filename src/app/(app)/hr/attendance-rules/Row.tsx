@@ -3,7 +3,7 @@ import { useState } from "react";
 import { saveRule, addPlace, removePlace } from "./actions";
 
 export type Staff = { id: string; name: string; job: string | null; home_loc: string | null; shift_start: string | null; rest_day: number | null;
-  hours_mode: "fixed" | "flex"; flex_hours: number | null; place_mode: "branch" | "places" | "any" | "pilot" | "free"; places: string[];
+  hours_mode: "fixed" | "flex"; flex_hours: number | null; place_mode: "branch" | "places" | "any" | "pilot" | "free"; places: string[]; free_pending?: boolean;
   extra: { id: number; name: string; lat: number; lng: number; radius: number }[]; saved: boolean };
 type Loc = { id: string; name: string };
 
@@ -44,7 +44,8 @@ export default function Row({ s, locs, dayHours, edit }: { s: Staff; locs: Loc[]
             {pm === "branch" && !s.home_loc && <div style={{ color: "var(--bad)", fontSize: 12 }}>مالوش فرع متحدد — حدده من «الموظفين والصلاحيات» ← مكان الشغل</div>}
             {pm === "places" && <div className="row" style={{ gap: "4px 12px" }}>{locs.map((l) => <label key={l.id} className="row" style={{ gap: 4, alignItems: "center" }}><input type="checkbox" name="places" value={l.id} defaultChecked={s.places.includes(l.id) || (!s.places.length && l.id === s.home_loc)} />{l.name}</label>)}</div>}
             {pm === "any" && <div className="muted" style={{ fontSize: 12 }}>الحضور من أي فرع لنا أو مكان من الأماكن المضافة ليه تحت (البيت مثلاً)، وبيتسجّل انصرافه لوحده لو ساب المكان أكتر من البريك.{!s.extra.length && <b style={{ color: "var(--bad)" }}> مالوش مكان مضاف — ضيفه تحت.</b>}</div>}
-            {pm === "free" && <div className="muted" style={{ fontSize: 12 }}>يحضر وينصرف من أي مكان (سواق مثلاً). مفيش انصراف بسبب المكان، بس لو الموبايل فصل ٣٠ دقيقة يتسجّل انصرافه.</div>}
+            {pm === "free" && <div className="muted" style={{ fontSize: 12 }}>يحضر وينصرف من أي مكان (سواق مثلاً). مفيش انصراف بسبب المكان، بس لو الموبايل فصل ٣٠ دقيقة يتسجّل انصرافه.<b> محتاج موافقة شادي من تطبيقه — لحد ما يوافق بيفضل «فرع أو مكان متسجّل».</b></div>}
+            {s.free_pending && <div style={{ fontSize: 12, fontWeight: 700, color: "#a16207" }}>⏳ طلب «من أي مكان» مستني موافقة شادي</div>}
             {pm === "pilot" && <div className="muted" style={{ fontSize: 12 }}>الحضور لازم من فرعه{s.home_loc ? ` (${ln(s.home_loc)})` : " (أو أي فرع لنا لو مالوش فرع)"}، والانصراف من أي مكان. لو الموبايل فصل ٣٠ دقيقة يتسجّل انصرافه.</div>}
           </div>
         </fieldset>

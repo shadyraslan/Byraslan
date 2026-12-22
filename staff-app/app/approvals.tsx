@@ -8,7 +8,7 @@ import { C, day, hhmm } from "@/lib/theme";
 
 type A = { k: string; ref: string; at: string; who: string | null; title: string; sub?: string; amount?: number | null; note?: string | null; link?: string | null; opt?: string; need_note?: boolean; need_note_reject?: boolean };
 
-const KIND: Record<string, string> = { leave: "إجازات وسلف", leave_mgr: "إجازات وسلف", shift_change: "تغيير وردية", penalty: "جزاء مقترح", permit: "أذون", attendance: "حضور", expense: "مصروفات", custody: "عهدة", override: "تجاوزات", deliverable: "مشاريع", price: "أسعار", replenish: "طلبات الفروع" };
+const KIND: Record<string, string> = { leave: "إجازات وسلف", leave_mgr: "إجازات وسلف", shift_change: "تغيير وردية", penalty: "جزاء مقترح", permit: "أذون", attendance: "حضور", expense: "مصروفات", custody: "عهدة", override: "تجاوزات", deliverable: "مشاريع", price: "أسعار", replenish: "طلبات الفروع", free_place: "حضور من أي مكان" };
 const money = (n: number) => Number(n).toLocaleString("en-US", { maximumFractionDigits: 2 });
 
 /** موافقاتي: كل حاجة مستنية موافقتك — توافق أو ترفض بضغطة */
@@ -24,7 +24,7 @@ export default function Approvals() {
 
   const load = useCallback(async () => {
     const { data, error } = await sb.rpc("my_approvals");
-    if (error) setErr(error.message); else setList((data ?? []) as A[]);
+    if (error) setErr(error.message); else setList(((data ?? []) as A[]).filter((a) => a.k !== "free_place"));
   }, []);
   useFocusEffect(useCallback(() => { load(); }, [load]));
 

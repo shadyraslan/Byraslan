@@ -24,7 +24,7 @@ export default function Home() {
   const loadAppr = useCallback(async () => {
     const [{ data }, { data: p }, { data: c }] = await Promise.all([sb.rpc("my_approvals"), sb.rpc("my_perms"), sb.rpc("chat_unread")]);
     setNChat(Number(c ?? 0));
-    setNAppr(Array.isArray(data) ? data.length : 0); setPerms((p ?? []) as string[]);
+    setNAppr(Array.isArray(data) ? data.filter((a: { k: string }) => a.k !== "free_place").length : 0); setPerms((p ?? []) as string[]);
   }, []);
   // كل واحد يشوف الشاشات اللي تخصّه حسب صلاحياته
   const has = (...k: string[]) => perms.includes("*") || k.some((x) => perms.includes(x));
