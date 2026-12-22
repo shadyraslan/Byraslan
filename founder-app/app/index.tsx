@@ -113,6 +113,7 @@ export default function Home() {
             <Tile half ic="checkmark-done" t="الموافقات" to="/approvals" n={b?.waiting.approvals} />
             <Tile half ic="briefcase" t="المشاريع" to="/projects" />
             <Tile half ic="calendar" t="تقويمي ومهامي" to="/calendar" />
+            <Tile half ic="ribbon" t="جزاءات ومكافآت" to="/discipline" />
             <Tile half ic="chatbubbles" t="المحادثات" to="/chat" n={unread} />
           </Group>
         </View>
