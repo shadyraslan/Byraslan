@@ -27,6 +27,9 @@ export default async function Employee({ params }: { params: Promise<{ id: strin
   const { data, error } = await sb.rpc("staff_profile", { p_user: id });
   if (error) return <div className="badmsg">{error.message}</div>;
   const p = data as P;
+  const { data: lb } = await sb.rpc("leave_book", { p_user: id, p_year: null });
+  const book = lb as { year: number; entitled: number; company_days: number; annual_used: number; casual_used: number; casual_cap: number; left: number; casual_left: number; sick_days: number; unpaid_days: number;
+    items: { id: number; label: string; from: string; to: string | null; days: number; status: string; by: string | null; note: string | null }[] } | null;
   const last = p.today[p.today.length - 1];
   const inNow = last?.kind === "in";
   const K = ({ t, v, bad }: { t: string; v: string; bad?: boolean }) => <div className="card" style={{ flex: "1 1 150px", margin: 0 }}><div className="muted" style={{ fontSize: 12.5 }}>{t}</div><b style={{ fontSize: 20, color: bad ? "var(--bad)" : undefined }}>{v}</b></div>;
@@ -48,6 +51,24 @@ export default async function Employee({ params }: { params: Promise<{ id: strin
         {Number(p.custody) !== 0 && <K t="عهدة معاه" v={f(p.custody)} />}
         {p.sales_month.n > 0 && <K t="مبيعاته كاشير الشهر ده" v={f(p.sales_month.v)} />}
       </div>
+      {book && (
+        <div className="card" style={{ marginBottom: 12 }}>
+          <h2>سجل الإجازات {book.year}</h2>
+          <div className="row" style={{ gap: 10, marginBottom: 10 }}>
+            <K t="فاضل سنوي" v={`${book.left} من ${book.entitled}${book.company_days ? ` (−${book.company_days} شركة)` : ""}`} />
+            <K t="منها عارضة فاضل" v={`${book.casual_left} من ${book.casual_cap}`} />
+            <K t="خد سنوي" v={String(book.annual_used)} />
+            <K t="خد عارضة" v={String(book.casual_used)} />
+            <K t="مرضي" v={String(book.sick_days)} />
+            <K t="بدون مرتب" v={String(book.unpaid_days)} />
+          </div>
+          <table><thead><tr><th>النوع</th><th>من</th><th>لـ</th><th>أيام</th><th>الحالة</th><th>مين</th><th>ملاحظة</th></tr></thead><tbody>
+            {book.items.map((x) => <tr key={x.id} style={{ opacity: x.status === "rejected" ? 0.5 : 1 }}><td>{x.label}</td><td className="num">{x.from}</td><td className="num">{x.to ?? x.from}</td><td className="num">{x.days}</td>
+              <td>{x.status === "approved" ? "اتوافق" : x.status === "pending" ? "مستني" : "اترفض"}</td><td>{x.by ?? "—"}</td><td className="muted">{x.note ?? ""}</td></tr>)}
+            {!book.items.length && <tr><td colSpan={7} className="muted">مفيش إجازات السنة دي</td></tr>}
+          </tbody></table>
+        </div>
+      )}
       <div className="row" style={{ alignItems: "flex-start", gap: 12 }}>
         <div className="card" style={{ flex: "1 1 320px" }}>
           <h2>آخر أسبوعين</h2>

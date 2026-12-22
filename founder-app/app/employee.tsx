@@ -5,6 +5,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { sb } from "@/lib/supabase";
 import { T } from "@/lib/ui";
 import { C, money } from "@/lib/theme";
+import { LeaveBook } from "@/lib/leavebook";
 import { Kpi } from "@/lib/charts";
 import { Box, Screen } from "@/lib/screen";
 
@@ -63,6 +64,7 @@ export default function Employee() {
           {p.sales_month.n > 0 && <Kpi t="مبيعاته كاشير الشهر ده" v={money(p.sales_month.v)} />}
         </View>
       )}
+      {!!p && <Box><LeaveBook user={p.id} /></Box>}
       {!!p?.days.length && (
         <Box title="آخر أسبوعين">
           {p.days.map((x) => (

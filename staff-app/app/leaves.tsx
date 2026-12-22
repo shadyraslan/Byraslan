@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { errMsg, sb } from "@/lib/supabase";
 import { Badge, Btn, Card, Chip, Err, Head, Input, Ok, T } from "@/lib/ui";
 import { C, day } from "@/lib/theme";
+import { LeaveBook } from "@/lib/leavebook";
 
 const KINDS: [string, string][] = [["annual", "إجازة سنوية"], ["casual", "عارضة"], ["sick", "مرضي"], ["unpaid", "بدون مرتب"], ["advance", "سلفة"], ["early", "إذن انصراف بدري"], ["late", "إذن تأخير"], ["shift", "تغيير وردية"]];
 type Shf = { mine: { id: number; name: string } | null; templates: { id: number; name: string; kind: string; start: string | null; end: string | null; flex: number | null }[]; requests: { id: number; template: string; from: string; to: string | null; status: string; note: string | null }[] };
@@ -89,6 +90,7 @@ export default function Leaves() {
     <View style={{ flex: 1 }}>
       <Head title="إجازة أو سلفة أو إذن" />
       <ScrollView contentContainerStyle={{ padding: 18, gap: 14, paddingBottom: 40 + ins.bottom }} keyboardShouldPersistTaps="handled">
+        <LeaveBook />
         <Card>
           <T b>طلب جديد</T>
           {!!team.length && (
