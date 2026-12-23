@@ -100,6 +100,8 @@ function finish(name) {
   const hhmm = (ms) => new Date(ms + 2 * 3600e3).toISOString().slice(11, 16);
   let inAt = 0;
   try {
+    const SP = String(process.env.SHOT_PATHS || ''); const only2 = SP.startsWith('only2'); const t2 = (SP.split('|')[1] || '').trim();
+    if (!only2) {
     // ١) للموظفين
     begin('vstr1');
     await card(e, 'قواعد الحضور والانصراف', 'إزاي يومك بيتحسب\nعلى تطبيق الموظفين', 5);
@@ -155,6 +157,7 @@ function finish(name) {
     await card(e, 'التحديث', 'لما تنزل نسخة جديدة التطبيق بيقفل\nويطلب التحديث\n\nسطّبها فوق القديمة\nوافتح التطبيق على طول', 7);
     await card(e, 'الخلاصة', '١ حضور وانصراف من مكان شغلك + سيلفي\n٢ الراحة: «توقف للراحة» ← «عودة للعمل»\n٣ خلّي التطبيق شغال في الخلفية\n٤ الإضافي بموافقة هدير\n٥ طيار من برّه؟ صوّر الإيصال', 9);
     finish('vstr1');
+    }
 
     // ٢) لهدير: الموافقات
     begin('vstr2');
@@ -169,11 +172,10 @@ function finish(name) {
       await tx('انصراف طيار من برّه الفرع', false).first().click(); await e.waitForTimeout(3500);
       await cap(e, 'انصراف طيار من برّه الفرع: ساعة حضوره وانصرافه وصورة الإيصال'); await shot(e, 6); await clear(e);
       await cap(e, 'الإيصال مظبوط؟ «موافقة» واليوم كله يتحسب', tx('✓ موافقة')); await shot(e, 5); await clear(e);
-      const t = hhmm(inAt + 60000);
+      const t = t2 || hhmm(inAt + 60000);
       await ph('لو هترفض: اكتب الساعة الصح للانصراف (زي 7:40)').fill(t + ' حسب الإيصال');
-      await cap(e, 'مش مظبوط؟ اكتبي ساعة الإيصال واضغطي «رفض» — الدقايق بعدها ماتتحسبش', tx('✕ رفض')); await shot(e, 7); await clear(e);
-      await tap('✕ رفض'); await e.waitForTimeout(2500);
-      await cap(e, 'اتسجّل ✓ والطيار بيوصله إشعار بالساعة اللي اتحسبت'); await shot(e, 5); await clear(e);
+      await cap(e, 'مش مظبوط؟ اكتبي ساعة الإيصال هنا واضغطي «رفض» — الدقايق بعدها ماتتحسبش', tx('✕ رفض')); await shot(e, 7); await clear(e);
+      await cap(e, 'والطيار بيوصله إشعار بقرارك والساعة اللي اتحسبت'); await shot(e, 4.5); await clear(e);
     });
     await card(e, 'باقي الطلبات', 'موبايل جديد / موبايل زميل\n← شوفي السيلفي: هو؟ وافقي. مش هو؟ ارفضي\n\nوقت إضافي ← المدير طلب منه يكمّل؟\n\nإجازة أو سلفة ← فيه رصيد؟', 10);
     await card(e, 'مهم', 'مفيش تعديل مواعيد بالإيد\nاللي نسي ← زميله يسجّله بالرقم السري\n\nطلباتك انتي ← بتروح لشادي', 7);
