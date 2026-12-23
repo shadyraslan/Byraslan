@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { I18nManager } from "react-native";
+import { I18nManager, Platform } from "react-native";
 import { Stack, router, useSegments } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { SafeAreaProvider } from "react-native-safe-area-context";
@@ -22,7 +22,9 @@ export default function Root() {
     return () => data.subscription.unsubscribe();
   }, []);
   // الضغط على الإشعار: نستنى لحد ما الدخول يجهز وبعدين نفتح الشاشة اللي الإشعار تبعها
-  const resp = Notifications.useLastNotificationResponse();
+  // على الويب (نسخة الآيفون /m) مفيش إشعارات — الهوك ده بيوقع الصفحة هناك
+  // eslint-disable-next-line react-hooks/rules-of-hooks
+  const resp = Platform.OS === "web" ? null : Notifications.useLastNotificationResponse();
   useEffect(() => {
     if (!resp || !session) return;
     const d = (resp.notification.request.content.data ?? {}) as Record<string, unknown>;

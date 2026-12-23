@@ -4,7 +4,7 @@
 // الاستخدام: APP=http://localhost:8099 TRAIN_USER=01099990003 TRAIN_PW=... node staff-app.cjs vst1
 const { chromium } = require('playwright');
 const fs = require('fs'); const path = require('path'); const http = require('http'); const { execFileSync } = require('child_process');
-const APP = process.env.APP || 'http://localhost:8099';
+const APP = 'http://localhost:8099/m'; // التطبيق متبني على /m (baseUrl)
 const WEB = process.env.WEBDIR || 'staffweb';
 const which = 'vstr';
 const out = path.resolve(process.env.OUT || 'out'); let dir = path.join(out, 'p0');
@@ -15,7 +15,7 @@ const log = (...a) => { logs.push(a.join(' ')); console.log(...a); };
 // سيرفر صغير للتطبيق (أي مسار مش ملف ← index.html)
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.ttf': 'font/ttf', '.json': 'application/json', '.ico': 'image/x-icon' };
 const srv = http.createServer((q, r) => {
-  let f = path.join(WEB, decodeURIComponent(q.url.split('?')[0]));
+  let f = path.join(WEB, decodeURIComponent(q.url.split('?')[0]).replace(/^\/m(?=\/|$)/, ''));
   if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) f = path.join(WEB, 'index.html');
   r.writeHead(200, { 'Content-Type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r);
 });
