@@ -22,10 +22,10 @@ export async function moveMoney(acc: number, kind: "in" | "out" | "opening", amo
   back(); return { ok: true, no: Number(data) };
 }
 
-export async function transferMoney(from: number, to: number, amount: number, fee: number, note: string): Promise<Result<{ no: number }>> {
+export async function transferMoney(from: number, to: number, amount: number, fee: number, note: string, day: string | null): Promise<Result<{ no: number }>> {
   { const g = await deny("money.move"); if (g) return g; }
   const sb = await supabaseServer();
-  const { data, error } = await sb.rpc("money_transfer", { p_from: from, p_to: to, p_amount: amount, p_fee: fee, p_note: note });
+  const { data, error } = await sb.rpc("money_transfer", { p_from: from, p_to: to, p_amount: amount, p_fee: fee, p_note: note, p_day: day });
   if (error) return { ok: false, error: dbMsg(error.message) };
   back(); return { ok: true, no: Number(data) };
 }

@@ -53,7 +53,7 @@ export function AccountForm({ locs, acc, onDone }: { locs: Loc[]; acc?: Acc; onD
 export type Gl = { code: string; name: string };
 export function MoveForms({ accs, canMove, canManage, gl }: { accs: Acc[]; canMove: boolean; canManage?: boolean; gl: Gl[] }) {
   const live = accs.filter((a) => a.active);
-  const [from, setFrom] = useState(""); const [to, setTo] = useState(""); const [amt, setAmt] = useState(""); const [fee, setFee] = useState(""); const [note, setNote] = useState("");
+  const [from, setFrom] = useState(""); const [to, setTo] = useState(""); const [amt, setAmt] = useState(""); const [fee, setFee] = useState(""); const [note, setNote] = useState(""); const [tday, setTday] = useState("");
   const [acc, setAcc] = useState(""); const [kind, setKind] = useState<"in" | "out" | "opening">("in"); const [ctr, setCtr] = useState(""); const [day, setDay] = useState(""); const [amt2, setAmt2] = useState(""); const [note2, setNote2] = useState("");
   const t = useRun(), m = useRun();
   if (!canMove) return null;
@@ -70,9 +70,10 @@ export function MoveForms({ accs, canMove, canManage, gl }: { accs: Acc[]; canMo
           <label className="fld">المبلغ<input value={amt} onChange={(e) => setAmt(e.target.value)} inputMode="decimal" dir="ltr" style={{ width: 110 }} /></label>
           <label className="fld">عمولة (لو فيه)<input value={fee} onChange={(e) => setFee(e.target.value)} inputMode="decimal" dir="ltr" style={{ width: 90 }} placeholder={sug != null ? String(sug) : "0"} /></label>
           <label className="fld" style={{ flex: "1 1 200px" }}>ملاحظة<input value={note} onChange={(e) => setNote(e.target.value)} placeholder="مثلاً: تسوية ماكينة يوم 24" /></label>
+          <label className="fld">التاريخ<input type="date" value={tday} onChange={(e) => setTday(e.target.value)} dir="ltr" /></label>
         </div>
         {sug != null && !fee && <div className="muted" style={{ fontSize: 12.5 }}>عمولة {fa?.code} المتسجّلة = {sug} ج — اكتبها في خانة العمولة إذا تم خصمها فعلاً.</div>}
-        <div><button className="btn pri" disabled={t.pending || !from || !to || !(Number(amt) > 0)} onClick={() => t.run(() => transferMoney(Number(from), Number(to), Number(amt), Number(fee) || 0, note), "تم التحويل", () => { setAmt(""); setFee(""); setNote(""); })}>حوّل</button></div>
+        <div><button className="btn pri" disabled={t.pending || !from || !to || !(Number(amt) > 0)} onClick={() => t.run(() => transferMoney(Number(from), Number(to), Number(amt), Number(fee) || 0, note, tday || null), "تم التحويل", () => { setAmt(""); setFee(""); setNote(""); })}>حوّل</button></div>
         {t.msg && <div className={t.msg.ok ? "okmsg" : "badmsg"}>{t.msg.t}</div>}
       </div>
       <div className="card" style={{ flex: "1 1 300px", display: "grid", gap: 8, margin: 0 }}>
@@ -86,7 +87,7 @@ export function MoveForms({ accs, canMove, canManage, gl }: { accs: Acc[]; canMo
           <label className="fld" style={{ flex: "1 1 200px" }}>السبب (إجباري)<input value={note2} onChange={(e) => setNote2(e.target.value)} /></label>
         </div>
         <div><button className="btn pri" disabled={m.pending || !acc || !(Number(amt2) > 0) || note2.trim().length < 3 || (kind !== "opening" && !ctr)} onClick={() => m.run(() => moveMoney(Number(acc), kind, Number(amt2), note2, kind === "opening" ? null : ctr, day || null), "تم التسجيل — واتسجّلت في الحسابات", () => { setAmt2(""); setNote2(""); })}>سجّل</button></div>
-        <div className="muted" style={{ fontSize: 12.5 }}>{kind === "opening" ? "الرصيد اللي كان فعلاً في الخزنة/البنك يوم ما بدأنا نسجّل (اكتب التاريخ). بيروح «أرصدة افتتاحية» في الحسابات، ومرة واحدة لكل خزنة." : "لو الفلوس رايحة أو جاية من خزنة أو بنك تاني استخدم «تحويل». التاريخ لحد أسبوع فات."}</div>
+        <div className="muted" style={{ fontSize: 12.5 }}>{kind === "opening" ? "الرصيد اللي كان فعلاً في الخزنة/البنك يوم ما بدأنا نسجّل (اكتب التاريخ). بيروح «أرصدة افتتاحية» في الحسابات، ومرة واحدة لكل خزنة." : "لو الفلوس رايحة أو جاية من خزنة أو بنك تاني استخدم «تحويل». أي تاريخ في شهر لسه متقفلش في الحسابات."}</div>
         {m.msg && <div className={m.msg.ok ? "okmsg" : "badmsg"}>{m.msg.t}</div>}
       </div>
     </div>
