@@ -14,7 +14,8 @@ const nextConfig: NextConfig = {
   reactStrictMode: true,
   async headers() {
     return [{ source: "/:path*", headers: security },
-      { source: "/dl/:file*", headers: [{ key: "Content-Type", value: "application/vnd.android.package-archive" }, { key: "Content-Disposition", value: "attachment" }, { key: "Cache-Control", value: "no-store" }] }];
+      { source: "/dl/:file(.*\\.build)", headers: [{ key: "Content-Type", value: "text/plain; charset=utf-8" }, { key: "Cache-Control", value: "no-store" }] },
+      { source: "/dl/:file(.*\\.apk)", headers: [{ key: "Content-Type", value: "application/vnd.android.package-archive" }, { key: "Content-Disposition", value: "attachment" }, { key: "Cache-Control", value: "no-store" }] }];
   },
   // تطبيق الموظفين للآيفون (نسخة ويب في public/m): أي صفحة جوّاه بتفتح نفس index.html
   async rewrites() {

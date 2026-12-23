@@ -47,10 +47,16 @@ jobs:
         run: |
           printf '%s' "$GSJ" > google-services.json
           node -e "const f='app.json';const a=require('./'+f);a.expo.android.googleServicesFile='./google-services.json';require('fs').writeFileSync(f,JSON.stringify(a,null,2))"
+      - name: Build number (التحديث الإجباري)
+        run: node -e "const f='app.json';const a=require('./'+f);a.expo.android.versionCode=Number(process.env.RN);require('fs').writeFileSync(f,JSON.stringify(a,null,2))"
+        env:
+          RN: ${{ github.run_number }}
       - run: npx expo prebuild --platform android --no-install
       - name: Build APK
         working-directory: ${{ inputs.app || 'mobile' }}/android
         run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+        env:
+          EXPO_PUBLIC_BUILD: ${{ github.run_number }}
       - uses: actions/upload-artifact@v4
         with:
           name: byraslan-apk
@@ -70,7 +76,8 @@ jobs:
           mkdir -p public/dl
           cp "${{ inputs.app || 'mobile' }}/android/app/build/outputs/apk/release/app-release.apk" "public/dl/$N.apk"
           date -u +%Y-%m-%dT%H:%M:%SZ > "public/dl/$N.txt"
+          echo "${{ github.run_number }}" > "public/dl/$N.build"
           git config user.email "noreply@byraslan.app"; git config user.name "Shady"
-          git add "public/dl/$N.apk" "public/dl/$N.txt"
+          git add "public/dl/$N.apk" "public/dl/$N.txt" "public/dl/$N.build"
           git commit -m "لينك التحميل: آخر نسخة من $N" || exit 0
           ok=0; for i in 1 2 3 4 5; do git pull --rebase --autostash -q origin main && git push -q origin HEAD:main && { ok=1; break; }; sleep 8; done; [ "$ok" = 1 ] || { echo "::error::ما قدرتش أحط النسخة على صفحة التحميل"; exit 1; }

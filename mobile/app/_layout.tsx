@@ -8,6 +8,7 @@ import { useFonts, Cairo_400Regular, Cairo_600SemiBold, Cairo_700Bold, Cairo_800
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { AppProvider } from "@/lib/store";
 import { C } from "@/lib/theme";
+import { ForceUpdate } from "@/lib/forceupdate";
 
 I18nManager.allowRTL(true);
 I18nManager.forceRTL(true);
@@ -38,11 +39,13 @@ export default function Root() {
     <SafeAreaProvider>
       <AppProvider>
         <StatusBar style="light" />
+        <ForceUpdate name="byraslan">
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.off }, animation: "slide_from_left" }}>
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="welcome" options={{ animation: "fade" }} />
           <Stack.Screen name="done/[token]" options={{ animation: "fade", gestureEnabled: false }} />
         </Stack>
+        </ForceUpdate>
       </AppProvider>
     </SafeAreaProvider>
   );

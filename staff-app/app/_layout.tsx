@@ -8,6 +8,7 @@ import * as Notifications from "expo-notifications";
 import { sb } from "@/lib/supabase";
 import { C } from "@/lib/theme";
 import { syncFence } from "@/lib/fence";
+import { ForceUpdate } from "@/lib/forceupdate";
 
 I18nManager.allowRTL(true);
 I18nManager.forceRTL(true);
@@ -41,7 +42,9 @@ export default function Root() {
   return (
     <SafeAreaProvider>
       <StatusBar style="light" />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.off } }} />
+      <ForceUpdate name="byraslan-staff" note="وبعد التسطيب افتح التطبيق على طول عشان حضورك يفضل شغال (عندك ساعة)." onNeed={() => { if (session) sb.rpc("att_update_grace").then(() => {}, () => {}); }}>
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.off } }} />
+      </ForceUpdate>
     </SafeAreaProvider>
   );
 }

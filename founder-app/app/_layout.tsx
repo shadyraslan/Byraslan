@@ -7,6 +7,7 @@ import type { Session } from "@supabase/supabase-js";
 import { sb } from "@/lib/supabase";
 import { C } from "@/lib/theme";
 import { registerPush } from "@/lib/push";
+import { ForceUpdate } from "@/lib/forceupdate";
 
 I18nManager.allowRTL(true);
 I18nManager.forceRTL(true);
@@ -29,7 +30,7 @@ export default function Root() {
   return (
     <SafeAreaProvider>
       <StatusBar style="light" />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg } }} />
+      <ForceUpdate name="byraslan-founder"><Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg } }} /></ForceUpdate>
     </SafeAreaProvider>
   );
 }
