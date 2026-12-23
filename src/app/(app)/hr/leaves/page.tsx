@@ -28,6 +28,8 @@ export default async function Leaves({ searchParams }: { searchParams: Promise<{
       <td style={{ whiteSpace: "normal" }}>{r.note}{r.mgr_by ? <div className="muted">المدير المباشر ({PN.get(r.mgr_by)}): {r.mgr_note || "وافق"}</div> : null}{r.decision_note ? <div className="muted">الرد: {r.decision_note}</div> : null}</td>
       <td>{r.status === "pending" && r.stage === "manager" && !me?.isOwner ? (
         <span className="muted">⏳ عند المدير المباشر{MG.get(r.user_id) ? `: ${PN.get(MG.get(r.user_id) as string)}` : ""}</span>
+      ) : r.status === "pending" && r.stage === "owner" && !me?.isOwner ? (
+        <span className="muted">⏳ عند المالك</span>
       ) : r.status === "pending" && can2 && r.user_id !== me?.id ? (
         <form action={decideLeave} className="row" style={{ gap: 4, flexWrap: "nowrap" }}>
           <input type="hidden" name="id" value={r.id} /><input name="note" placeholder="رد" style={{ width: 110, height: 32 }} />
