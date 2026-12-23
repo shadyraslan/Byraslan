@@ -33,6 +33,18 @@ export default function Search() {
   const catHits = v ? fams.filter((f) => norm(f).split(/\s+/).some((x) => x.startsWith(v) || x.replace(/^(و?ال)/, "").startsWith(v))) : [];
   const subHits = v ? subs.filter((s) => norm(s.split("›")[1]).split(/\s+/).some((x) => x.startsWith(v) || x.replace(/^(و?ال)/, "").startsWith(v))).slice(0, 6) : [];
   const sugg = [...new Set(L.slice(0, 6).map((m) => m.name))];
+  // «الطلب المفقود»: بحث من غير نتيجة بيتسجّل (بعد ما يبطّل كتابة)، و«اطلبه مننا» بيسجّله كطلب صريح
+  const [asked, setAsked] = useState<string | null>(null);
+  const none = !!v && v.length >= 3 && !L.length;
+  useEffect(() => {
+    if (!none) return;
+    const t = setTimeout(() => { sb.rpc("lost_demand_log", { p_source: "app_search", p_loc: branch ?? null, p_text: q.trim(), p_phone: profile.phone ?? null }).then(() => {}, () => {}); }, 2500);
+    return () => clearTimeout(t);
+  }, [none, q, branch, profile.phone]);
+  const ask = async () => {
+    await sb.rpc("lost_demand_log", { p_source: "app_request", p_loc: branch ?? null, p_text: q.trim(), p_phone: profile.phone ?? null });
+    setAsked(q.trim());
+  };
   return (
     <View style={{ flex: 1 }}>
       <BlackHead title="البحث">
@@ -68,7 +80,14 @@ export default function Search() {
           </View>
         )}
         {!!v && !!L.length && <T w="x">{L.length} نتيجة لـ «{q.trim()}»</T>}
-        {v && !L.length ? <T style={{ color: C.mid, textAlign: "center", marginTop: 30 }}>لا توجد نتائج لـ "{q}"</T> : <Grid items={L} />}
+        {v && !L.length ? (
+          <View style={{ alignItems: "center", gap: 12, marginTop: 30 }}>
+            <T style={{ color: C.mid, textAlign: "center" }}>لا توجد نتائج لـ "{q}"</T>
+            {asked === q.trim()
+              ? <T w="x" style={{ textAlign: "center" }}>✓ وصلنا طلبك، هنحاول نوفّره قريب</T>
+              : <Pressable onPress={ask} style={{ backgroundColor: C.black, borderRadius: 24, paddingHorizontal: 22, paddingVertical: 12 }}><T w="x" style={{ color: C.white }}>مش لاقي اللي عايزه؟ اطلبه مننا</T></Pressable>}
+          </View>
+        ) : <Grid items={L} />}
       </ScrollView>
       <NavBar />
     </View>

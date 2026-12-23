@@ -1,3 +1,4 @@
+import LostDemand from "@/components/LostDemand";
 import Link from "next/link";
 import SuggestInput from "@/components/SuggestInput";
 import { redirect } from "next/navigation";
@@ -39,7 +40,7 @@ export default async function CsNew({ searchParams }: { searchParams: Promise<{ 
   const { data: dists } = needInfo ? await sb.from("districts").select("id,name,city").eq("active", true).order("city").order("name") : { data: null };
   return (
     <>
-      <div className="top"><h1>طلب واتساب / تليفون</h1><Link className="btn" href="/cs" style={{ display: "inline-grid", placeItems: "center" }}>→ خدمة العملاء</Link></div>
+      <div className="top"><h1>طلب واتساب / تليفون</h1><span className="row" style={{ gap: 8 }}><LostDemand source="cs" /><Link className="btn" href="/cs" style={{ display: "inline-grid", placeItems: "center" }}>→ خدمة العملاء</Link></span></div>
       <form className="card row" style={{ alignItems: "end" }}>
         <label className="fld">رقم العميل أو اسمه<SuggestInput name="phone" kind="customer" defaultValue={phone} autoFocus required placeholder="اكتب الموبايل أو الاسم" /></label>
         <label className="fld">جه منين<select name="ch" defaultValue={ch}><option value="whatsapp">واتساب</option><option value="phone">تليفون</option></select></label>

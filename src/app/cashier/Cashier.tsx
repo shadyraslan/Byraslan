@@ -3,6 +3,7 @@ import { barcodeSvg } from "@/lib/barcode";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import SettleBox from "@/components/SettleBox";
 import CompBox from "@/components/CompBox";
+import LostDemand from "@/components/LostDemand";
 import ScanInput from "@/components/ScanInput";
 import ReturnBox, { type Ret } from "@/components/ReturnBox";
 import { supabaseBrowser } from "@/lib/supabase/client";
@@ -734,6 +735,7 @@ export default function Cashier() {
       <div className="noprint" style={{ display: "flex", gap: 8, padding: "10px 16px", flexWrap: "wrap" }}>
         {([["sell", "البيع"], ...(snap?.can_orders ? [["orders", `طلبات الأونلاين (${ord.orders.length})`]] : []), ["list", `تقرير الوردية (${done.length})`], ...(snap?.can_return ? [["return", `مرتجع${rets.length ? ` (${rets.length})` : ""}`]] : []), ["expiry", `الصلاحية${expN ? ` (${expN})` : ""}`], ["close", "اقفل الوردية"]] as [typeof view, string][]).map(([k, l]) => <button key={k} className={view === k ? "btn pri" : "btn"} style={(k === "orders" && ord.fresh.length) || (k === "expiry" && expGone) ? { background: "var(--bad)", color: "#fff", borderColor: "var(--bad)" } : undefined} onClick={() => setView(k)}>{l}</button>)}
         <button className="btn" onClick={() => shift && refreshSnap(shift.loc)} disabled={!online}>حدّث الأسعار والعلب</button>
+        <LostDemand source="pos" loc={shift?.loc} items={(snap?.items ?? []).map((i) => ({ id: i.id, name: i.name }))} />
         {syncErr && <span className="badmsg" style={{ margin: 0 }}>الرفع وقف: {syncErr}</span>}
       </div>
 
