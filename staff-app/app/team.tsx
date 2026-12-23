@@ -8,20 +8,21 @@ import { SumGrid, type Sum } from "@/lib/sumcard";
 import { C, day, shiftLine, t5 } from "@/lib/theme";
 
 type Pend = { id: number; day: string; kind: string; time: string | null; reason: string | null };
-type Row = { id: string; name: string; job: string | null; loc: string | null; today: "in" | "out" | "none"; shift: { off: boolean; start: string | null } | null; sum: Sum; pending: Pend[] };
+type Row = { id: string; mine: boolean; name: string; job: string | null; loc: string | null; today: "in" | "out" | "none"; shift: { off: boolean; start: string | null } | null; sum: Sum; pending: Pend[] };
 const TD: Record<string, ["ok" | "wait" | "bad" | "y", string]> = { in: ["ok", "جوه"], out: ["y", "مشي"], none: ["bad", "لم يحضر"] };
 
 /** فريقي (للمدير): ساعات وأيام كل موظف + الموافقة على الأذون */
 export default function Team() {
   const ins = useSafeAreaInsets();
-  const [rows, setRows] = useState<Row[] | null>(null);
+  const [all, setAll] = useState<Row[] | null>(null);
+  const [tab, setTab] = useState<"mine" | "all">("mine");
   const [open, setOpen] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [ok, setOk] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const load = useCallback(async () => {
     const { data, error } = await sb.rpc("team_summary");
-    if (error) setErr(errMsg(error)); else { setErr(null); setRows(((data as { team: Row[] }).team ?? []) as Row[]); }
+    if (error) setErr(errMsg(error)); else { setErr(null); setAll(((data as { team: Row[] }).team ?? []) as Row[]); }
   }, []);
   useFocusEffect(useCallback(() => { load(); }, [load]));
   const decide = async (id: number, okk: boolean, paid: boolean) => {
@@ -30,12 +31,22 @@ export default function Team() {
     if (error) return setErr(errMsg(error));
     setOk(okk ? "تمت الموافقة ووصلت للموظف" : "تم الرفض"); load();
   };
+  const mineN = (all ?? []).filter((r) => r.mine).length;
+  const others = (all ?? []).length - mineN;
+  const rows = all ? all.filter((r) => (tab === "mine" ? r.mine : !r.mine)) : null;
   const pendingAll = (rows ?? []).reduce((a, r) => a + r.pending.length, 0);
   return (
     <View style={{ flex: 1 }}>
-      <Head title="فريقي" sub={rows ? `${rows.length} موظف${pendingAll ? ` · ${pendingAll} إذن في الانتظار` : ""}` : ""} />
+      <Head title={tab === "mine" ? "فريقي" : "باقي الموظفين"} sub={rows ? `${rows.length} موظف${pendingAll ? ` · ${pendingAll} إذن في الانتظار` : ""}` : ""} />
       <ScrollView contentContainerStyle={{ padding: 18, gap: 12, paddingBottom: 40 + ins.bottom }} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}>
         <Err t={err} /><Ok t={ok} />
+        {others > 0 && (
+          <View style={{ flexDirection: "row", gap: 8 }}>
+            <Btn y={tab === "mine"} outline={tab !== "mine"} title={`فريقي (${mineN})`} onPress={() => setTab("mine")} style={{ flex: 1, height: 42 }} />
+            <Btn y={tab === "all"} outline={tab !== "all"} title={`باقي الموظفين (${others})`} onPress={() => setTab("all")} style={{ flex: 1, height: 42 }} />
+          </View>
+        )}
+        {tab === "all" && <T style={{ color: C.mid, fontSize: 12.5 }}>دول مش تحت إدارتك المباشرة — ظاهرين لك بصلاحية الموارد البشرية بس.</T>}
         {rows?.map((r) => (
           <Card key={r.id}>
             <Pressable onPress={() => setOpen(open === r.id ? null : r.id)} style={{ gap: 4 }}>
@@ -60,7 +71,7 @@ export default function Team() {
             ))}
           </Card>
         ))}
-        {rows && !rows.length && <T style={{ color: C.mid }}>لا يوجد موظفون تحت إدارتك بعد.</T>}
+        {rows && !rows.length && <T style={{ color: C.mid }}>{tab === "mine" ? "لا يوجد موظفون تحت إدارتك المباشرة." : "لا يوجد."}</T>}
         <T style={{ color: C.mid, fontSize: 12.5 }}>الورديات وتقييم الأداء من السيستم (الورديات والأذون · تقييم الأداء).</T>
       </ScrollView>
     </View>

@@ -20,10 +20,16 @@ export default function Root() {
     const { data } = sb.auth.onAuthStateChange((_e, s) => setSession(s));
     return () => data.subscription.unsubscribe();
   }, []);
+  // الضغط على الإشعار: نستنى لحد ما الدخول يجهز وبعدين نفتح الشاشة اللي الإشعار تبعها
+  const resp = Notifications.useLastNotificationResponse();
   useEffect(() => {
-    const s = Notifications.addNotificationResponseReceivedListener(() => router.push("/messages"));
-    return () => s.remove();
-  }, []);
+    if (!resp || !session) return;
+    const d = (resp.notification.request.content.data ?? {}) as Record<string, unknown>;
+    const to = d.todo ? "/todo" : "/messages";
+    const id = setTimeout(() => router.push(to), 50);
+    Notifications.clearLastNotificationResponseAsync?.().catch(() => {});
+    return () => clearTimeout(id);
+  }, [resp, session]);
   useEffect(() => {
     if (session === undefined) return;
     const atLogin = seg[0] === "login";
