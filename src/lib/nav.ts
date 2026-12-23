@@ -35,6 +35,7 @@ export const NAV: NavGroup[] = [
   ] },
   { id: "branches", title: "الفروع والكاشير", icon: "store", color: "#16a34a", links: [
     { href: "/cashier", label: "الكاشير", icon: "pos", color: "#16a34a", perms: ["pos.sell"] },
+    { href: "/reports-center", label: "مركز التقارير (مقارنة الفروع، الأكتر مبيعًا، الشكاوى، الطلب المفقود، الثلاجات)", icon: "reports", color: "#ca8a04", perms: ["reports.branch", "reports.all"] },
     { href: "/sales", label: "المبيعات بالتفصيل (يوماً بيوم، كل طلب)", icon: "reports", color: "#4f46e5", perms: ["pos.shift", "acc.view"] },
     { href: "/returns", label: "تقرير المرتجعات (مرتجع من المبيعات)", icon: "reports", color: "#e11d48", perms: ["pos.return", "pos.shift", "acc.view"] },
     { href: "/prices", label: "الأسعار", icon: "tag", color: "#059669", perms: ["prices.edit"] },
