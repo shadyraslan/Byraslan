@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useMemo, useState } from "react";
-import { updateItem } from "./actions";
+import { updateItem, quickItem } from "./actions";
 
 export type IRow = {
   id: number; name: string; icon: string | null; unit: string; demo: boolean; photo: boolean; code: string | null; barcodes: string[];
@@ -13,7 +13,36 @@ const norm = (s: string) => s.toLowerCase().replace(/[ً-ْـ]/g, "").replace(/[
 const PAGE = 200;
 
 /** البحث بيفلتر الجدول وانت بتكتب (زي صفحة الملصقات): كل كلمة لازم تبقى في الاسم أو الكود أو الباركود أو الهاشتاج */
-export default function ItemsTable({ rows, q0, capped, edit, ARM, KIND }: { rows: IRow[]; q0: string; capped?: boolean; edit: boolean; ARM: Record<string, string>; KIND: Record<string, string> }) {
+/** اسم الصنف كخانة على طول + زرار حذف (عمر على طول، والباقي طلب لعمر) */
+function QuickName({ r, approver }: { r: IRow; approver: boolean }) {
+  const [v, setV] = useState(r.name);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [gone, setGone] = useState(false);
+  const save = async () => {
+    if (v.trim() === r.name || !v.trim()) { setV(r.name); return; }
+    const x = await quickItem(r.id, "rename", v.trim());
+    setMsg(x.ok ? (x.res === "requested" ? "⏳ اتبعت لعمر" : "✓ اتحفظ") : x.error ?? "حصل خطأ");
+    if (!x.ok) setV(r.name);
+  };
+  const del = async () => {
+    if (!confirm(approver ? `تحذف «${r.name}»؟ هيتقفل ويختفي من القوايم.` : `تطلب حذف «${r.name}»؟ الطلب هيروح لعمر.`)) return;
+    const x = await quickItem(r.id, "delete");
+    if (!x.ok) return setMsg(x.error ?? "حصل خطأ");
+    if (x.res === "requested") setMsg("⏳ طلب الحذف اتبعت لعمر"); else setGone(true);
+  };
+  if (gone) return <span className="muted">اتحذف</span>;
+  return (
+    <span style={{ display: "inline-flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+      {r.icon} <input value={v} onChange={(e) => { setV(e.target.value); setMsg(null); }} onBlur={save} onKeyDown={(e) => { if (e.key === "Enter") (e.target as HTMLInputElement).blur(); if (e.key === "Escape") setV(r.name); }}
+        style={{ fontWeight: 700, minWidth: 180, height: 32 }} title="غيّر الاسم واضغط Enter" />
+      <Link href={`/items/${r.id}`} className="muted" style={{ fontSize: 12 }}>فتح</Link>
+      <button type="button" className="btn" onClick={del} style={{ height: 30, padding: "0 10px", color: "var(--bad)" }}>احذف</button>
+      {msg && <span style={{ fontSize: 12, fontWeight: 700 }}>{msg}</span>}
+    </span>
+  );
+}
+
+export default function ItemsTable({ rows, q0, capped, edit, ARM, KIND, quick = false, approver = false }: { rows: IRow[]; q0: string; capped?: boolean; edit: boolean; ARM: Record<string, string>; KIND: Record<string, string>; quick?: boolean; approver?: boolean }) {
   const [q, setQ] = useState(q0);
   const [n, setN] = useState(PAGE);
   const [only, setOnly] = useState(false);
@@ -40,7 +69,7 @@ export default function ItemsTable({ rows, q0, capped, edit, ARM, KIND }: { rows
           <thead><tr><th>الصنف</th><th>الكود · الباركود</th><th>الرصيد · أطباق</th><th>الذراع</th><th>النوع</th><th>العائلة</th><th>هاشتاجز</th><th>أيقونة · كود الميزان · الصلاحية</th></tr></thead>
           <tbody>
             {L.slice(0, n).map((i) => (
-              <tr key={i.id}><td>{i.icon} <Link href={`/items/${i.id}`}><b>{i.name}</b></Link>{i.demo && <span className="muted" style={{ fontSize: 11 }}> · تجربة</span>} <span className="muted" style={{ fontSize: 12 }}>{i.unit}</span>{!i.photo && <span className="muted" style={{ fontSize: 11 }}> · ليس له صورة</span>}{i.bought && <span className="muted" style={{ fontSize: 11 }}> · تم شراؤه من قبل</span>}</td>
+              <tr key={i.id}><td>{quick ? <QuickName r={i} approver={approver} /> : <>{i.icon} <Link href={`/items/${i.id}`}><b>{i.name}</b></Link></>}{i.demo && <span className="muted" style={{ fontSize: 11 }}> · تجربة</span>} <span className="muted" style={{ fontSize: 12 }}>{i.unit}</span>{!i.photo && <span className="muted" style={{ fontSize: 11 }}> · ليس له صورة</span>}{i.bought && <span className="muted" style={{ fontSize: 11 }}> · تم شراؤه من قبل</span>}</td>
                 <td className="num" dir="ltr" style={{ fontSize: 12.5, textAlign: "start" }}>{i.code ? <b>{i.code}</b> : <span className="muted">—</span>}{i.barcodes.length ? <div className="muted">{i.barcodes.join(" · ")}</div> : null}</td>
                 <td className="num"><Link href={`/items/${i.id}`}>{Math.round(i.qty * 100) / 100}{i.boxes ? ` · ${i.boxes} طبق` : ""}</Link></td><td>{ARM[i.arm] ?? i.arm}</td><td>{KIND[i.kind] ?? i.kind}</td><td>{i.family}</td><td className="muted">{i.tags.map((t) => "#" + t).join(" ")}</td>
                 <td>{edit ? (

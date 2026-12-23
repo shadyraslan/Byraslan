@@ -96,3 +96,12 @@ export async function setFamilyImage(id: number, url: string | null) {
   await sb.from("families").update({ image: url }).eq("id", id);
   revalidatePath("/items");
 }
+
+/** تعديل الاسم أو الحذف من القايمة: عمر على طول، والباقي طلب لعمر */
+export async function quickItem(id: number, kind: "rename" | "delete", name?: string): Promise<{ ok: boolean; res?: string; error?: string }> {
+  const sb = await supabaseServer();
+  const { data, error } = await sb.rpc("item_quick", { p_item: id, p_kind: kind, p_name: name ?? null });
+  if (error) return { ok: false, error: error.message };
+  revalidatePath("/items");
+  return { ok: true, res: String(data) };
+}

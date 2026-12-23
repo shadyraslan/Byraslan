@@ -86,6 +86,9 @@ export default async function Items({ searchParams }: { searchParams: Promise<{ 
   };
   const edit = can(me, "items.edit");
   const del = can(me, "items.delete");
+  const { data: ap } = await sb.rpc("items_approver");
+  const approver = !!me && ap === me.id;
+  const quick = approver || can(me, "items.quick");
   const tops = (fams ?? []).filter((f) => !f.parent_id);
   // ترتيب العائلات: كل قسم رئيسي وتحته الأقسام الفرعية بتاعته
   const ordered = [...tops.flatMap((g) => [g, ...(fams ?? []).filter((f) => f.parent_id === g.id)]), ...(fams ?? []).filter((f) => f.parent_id && !tops.some((g) => g.id === f.parent_id))];
@@ -180,7 +183,7 @@ export default async function Items({ searchParams }: { searchParams: Promise<{ 
           </tbody>
         </table>
       </div>
-      <ItemsTable q0={q} capped={!ws.length && items.length >= CAP} edit={edit} ARM={ARM} KIND={KIND} rows={items.map((i): IRow => ({
+      <ItemsTable quick={quick} approver={approver} q0={q} capped={!ws.length && items.length >= CAP} edit={edit} ARM={ARM} KIND={KIND} rows={items.map((i): IRow => ({
         id: i.id, name: i.name, icon: i.icon, unit: i.unit, demo: (i.tags ?? []).includes("demo"), photo: !!i.photo, code: i.code,
         barcodes: ((i.item_barcodes ?? []) as { code: string }[]).map((b) => b.code), qty: ST.get(i.id)?.q ?? 0, boxes: ST.get(i.id)?.b ?? 0,
         arm: i.arm, kind: i.kind, family: fName(i.family_id), bought: BOUGHT.has(i.id), tags: i.tags ?? [], plu: i.scale_plu == null ? null : String(i.scale_plu), shelf: i.shelf_days == null ? null : Number(i.shelf_days),
