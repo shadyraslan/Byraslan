@@ -17,8 +17,10 @@ async function saveDistrict(fd: FormData) {
     active: fd.get("active") === "on",
   };
   if (!row.name || !row.city) return;
-  if (id) await sb.from("districts").update(row).eq("id", id);
-  else await sb.from("districts").insert({ ...row, active: true, sort: 999 });
+  // منطقة شغالة لازم يكون ليها فرع (قرار شادي ٢٣ ديسمبر)
+  if (!row.branch && (row.active || !id)) redirect(`/zones?err=${encodeURIComponent(`اختار الفرع اللي هيوصّل «${row.name}» — مينفعش منطقة شغالة من غير فرع`)}`);
+  const { error } = id ? await sb.from("districts").update(row).eq("id", id) : await sb.from("districts").insert({ ...row, active: true, sort: 999 });
+  if (error) redirect(`/zones?err=${encodeURIComponent(error.message.includes("districts_active_needs_branch") ? "مينفعش منطقة شغالة من غير فرع" : error.message)}`);
   revalidatePath("/zones");
 }
 
