@@ -112,3 +112,8 @@ begin
   execute replace(d, o, $q$    where (p_loc is null or u.location_id = p_loc) and (u.active or is_owner())
       and (is_owner() or has_read('stock.view') or has_perm('cold.units') or has_perm('stock.count') or u.location_id = any(report_locs()))$q$);
 end $$;
+
+-- مديري المنافذ: مركز التقارير لفرعهم
+insert into grants (user_id, perm, granted_by)
+select p.id, 'reports.branch', (select id from profiles where is_owner order by created_at limit 1) from profiles p where p.active and p.job ilike '%مدير منفذ%'
+  and not exists (select 1 from grants g where g.user_id = p.id and g.perm = 'reports.branch');
