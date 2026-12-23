@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import { Image, Linking, Modal, Pressable, RefreshControl, ScrollView, View } from "react-native";
-import { useFocusEffect, useLocalSearchParams } from "expo-router";
+import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import * as ImagePicker from "expo-image-picker";
 import { Ionicons } from "@expo/vector-icons";
@@ -99,7 +99,7 @@ export default function Project() {
 
   return (
     <View style={{ flex: 1 }}>
-      <Head title={p.name} sub={[p.dept, role && ROLE[role]].filter(Boolean).join(" · ")} />
+      <Head title={p.name} sub={[p.dept, role && ROLE[role]].filter(Boolean).join(" · ")} right={<Pressable onPress={() => router.push({ pathname: "/project-team", params: { id: String(p.id), name: p.name } })} style={{ backgroundColor: C.y, borderRadius: 14, paddingHorizontal: 12, paddingVertical: 8 }}><T b style={{ color: C.black, fontSize: 13 }}>الفريق والمراحل</T></Pressable>} />
       <ScrollView contentContainerStyle={{ padding: 18, gap: 12, paddingBottom: 40 + ins.bottom }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={async () => { setRefreshing(true); await load(); setRefreshing(false); }} />}>
         <Card style={{ backgroundColor: C.card, borderColor: C.card }}>

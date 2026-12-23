@@ -72,7 +72,7 @@ export default function Home() {
             <T b style={{ color: isIn ? C.white : C.black, fontSize: 18, marginTop: 6, textAlign: "center" }}>{isIn ? "انصراف" : "حضور"}</T>
           </Pressable>
           {h.last?.status === "pending" && <Badge kind="wait" t="آخر تسجيل في انتظار موافقة المدير" />}
-          <Pressable onPress={() => router.push("/buddy")} hitSlop={8}><T style={{ color: C.mid, fontSize: 13, textDecorationLine: "underline" }}>موبايل زميلك فاصل؟ سجّل له حضور أو انصراف</T></Pressable>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 14 }}><Pressable onPress={() => router.push("/buddy")} hitSlop={8}><T style={{ color: C.mid, fontSize: 13, textDecorationLine: "underline" }}>موبايل زميلك فاصل؟ سجّل له حضور أو انصراف</T></Pressable><Pressable onPress={() => router.push("/pin")} hitSlop={8}><T style={{ color: C.mid, fontSize: 13, textDecorationLine: "underline" }}>غيّر رقمك السري</T></Pressable></View>
           {(h.shift_today || h.shift_tomorrow) && <T style={{ color: C.mid, fontSize: 13, textAlign: "center" }}>{[h.shift_today && `اليوم: ${shiftLine(h.shift_today)}`, h.shift_tomorrow && `غداً: ${shiftLine(h.shift_tomorrow)}`].filter(Boolean).join("  ·  ")}</T>}
         </Card>
         {nAppr > 0 && (
