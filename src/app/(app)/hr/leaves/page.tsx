@@ -17,6 +17,7 @@ export default async function Leaves({ searchParams }: { searchParams: Promise<{
     sb.from("profiles").select("id,name"),
     sb.from("employee_pay").select("user_id,manager_id"),
   ]);
+  const { data: hrAppr } = await sb.rpc("hr_approver");
   const MG = new Map(((pays ?? []) as { user_id: string; manager_id: string | null }[]).map((x) => [x.user_id, x.manager_id]));
   const PN = new Map((people ?? []).map((p) => [p.id as string, p.name as string]));
   const R = (data ?? []) as R[];
@@ -30,6 +31,8 @@ export default async function Leaves({ searchParams }: { searchParams: Promise<{
         <span className="muted">⏳ عند المدير المباشر{MG.get(r.user_id) ? `: ${PN.get(MG.get(r.user_id) as string)}` : ""}</span>
       ) : r.status === "pending" && r.stage === "owner" && !me?.isOwner ? (
         <span className="muted">⏳ عند المالك</span>
+      ) : r.status === "pending" && r.stage === "hr" && !me?.isOwner && hrAppr && hrAppr !== me?.id ? (
+        <span className="muted">⏳ عند {PN.get(hrAppr as string) ?? "مسؤولة الموارد البشرية"}</span>
       ) : r.status === "pending" && can2 && r.user_id !== me?.id ? (
         <form action={decideLeave} className="row" style={{ gap: 4, flexWrap: "nowrap" }}>
           <input type="hidden" name="id" value={r.id} /><input name="note" placeholder="رد" style={{ width: 110, height: 32 }} />
