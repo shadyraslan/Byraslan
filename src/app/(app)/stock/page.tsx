@@ -1,3 +1,4 @@
+import { fetchAll } from "@/lib/fetchAll";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
@@ -11,9 +12,9 @@ export default async function Stock({ searchParams }: { searchParams: Promise<{ 
   if (!canSee(me, "stock.view")) redirect("/dashboard");
   const sb = await supabaseServer();
   const [{ data: rows }, { data: locs }, { data: itemsRaw }] = await Promise.all([
-    sb.from("stock_by_location").select("*"),
+    fetchAll((a, b) => sb.from("stock_by_location").select("*").order("item_id").order("location_id").range(a, b)),
     scopeLocs(sb.from("locations").select("id,name,type").eq("active", true).neq("type", "section").order("sort"), me),
-    sb.from("items").select("id,arm,partner_only"),
+    fetchAll((a, b) => sb.from("items").select("id,arm,partner_only").order("id").range(a, b)),
   ]);
   // فلتر السوبر ماركت: بتاعنا (أصناف السوبر ماركت في فروعنا) أو الشريك (اللي في مكان الشريك)
   const IT = new Map(((itemsRaw ?? []) as { id: number; arm: string; partner_only: boolean }[]).map((i) => [Number(i.id), i]));

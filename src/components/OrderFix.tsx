@@ -1,5 +1,6 @@
 "use client";
 // طلب أونلاين: تعديل الأصناف قبل ما يخرج — مرتجع بعد ما يتسلّم — تعويض في أي وقت
+import { fetchAll } from "@/lib/fetchAll";
 import { useEffect, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import CompBox from "./CompBox";
@@ -19,7 +20,7 @@ export default function OrderFix({ order, status, customerId, lines, shiftClient
   const [method, setMethod] = useState("balance");
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
   const [busy, setBusy] = useState(false);
-  useEffect(() => { if (tab === "edit" && !items.length) sb.from("items").select("id,name,unit").eq("active", true).order("name").then(({ data }) => setItems((data ?? []) as It[])); }, [tab]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (tab === "edit" && !items.length) fetchAll((a, b) => sb.from("items").select("id,name,unit").eq("active", true).is("deleted_at", null).order("name").order("id").range(a, b)).then(({ data }) => setItems((data ?? []) as It[])); }, [tab]); // eslint-disable-line react-hooks/exhaustive-deps
   const err = (e: { message: string }) => setMsg({ ok: false, t: e.message.replace(/^.*?ERROR:\s*/, "") });
   const saveEdit = async () => {
     setBusy(true); setMsg(null);

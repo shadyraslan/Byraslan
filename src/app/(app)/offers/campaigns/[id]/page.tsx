@@ -1,3 +1,4 @@
+import { fetchAll } from "@/lib/fetchAll";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
@@ -25,7 +26,7 @@ export default async function Campaign({ params, searchParams }: { params: Promi
   const v = data as V, c = v.campaign;
   const editable = can(me, "promo.edit") && (c.status === "draft" || c.status === "pending");
   const [{ data: items }, { data: fams }, { data: locs }, rep, { data: cs }] = await Promise.all([
-    editable ? sb.from("items").select("id,name").eq("active", true).order("name") : Promise.resolve({ data: [] as { id: number; name: string }[] }),
+    editable ? fetchAll<{ id: number; name: string }>((a, b) => sb.from("items").select("id,name").eq("active", true).is("deleted_at", null).order("name").order("id").range(a, b)) : Promise.resolve({ data: [] as { id: number; name: string }[] }),
     editable ? sb.from("families").select("id,name").order("sort") : Promise.resolve({ data: [] as { id: number; name: string }[] }),
     sb.from("locations").select("id,name").eq("active", true).in("type", ["dark", "shop"]).order("sort"),
     ["live", "ended"].includes(c.status) && (can(me, "promo.edit") || can(me, "promo.approve") || can(me, "acc.view")) ? sb.rpc("campaign_report", { p_id: c.id }) : Promise.resolve({ data: null }),

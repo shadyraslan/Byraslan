@@ -1,3 +1,4 @@
+import { fetchAll } from "@/lib/fetchAll";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { supabaseServer } from "@/lib/supabase/server";
@@ -21,7 +22,7 @@ export default async function Unknown({ searchParams }: { searchParams: Promise<
   const sb = await supabaseServer();
   const [{ data }, { data: items }, { data: locs }] = await Promise.all([
     sb.from("unknown_scans").select("code,location_id,price,at").is("resolved_item", null).order("at", { ascending: false }).limit(500),
-    sb.from("items").select("id,name").eq("active", true).order("name"),
+    fetchAll((a, b) => sb.from("items").select("id,name").eq("active", true).is("deleted_at", null).order("name").order("id").range(a, b)),
     sb.from("locations").select("id,name"),
   ]);
   const LN = new Map((locs ?? []).map((l) => [l.id, l.name]));

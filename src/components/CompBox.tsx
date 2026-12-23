@@ -1,5 +1,6 @@
 "use client";
 // تعويض العميل: فلوس (رصيد / كاش من الوردية / إنستاباي / محفظة) — أصناف ببلاش بأوزان جديدة — هدية. على فاتورة كاشير أو طلب أونلاين
+import { fetchAll } from "@/lib/fetchAll";
 import { useEffect, useState } from "react";
 import { supabaseBrowser } from "@/lib/supabase/client";
 
@@ -18,7 +19,7 @@ export default function CompBox({ saleId, orderId, customerId, shiftClient, open
   const [onOpen, setOnOpen] = useState(!!openOrderId);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
-  useEffect(() => { if (kind !== "money" && !items.length) sb.from("items").select("id,name,unit").eq("active", true).order("name").then(({ data }) => setItems((data ?? []) as It[])); }, [kind]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (kind !== "money" && !items.length) fetchAll((a, b) => sb.from("items").select("id,name,unit").eq("active", true).is("deleted_at", null).order("name").order("id").range(a, b)).then(({ data }) => setItems((data ?? []) as It[])); }, [kind]); // eslint-disable-line react-hooks/exhaustive-deps
   const go = async () => {
     setBusy(true); setMsg(null);
     const { data, error } = await sb.rpc("comp_create", {

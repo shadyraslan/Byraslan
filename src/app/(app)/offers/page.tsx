@@ -1,3 +1,4 @@
+import { fetchAll } from "@/lib/fetchAll";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
@@ -25,7 +26,7 @@ export default async function Offers({ searchParams }: { searchParams: Promise<{
     sb.from("app_offers").select("*").order("kind").order("sort"),
     sb.from("locations").select("id,name").eq("active", true).in("type", ["branch", "darkstore", "store", "direct", "shop"]).order("sort"),
     sb.from("families").select("id,name").order("sort"),
-    sb.from("items").select("id,name").eq("active", true).order("name"),
+    fetchAll((a, b) => sb.from("items").select("id,name").eq("active", true).is("deleted_at", null).order("name").order("id").range(a, b)),
   ]);
   const P = (ps ?? []) as P[];
   const U = new Map<number, { n: number; v: number }>();

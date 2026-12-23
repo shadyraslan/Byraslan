@@ -1,3 +1,4 @@
+import { fetchAll } from "@/lib/fetchAll";
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { supabaseServer } from "@/lib/supabase/server";
@@ -51,7 +52,7 @@ export default async function Ranking({ searchParams }: { searchParams: Promise<
   const sb = await supabaseServer();
   const [{ data: boosts }, { data: items }, { data: brands }, { data: fams }, { data: rank }] = await Promise.all([
     sb.from("item_boosts").select("*").order("active", { ascending: false }).order("id", { ascending: false }).limit(200),
-    sb.from("items").select("id,name,code,arm,brand_id,line_key,size_q,size_u,sort_manual,family_id").eq("active", true).is("deleted_at", null).order("name").limit(3000),
+    fetchAll((a, b) => sb.from("items").select("id,name,code,arm,brand_id,line_key,size_q,size_u,sort_manual,family_id").eq("active", true).is("deleted_at", null).order("name").order("id").range(a, b)),
     sb.from("brands").select("id,name,generic,company").order("name"),
     sb.from("families").select("id,name,parent_id").order("sort"),
     sb.from("item_sales_rank").select("item_id,net"),

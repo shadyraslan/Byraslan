@@ -1,4 +1,5 @@
 "use server";
+import { fetchAll } from "@/lib/fetchAll";
 import { need } from "@/lib/perms";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -39,7 +40,7 @@ export async function addItems(fd: FormData) {
   // خصم جماعي بنسبة على قسم كامل
   const fam = Number(S(fd, "fam") || 0), pct = Number(S(fd, "pct") || 0);
   if (fam && pct > 0 && pct < 100) {
-    const { data: its } = await sb.from("items").select("id").eq("active", true).eq("family_id", fam);
+    const { data: its } = await fetchAll<{ id: number }>((a, b) => sb.from("items").select("id").eq("active", true).eq("family_id", fam).order("id").range(a, b));
     const { data: pr } = await sb.from("prices").select("item_id,price").eq("channel", "direct").in("item_id", (its ?? []).map((i) => i.id));
     const mx = new Map<number, number>(); for (const p of pr ?? []) mx.set(p.item_id, Math.max(mx.get(p.item_id) ?? 0, Number(p.price)));
     for (const [it, p] of mx) rows.push({ campaign_id: id, item_id: it, price: Math.round(p * (1 - pct / 100)), app_price: null });

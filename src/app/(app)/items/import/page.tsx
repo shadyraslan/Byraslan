@@ -1,3 +1,4 @@
+import { fetchAll } from "@/lib/fetchAll";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
 import { getMe, canSee } from "@/lib/perms";
@@ -8,7 +9,7 @@ export default async function ItemsImport() {
   if (!canSee(me, "items.edit")) redirect("/items");
   const sb = await supabaseServer();
   const [{ data: items }, { data: fams }, { data: bcs }, { data: prices }, { data: locs }, { data: sups }] = await Promise.all([
-    sb.from("items").select("id,code,name,arm,unit,sold_by,kind,scale_plu,cost,shelf_days,active,family_id,tags,maker,size,reorder_min,reorder_qty,photo").order("id"),
+    fetchAll((a, b) => sb.from("items").select("id,code,name,arm,unit,sold_by,kind,scale_plu,cost,shelf_days,active,family_id,tags,maker,size,reorder_min,reorder_qty,photo").order("id").range(a, b)),
     sb.from("families").select("id,name,parent_id"),
     sb.from("item_barcodes").select("code,item_id"),
     sb.from("prices").select("item_id,location_id,channel,price"),

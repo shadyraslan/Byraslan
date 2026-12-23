@@ -1,3 +1,4 @@
+import { fetchAll } from "@/lib/fetchAll";
 import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
 import { getMe, canSee } from "@/lib/perms";
@@ -12,7 +13,7 @@ export default async function LabelsPage({ searchParams }: { searchParams: Promi
   const { data: locs } = await sb.from("locations").select("id,name").eq("active", true).in("type", ["dark", "shop"]).order("sort");
   const loc = sp.loc ?? me?.home ?? locs?.[0]?.id ?? "";
   const [{ data: items }, { data: bcs }, { data: prices }, { data: prints }, { data: fams }] = await Promise.all([
-    sb.from("items").select("id,name,unit,size,maker,family_id,sold_by,tags").eq("active", true).order("name"),
+    fetchAll((a, b) => sb.from("items").select("id,name,unit,size,maker,family_id,sold_by,tags").eq("active", true).is("deleted_at", null).order("name").order("id").range(a, b)),
     sb.from("item_barcodes").select("code,item_id"),
     sb.from("prices").select("item_id,price").eq("location_id", loc).eq("channel", "direct"),
     sb.from("label_prints").select("item_id,price,at").eq("location_id", loc),

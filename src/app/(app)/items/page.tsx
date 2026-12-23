@@ -1,3 +1,4 @@
+import { fetchAll } from "@/lib/fetchAll";
 import Link from "next/link";
 import ItemsTable, { type IRow } from "./ItemsTable";
 import { supabaseServer } from "@/lib/supabase/server";
@@ -74,7 +75,7 @@ export default async function Items({ searchParams }: { searchParams: Promise<{ 
     for (let from = 0; from < max; from += 1000) { const { data } = await page(from); out.push(...(data ?? [])); if ((data ?? []).length < 1000) break; }
     return out.slice(0, max);
   };
-  const [{ data: fams }, items, { data: stk }, { data: isup }] = await Promise.all([sb.from("families").select("id,name,parent_id,arm,tag,icon,color,sort,image").order("sort").order("name"), table ? loadAll() : Promise.resolve([] as Awaited<ReturnType<typeof loadAll>>), sb.from("stock_by_location").select("item_id,qty,boxes"), sb.from("item_suppliers").select("item_id").limit(20000)]);
+  const [{ data: fams }, items, { data: stk }, { data: isup }] = await Promise.all([sb.from("families").select("id,name,parent_id,arm,tag,icon,color,sort,image").order("sort").order("name"), table ? loadAll() : Promise.resolve([] as Awaited<ReturnType<typeof loadAll>>), fetchAll((a, b) => sb.from("stock_by_location").select("item_id,qty,boxes").order("item_id").order("location_id").range(a, b)), fetchAll((a, b) => sb.from("item_suppliers").select("item_id").order("item_id").range(a, b))]);
   const BOUGHT = new Set((isup ?? []).map((x) => Number(x.item_id)));
   const ST = new Map<number, { q: number; b: number }>();
   for (const r of stk ?? []) { const x = ST.get(r.item_id as number) ?? { q: 0, b: 0 }; x.q += Number(r.qty); x.b += Number(r.boxes); ST.set(r.item_id as number, x); }
