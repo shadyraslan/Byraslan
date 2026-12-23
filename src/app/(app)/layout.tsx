@@ -4,6 +4,10 @@ import ReadOnly from "./ReadOnly";
 import { NAV } from "@/lib/nav";
 import SideNav from "./SideNav";
 import UploadDock from "@/components/UploadDock";
+import InstallApp from "@/components/InstallApp";
+import type { Metadata } from "next";
+
+export const metadata: Metadata = { manifest: "/dashboard.webmanifest" };
 import { signOut } from "./actions";
 import { cookies } from "next/headers";
 import { backToMe } from "./users/staff";
@@ -29,6 +33,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <SideNav groups={groups} name={me.name} signOut={signOut} />
       <main className="main"><ReadOnly pages={roPages} all={groups.flatMap((g) => g.links.map((l) => l.href.split("?")[0]))}>{children}</ReadOnly></main>
       <UploadDock />
+      <div style={{ position: "fixed", insetInlineStart: 12, bottom: 12, zIndex: 50 }}><InstallApp /></div>
     </div>
   );
 }
