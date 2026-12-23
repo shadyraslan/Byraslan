@@ -50,10 +50,11 @@ export function AccountForm({ locs, acc, onDone }: { locs: Loc[]; acc?: Acc; onD
 }
 
 /** تحويل بين خزنتين + إيداع / سحب */
-export function MoveForms({ accs, canMove }: { accs: Acc[]; canMove: boolean }) {
+export type Gl = { code: string; name: string };
+export function MoveForms({ accs, canMove, canManage, gl }: { accs: Acc[]; canMove: boolean; canManage?: boolean; gl: Gl[] }) {
   const live = accs.filter((a) => a.active);
   const [from, setFrom] = useState(""); const [to, setTo] = useState(""); const [amt, setAmt] = useState(""); const [fee, setFee] = useState(""); const [note, setNote] = useState("");
-  const [acc, setAcc] = useState(""); const [kind, setKind] = useState<"in" | "out">("in"); const [amt2, setAmt2] = useState(""); const [note2, setNote2] = useState("");
+  const [acc, setAcc] = useState(""); const [kind, setKind] = useState<"in" | "out" | "opening">("in"); const [ctr, setCtr] = useState(""); const [day, setDay] = useState(""); const [amt2, setAmt2] = useState(""); const [note2, setNote2] = useState("");
   const t = useRun(), m = useRun();
   if (!canMove) return null;
   const fa = live.find((a) => String(a.id) === from);
@@ -78,11 +79,14 @@ export function MoveForms({ accs, canMove }: { accs: Acc[]; canMove: boolean }) 
         <h2 style={{ margin: 0 }}>إيداع / سحب</h2>
         <div className="row">
           <label className="fld" style={{ flex: "1 1 180px" }}>الخزنة<select value={acc} onChange={(e) => setAcc(e.target.value)}><option value="">—</option>{live.map(opt)}</select></label>
-          <label className="fld">النوع<select value={kind} onChange={(e) => setKind(e.target.value as "in" | "out")}><option value="in">إيداع (دخل)</option><option value="out">سحب (خرج)</option></select></label>
+          <label className="fld">النوع<select value={kind} onChange={(e) => setKind(e.target.value as "in" | "out" | "opening")}><option value="in">إيداع (دخل)</option><option value="out">سحب (خرج)</option>{canManage && <option value="opening">رصيد أول المدة</option>}</select></label>
+          {kind !== "opening" && <label className="fld" style={{ flex: "1 1 200px" }}>{kind === "in" ? "الفلوس جت منين" : "الفلوس راحت فين"}<select value={ctr} onChange={(e) => setCtr(e.target.value)}><option value="">— اختار الحساب —</option>{gl.map((g) => <option key={g.code} value={g.code}>{g.code} — {g.name}</option>)}</select></label>}
+          <label className="fld">التاريخ<input type="date" value={day} onChange={(e) => setDay(e.target.value)} dir="ltr" /></label>
           <label className="fld">المبلغ<input value={amt2} onChange={(e) => setAmt2(e.target.value)} inputMode="decimal" dir="ltr" style={{ width: 110 }} /></label>
           <label className="fld" style={{ flex: "1 1 200px" }}>السبب (إجباري)<input value={note2} onChange={(e) => setNote2(e.target.value)} /></label>
         </div>
-        <div><button className="btn pri" disabled={m.pending || !acc || !(Number(amt2) > 0) || note2.trim().length < 3} onClick={() => m.run(() => moveMoney(Number(acc), kind, Number(amt2), note2), "تم التسجيل", () => { setAmt2(""); setNote2(""); })}>سجّل</button></div>
+        <div><button className="btn pri" disabled={m.pending || !acc || !(Number(amt2) > 0) || note2.trim().length < 3 || (kind !== "opening" && !ctr)} onClick={() => m.run(() => moveMoney(Number(acc), kind, Number(amt2), note2, kind === "opening" ? null : ctr, day || null), "تم التسجيل — واتسجّلت في الحسابات", () => { setAmt2(""); setNote2(""); })}>سجّل</button></div>
+        <div className="muted" style={{ fontSize: 12.5 }}>{kind === "opening" ? "الرصيد اللي كان فعلاً في الخزنة/البنك يوم ما بدأنا نسجّل (اكتب التاريخ). بيروح «أرصدة افتتاحية» في الحسابات، ومرة واحدة لكل خزنة." : "لو الفلوس رايحة أو جاية من خزنة أو بنك تاني استخدم «تحويل». التاريخ لحد أسبوع فات."}</div>
         {m.msg && <div className={m.msg.ok ? "okmsg" : "badmsg"}>{m.msg.t}</div>}
       </div>
     </div>

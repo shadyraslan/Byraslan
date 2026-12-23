@@ -14,10 +14,10 @@ export async function saveAccount(p: Record<string, string | boolean | null>): P
   back(); return { ok: true, id: Number(data) };
 }
 
-export async function moveMoney(acc: number, kind: "in" | "out", amount: number, note: string): Promise<Result<{ no: number }>> {
+export async function moveMoney(acc: number, kind: "in" | "out" | "opening", amount: number, note: string, counter: string | null, day: string | null): Promise<Result<{ no: number }>> {
   { const g = await deny("money.move"); if (g) return g; }
   const sb = await supabaseServer();
-  const { data, error } = await sb.rpc("money_move", { p_acc: acc, p_kind: kind, p_amount: amount, p_note: note });
+  const { data, error } = await sb.rpc("money_move", { p_acc: acc, p_kind: kind, p_amount: amount, p_note: note, p_counter: counter, p_day: day });
   if (error) return { ok: false, error: dbMsg(error.message) };
   back(); return { ok: true, no: Number(data) };
 }

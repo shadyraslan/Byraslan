@@ -3,14 +3,14 @@ import { redirect } from "next/navigation";
 import { supabaseServer } from "@/lib/supabase/server";
 import { getMe, can } from "@/lib/perms";
 import { KINDS } from "./kinds";
-import { AccountForm, MoveForms, EditAccount, ReverseBtn, type Acc } from "./MoneyForms";
+import { AccountForm, MoveForms, EditAccount, ReverseBtn, type Acc, type Gl } from "./MoneyForms";
 
 type M = { id: number; no: number; account_id: number; amount: number; kind: string; ref: string | null; note: string | null; by: string | null; at: string; transfer_id: number | null; reverses: number | null };
 const MK: Record<string, string> = { opening: "رصيد أول المدة", in: "إيداع", out: "سحب", transfer_in: "تحويل داخل", transfer_out: "تحويل خارج", fee: "عمولة", reverse: "عكس" };
 const f2 = (n: number) => Number(n || 0).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
 
 /** الخزن والحسابات: كل مكان فيه فلوس، برصيده وكشف حركته، والتحويل بينهم */
-export default async function Money({ searchParams }: { searchParams: Promise<{ acc?: string; new?: string }> }) {
+export default async function Money({ searchParams }: { searchParams: Promise<{ acc?: string; new?: string; from?: string; to?: string }> }) {
   const sp = await searchParams;
   const me = await getMe();
   const view = can(me, "money.view") || can(me, "money.manage"), mv = can(me, "money.move"), man = can(me, "money.manage");
@@ -19,12 +19,18 @@ export default async function Money({ searchParams }: { searchParams: Promise<{ 
   const accId = Number(sp.acc || 0) || null;
   let mq = sb.from("money_moves").select("id,no,account_id,amount,kind,ref,note,by,at,transfer_id,reverses").order("id", { ascending: false }).limit(200);
   if (accId) mq = mq.eq("account_id", accId);
-  const [{ data: list, error }, { data: locs }, { data: moves }, { data: people }] = await Promise.all([
+  const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Africa/Cairo" });
+  const sFrom = sp.from ?? `${today.slice(0, 7)}-01`, sTo = sp.to ?? today;
+  const [{ data: list, error }, { data: locs }, { data: moves }, { data: people }, { data: glRows }, { data: stmt }] = await Promise.all([
     sb.rpc("money_accounts_list"),
     sb.from("locations").select("id,name").eq("active", true).in("type", ["dark", "shop", "warehouse", "factory"]).order("sort"),
     view ? mq : Promise.resolve({ data: [] }),
     sb.from("profiles").select("id,name"),
+    sb.from("gl_accounts").select("code,name,money_account_id").eq("postable", true).eq("active", true).order("code"),
+    view && accId ? sb.rpc("money_statement", { p_acc: accId, p_from: sFrom, p_to: sTo }) : Promise.resolve({ data: null }),
   ]);
+  const GL = ((glRows ?? []) as (Gl & { money_account_id: number | null })[]).filter((g) => g.money_account_id == null && !(g.code.startsWith("11") && !["1150", "1160", "1162", "1170"].includes(g.code)));
+  const ST = stmt as { opening: number; lines: { id: number; day: string; source: string; memo: string | null; debit: number; credit: number; bal: number }[] } | null;
   const A = (list ?? []) as Acc[];
   const AN = new Map(A.map((a) => [a.id, a]));
   const P = new Map((people ?? []).map((p) => [p.id as string, p.name as string]));
@@ -55,7 +61,7 @@ export default async function Money({ searchParams }: { searchParams: Promise<{ 
         {!A.length && <div className="card muted" style={{ margin: 0 }}>لا توجد خزن بعد — افتح أول خزنة بالأسفل.</div>}
       </div>
 
-      <MoveForms accs={A} canMove={mv} />
+      <MoveForms accs={A} canMove={mv} canManage={man} gl={GL} />
 
       {man && (
         <details className="card" open={!A.length || sp.new === "1"}>
@@ -65,10 +71,39 @@ export default async function Money({ searchParams }: { searchParams: Promise<{ 
         </details>
       )}
 
+      {view && cur && ST && (
+        <div className="card" style={{ overflowX: "auto" }}>
+          <form className="row" style={{ justifyContent: "space-between", alignItems: "end" }}>
+            <h2 style={{ margin: 0 }}>كشف حساب {cur.code} من الحسابات</h2>
+            <input type="hidden" name="acc" value={cur.id} />
+            <span className="row" style={{ gap: 6 }}>
+              <label className="fld">من<input type="date" name="from" defaultValue={sFrom} dir="ltr" /></label>
+              <label className="fld">لـ<input type="date" name="to" defaultValue={sTo} dir="ltr" /></label>
+              <button className="btn">اعرض</button>
+            </span>
+          </form>
+          <table>
+            <thead><tr><th>اليوم</th><th>البيان</th><th>داخل</th><th>خارج</th><th>الرصيد</th></tr></thead>
+            <tbody>
+              <tr><td className="num">{sFrom}</td><td className="muted">الرصيد قبل الفترة</td><td></td><td></td><td className="num"><b>{f2(Number(ST.opening))}</b></td></tr>
+              {ST.lines.map((l, i) => (
+                <tr key={i}>
+                  <td className="num">{l.day}</td><td style={{ fontSize: 13 }}>{l.memo ?? l.source}</td>
+                  <td className="num" style={{ color: "var(--good)" }}>{Number(l.debit) ? f2(Number(l.debit)) : ""}</td>
+                  <td className="num" style={{ color: "var(--bad)" }}>{Number(l.credit) ? f2(Number(l.credit)) : ""}</td>
+                  <td className="num" style={{ color: Number(l.bal) < 0 ? "var(--bad)" : undefined }}>{f2(Number(l.bal))}</td>
+                </tr>))}
+              {!ST.lines.length && <tr><td colSpan={5} className="muted">مفيش حركة في الفترة دي</td></tr>}
+            </tbody>
+          </table>
+          <div className="note" style={{ marginTop: 8 }}>ده كل اللي دخل وخرج من {cur.code} في الحسابات: البيع والتحصيل والمصروفات ودفع الموردين والمرتبات والتحويلات وحركات الخزن اليدوية.</div>
+        </div>
+      )}
+
       {view && (
         <div className="card" style={{ overflowX: "auto" }}>
           <div className="row" style={{ justifyContent: "space-between", alignItems: "center" }}>
-            <h2 style={{ margin: 0 }}>كشف الحركة {cur ? `— ${cur.code}` : "(كل الخزن)"}</h2>
+            <h2 style={{ margin: 0 }}>الحركات اليدوية {cur ? `— ${cur.code}` : "(كل الخزن)"}</h2>
             {cur && <Link className="btn" href="/accounts/money" style={{ height: 30, display: "inline-grid", placeItems: "center" }}>كل الخزن</Link>}
           </div>
           <table>
@@ -82,7 +117,7 @@ export default async function Money({ searchParams }: { searchParams: Promise<{ 
                 <td className="num" style={{ fontWeight: 700, color: m.amount < 0 ? "var(--bad)" : "var(--good)" }} dir="ltr">{m.amount > 0 ? "+" : ""}{f2(m.amount)}</td>
                 <td style={{ fontSize: 13 }}>{m.note}</td>
                 <td style={{ fontSize: 13 }}>{m.by ? P.get(m.by) ?? "—" : "—"}</td>
-                {man && <td>{m.kind !== "reverse" && m.kind !== "opening" && !reversed.has(m.id) && !(m.transfer_id && revTr.has(m.transfer_id)) && (m.kind !== "transfer_in") && <ReverseBtn id={m.id} />}</td>}
+                {man && <td>{m.kind !== "reverse" && !reversed.has(m.id) && !(m.transfer_id && revTr.has(m.transfer_id)) && (m.kind !== "transfer_in") && <ReverseBtn id={m.id} />}</td>}
               </tr>))}
               {!M_.length && <tr><td colSpan={8} className="muted">لا توجد حركة بعد</td></tr>}
             </tbody>
