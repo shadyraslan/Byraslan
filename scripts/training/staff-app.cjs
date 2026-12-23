@@ -7,6 +7,7 @@ const APP = process.env.APP || 'http://localhost:8099';
 const WEB = process.env.WEBDIR || 'staffweb';
 const which = process.argv[2] || 'vst1';
 if (which === 'vstp') { require('./staff-parts.cjs'); return; }
+if (which === 'vstr') { require('./rules.cjs'); return; }
 const out = path.resolve(process.env.OUT || 'out'); const dir = path.join(out, which); fs.mkdirSync(dir, { recursive: true });
 const VW = 390, VH = 693, OW = 1080, OH = 1920; // 9:16
 const frames = []; let n = 0; const logs = [];
