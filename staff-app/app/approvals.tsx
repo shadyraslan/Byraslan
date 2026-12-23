@@ -1,14 +1,14 @@
-import { useCallback, useState } from "react";
-import { Linking, Pressable, RefreshControl, ScrollView, View } from "react-native";
+import { useCallback, useEffect, useState } from "react";
+import { Image, Linking, Pressable, RefreshControl, ScrollView, View } from "react-native";
 import { useFocusEffect } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { sb } from "@/lib/supabase";
 import { Badge, Btn, Card, Err, Head, Input, Ok, T } from "@/lib/ui";
 import { C, day, hhmm } from "@/lib/theme";
 
-type A = { k: string; ref: string; at: string; who: string | null; title: string; sub?: string; amount?: number | null; note?: string | null; link?: string | null; opt?: string; need_note?: boolean; need_note_reject?: boolean };
+type A = { k: string; ref: string; at: string; who: string | null; title: string; sub?: string; amount?: number | null; note?: string | null; link?: string | null; opt?: string; need_note?: boolean; need_note_reject?: boolean; photo_hr?: string | null };
 
-const KIND: Record<string, string> = { leave: "إجازات وسلف", leave_mgr: "إجازات وسلف", shift_change: "تغيير وردية", penalty: "جزاء مقترح", permit: "أذون", attendance: "حضور", expense: "مصروفات", custody: "عهدة", override: "تجاوزات", deliverable: "مشاريع", price: "أسعار", replenish: "طلبات الفروع", free_place: "حضور من أي مكان", item_change: "تعديل صنف", overtime: "وقت إضافي" };
+const KIND: Record<string, string> = { leave: "إجازات وسلف", leave_mgr: "إجازات وسلف", shift_change: "تغيير وردية", penalty: "جزاء مقترح", permit: "أذون", attendance: "حضور", expense: "مصروفات", custody: "عهدة", override: "تجاوزات", deliverable: "مشاريع", price: "أسعار", replenish: "طلبات الفروع", free_place: "حضور من أي مكان", item_change: "تعديل صنف", overtime: "وقت إضافي", pilot_out: "انصراف طيار" };
 const money = (n: number) => Number(n).toLocaleString("en-US", { maximumFractionDigits: 2 });
 
 /** موافقاتي: كل حاجة مستنية موافقتك — توافق أو ترفض بضغطة */
@@ -64,9 +64,10 @@ export default function Approvals() {
                 {!!a.sub && <T style={{ color: C.mid }}>{a.sub}</T>}
                 {!!a.note && <T style={{ lineHeight: 24 }}>{a.note}</T>}
                 {!!a.link && <T style={{ color: "#2563eb" }} onPress={() => Linking.openURL(a.link!)}>🔗 افتح المرفق</T>}
+                {!!a.photo_hr && <HrPhoto path={a.photo_hr} />}
                 {on && (
                   <View style={{ gap: 10, marginTop: 6 }}>
-                    <Input value={note} onChangeText={setNote} placeholder={a.need_note ? "ملاحظتك (إجباري)" : a.need_note_reject ? "ملاحظتك (إجبارية عند الرفض)" : "ملاحظة (اختياري)"} />
+                    <Input value={note} onChangeText={setNote} placeholder={a.k === "pilot_out" ? "لو هترفض: اكتب الساعة الصح للانصراف (زي 7:40)" : a.need_note ? "ملاحظتك (إجباري)" : a.need_note_reject ? "ملاحظتك (إجبارية عند الرفض)" : "ملاحظة (اختياري)"} />
                     <Err t={err} />
                     {a.opt === "paid" ? (
                       <>
@@ -85,4 +86,12 @@ export default function Approvals() {
       </ScrollView>
     </View>
   );
+}
+
+/** صورة من مخزن الموارد البشرية (زي إيصال آخر أوردر للطيار) */
+function HrPhoto({ path }: { path: string }) {
+  const [uri, setUri] = useState<string | null>(null);
+  useEffect(() => { sb.storage.from("hr").createSignedUrl(path, 3600).then(({ data }) => setUri(data?.signedUrl ?? null)); }, [path]);
+  if (!uri) return <T style={{ color: C.mid, fontSize: 12 }}>جارٍ تحميل الصورة…</T>;
+  return <Pressable onPress={() => Linking.openURL(uri)}><Image source={{ uri }} style={{ width: "100%", height: 240, borderRadius: 12, backgroundColor: "#eee" }} resizeMode="contain" /></Pressable>;
 }

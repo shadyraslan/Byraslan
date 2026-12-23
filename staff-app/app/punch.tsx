@@ -24,6 +24,8 @@ export default function Punch() {
   const [locErr, setLocErr] = useState<string | null>(null);
   const [photo, setPhoto] = useState<string | null>(null);
   const [report, setReport] = useState("");
+  const [needReceipt, setNeedReceipt] = useState(false);
+  const [receipt, setReceipt] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [always, setAlways] = useState<boolean | null>(null);
@@ -54,11 +56,19 @@ export default function Punch() {
     if (!r.canceled) setPhoto(r.assets[0].uri);
   };
 
+  const shootReceipt = async () => {
+    const perm = await ImagePicker.requestCameraPermissionsAsync();
+    if (!perm.granted) return setErr("يجب أن تسمح بالكاميرا لتصوير الإيصال");
+    const r = await ImagePicker.launchCameraAsync({ cameraType: ImagePicker.CameraType.back, quality: 0.5, allowsEditing: false });
+    if (!r.canceled) { setReceipt(r.assets[0].uri); setErr(null); }
+  };
+
   const send = async () => {
     setErr(null);
     if (!pos) return setErr(locErr ?? "ما زال يحدد موقعك…");
     if (h?.selfie && !photo) return setErr("صوّر سيلفي الأول");
     if (needAlways && !always) return setErr("اسمح للتطبيق بالموقع «طول الوقت» الأول");
+    if (needReceipt && !receipt) return setErr("صوّر إيصال آخر أوردر سلّمته الأول");
     setBusy(true);
     try {
       let path: string | null = null;
@@ -69,10 +79,20 @@ export default function Punch() {
         const { error: ue } = await sb.storage.from("hr").upload(path, bytes, { contentType: "image/jpeg" });
         if (ue) throw ue;
       }
+      let rpath: string | null = null;
+      if (receipt) {
+        const { data: u } = await sb.auth.getUser();
+        rpath = `${u.user?.id}/receipt-${new Date().toISOString().slice(0, 10)}-${Date.now()}.jpg`;
+        const rb = await (await fetch(receipt)).arrayBuffer();
+        const { error: re } = await sb.storage.from("hr").upload(rpath, rb, { contentType: "image/jpeg" });
+        if (re) throw re;
+      }
       const { data, error } = await sb.rpc("staff_punch", {
         p_kind: kind, p_lat: pos.coords.latitude, p_lng: pos.coords.longitude, p_acc: pos.coords.accuracy ?? null,
         p_selfie: path, p_device: await deviceId(), p_model: `${Device.manufacturer ?? ""} ${Device.modelName ?? ""}`.trim(), p_report: report,
+        ...(rpath ? { p_receipt: rpath } : {}),
       });
+      if (error && /إيصال/.test(error.message ?? "")) { setNeedReceipt(true); throw error; }
       if (error) throw error;
       setDone(data as { status: string; flags: string[]; loc: string | null; distance: number | null });
       syncFence(true);
@@ -114,6 +134,14 @@ export default function Punch() {
             <T b>🤳 سيلفي</T>
             {photo ? <Image source={{ uri: photo }} style={{ width: "100%", height: 260, borderRadius: 14 }} /> : null}
             <Btn outline title={photo ? "صوّر مرة أخرى" : "صوّر سيلفي"} onPress={selfie} />
+          </Card>
+        )}
+        {kind === "out" && needReceipt && (
+          <Card style={{ borderColor: C.y, borderWidth: 2 }}>
+            <T b>🧾 صورة إيصال آخر أوردر</T>
+            <T style={{ color: C.mid, fontSize: 13.5 }}>انت بتسجّل انصراف من برّه الفرع. صوّر إيصال آخر أوردر سلّمته، والموارد البشرية هتراجعه.</T>
+            {receipt ? <Image source={{ uri: receipt }} style={{ width: "100%", height: 260, borderRadius: 14 }} resizeMode="contain" /> : null}
+            <Btn y={!receipt} outline={!!receipt} title={receipt ? "صوّر الإيصال تاني" : "صوّر الإيصال"} onPress={shootReceipt} />
           </Card>
         )}
         {kind === "out" && (
