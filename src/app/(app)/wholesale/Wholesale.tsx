@@ -17,7 +17,9 @@ const dd = (d: string) => { const t = today(); const df = Math.round((Date.parse
 const n = (x: number) => new Intl.NumberFormat("en-US", { maximumFractionDigits: 2 }).format(x);
 
 /** طلبيات الجملة: الطلبيات (الجاية / اتسلّمت) + طلبية جديدة + العملاء */
-export default function Wholesale({ custs, orders, prods, have, edit }: { custs: Cust[]; orders: Order[]; prods: Prod[]; have: Record<number, number>; edit: boolean }) {
+type MAcc = { id: number; code: string; name: string };
+export default function Wholesale({ custs, orders, prods, have, edit, bal, accs, canPay, canRev }: { custs: Cust[]; orders: Order[]; prods: Prod[]; have: Record<number, number>; edit: boolean;
+  bal: Record<number, number>; accs: MAcc[]; canPay: boolean; canRev: boolean }) {
   const router = useRouter();
   const [busy, start] = useTransition();
   const [tab, setTab] = useState<"open" | "new" | "done" | "custs">("open");
@@ -92,7 +94,7 @@ export default function Wholesale({ custs, orders, prods, have, edit }: { custs:
       {tab === "new" && edit && <OrderForm key={editing?.id ?? "new"} o={editing} custs={custs.filter((c) => c.active)} prods={prods} have={have} busy={busy}
         onSave={(args) => act("wh_order_save", args, editing ? "تم التعديل" : "تم تسجيل الطلبية — ودخلت خطة الإنتاج", () => { setEditing(null); setTab("open"); })}
         onNewCust={() => setTab("custs")} />}
-      {tab === "custs" && <Custs custs={custs} edit={edit} busy={busy} save={(args, ok) => act("wh_customer_save", args, ok)} />}
+      {tab === "custs" && <Custs custs={custs} edit={edit} busy={busy} save={(args, ok) => act("wh_customer_save", args, ok)} bal={bal} accs={accs} canPay={canPay} canRev={canRev} act={act} />}
       {toast && <div className={`toast${toast.err ? " err" : ""}`}>{toast.t}</div>}
     </div>
   );
@@ -146,15 +148,57 @@ function OrderForm({ o, custs, prods, have, busy, onSave, onNewCust }: { o: Orde
   );
 }
 
-function Custs({ custs, edit, busy, save }: { custs: Cust[]; edit: boolean; busy: boolean; save: (a: Record<string, unknown>, ok: string) => void }) {
+type StLine = { day: string; k: string; id: number; no: number; debit: number; credit: number; acc: string | null; note: string | null; rev: boolean };
+function Statement({ c, accs, canPay, canRev, busy, act, onClose }: { c: Cust; accs: MAcc[]; canPay: boolean; canRev: boolean; busy: boolean;
+  act: (fn: string, args: Record<string, unknown>, ok: string, after?: (d: unknown) => void) => void; onClose: () => void }) {
+  const [st, setSt] = useState<{ balance: number; lines: StLine[] } | null>(null);
+  const [amt, setAmt] = useState(""); const [acc, setAcc] = useState(""); const [day, setDay] = useState(""); const [note, setNote] = useState("");
+  const load = () => wh("wh_statement", { p_cust: c.id }).then((r) => setSt(r.data as { balance: number; lines: StLine[] }));
+  useEffect(() => { load(); }, [c.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  let run = 0;
+  return (
+    <div className="box" style={{ display: "grid", gap: 8 }}>
+      <div className="row" style={{ justifyContent: "space-between" }}><h3>كشف حساب {c.name}</h3><button className="b" onClick={onClose}>إغلاق</button></div>
+      {st && <b style={{ fontSize: 18, color: st.balance > 0 ? "var(--bad)" : undefined }}>عليه {n(st.balance)} ج</b>}
+      <div style={{ overflowX: "auto" }}>
+        <table><thead><tr><th>اليوم</th><th>البيان</th><th>عليه</th><th>دفع</th><th>الرصيد</th><th></th></tr></thead>
+          <tbody>{st?.lines.map((l) => { if (!l.rev) run += Number(l.debit) - Number(l.credit); return (
+            <tr key={l.k + l.id} style={l.rev ? { textDecoration: "line-through", opacity: 0.55 } : undefined}>
+              <td>{l.day}</td><td>{l.k === "invoice" ? `فاتورة طلبية #${l.no}` : `تحصيل #${l.no} في ${l.acc}`}{l.note ? <div className="sub">{l.note}</div> : null}</td>
+              <td>{Number(l.debit) ? n(Number(l.debit)) : ""}</td><td>{Number(l.credit) ? n(Number(l.credit)) : ""}</td><td>{n(run)}</td>
+              <td>{l.k === "pay" && !l.rev && canRev && <button className="b" disabled={busy} onClick={() => { const why = window.prompt("سبب عكس التحصيل؟"); if (why) act("wh_pay_reverse", { p_id: l.id, p_note: why }, "تم العكس", () => load()); }}>اعكس</button>}</td>
+            </tr>); })}
+            {st && !st.lines.length && <tr><td colSpan={6} className="sub">لا توجد حركة بعد</td></tr>}
+          </tbody></table>
+      </div>
+      {canPay && (
+        <div className="row" style={{ alignItems: "end" }}>
+          <input value={amt} onChange={(e) => setAmt(e.target.value)} placeholder="المبلغ اللي اتحصّل" inputMode="decimal" style={{ width: 150 }} />
+          <select value={acc} onChange={(e) => setAcc(e.target.value)}><option value="">دخل فين؟</option>{accs.map((a) => <option key={a.id} value={a.id}>{a.code}</option>)}</select>
+          <input type="date" value={day} onChange={(e) => setDay(e.target.value)} />
+          <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="ملاحظة" style={{ flex: 1 }} />
+          <button className="b y" disabled={busy || !(Number(amt) > 0) || !acc} onClick={() => act("wh_pay", { p_cust: c.id, p_amount: Number(amt), p_account: Number(acc), p_day: day || null, p_note: note }, "تم تسجيل التحصيل — واتسجّل في الحسابات", () => { setAmt(""); setNote(""); load(); })}>سجّل التحصيل</button>
+        </div>
+      )}
+      <div className="sub">الفاتورة بتتعمل لوحدها وقت التسليم: الوزن اللي اتسلّم فعلاً × سعر الطلبية.</div>
+    </div>
+  );
+}
+
+function Custs({ custs, edit, busy, save, bal, accs, canPay, canRev, act }: { custs: Cust[]; edit: boolean; busy: boolean; save: (a: Record<string, unknown>, ok: string) => void;
+  bal: Record<number, number>; accs: MAcc[]; canPay: boolean; canRev: boolean; act: (fn: string, args: Record<string, unknown>, ok: string, after?: (d: unknown) => void) => void }) {
   const [f, setF] = useState({ id: null as number | null, name: "", phone: "", address: "", note: "", active: true });
+  const [stc, setStc] = useState<Cust | null>(null);
   return (
     <>
+      {stc && <Statement key={stc.id} c={stc} accs={accs} canPay={canPay} canRev={canRev} busy={busy} act={act} onClose={() => setStc(null)} />}
       <div className="box">
         {custs.map((c) => (
-          <div key={c.id} className="it" style={{ cursor: edit ? "pointer" : "default", opacity: c.active ? 1 : 0.5 }} onClick={() => edit && setF({ ...c })}>
-            <div className="sp"><b>{c.name}</b><div className="sub">{[c.phone, c.address].filter(Boolean).join(" — ")}</div></div>
+          <div key={c.id} className="it" style={{ opacity: c.active ? 1 : 0.5 }}>
+            <div className="sp" style={{ cursor: edit ? "pointer" : "default" }} onClick={() => edit && setF({ ...c })}><b>{c.name}</b><div className="sub">{[c.phone, c.address].filter(Boolean).join(" — ")}</div></div>
             {!c.active && <span className="tag">موقوف</span>}
+            <span className="tag" style={{ color: (bal[c.id] ?? 0) > 0 ? "var(--bad)" : undefined }}>عليه {n(bal[c.id] ?? 0)} ج</span>
+            <button className="b" onClick={() => setStc(c)}>كشف الحساب</button>
           </div>
         ))}
         {!custs.length && <div className="empty">لا يوجد عملاء جملة بعد.</div>}
