@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import { Pressable, View } from "react-native";
-import { useFocusEffect } from "expo-router";
+import { useFocusEffect, useLocalSearchParams } from "expo-router";
 import { errMsg, sb } from "@/lib/supabase";
 import { Btn, Chip, Err, Input, Ok, T } from "@/lib/ui";
 import { C } from "@/lib/theme";
@@ -16,9 +16,11 @@ export default function Discipline() {
   const [people, setPeople] = useState<P[]>([]);
   const [err, setErr] = useState<string | null>(null);
   const [ok, setOk] = useState<string | null>(null);
-  const [mode, setMode] = useState<"penalty" | "reward">("reward");
+  // من ملف الموظف: الموظف والنوع جايين جاهزين
+  const prm = useLocalSearchParams<{ who?: string; name?: string; job?: string; loc?: string; mode?: string }>();
+  const [mode, setMode] = useState<"penalty" | "reward">(prm.mode === "penalty" ? "penalty" : "reward");
   const [q, setQ] = useState("");
-  const [who, setWho] = useState<P | null>(null);
+  const [who, setWho] = useState<P | null>(prm.who && prm.name ? { id: prm.who, name: prm.name, job: prm.job || null, loc: prm.loc || null } : null);
   const [rule, setRule] = useState<number | "money" | "rest" | null>(null);
   const [amount, setAmount] = useState("");
   const [days, setDays] = useState("1");

@@ -45,11 +45,19 @@ export default function Employee() {
             <T b style={{ color: C.white, fontSize: 18 }}>{inNow ? `حاضر من ${last?.at}${last?.loc ? ` في ${last.loc}` : ""}` : last ? `انصرف ${last.at}` : "ما حضرش النهارده"}</T>
           </View>
           {p.today.length > 1 && <T style={{ color: "#9a9a9a", fontSize: 12.5 }}>{p.today.map((x) => `${x.kind === "in" ? "حضور" : "انصراف"} ${x.at}`).join(" · ")}</T>}
-          {!!p.phone && (
-            <Pressable onPress={() => Linking.openURL(`tel:${p.phone}`)} style={{ flexDirection: "row", alignItems: "center", gap: 8, alignSelf: "flex-start", backgroundColor: C.y, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 8 }}>
-              <Ionicons name="call" size={16} color={C.black} /><T b style={{ color: C.black }}>اتصل</T>
-            </Pressable>
-          )}
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+            {!!p.phone && (
+              <Pressable onPress={() => Linking.openURL(`tel:${p.phone}`)} style={{ flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: C.y, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 8 }}>
+                <Ionicons name="call" size={16} color={C.black} /><T b style={{ color: C.black }}>اتصل</T>
+              </Pressable>
+            )}
+            {([["reward", "🎉 مكافأة"], ["penalty", "⚠️ جزاء / خصم"]] as const).map(([m, label]) => (
+              <Pressable key={m} onPress={() => router.push({ pathname: "/discipline", params: { who: p.id, name: p.name, job: p.job ?? "", loc: p.loc ?? "", mode: m } })}
+                style={{ borderWidth: 1.5, borderColor: C.y, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 8 }}>
+                <T b style={{ color: C.y }}>{label}</T>
+              </Pressable>
+            ))}
+          </View>
         </View>
       )}
       {p && (
