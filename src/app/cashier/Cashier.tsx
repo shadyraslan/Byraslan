@@ -1150,6 +1150,24 @@ export default function Cashier() {
         const used = new Set<string>([...(rec.cash > 0 ? ["cash"] : []), ...(rec.pay_detail?.length ? rec.pay_detail.map((p) => p.m) : rec.card > 0 ? ["card"] : [])]);
         const accName = (p: { m: string; acc?: number | null }) => p.m === "card" ? "فيزا" : snap?.pay_accounts?.find((a) => a.id === p.acc)?.name ?? (p.m === "instapay" ? "إنستاباي" : "محفظة");
         const dt = new Date(rec.at);
+        // خصم كل صنف (زي تصميم شادي): خصم العروض بتاعه + نصيبه من باقي خصم الفاتورة (كود/موظفين/نقاط) بنسبة قيمته
+        const lt = rec.lines.map((l) => r2(l.qty * l.unit_price));
+        const saves = r2(rec.lines.reduce((a, l) => a + (l.save ?? 0), 0));
+        const allDisc = r2(rec.discount + (rec.staff_discount ?? 0) + (rec.points_off ?? 0));
+        const rest = Math.max(0, r2(allDisc - saves)); const base = lt.reduce((a, v) => a + v, 0);
+        const last = lt.reduce((m, v, i) => (v > 0 ? i : m), -1);
+        let given = 0;
+        const lineDisc = rec.lines.map((l, i) => {
+          let sh = 0;
+          if (rest > 0 && base > 0 && lt[i] > 0) { sh = i === last ? r2(rest - given) : r2(rest * lt[i] / base); given = r2(given + sh); }
+          return r2((l.save ?? 0) + sh);
+        });
+        const discParts = [
+          saves > 0 ? `عروض${rec.promo_names?.length ? `: ${rec.promo_names.join(" + ")}` : ""}` : "",
+          r2(rec.discount - saves) > 0.009 ? `خصم${rec.promo_code ? ` ${rec.promo_code}` : ""}` : "",
+          (rec.staff_discount ?? 0) > 0 ? "خصم موظفين" : "",
+          (rec.points_off ?? 0) > 0 ? "نقاط" : "",
+        ].filter(Boolean);
         const row = (k: string, v?: string | null) => v ? <div className="kv"><span className="k">{k}</span><span className="v">{v}</span></div> : null;
         return (
           <div className="receipt onlyprint rc2" dir="rtl">
@@ -1174,17 +1192,16 @@ export default function Cashier() {
                   <td className="ltr">{kg ? `${l.qty} ${l.unit}` : "—"}</td>
                   <td className="ltr">{kg ? 1 : l.qty}</td>
                   <td className="ltr">{f2(l.gift ? l.list_price ?? 0 : l.unit_price)}{kg ? `/${l.unit}` : ""}</td>
-                  <td className="ltr b">{f2(r2(l.qty * l.unit_price))}{(l.save ?? 0) > 0 && <div className="sv">(-{f2(l.save ?? 0)})</div>}</td>
+                  <td className="ltr b">{f2(r2(l.qty * l.unit_price))}{lineDisc[i] > 0 && <div className="sv">(-{f2(lineDisc[i])})</div>}</td>
                 </tr>); })}</tbody>
             </table>
             <div className="sep" />
             <div className="tot lt"><span>إجمالي الأصناف</span><span className="ltr">{f2(sub)} ج</span></div>
-            {rec.lines.some((l) => (l.save ?? 0) > 0) && <div className="tot lt"><span>خصم العروض{rec.promo_names?.length ? ` (${rec.promo_names.join(" + ")})` : ""}</span><span className="ltr">− {f2(r2(rec.lines.reduce((a, l) => a + (l.save ?? 0), 0)))} ج</span></div>}
-            {r2(rec.discount - rec.lines.reduce((a, l) => a + (l.save ?? 0), 0)) > 0.009 && <div className="tot lt"><span>خصم{rec.promo_code ? ` (${rec.promo_code})` : ""}</span><span className="ltr">− {f2(r2(rec.discount - rec.lines.reduce((a, l) => a + (l.save ?? 0), 0)))} ج</span></div>}
-            {!!rec.points_off && <div className="tot lt"><span>خصم النقاط</span><span className="ltr">− {f2(rec.points_off)} ج</span></div>}
-            {(rec.delivery_fee ?? 0) > 0 && <div className="tot lt"><span>رسوم التوصيل</span><span className="ltr">{f2(rec.delivery_fee ?? 0)} ج</span></div>}
+            <div className="tot lt"><span>إجمالي الخصم</span><span className="ltr">{allDisc > 0 ? `− ${f2(allDisc)}` : f2(0)} ج</span></div>
+            {discParts.length > 0 && <div className="cap2" style={{ padding: "0 2mm" }}>{discParts.join(" · ")}</div>}
+            <div className="tot lt"><span>رسوم التوصيل</span><span className="ltr">{f2(rec.delivery_fee ?? 0)} ج</span></div>
             <div className="blk grand"><span>الإجمالي المستحق</span><span className="ltr">{f2(rec.total)} ج</span></div>
-            {r2(rec.discount + (rec.points_off ?? 0)) > 0 && <div className="saved">🎉 وفّرت {f2(r2(rec.discount + (rec.points_off ?? 0)))} ج في هذه الفاتورة</div>}
+            {allDisc > 0 && <div className="saved">🎉 وفّرت {f2(allDisc)} ج في هذه الفاتورة</div>}
             <div className="cap" style={{ padding: "6px 2mm 0" }}>طريقة الدفع</div>
             <div className="pays">
               <span className={used.has("cash") ? "pm on" : "pm"}>كاش{used.size > 1 && rec.cash > 0 ? ` ${f2(r2(rec.cash - rec.change))}` : ""}</span>
