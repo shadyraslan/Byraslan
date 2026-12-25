@@ -2,11 +2,13 @@ import "react-native-url-polyfill/auto";
 import { secureStorage } from "./secure";
 import Constants from "expo-constants";
 import { createClient } from "@supabase/supabase-js";
+import { processLock } from "@supabase/auth-js";
 import { AppState } from "react-native";
 
 const extra = (Constants.expoConfig?.extra ?? {}) as { supabaseUrl: string; supabaseAnonKey: string };
 export const sb = createClient(extra.supabaseUrl, extra.supabaseAnonKey, {
-  auth: { storage: secureStorage, autoRefreshToken: true, persistSession: true, detectSessionInUrl: false },
+  // processLock: تجديد الدخول مرة واحدة في نفس الوقت (متابعة المكان في الخلفية + الشاشة كانوا بيجددوا مع بعض)
+  auth: { storage: secureStorage, autoRefreshToken: true, persistSession: true, detectSessionInUrl: false, lock: processLock },
 });
 AppState.addEventListener("change", (s) => { if (s === "active") sb.auth.startAutoRefresh(); else sb.auth.stopAutoRefresh(); });
 

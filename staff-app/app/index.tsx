@@ -34,7 +34,13 @@ export default function Home() {
   const reporter = has("acc.view", "pos.shift", "stock.view", "stock.waste", "orders.handle", "hr.attendance") || !!h?.is_manager;
   const approver = has("hr.leaves", "hr.attendance", "acc.approve", "col.approve", "prices.edit", "replenish.approve", "projects.all") || !!h?.is_manager || nAppr > 0;
   useFocusEffect(useCallback(() => { loadAppr(); }, [loadAppr]));
-  if (err) return <View style={{ flex: 1, padding: 24, paddingTop: ins.top + 40, gap: 12 }}><Err t={err} /><Btn title="خروج" onPress={() => sb.auth.signOut()} /></View>;
+  if (err) return (
+    <View style={{ flex: 1, padding: 24, paddingTop: ins.top + 40, gap: 12 }}>
+      <Err t={err} />
+      <Btn y title="حاول تاني" onPress={async () => { try { await sb.auth.refreshSession(); } catch { /* */ } load(); }} />
+      <Btn outline title="خروج" onPress={() => sb.auth.signOut()} />
+    </View>
+  );
   if (!h) return <View style={{ flex: 1, backgroundColor: C.black }} />;
   if (!h.policy_ok && h.policy) { router.replace("/policy"); return null; }
   const isIn = h.state === "in";

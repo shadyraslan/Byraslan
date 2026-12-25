@@ -13,7 +13,13 @@ export function useHome() {
   const [h, setH] = useState<Home | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const load = useCallback(async () => {
-    const { data, error } = await sb.rpc("staff_home");
+    let { data, error } = await sb.rpc("staff_home");
+    // غلطة عابرة (الدخول لسه بيتجدد أو النت قطع لحظة): نجدد ونجرّب تاني قبل ما نطلّع رسالة
+    if (error) {
+      await new Promise((r) => setTimeout(r, 1500));
+      try { await sb.auth.getSession(); } catch { /* */ }
+      ({ data, error } = await sb.rpc("staff_home"));
+    }
     if (error) setErr(error.message.replace(/^.*?ERROR:\s*/, "")); else { setH(data as Home); setErr(null); }
   }, []);
   useFocusEffect(useCallback(() => { load(); }, [load]));
