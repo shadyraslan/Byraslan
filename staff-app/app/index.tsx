@@ -109,6 +109,7 @@ export default function Home() {
           <Tile ic="wallet-outline" t="مرتبي" s="الكشف والأرصدة" onPress={() => router.push("/salary")} />
           <Tile ic="time-outline" t="ساعاتي" s="كم عملت وكم تبقّى" onPress={() => router.push("/hours")} />
           <Tile ic="calendar-outline" t="إجازة أو سلفة" s="اطلب وتابع الرد" onPress={() => router.push("/leaves")} />
+          <Tile ic="bed-outline" t="يوم راحتي" s="اختار راحة الأسبوع" onPress={() => router.push("/rest")} />
           <Tile ic="cash-outline" t="عهدتي" s="صرفت · سلّمت" onPress={() => router.push("/custody")} />
           <Tile ic="document-attach-outline" t="أوراقي" s="شهادة مرتب وغيرها" onPress={() => router.push("/docs")} />
           <Tile ic="star-outline" t="تقييمي" s="تقييم الأداء" onPress={() => router.push("/appraisal")} />
