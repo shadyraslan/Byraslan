@@ -13,6 +13,14 @@ import { Badge, Btn, Card, Err, Head, Input, T } from "@/lib/ui";
 import { C } from "@/lib/theme";
 
 async function deviceId() {
+  // المتصفح (آيفون / أندرويد قديم أقل من ٧): رقم ثابت محفوظ في المتصفح بدل «unknown» عشان قاعدة «موبايل واحد» تشتغل
+  if (Platform.OS === "web") {
+    try {
+      let id = localStorage.getItem("br_device");
+      if (!id) { id = "web-" + (crypto.randomUUID?.() ?? `${Date.now().toString(36)}${Math.random().toString(36).slice(2)}`); localStorage.setItem("br_device", id); }
+      return id;
+    } catch { return "unknown"; }
+  }
   try { return Platform.OS === "android" ? Application.getAndroidId() : (await Application.getIosIdForVendorAsync()) ?? "ios"; } catch { return "unknown"; }
 }
 
